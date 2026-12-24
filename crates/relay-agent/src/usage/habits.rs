@@ -68,6 +68,17 @@ pub(super) fn note(
     *last = Some(Last { context, at_ms, cache_ms, model });
 }
 
+pub(super) fn less(total: &Habits, before: &Habits) -> Habits {
+    Habits {
+        replies: total.replies.saturating_sub(before.replies),
+        context_tokens: total.context_tokens.saturating_sub(before.context_tokens),
+        cold_resumes: total.cold_resumes.saturating_sub(before.cold_resumes),
+        cold_resume_tokens: total.cold_resume_tokens.saturating_sub(before.cold_resume_tokens),
+        model_switches: total.model_switches.saturating_sub(before.model_switches),
+        model_switch_tokens: total.model_switch_tokens.saturating_sub(before.model_switch_tokens),
+    }
+}
+
 pub(super) fn add(total: &mut Habits, more: &Habits) {
     total.replies += more.replies;
     total.context_tokens = total.context_tokens.saturating_add(more.context_tokens);

@@ -2,7 +2,7 @@
 // Faux Claude Code pour la démonstration et les tests : aucun modèle, aucune requête. Il écrit un
 // journal au format réel, appelle les hooks reçus par `--settings` et garde un affichage de terminal.
 // Selon le message : « question », « autorisation », « plan », « longue » (conversation de
-// 212 000 tokens), sinon une courte réponse diffusée. Avec `~/.demo/ask-folder`, il demande d'abord
+// 212 000 tokens), « limite » (le compte refuse, limite de 5 heures atteinte), sinon une courte réponse diffusée. Avec `~/.demo/ask-folder`, il demande d'abord
 // d'approuver chaque dossier.
 "use strict";
 const fs = require("node:fs");
@@ -120,7 +120,7 @@ function listCommands() {
 function converse() {
   const session = option("--session-id") || option("--resume") || randomUUID();
   if (fs.existsSync(demo(""))) fs.appendFileSync(demo("launches"), `${option("--resume") ? "resume" : "new"} ${session}\n`);
-  const hooks = JSON.parse(option("--settings") || "{}").hooks || {};
+  const { hooks = {}, statusLine } = JSON.parse(option("--settings") || "{}");
   const journal = journalPath(session);
   const folder = journal.slice(0, -".jsonl".length);
   const b = "\x1b[1m", d = "\x1b[2m", r = "\x1b[0m", g = "\x1b[32m", c = "\x1b[36m", red = "\x1b[31m";
@@ -286,6 +286,24 @@ function converse() {
     await stream("Le plan est approuvé, je commence par les créneaux.");
   }
 
+  // Le compte refuse la demande : la ligne d'état l'apprend, puis le tour finit en échec.
+  async function limit() {
+    const at = (seconds) => Math.floor(Date.now() / 1000) + seconds;
+    fs.writeFileSync(path.join(config, "demo-limits"), "100 4800 83 172800");
+    const rate_limits = { five_hour: { used_percentage: 100, resets_at: at(4800) }, seven_day: { used_percentage: 83, resets_at: at(172_800) } };
+    if (statusLine) {
+      const child = spawn("/bin/sh", ["-c", statusLine.command], { stdio: ["pipe", "ignore", "ignore"] });
+      child.stdin.on("error", () => {});
+      child.stdin.end(JSON.stringify({ session_id: session, rate_limits }));
+      await new Promise((done) => child.on("close", done));
+    }
+    const message = "You've hit your session limit";
+    record("assistant", { message: { id: randomUUID(), role: "assistant", model: "<synthetic>", content: [{ type: "text", text: message }] }, isApiErrorMessage: true, error: "rate_limit" });
+    out("\r\x1b[2K");
+    finishLines("Limite atteinte", message);
+    await hook("StopFailure", { error: "rate_limit", last_assistant_message: message });
+  }
+
   function finishLines(title, detail) {
     log(`\n${g}●${r} ${title}\n  ${d}${detail}${r}`);
   }
@@ -308,6 +326,7 @@ function converse() {
     await sleep(PACE * 2);
     const word = line.trim().toLowerCase();
     if (working.stopped) return;
+    if (word === "limite") return limit();
     if (word === "question") await question();
     else if (word === "autorisation") await approval();
     else if (word === "plan") await plan();

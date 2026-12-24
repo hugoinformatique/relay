@@ -205,6 +205,60 @@
   margin: 0 0 6px 20px;
 }
 
+/* Le compte d'une session, aligné sur son nom. */
+.quota {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 18px;
+  margin: 1px 0 4px;
+  padding: 0 14px 0 35px;
+  font-size: var(--text-s);
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+/* La branche des sous-agents part de la session, pas de la ligne de son compte. */
+.quota:has(+ ul)::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: -1px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--water-line);
+  pointer-events: none;
+}
+
+/* Le bouton couvre la ligne, sous les barres qui gardent leur infobulle. */
+.quota > button {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: var(--pill) 0 0 var(--pill);
+  background: none;
+  cursor: pointer;
+}
+
+.quota > span:not(.name) {
+  position: relative;
+}
+
+.quota > .name {
+  min-width: 3ch;
+  pointer-events: none;
+}
+
+.reached {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--danger);
+  font-variant-numeric: tabular-nums;
+}
+
 .foot {
   flex: none;
   display: grid;
@@ -639,6 +693,11 @@
   max-width: 45%;
 }
 
+.advised {
+  font-size: var(--text-s);
+  color: var(--ink-3);
+}
+
 .palette [cmdk-empty] {
   padding: 22px;
   color: var(--ink-2);
@@ -659,12 +718,14 @@
 
 .choice {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  height: 46px;
-  padding: 0 16px;
+  align-content: center;
+  gap: 0 10px;
+  min-height: 46px;
+  padding: 7px 16px;
   border: 0;
-  border-radius: var(--pill);
+  border-radius: 23px;
   background: none;
   text-align: left;
   cursor: pointer;
@@ -678,12 +739,28 @@
   color: var(--ink-3);
 }
 
+.choice > .limits {
+  flex: none;
+}
+
+.choice:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+/* Sous le nom du compte conseillé, sur toute la largeur de la ligne. */
+.choice > .reason {
+  flex: 0 0 100%;
+  padding-left: 28px;
+  color: var(--ink-2);
+}
+
 .choice[aria-checked="true"] > svg {
   color: var(--accent);
 }
 
 @media (hover: hover) {
-  .choice:not([aria-checked="true"]):hover {
+  .choice:not([aria-checked="true"], :disabled):hover {
     background: var(--hover);
   }
 }

@@ -33,6 +33,7 @@ const DIR: &str = "codex";
 const CLOSED: &str = "closed";
 const DAEMON_TIMEOUT: Duration = Duration::from_secs(30);
 const STOP_TIMEOUT: Duration = Duration::from_secs(3);
+const HELP_TIMEOUT: Duration = Duration::from_secs(5);
 /// Au-delà, un Codex qui échoue n'a pas échoué à cause du relais.
 const EARLY: Duration = Duration::from_secs(10);
 
@@ -72,13 +73,17 @@ pub fn forget(state_dir: &Path, session: &str) {
 /// La conversation a un journal : sans lui, `codex resume` la refuse.
 #[must_use]
 pub fn resumable(config_dir: &Path, id: &str) -> bool {
-    fn search(dir: &Path, suffix: &str, depth: u8) -> bool {
-        let Ok(entries) = std::fs::read_dir(dir) else { return false };
-        entries.flatten().any(|entry| {
+    journal(config_dir, id).is_some()
+}
+
+#[must_use]
+pub fn journal(config_dir: &Path, id: &str) -> Option<PathBuf> {
+    fn search(dir: &Path, suffix: &str, depth: u8) -> Option<PathBuf> {
+        std::fs::read_dir(dir).ok()?.flatten().find_map(|entry| {
             if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
-                depth > 0 && search(&entry.path(), suffix, depth - 1)
+                (depth > 0).then(|| search(&entry.path(), suffix, depth - 1))?
             } else {
-                entry.file_name().to_string_lossy().ends_with(suffix)
+                entry.file_name().to_string_lossy().ends_with(suffix).then(|| entry.path())
             }
         })
     }
@@ -233,9 +238,21 @@ async fn stty(args: &[&str]) -> Option<String> {
     String::from_utf8(output.stdout).ok()
 }
 
+/// Depuis qu'il se sert de lui-même de son service, Codex a une option pour s'en passer.
+const ALONE: &str = "--no-daemon";
+
+/// Vrai si ce Codex la connaît : un plus ancien refuserait de s'ouvrir avec elle.
+async fn can_be_alone(program: &Path) -> bool {
+    let mut command = Command::new(program);
+    command.arg("--help").stdin(Stdio::null()).kill_on_drop(true);
+    let help = timeout(HELP_TIMEOUT, command.output()).await;
+    matches!(help, Ok(Ok(help)) if String::from_utf8_lossy(&help.stdout).contains(ALONE))
+}
+
 /// Codex seul, à la place du relais.
-fn plain(program: &Path, args: &[String]) -> ExitCode {
-    let error = std::process::Command::new(program).args(args).exec();
+fn plain(program: &Path, alone: bool, args: &[String]) -> ExitCode {
+    let alone = alone.then_some(ALONE);
+    let error = std::process::Command::new(program).args(alone).args(args).exec();
     eprintln!("relay-agent: {}: {error}", program.display());
     ExitCode::FAILURE
 }
@@ -245,10 +262,12 @@ pub fn run(state_dir: &Path, session: &str, command: &[String]) -> ExitCode {
     let Some((program, args)) = command.split_first() else { return ExitCode::FAILURE };
     let program = PathBuf::from(program);
     let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build();
-    let bridged = runtime
-        .ok()
-        .and_then(|runtime| runtime.block_on(bridge(state_dir, session, &program, args)));
-    bridged.unwrap_or_else(|| plain(&program, args))
+    let Ok(runtime) = runtime else { return plain(&program, false, args) };
+    if let Some(code) = runtime.block_on(bridge(state_dir, session, &program, args)) {
+        return code;
+    }
+    let alone = runtime.block_on(can_be_alone(&program));
+    plain(&program, alone, args)
 }
 
 /// `None` : le relais n'a pas pu servir, Codex est à lancer seul.
@@ -330,6 +349,9 @@ async fn bridge(
 
 #[cfg(test)]
 mod tests {
+    use std::io::Write;
+    use std::os::unix::fs::PermissionsExt;
+
     use serde_json::json;
 
     use super::*;
@@ -426,6 +448,21 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&bridge.link).unwrap(), "a-1");
         bridge.close();
         assert_eq!(std::fs::read_to_string(&bridge.link).unwrap(), "closed a-1");
+    }
+
+    #[tokio::test]
+    async fn codex_is_told_to_do_without_its_service_when_it_knows_how() {
+        let dir = tempfile::tempdir().unwrap();
+        let program = |name: &str, help: &str| {
+            let path = dir.path().join(name);
+            let mut file = std::fs::File::create(&path).unwrap();
+            write!(file, "#!/bin/sh\n[ \"$1\" = --help ] && echo '{help}'\n").unwrap();
+            file.set_permissions(PermissionsExt::from_mode(0o700)).unwrap();
+            path
+        };
+        assert!(can_be_alone(&program("recent", "  --no-daemon  Run without the server")).await);
+        assert!(!can_be_alone(&program("ancien", "  --remote <ADDR>")).await);
+        assert!(!can_be_alone(&dir.path().join("absent")).await);
     }
 
     #[tokio::test]

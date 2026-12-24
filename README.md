@@ -37,6 +37,10 @@ La consommation est détaillée par compte, par session et par projet. Relay sig
   <img src="docs/images/consommation-light.webp" alt="Écran Consommation, avec la répartition des jetons">
 </picture>
 
+### Passer d'un compte à l'autre
+
+Avec plusieurs comptes Claude Code ou Codex, chaque session affiche le sien et ce qu'il lui reste. À l'ouverture, Relay conseille le compte à utiliser, par exemple celui dont la limite se renouvelle bientôt. Quand l'un atteint sa limite, vous continuez la même conversation avec un autre. [Ce qu'il faut savoir avant](docs/fr/app.md#plusieurs-comptes).
+
 ### Skills, serveurs MCP et comptes
 
 Vous installez des skills après les avoir examinées. Vous voyez si vos serveurs MCP répondent, et Relay prévient quand la connexion Claude Code arrive à son terme.
@@ -123,6 +127,7 @@ Pas encore vérifié :
 - le reste de l'app sur un Mac, dont les autres outils IA, les alertes de compte et l'état des serveurs MCP
 - la connexion à un vrai compte pour les autres outils IA, et la reconnexion d'un serveur MCP menée au bout
 - le chat de l'app face à un vrai Claude Code ou Codex, de bout en bout
+- le passage d'une conversation entre deux vrais abonnements
 - l'ouverture d'un `.dmg` téléchargé
 - la mise à jour de l'app elle-même
 - l'icône de la barre de menus sur un vrai Mac

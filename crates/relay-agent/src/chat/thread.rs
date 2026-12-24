@@ -32,6 +32,7 @@ pub struct Thread {
     oldest: u64,
     state: ChatState,
     busy: bool,
+    limited: bool,
     requests: Vec<ChatRequest>,
     agents: Vec<ChatAgent>,
 }
@@ -49,6 +50,7 @@ impl Default for Thread {
             oldest: 0,
             state: ChatState::Starting,
             busy: false,
+            limited: false,
             requests: Vec::new(),
             agents: Vec::new(),
         }
@@ -58,8 +60,8 @@ impl Default for Thread {
 impl Thread {
     /// Repart d'un fil vide : conversation effacée ou remplacée.
     pub fn reset(&mut self) {
-        let Self { state, busy, .. } = *self;
-        *self = Self { state, busy, ..Self::default() };
+        let Self { state, busy, limited, .. } = *self;
+        *self = Self { state, busy, limited, ..Self::default() };
     }
 
     /// Ajoute l'élément à la fin, ou remplace son contenu à la même place.
@@ -106,6 +108,11 @@ impl Thread {
         }
     }
 
+    /// Le dernier tour s'est arrêté sur la limite du compte. L'app l'apprend par la session.
+    pub fn set_limited(&mut self, limited: bool) {
+        self.limited = limited;
+    }
+
     pub fn set_requests(&mut self, requests: Vec<ChatRequest>) {
         if self.requests != requests {
             (self.requests, self.revision) = (requests, self.revision + 1);
@@ -123,10 +130,10 @@ impl Thread {
         &self.agents
     }
 
-    /// Ce que fait l'outil : au travail ou non, et ses sous-agents.
+    /// Ce que fait l'outil : au travail ou non, arrêté par une limite ou non, et ses sous-agents.
     #[must_use]
-    pub fn work(&self) -> (bool, Vec<ChatAgent>) {
-        (self.busy, self.agents.clone())
+    pub fn work(&self) -> (bool, bool, Vec<ChatAgent>) {
+        (self.busy, self.limited, self.agents.clone())
     }
 
     #[must_use]

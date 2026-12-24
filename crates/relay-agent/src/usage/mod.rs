@@ -9,6 +9,7 @@
 mod claude;
 mod codex;
 mod habits;
+mod moves;
 mod projects;
 mod scan;
 mod statusline;
@@ -16,7 +17,7 @@ mod statusline;
 mod tests;
 
 use std::collections::{BTreeMap, HashMap};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -31,7 +32,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::accounts::AccountRef;
 use crate::util;
+use moves::Share;
 
+pub use moves::Move;
 pub use statusline::{
     SESSION_VARIABLE, forget_link, linked_conversation, record_statusline, run_statusline,
 };
@@ -99,17 +102,17 @@ impl FileData {
         folder.last_used_at_ms = folder.last_used_at_ms.max(at);
         add(folder.days.entry(day).or_default(), tokens);
     }
+}
 
-    fn tokens_since<'a>(
-        &'a self,
-        first_day: &str,
-    ) -> impl Iterator<Item = (&'a str, &'a TokenUsage)> {
-        let first_day = first_day.to_owned();
-        self.folders
-            .values()
-            .flat_map(move |folder| folder.days.range(first_day.clone()..))
-            .map(|(day, tokens)| (day.as_str(), tokens))
-    }
+fn tokens_since<'a>(
+    folders: &'a BTreeMap<String, Folder>,
+    first_day: &str,
+) -> impl Iterator<Item = (&'a str, &'a TokenUsage)> {
+    let first_day = first_day.to_owned();
+    folders
+        .values()
+        .flat_map(move |folder| folder.days.range(first_day.clone()..))
+        .map(|(day, tokens)| (day.as_str(), tokens))
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -137,6 +140,8 @@ struct State {
     loaded: bool,
     index: Index,
     statusline: statusline::Snapshot,
+    /// Du plus ancien au plus récent.
+    moves: Vec<Move>,
 }
 
 struct Inner {
@@ -169,8 +174,9 @@ impl Inner {
         if index.version < INDEX_VERSION && index.version > 0 {
             upgrade(&mut index);
         }
+        let moves = moves::load(&self.state_dir);
         let mut state = self.lock();
-        state.index = index;
+        (state.index, state.moves) = (index, moves);
         state.loaded = true;
     }
 
@@ -227,6 +233,8 @@ impl Inner {
             let before = state.index.files.len();
             state.index.files.retain(|_, file| file.cursor.mtime_ms >= cutoff);
             let removed = before != state.index.files.len();
+            // Un passage sorti de la période ne concerne plus aucun chiffre affiché.
+            state.moves.retain(|gone| gone.at_ms() >= cutoff);
             changed |= removed || state.statusline != snapshot;
             dirty |= removed;
             state.statusline = snapshot;
@@ -277,6 +285,32 @@ impl UsageIndex {
         })
     }
 
+    /// État d'une conversation sur le point de changer de compte, à enregistrer une fois que c'est fait.
+    #[must_use]
+    pub fn leaving(&self, from: &AccountRef, to: &AccountRef, conversation: &str) -> Move {
+        let state = self.inner.lock();
+        let (from_dir, to_dir) = (&from.config_dir, &to.config_dir);
+        Move::new(&state.index, &state.moves, from.tool, conversation, from_dir, to_dir)
+    }
+
+    pub fn moved(&self, gone: Move) -> std::io::Result<()> {
+        let mut state = self.inner.lock();
+        state.moves.push(gone);
+        moves::save(&self.inner.state_dir, &state.moves)
+    }
+
+    /// Journaux d'une conversation sous un compte, sous-agents compris.
+    #[must_use]
+    pub fn journals(&self, account: &AccountRef, conversation: &str) -> Vec<PathBuf> {
+        let state = self.inner.lock();
+        let own = state.index.files.iter().filter(|(_, file)| {
+            file.tool == account.tool
+                && file.config_dir == account.config_dir
+                && file.data.conversation_id.as_deref() == Some(conversation)
+        });
+        own.map(|(path, _)| PathBuf::from(path)).collect()
+    }
+
     #[must_use]
     pub fn usage(
         &self,
@@ -292,14 +326,16 @@ impl UsageIndex {
         let state = self.inner.lock();
         let files = distinct(&state.index);
 
-        let folders = projects::by_folder(accounts, &files, &first_day);
+        let shares = moves::shares(&files, &state.moves);
+
+        let folders = projects::by_folder(accounts, &shares, &first_day);
         let accounts = accounts
             .iter()
-            .map(|account| account_usage(account, &state, &files, &first_day, now))
+            .map(|account| account_usage(account, &state, &shares, &first_day, now))
             .collect();
         let sessions = sessions.iter().map(|link| session_usage(link, &state, &files)).collect();
         let indexing = !self.inner.ready.load(Ordering::Acquire);
-        drop(files);
+        drop((shares, files));
         // Le rattachement lit le disque : hors verrou.
         drop(state);
         let projects = projects::group(folders, projects);
@@ -334,15 +370,22 @@ fn add(total: &mut TokenUsage, more: &TokenUsage) {
     total.output = total.output.saturating_add(more.output);
 }
 
-/// Les journaux à compter : parmi les copies d'un même fichier, seule la plus complète.
-fn distinct(index: &Index) -> Vec<&FileState> {
+fn less(total: &TokenUsage, before: &TokenUsage) -> TokenUsage {
+    TokenUsage {
+        input: total.input.saturating_sub(before.input),
+        cache_read: total.cache_read.saturating_sub(before.cache_read),
+        cache_write: total.cache_write.saturating_sub(before.cache_write),
+        output: total.output.saturating_sub(before.output),
+    }
+}
+
+/// Les journaux à compter, par nom : parmi les copies d'un même fichier, seule la plus complète.
+fn distinct(index: &Index) -> Vec<(&str, &FileState)> {
     let mut best: HashMap<(ToolId, &str, &str), (u64, &FileState)> = HashMap::new();
     for (path, file) in &index.files {
-        let name = Path::new(path).file_name().and_then(|name| name.to_str()).unwrap_or(path);
+        let name = moves::name(path);
         let conversation = file.data.conversation_id.as_deref().unwrap_or(path);
-        let size = file
-            .data
-            .tokens_since("")
+        let size = tokens_since(&file.data.folders, "")
             .map(|(_, tokens)| weight(tokens))
             .fold(0, u64::saturating_add);
         let entry = best.entry((file.tool, conversation, name)).or_insert((size, file));
@@ -350,24 +393,23 @@ fn distinct(index: &Index) -> Vec<&FileState> {
             *entry = (size, file);
         }
     }
-    best.into_values().map(|(_, file)| file).collect()
+    best.into_iter().map(|((_, _, name), (_, file))| (name, file)).collect()
 }
 
 fn account_usage(
     account: &AccountRef,
     state: &State,
-    files: &[&FileState],
+    shares: &[Share<'_>],
     first_day: &str,
     now: i64,
 ) -> AccountUsage {
-    let own = |file: &FileState| file.tool == account.tool && file.config_dir == account.config_dir;
     let mut daily: BTreeMap<&str, TokenUsage> = BTreeMap::new();
     let mut habits: BTreeMap<&str, Habits> = BTreeMap::new();
-    for file in files.iter().filter(|file| own(file)) {
-        for (date, tokens) in file.data.tokens_since(first_day) {
+    for share in shares.iter().filter(|share| share.is_of(account)) {
+        for (date, tokens) in tokens_since(&share.folders, first_day) {
             add(daily.entry(date).or_default(), tokens);
         }
-        for (date, more) in file.data.habits.range(first_day.to_owned()..) {
+        for (date, more) in share.habits.range(first_day.to_owned()..) {
             habits::add(habits.entry(date).or_default(), more);
         }
     }
@@ -378,21 +420,20 @@ fn account_usage(
         })
     });
 
-    // Limites et abonnement Codex : le relevé le plus récent, copies comprises.
-    let journals = || state.index.files.values().filter(|file| own(file));
-    let (rate_limits, plan) = match account.tool {
+    let (rate_limits, renewed_minutes, plan) = match account.tool {
         ToolId::Claude => {
-            (statusline::account_limits(&state.statusline, &account.config_dir, now), None)
+            let (limits, renewed) =
+                statusline::account_limits(&state.statusline, &account.config_dir, now);
+            (limits, renewed, None)
         }
         ToolId::Codex => {
-            let latest = journals()
-                .filter_map(|file| file.data.limits.as_ref())
-                .max_by_key(|limits| limits.observed_at_ms);
-            let plan = journals()
-                .filter(|file| file.data.plan.is_some())
-                .max_by_key(|file| file.data.observed_at_ms)
-                .and_then(|file| file.data.plan.clone());
-            (latest.and_then(|limits| current(limits, UsageSource::Transcript, now)), plan)
+            match moves::latest_limits(&state.index, &state.moves, &account.config_dir) {
+                Some((limits, plan)) => {
+                    let (limits, renewed) = current(limits, UsageSource::Transcript, now);
+                    (limits, renewed, plan.map(str::to_owned))
+                }
+                None => (None, Vec::new(), None),
+            }
         }
     };
 
@@ -409,35 +450,37 @@ fn account_usage(
             })
             .collect(),
         rate_limits,
+        renewed_minutes,
         plan,
     }
 }
 
-/// Retire les fenêtres déjà réinitialisées.
-fn current(limits: &Limits, source: UsageSource, now: i64) -> Option<RateLimits> {
-    let open: Vec<RateLimit> = limits
+/// Sépare les fenêtres en cours de celles déjà réinitialisées.
+fn current(limits: &Limits, source: UsageSource, now: i64) -> (Option<RateLimits>, Vec<u32>) {
+    let (open, renewed): (Vec<RateLimit>, Vec<RateLimit>) = limits
         .limits
         .iter()
-        .filter(|limit| limit.resets_at_ms.is_none_or(|reset| reset > now))
         .cloned()
-        .collect();
-    (!open.is_empty()).then_some(RateLimits {
+        .partition(|limit| limit.resets_at_ms.is_none_or(|reset| reset > now));
+    let open = (!open.is_empty()).then_some(RateLimits {
         limits: open,
         source,
         observed_at_ms: limits.observed_at_ms,
-    })
+    });
+    (open, renewed.into_iter().map(|limit| limit.window_minutes).collect())
 }
 
-fn session_usage(link: &SessionLink, state: &State, files: &[&FileState]) -> SessionUsage {
+fn session_usage(link: &SessionLink, state: &State, files: &[(&str, &FileState)]) -> SessionUsage {
     let mut tokens: Option<TokenUsage> = None;
     let mut model: Option<(i64, &str)> = None;
     let mut observed_at_ms = None;
     let mut last: Option<&habits::Last> = None;
     let own = files
         .iter()
+        .map(|(_, file)| file)
         .filter(|file| file.data.conversation_id.as_deref() == Some(&link.conversation_id));
     for file in own {
-        for (_, day) in file.data.tokens_since("") {
+        for (_, day) in tokens_since(&file.data.folders, "") {
             add(tokens.get_or_insert_default(), day);
         }
         observed_at_ms = observed_at_ms.max(file.data.observed_at_ms);

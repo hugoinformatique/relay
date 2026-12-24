@@ -75,6 +75,10 @@ pub struct AccountUsage {
     pub daily: Vec<DailyUsage>,
     /// `null` si la CLI n'a encore rien transmis.
     pub rate_limits: Option<RateLimits>,
+    /// Durées des fenêtres déjà vues et arrivées à échéance depuis. Le compte y repart de zéro, sauf s'il
+    /// a servi ailleurs entre-temps.
+    #[serde(default)]
+    pub renewed_minutes: Vec<u32>,
     pub plan: Option<String>,
 }
 

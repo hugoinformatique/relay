@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 use relay_protocol::tools::ToolId;
 use relay_protocol::usage::{DailyUsage, ProjectUsage, TokenUsage, ToolUsage};
 
-use super::{FileState, add, weight};
+use super::moves::Share;
+use super::{add, weight};
 use crate::accounts::AccountRef;
 use crate::{git, util};
 
@@ -39,20 +40,17 @@ impl Sum {
 /// Additionne par dossier les journaux des comptes connus, comme le font les totaux par compte.
 pub(super) fn by_folder(
     accounts: &[AccountRef],
-    files: &[&FileState],
+    shares: &[Share<'_>],
     first_day: &str,
 ) -> HashMap<String, Sum> {
     let mut folders: HashMap<String, Sum> = HashMap::new();
     for account in accounts {
-        let own = files
-            .iter()
-            .filter(|file| file.tool == account.tool && file.config_dir == account.config_dir);
-        for file in own {
-            for (path, folder) in &file.data.folders {
+        for share in shares.iter().filter(|share| share.is_of(account)) {
+            for (path, folder) in &*share.folders {
                 for (date, tokens) in folder.days.range(first_day.to_owned()..) {
                     let sum = folders.entry(path.clone()).or_default();
                     add(sum.daily.entry(date.clone()).or_default(), tokens);
-                    sum.add_tool(file.tool, tokens);
+                    sum.add_tool(share.tool, tokens);
                     sum.last_used_at_ms = sum.last_used_at_ms.max(folder.last_used_at_ms);
                 }
             }

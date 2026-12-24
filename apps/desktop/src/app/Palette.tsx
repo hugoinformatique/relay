@@ -131,6 +131,9 @@ export function Palette({
                     >
                       <KindIcon of={choice} />
                       {text.palette.newIn(choice.name, project.name)}
+                      {choice.advice && (
+                        <span className={css.advised}>{t.usage.quota.advised}</span>
+                      )}
                     </Command.Item>
                   )),
                 )}

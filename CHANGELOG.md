@@ -19,6 +19,12 @@
   / Subagents shown under their session in the sidebar.
 - Dessin des branches Git à côté de la session et sur la page du projet.
   / Drawing of the Git branches next to the session and on the project page.
+- Compte utilisé et limites des 5 heures et des 7 jours sous chaque session Claude Code ou Codex.
+  / Account in use, with its 5-hour and 7-day limits, under each Claude Code or Codex session.
+- Compte conseillé à l'ouverture d'une session, avec la raison.
+  / Recommended account when opening a session, with the reason.
+- Limite atteinte : continuer la même conversation avec un autre compte.
+  / Limit reached: continue the same conversation with another account.
 
 ### Modifié / Changed
 
@@ -31,6 +37,10 @@
   / A change announced by the server while a list was first being read is no longer lost.
 - Un tmux resté bloqué pendant son arrêt est remplacé, au lieu d'empêcher toute nouvelle session.
   / A tmux stuck while stopping is replaced, instead of preventing any new session.
+- Un sous-agent coupé par la fermeture de l'outil n'est plus affiché au travail après la réouverture.
+  / A subagent cut off when the tool closed is no longer shown at work after reopening.
+- Codex s'ouvre même quand son service en arrière-plan refuse de démarrer.
+  / Codex opens even when its background service refuses to start.
 
 ## 0.1.0, 23/12/2026
 

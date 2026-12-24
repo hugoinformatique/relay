@@ -87,6 +87,11 @@ fn ending(turn: &Value) -> Option<ChatContent> {
     }
 }
 
+/// Le tour s'est arrêté sur la limite d'utilisation du compte.
+fn limited(turn: &Value) -> bool {
+    turn.pointer("/error/codexErrorInfo").and_then(Value::as_str) == Some("usageLimitExceeded")
+}
+
 fn choice(id: &str, effect: ChoiceEffect, scope: Option<String>) -> ApprovalChoice {
     ApprovalChoice { id: id.to_owned(), effect, scope }
 }
@@ -518,6 +523,7 @@ impl Conversation {
                     self.turn =
                         params.get("turn").and_then(|turn| str_of(turn, "id")).map(str::to_owned);
                     main.set_busy(true);
+                    main.set_limited(false);
                 } else {
                     self.agent_state(main, thread_id, ToolState::Running, None);
                     if let Some(child) = self.children.get_mut(thread_id) {
@@ -531,6 +537,7 @@ impl Conversation {
                 if own {
                     self.turn = None;
                     main.set_busy(false);
+                    main.set_limited(limited(turn));
                 } else {
                     let state = match str_of(turn, "status") {
                         Some("failed") => ToolState::Failed,

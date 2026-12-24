@@ -1,5 +1,6 @@
-import { ArrowCounterClockwise, PencilSimple, Stop } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, PencilSimple, Stop, UserSwitch } from "@phosphor-icons/react";
 import { useState, type ReactElement } from "react";
+import { useAccounts } from "@/features/tools/signIn";
 import type { Session } from "@/lib/api";
 import { api, useAction } from "@/lib/server";
 import { t } from "@/lib/text";
@@ -13,14 +14,18 @@ export function SessionMenu({
   session,
   trigger,
   onReopen,
+  onSwitch,
 }: {
   server: string;
   session: Session;
   trigger: ReactElement;
   onReopen: () => void;
+  onSwitch: () => void;
 }) {
   const [dialog, setDialog] = useState<"rename" | "end">();
   const close = () => setDialog(undefined);
+  const accounts = useAccounts(server).data?.accounts;
+  const several = (accounts?.filter((account) => account.tool === session.kind).length ?? 0) > 1;
   return (
     <>
       <Menu align="end" trigger={trigger}>
@@ -30,6 +35,11 @@ export function SessionMenu({
         {session.state === "interrupted" && (
           <MenuItem icon={<ArrowCounterClockwise size={15} />} onSelect={onReopen}>
             {text.reopen}
+          </MenuItem>
+        )}
+        {several && (
+          <MenuItem icon={<UserSwitch size={15} />} onSelect={onSwitch}>
+            {t.shell.switch.entry}
           </MenuItem>
         )}
         <MenuSeparator />

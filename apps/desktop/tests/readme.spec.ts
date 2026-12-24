@@ -50,7 +50,7 @@ test("images du README", async ({ page, stage }) => {
   await nav.getByRole("button", { name: "Skills" }).click();
   await expect(page.getByRole("heading", { name: "Pour de belles interfaces" })).toBeVisible();
   await shoot(page, "skills");
-  await nav.getByRole("button", { name: "Consommation" }).click();
+  await nav.getByRole("button", { name: "Consommation", exact: true }).click();
   await expect(page.getByRole("meter").first()).toBeVisible();
   await shoot(page, "consommation");
 

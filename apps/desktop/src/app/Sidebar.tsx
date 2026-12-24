@@ -11,6 +11,7 @@ import {
 } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { KindIcon } from "@/features/tools/icons";
+import { useQuotas, type Quotas } from "@/features/usage/quotas";
 import type { Project, Server, Session } from "@/lib/api";
 import { ago } from "@/lib/format";
 import { useLink } from "@/lib/server";
@@ -18,6 +19,7 @@ import { t } from "@/lib/text";
 import type { LinkStatus } from "@/lib/transport";
 import { Button, IconButton, Menu } from "@/ui";
 import { Shore } from "@/ui/Water";
+import { AccountLine } from "./AccountLine";
 import { Agents } from "./Agents";
 import { isActive, labelOf, projectOf, type View } from "./layout";
 import { NewSessionItems, type Launch } from "./NewSession";
@@ -45,6 +47,7 @@ export function Sidebar({
   onLaunch,
   onInstall,
   onReopen,
+  onSwitch,
   onAddProject,
   onHide,
 }: {
@@ -59,10 +62,12 @@ export function Sidebar({
   onLaunch: (launch: Launch) => void;
   onInstall: () => void;
   onReopen: (session: Session) => void;
+  onSwitch: (session: Session) => void;
   onAddProject: () => void;
   onHide: () => void;
 }) {
   const status = useLink(server.id);
+  const quotas = useQuotas(server.id);
   // La ligne de l'écran affiché reste visible, même choisie ailleurs que dans cette barre.
   const list = useRef<HTMLDivElement>(null);
   const place = "id" in view ? view.id : view.kind;
@@ -95,6 +100,9 @@ export function Sidebar({
       onAgent={(agent) => onAgent(session, agent)}
       onShow={() => onShow({ kind: "session", id: session.id })}
       onReopen={() => onReopen(session)}
+      quotas={quotas}
+      onSwitch={() => onSwitch(session)}
+      onUsage={() => onShow({ kind: "usage" })}
     />
   );
 
@@ -238,6 +246,9 @@ function SessionRow({
   onShow,
   onAgent,
   onReopen,
+  quotas,
+  onSwitch,
+  onUsage,
 }: {
   server: string;
   session: Session;
@@ -248,6 +259,9 @@ function SessionRow({
   onShow: () => void;
   onAgent: (agent: string | undefined) => void;
   onReopen: () => void;
+  quotas: Quotas;
+  onSwitch: () => void;
+  onUsage: () => void;
 }) {
   const interrupted = session.state === "interrupted";
   const live = isActive(session);
@@ -285,6 +299,7 @@ function SessionRow({
             server={server}
             session={session}
             onReopen={onReopen}
+            onSwitch={onSwitch}
             trigger={
               <Button
                 variant="plain"
@@ -297,6 +312,7 @@ function SessionRow({
           />
         </span>
       </div>
+      <AccountLine session={session} quotas={quotas} onSwitch={onSwitch} onUsage={onUsage} />
       <Agents
         agents={session.agents ?? []}
         reading={current ? reading : undefined}

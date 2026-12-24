@@ -54,6 +54,10 @@ Contrat : [`api/openapi.json`](../../api/openapi.json). Le flux des terminaux es
 curl --unix-socket ~/.local/state/relay/agent.sock http://relay/v1/health
 ```
 
+## Changer le compte d'une session
+
+`POST /v1/sessions/{id}/account` ferme l'outil, recopie la conversation dans le dossier du compte choisi, puis rouvre la session. En cas d'échec, elle est rouverte sur son ancien compte. Les fichiers de connexion ne sont ni lus ni copiés. `~/.local/state/relay/moves.json` retient chaque passage, pour compter les jetons sur le bon compte.
+
 ## Bibliothèque de skills
 
 L'API `/v1/library` installe des skills depuis des dépôts GitHub publics, après aperçu. Git doit être

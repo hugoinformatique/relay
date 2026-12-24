@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { daysLeft, useAccounts, useSignIn } from "@/features/tools/signIn";
-import type { Account } from "@/lib/api";
+import { limitOf } from "@/features/usage/advice";
+import { accountOf, nameOf, useQuotas } from "@/features/usage/quotas";
+import type { Account, Session } from "@/lib/api";
+import { when } from "@/lib/format";
 import { useLink } from "@/lib/server";
 import { t } from "@/lib/text";
 import { call } from "@/lib/transport";
@@ -34,13 +37,38 @@ function useEnding(server: string) {
   );
 }
 
-/** Au plus un bandeau : la liaison d'abord, puis les comptes et enfin l'agent. */
-export function Banner(props: Parameters<typeof Message>[0]) {
+/** Session à l'écran arrêtée par sa limite, et le compte avec qui la continuer. */
+function useStopped(server: string, session: Session | undefined) {
+  const quotas = useQuotas(server);
+  const current = session && accountOf(session, quotas.accounts);
+  const limit = current && limitOf(quotas.reading(current.id), session.limited);
+  if (!session || !current || !limit) return;
+  const next = quotas
+    .others(session.kind, current.id)
+    .find((advice) => advice.reason.kind !== "blocked");
+  const account = quotas.accounts?.find((other) => other.id === next?.accountId);
+  const until = limit.until === null ? undefined : when(limit.until, quotas.now);
+  return account && { session, account, reached: text.switch.reached(nameOf(current), until) };
+}
+
+/** Au plus un bandeau : la liaison, la limite atteinte, les comptes et enfin l'agent. */
+export function Banner({
+  session,
+  onSwitch,
+  ...props
+}: {
+  server: string;
+  agent: ReturnType<typeof useAgentUpdate>;
+  /** Session affichée, s'il y en a une. */
+  session?: Session;
+  onSwitch: (session: Session, account: string) => void;
+}) {
   const signIn = useSignIn(props.server);
   const ending = useEnding(props.server);
+  const stopped = useStopped(props.server, session);
   return (
     <>
-      <Message {...props} ending={ending} signIn={signIn} />
+      <Message {...props} stopped={stopped} onSwitch={onSwitch} ending={ending} signIn={signIn} />
       {signIn.terminal}
     </>
   );
@@ -49,9 +77,13 @@ export function Banner(props: Parameters<typeof Message>[0]) {
 function Message({
   server,
   agent,
+  stopped,
+  onSwitch,
   ending,
   signIn,
 }: {
+  stopped: ReturnType<typeof useStopped>;
+  onSwitch: (session: Session, account: string) => void;
   server: string;
   agent: ReturnType<typeof useAgentUpdate>;
   ending?: Account;
@@ -80,6 +112,23 @@ function Message({
           <span>{reason?.fix ?? text.link.offlineBody}</span>
         </p>
         <Button onClick={() => void retry(server)}>{text.link.retry}</Button>
+      </div>
+    );
+  }
+
+  if (stopped && hidden !== `limit ${stopped.session.id}`) {
+    const { session, account, reached } = stopped;
+    return (
+      <div className={css.banner} data-tone="warn" role="status">
+        <p>
+          <strong>{reached}</strong>
+        </p>
+        <Button variant="plain" onClick={() => setHidden(`limit ${session.id}`)}>
+          {t.common.later}
+        </Button>
+        <Button variant="primary" onClick={() => onSwitch(session, account.id)}>
+          {text.switch.confirm(nameOf(account))}
+        </Button>
       </div>
     );
   }

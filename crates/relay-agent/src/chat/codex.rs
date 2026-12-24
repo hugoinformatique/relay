@@ -185,6 +185,31 @@ impl Link {
         Some(Self { socket, next: 0, backlog: VecDeque::new() })
     }
 
+    async fn greet(&mut self) -> Result<(), Failure> {
+        let hello = json!({
+            "clientInfo": {"name": "relay", "title": "Relay", "version": crate::app::VERSION},
+            "capabilities": {"experimentalApi": true},
+        });
+        self.call("initialize", hello).await?;
+        self.write(&json!({"method": "initialized"})).await
+    }
+
+    /// Le service a cette conversation en mémoire.
+    async fn loaded(&mut self, conversation: &str) -> Result<bool, Failure> {
+        let mut cursor = Value::Null;
+        loop {
+            let page = self.call("thread/loaded/list", json!({ "cursor": cursor })).await?;
+            let ids = page.get("data").and_then(Value::as_array);
+            if ids.into_iter().flatten().any(|id| id.as_str() == Some(conversation)) {
+                return Ok(true);
+            }
+            match page.get("nextCursor") {
+                Some(next) if next.is_string() => cursor = next.clone(),
+                _ => return Ok(false),
+            }
+        }
+    }
+
     async fn write(&mut self, message: &Value) -> Result<(), Failure> {
         let message = Message::text(message.to_string());
         self.socket.send(message).await.map_err(|_| Failure::Gone)
@@ -228,6 +253,28 @@ impl Link {
         };
         timeout(CALL_TIMEOUT, answer).await.unwrap_or(Err(Failure::Gone))
     }
+}
+
+/// Fait oublier une conversation au service d'un compte, avant que son journal soit remplacé. Il la
+/// garde en mémoire bien après le départ du terminal, et reprendrait sans la suite écrite ailleurs.
+///
+/// Le protocole n'a pas de demande pour cela : l'archiver la décharge, la désarchiver remet son
+/// journal en place, inchangé.
+pub async fn unload(config_dir: &std::path::Path, conversation: &str) -> Result<(), String> {
+    let Some(mut link) = Link::open(&config_dir.join(SOCKET)).await else { return Ok(()) };
+    let forget = async {
+        link.greet().await?;
+        if link.loaded(conversation).await? {
+            let thread = json!({ "threadId": conversation });
+            link.call("thread/archive", thread.clone()).await?;
+            link.call("thread/unarchive", thread).await?;
+        }
+        Ok(())
+    };
+    forget.await.map_err(|failure| match failure {
+        Failure::Gone => "the Codex service stopped answering".to_owned(),
+        Failure::Refused { message, .. } => message,
+    })
 }
 
 /// Où l'on en est avec la conversation.
@@ -311,17 +358,10 @@ impl Follower {
     }
 
     async fn converse(&mut self, mut link: Link, asks: &mut mpsc::Receiver<Ask>) -> End {
-        let hello = json!({
-            "clientInfo": {"name": "relay", "title": "Relay", "version": crate::app::VERSION},
-            "capabilities": {"experimentalApi": true},
-        });
-        match link.call("initialize", hello).await {
-            Ok(_) => {}
+        match link.greet().await {
+            Ok(()) => {}
             Err(Failure::Gone) => return End::Gone,
             Err(Failure::Refused { .. }) => return End::TooOld,
-        }
-        if link.write(&json!({"method": "initialized"})).await.is_err() {
-            return End::Gone;
         }
 
         let mut stage = Stage::Waiting { history: false };
@@ -396,26 +436,11 @@ impl Follower {
         Ok(())
     }
 
-    async fn loaded(&self, link: &mut Link) -> Result<bool, Failure> {
-        let mut cursor = Value::Null;
-        loop {
-            let page = link.call("thread/loaded/list", json!({ "cursor": cursor })).await?;
-            let ids = page.get("data").and_then(Value::as_array);
-            if ids.into_iter().flatten().any(|id| id.as_str() == Some(&self.conversation.id)) {
-                return Ok(true);
-            }
-            match page.get("nextCursor") {
-                Some(next) if next.is_string() => cursor = next.clone(),
-                _ => return Ok(false),
-            }
-        }
-    }
-
     /// S'abonne à la conversation, mais seulement une fois chargée par le terminal : la charger
     /// d'ici lui donnerait nos réglages à la place des siens.
     async fn attach(&mut self, link: &mut Link, stage: Stage) -> Result<Stage, Failure> {
         let id = self.conversation.id.clone();
-        if !self.loaded(link).await? {
+        if !link.loaded(&id).await? {
             self.set_state(ChatState::Starting);
             let Stage::Waiting { history } = stage else {
                 return Ok(Stage::Waiting { history: true });

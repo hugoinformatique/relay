@@ -18,7 +18,7 @@ use crate::accounts::{self, AccountRef, Logins};
 use crate::aiconfig::health::{self, Checks};
 use crate::assistants::Versions;
 use crate::auth::Devices;
-use crate::chat::Chats;
+use crate::chat::{Chats, codex};
 use crate::config::Config;
 use crate::error::{ApiError, ApiResult};
 use crate::events::Events;
@@ -33,12 +33,13 @@ use crate::update::Updates;
 use crate::upkeep::{self, Busy};
 use crate::usage::UsageIndex;
 use crate::util::{now_ms, path_id, sha256_hex};
-use crate::{aiconfig, git, library, needs};
+use crate::{aiconfig, git, handover, library, needs};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-const CAPABILITIES: [&str; 20] = [
+const CAPABILITIES: [&str; 21] = [
     "sessions",
     "sessions.reopen",
+    "sessions.account",
     "sessions.chat",
     "sessions.trust",
     "projects",
@@ -69,6 +70,7 @@ pub struct App {
     pub chats: Chats,
     pub jobs: Jobs,
     pub logins: Logins,
+    switching: tokio::sync::Mutex<()>,
     pub latest: Latest,
     pub assistants: Versions,
     /// Réveille la mise à jour automatique des outils.
@@ -110,6 +112,7 @@ impl App {
             devices: Devices::load(&paths)?,
             jobs: Jobs::new(events.clone()),
             logins: Logins::default(),
+            switching: tokio::sync::Mutex::default(),
             latest: Latest::default(),
             assistants: Versions::default(),
             upkeep: Arc::default(),
@@ -211,6 +214,91 @@ impl App {
         Ok(Some(account))
     }
 
+    /// Continue la conversation d'une session avec un autre compte du même outil. Si quoi que ce soit
+    /// échoue, la session retrouve son compte et sa conversation.
+    pub async fn switch_account(&self, id: &str, account: &str) -> ApiResult<Session> {
+        // Un seul passage à la fois : un second appel verrait la session entre deux comptes.
+        let _guard = self.switching.lock().await;
+        let session = self.sessions.get(id)?;
+        let to = self.session_account(session.kind, Some(account))?.ok_or_else(|| {
+            ApiError::invalid("wrong_account", "this session does not use an account")
+        })?;
+        let seat = self.sessions.seat(id)?;
+        let from = match seat.config_dir {
+            // Le compte a pu être oublié depuis : son dossier suffit.
+            Some(config_dir) => AccountRef { config_dir, ..to.clone() },
+            None => self.session_account(session.kind, None)?.unwrap_or_else(|| to.clone()),
+        };
+        if from.config_dir == to.config_dir {
+            return Err(ApiError::conflict(
+                "same_account",
+                "the session already uses this account",
+            ));
+        }
+        if self.logins.logged_out(&to, &self.paths.home).await {
+            return Err(ApiError::conflict("account_logged_out", "this account is not logged in"));
+        }
+
+        if seat.running {
+            self.sessions.leave(id).await?;
+        }
+        let moved = self.move_conversation(&from, to, id, seat.conversation_id).await;
+        if moved.is_err() && seat.running {
+            // L'erreur du passage est celle à montrer, pas celle d'un retour lui aussi manqué.
+            let _ = self.reopen(id).await;
+        }
+        moved
+    }
+
+    async fn move_conversation(
+        &self,
+        from: &AccountRef,
+        to: AccountRef,
+        session: &str,
+        conversation: Option<String>,
+    ) -> ApiResult<Session> {
+        let Some(conversation) = conversation else {
+            return self.sessions.reopen(session, Some(to)).await;
+        };
+        if to.tool == ToolId::Codex {
+            codex::unload(&to.config_dir, &conversation).await.map_err(|error| {
+                ApiError::internal(
+                    "Codex still holds this conversation under the other account",
+                    error,
+                )
+            })?;
+        }
+        // Ce que l'ancien compte a consommé est arrêté ici.
+        self.usage.refresh(&self.accounts()).await;
+        let journals = self.usage.journals(from, &conversation);
+        let gone = self.usage.leaving(from, &to, &conversation);
+        let (tool, source, target) = (from.tool, from.config_dir.clone(), to.config_dir.clone());
+        let copied = tokio::task::spawn_blocking(move || {
+            handover::copy(tool, &conversation, &source, &target, &journals)
+        });
+        match copied.await {
+            Ok(Ok(())) => {}
+            Ok(Err(handover::Failure::Diverged)) => {
+                return Err(ApiError::conflict(
+                    "conversation_diverged",
+                    "this conversation went on separately under the other account",
+                ));
+            }
+            Ok(Err(handover::Failure::Io(error))) => {
+                return Err(ApiError::internal("the conversation could not be copied", error));
+            }
+            Err(error) => {
+                return Err(ApiError::internal("the conversation could not be copied", error));
+            }
+        }
+        let session = self.sessions.reopen(session, Some(to)).await?;
+        if let Err(error) = self.usage.moved(gone) {
+            tracing::warn!(%error, "account change not recorded, usage will be attributed to one account");
+        }
+        self.usage_read_at_ms.store(0, Ordering::Relaxed);
+        Ok(session)
+    }
+
     pub async fn reopen(&self, id: &str) -> ApiResult<Session> {
         let session = self.sessions.get(id)?;
         let account = self.session_account(session.kind, session.account_id.as_deref())?;
@@ -291,11 +379,19 @@ impl App {
 
     async fn watch_usage(app: std::sync::Weak<Self>) {
         loop {
-            match app.upgrade() {
-                Some(app) => app.refresh_usage().await,
-                None => return,
+            let Some(running) = app.upgrade() else { return };
+            running.refresh_usage().await;
+            let sessions = Arc::clone(&running.sessions);
+            drop(running);
+            let reached = sessions.limit_reached.notified();
+            if tokio::time::timeout(Duration::from_secs(60), reached).await.is_ok() {
+                // L'outil vient d'écrire ses limites, ou finit de le faire : elles sont relues sans
+                // attendre, pour dire quand le compte revient.
+                tokio::time::sleep(Duration::from_secs(1)).await;
+                if let Some(app) = app.upgrade() {
+                    app.usage_read_at_ms.store(0, Ordering::Relaxed);
+                }
             }
-            tokio::time::sleep(Duration::from_secs(60)).await;
         }
     }
 

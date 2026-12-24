@@ -155,3 +155,27 @@ fn a_journal_is_followed_line_by_line() {
     journal.read(&mut Vec::new());
     assert_eq!(journal.thread.page(&Position::default()).items.len(), 1);
 }
+
+#[test]
+fn a_subagent_does_not_outlive_the_tool_that_ran_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let transcript = dir.path().join("c.jsonl");
+    let folder = dir.path().join("c/subagents");
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(&transcript, "").unwrap();
+    let journal = folder.join("agent-a.jsonl");
+    std::fs::write(&journal, format!("{}\n", user("u1", &json!("Relis")))).unwrap();
+    // Écrit 0,4 ms après la milliseconde ronde.
+    let at = std::time::UNIX_EPOCH + std::time::Duration::from_micros(1_800_000_000_000_400);
+    std::fs::File::options().append(true).open(&journal).unwrap().set_modified(at).unwrap();
+    let mut main = Journal::new(transcript.clone(), Path::new("/p"));
+    let mut agents = super::agents::Agents::default();
+    agents.read(&transcript, Path::new("/p"));
+    let mut state = |since| agents.list(&mut main, since)[0].state;
+    let now = 1_800_000_000_000;
+    assert_eq!(state(Some(now - 1)), ToolState::Running);
+    // L'outil a été rouvert depuis : rien n'écrira plus la fin de ce sous-agent.
+    assert_eq!(state(Some(now)), ToolState::Stopped);
+    assert_eq!(state(Some(now + 60_000)), ToolState::Stopped);
+    assert_eq!(state(None), ToolState::Stopped);
+}

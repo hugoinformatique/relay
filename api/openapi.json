@@ -1387,6 +1387,49 @@
         ]
       }
     },
+    "/v1/sessions/{id}/account": {
+      "post": {
+        "summary": "Ferme l'outil, puis rouvre la même conversation avec un autre compte.",
+        "description": "Le journal de la conversation est recopié dans le dossier de ce compte ; l'original reste en place.",
+        "operationId": "post_sessions_id_account",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchAccount"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
     "/v1/sessions/{id}/chat": {
       "get": {
         "summary": "Fil d'une session Claude Code ou Codex.",
@@ -2037,6 +2080,15 @@
                 "type": "null"
               }
             ]
+          },
+          "renewed_minutes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            },
+            "description": "Durées des fenêtres déjà vues et arrivées à échéance depuis. Le compte y repart de zéro, sauf s'il\na servi ailleurs entre-temps."
           },
           "tokens": {
             "oneOf": [
@@ -4954,6 +5006,10 @@
             ],
             "format": "int64"
           },
+          "limited": {
+            "type": "boolean",
+            "description": "Le compte a refusé la dernière demande : sa limite d'utilisation est atteinte."
+          },
           "name": {
             "type": "string"
           },
@@ -5276,6 +5332,18 @@
             "items": {
               "$ref": "#/components/schemas/Skill"
             }
+          }
+        }
+      },
+      "SwitchAccount": {
+        "type": "object",
+        "description": "Continuer une conversation avec un autre compte du même outil : `POST /v1/sessions/{id}/account`.",
+        "required": [
+          "account_id"
+        ],
+        "properties": {
+          "account_id": {
+            "type": "string"
           }
         }
       },

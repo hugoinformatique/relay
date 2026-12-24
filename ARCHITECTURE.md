@@ -192,6 +192,20 @@ une reconnexion, l'état du compte est relu toutes les 2 secondes au lieu de 60.
   gérés dès la V1. Relay ne lit ni ne copie
   jamais les fichiers d'identifiants : il demande l'état de connexion aux CLI.
 
+**Changer le compte d'une session** (`App::switch_account`, `handover.rs`). Les deux outils reprennent une
+conversation sous un autre dossier de compte dès que son journal s'y trouve, et ils écrivent la suite à la
+fin (**constaté** avec Claude Code 2.1.358 et Codex 0.180.0).
+
+1. Refus si la session travaille, attend une réponse, ou si l'autre compte est déconnecté.
+2. L'outil est fermé, puis l'agent attend la fin de ses processus : le journal est alors complet.
+3. Le journal et ses dossiers sont copiés, le journal en dernier. Une copie déjà présente n'est remplacée
+   que si elle est le début exact du journal ; sinon la conversation a divergé et rien n'est écrit.
+4. La session est rouverte sous l'autre compte, ou sous l'ancien si une étape a échoué.
+
+Le service de Codex garde une conversation chargée et ignorerait la suite copiée. L'agent la lui fait
+décharger avant la copie, en l'archivant puis en la désarchivant : le journal n'en est pas modifié
+(**constaté**). Relay ne change jamais de compte de lui-même.
+
 ### 3.6 Consommation
 
 | Donnée | Claude Code | Codex |
@@ -211,6 +225,15 @@ une reconnexion, l'état du compte est relu toutes les 2 secondes au lieu de 60.
 - Ces journaux ne sont pas un format garanti par les éditeurs. Lecture tolérante : un champ absent
   devient « indisponible », jamais zéro.
 - Lecture incrémentale obligatoire : ces journaux atteignent vite plusieurs gigaoctets (**constaté**).
+- Une conversation passée d'un compte à l'autre existe en deux exemplaires. `state/moves.json` retient chaque
+  passage : `usage/moves.rs` attribue chaque partie au compte qui l'a servie, sans rien compter deux fois.
+- Limite atteinte : Claude Code l'annonce par le hook `StopFailure` (`rate_limit`), Codex par
+  `usageLimitExceeded`. L'agent relit alors les limites, pour dire quand le compte revient.
+
+**Compte conseillé.** Calculé dans l'app (`features/usage/advice.ts`) à partir des limites relevées, jamais
+d'une estimation. D'abord le compte dont une fenêtre se renouvelle dans son dernier cinquième avec au moins
+30 % de reste ; puis celui qui a le plus de marge ; puis ceux qui ont peu de marge, ceux sans relevé, et
+enfin ceux qui sont à leur limite, par heure de retour.
 
 **Ce qui coûte.** Relevé sur 7 jours d'usage réel : 96 % des tokens relus viennent du cache, et chaque
 réponse en relit 207 000 en moyenne. Le cache marche donc déjà ; la taille des conversations est le vrai
@@ -334,6 +357,7 @@ Règles de stabilité :
 | `GET, POST /v1/sessions` | lister, créer (`shell`, `claude`, `codex`, `assistant` ; dossier ; compte) |
 | `GET, PATCH, DELETE /v1/sessions/{id}` | détail, renommer, fermer |
 | `POST /v1/sessions/{id}/reopen` | rouvrir une session interrompue, ou dont l'outil est quitté et le shell au repos |
+| `POST /v1/sessions/{id}/account` | continuer la même conversation sous un autre compte du même outil |
 | `GET /v1/sessions/{id}/stream?since=` (WS) | terminal |
 | `GET /v1/sessions/{id}/chat?epoch=&since=&before=` | fil du mode chat, ou seulement sa suite |
 | `GET /v1/sessions/{id}/chat/agents/{agent}` | fil d'un sous-agent |
@@ -529,6 +553,7 @@ des versions livrées, et applique la même politique de contenu (CSP) qu'elles.
 | Connexion à un vrai compte pour chaque outil du catalogue (installation et premier écran seulement) | au fil des essais | entrée corrigée ou retirée |
 | Icône de la barre de menus : rendu, animation, menu, fenêtre fermée puis rouverte (dessins contrôlés sur planche, code vérifié par `clippy`) | premier essai du Mac | correctif |
 | Le chat face à un vrai Claude Code et un vrai Codex, depuis l'app et non par l'API | premier essai du Mac | correctif |
+| Conversation continuée entre deux vrais abonnements, après une vraie limite atteinte (essayé avec les vrais outils face à un modèle simulé) | premier essai avec deux comptes | reprendre dans une nouvelle conversation |
 
 Limites connues du chat avec Codex :
 
@@ -553,6 +578,6 @@ Prouvé au jalon 1, le 22/12/2026 :
 - **Live Activities** : `/v1/events` émet déjà les changements d'état ; un serveur de push s'y abonnera.
 - **Windows** : `relay-client` ne dépend pas de macOS ; seul le stockage des secrets change.
 - **Plusieurs VPS** : l'app range déjà tout sous un identifiant de serveur, même avec un seul.
-- **Modification des MCP, conseil de compte** : nouvelles routes et `capabilities`, sans rupture.
+- **Modification des MCP** : nouvelles routes et `capabilities`, sans rupture.
 
 Rien de cette liste n'est codé en V1, hormis l'appairage côté agent (section 4).

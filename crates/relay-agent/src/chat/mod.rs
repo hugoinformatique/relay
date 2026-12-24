@@ -3,7 +3,7 @@
 //! La session reste celle du terminal. Un fil naît à la première lecture, ou avec la première
 //! demande, et s'oublie quand plus personne ne le lit. Ce qu'annoncent les hooks est gardé à part.
 
-mod claude;
+pub(crate) mod claude;
 pub mod codex;
 mod folder;
 mod follow;
@@ -103,6 +103,8 @@ struct Watch {
     transcript: Option<PathBuf>,
     started: bool,
     busy: bool,
+    /// Le dernier tour s'est arrêté sur la limite du compte.
+    limited: bool,
     working_seen: bool,
     idle: u8,
     /// Depuis quand l'outil ne travaille plus.
@@ -233,6 +235,7 @@ impl Watch {
                 self.live.clear();
             }
             (self.hub, self.busy, self.working_seen) = (hub, false, false);
+            self.limited = false;
         }
     }
 
@@ -277,7 +280,7 @@ impl Watch {
             view.main.parser.stop_calls(None, &mut view.main.thread);
         }
         view.agents.read(view.main.tail.path(), &info.cwd);
-        let agents = view.agents.list(&mut view.main, running);
+        let agents = view.agents.list(&mut view.main, running.then_some(info.reopened_at_ms));
 
         let (thread, parser) = (&mut view.main.thread, &view.main.parser);
         self.quiet = (!self.busy).then(|| self.quiet.unwrap_or_else(Instant::now));
@@ -438,8 +441,8 @@ impl Inner {
             let mut watch = lock(&watch);
             if info.hub.is_some() && info.conversation_id.is_some() {
                 let view = follow::open(self, &session.id, &mut watch.codex, &info);
-                let (busy, agents) = lock(&view.thread).work();
-                self.sessions.set_work(&session.id, Some(busy), shown(&agents));
+                let (busy, limited, agents) = lock(&view.thread).work();
+                self.sessions.set_work(&session.id, Some(busy), limited, shown(&agents));
             } else {
                 if info.hub.is_none() {
                     self.sessions.set_waiting(&session.id, false);
@@ -466,7 +469,7 @@ impl Inner {
         let agents = watch.view.as_ref().map(|view| shown(view.main.thread.agents()));
         // Les hooks le disent même sans lecteur. Une session retrouvée n'a encore rien dit.
         let working = (watch.started || watch.view.is_some()).then_some(watch.busy);
-        self.sessions.set_work(session, working, agents.unwrap_or_default());
+        self.sessions.set_work(session, working, watch.limited, agents.unwrap_or_default());
     }
 
     /// Ouvre le fil des sessions Claude Code dont un sous-agent travaille sans que personne ne lise :
@@ -826,15 +829,16 @@ impl Chats {
                 "SessionStart" if input["source"] != "compact" => {
                     watch.release(|_| true);
                     watch.live.clear();
-                    watch.busy = false;
+                    (watch.busy, watch.limited) = (false, false);
                     None
                 }
                 "UserPromptSubmit" if agent.is_none() => {
                     watch.release(main);
-                    watch.busy = true;
+                    (watch.busy, watch.limited) = (true, false);
                     None
                 }
                 "Stop" | "StopFailure" if agent.is_none() => {
+                    watch.limited = event == "StopFailure" && input["error"] == "rate_limit";
                     // La dernière réponse doit être lue avant d'effacer le texte provisoire.
                     watch.refresh(&info);
                     watch.release(main);

@@ -42,6 +42,8 @@ export function UsageView({
   // Une première lecture sans rien trouver ne produit aucun événement : on redemande.
   const { refetch, dataUpdatedAt } = usage;
   const indexing = data?.indexing ?? false;
+  // La barre latérale garde déjà ces chiffres : à l'ouverture, on les relit.
+  useEffect(() => void refetch({ cancelRefetch: false }), [refetch]);
   useEffect(() => {
     if (!indexing || offline) return;
     const timer = setTimeout(() => void refetch(), 3000);

@@ -69,6 +69,14 @@ fn rollout_id(path: &Path) -> Option<String> {
     (valid && id.matches('-').count() == 4).then(|| id.to_owned())
 }
 
+/// Les processus que la fermeture de ce terminal arrête. Un service lancé à part lui survit.
+#[must_use]
+pub fn attached(root: u32) -> Vec<u32> {
+    let mut found = descendants(root);
+    found.retain(|pid| stat(*pid, 3) == Some(root));
+    found
+}
+
 fn descendants(root: u32) -> Vec<u32> {
     let mut children: HashMap<u32, Vec<u32>> = HashMap::new();
     let entries = std::fs::read_dir("/proc").into_iter().flatten().flatten();
@@ -89,9 +97,14 @@ fn descendants(root: u32) -> Vec<u32> {
 }
 
 fn parent(pid: u32) -> Option<u32> {
+    stat(pid, 1)
+}
+
+/// Un champ de `/proc/<pid>/stat`, compté après le nom : 1 pour le parent, 3 pour la session.
+fn stat(pid: u32, field: usize) -> Option<u32> {
     let stat = std::fs::read_to_string(PathBuf::from(format!("/proc/{pid}/stat"))).ok()?;
     // Le nom du programme est entre parenthèses et peut lui-même en contenir.
-    stat.rsplit_once(") ")?.1.split(' ').nth(1)?.parse().ok()
+    stat.rsplit_once(") ")?.1.split(' ').nth(field)?.parse().ok()
 }
 
 #[cfg(test)]

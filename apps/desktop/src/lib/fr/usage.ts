@@ -8,6 +8,41 @@ export const usage = {
   noAccounts: "Aucun compte à suivre",
   noAccountsBody: "Installez Claude Code ou Codex sur le serveur pour voir leur consommation.",
 
+  quota: {
+    short: { 300: "5 h", 10080: "7 j" },
+    spans: { 300: "5 heures", 10080: "7 jours" },
+    used: (share: string, span: string, when: string | undefined) =>
+      `${share} des ${span} utilisés${when ? `, se renouvelle ${when}` : ""}`,
+    renewed: (span: string) => `Fenêtre de ${span} renouvelée`,
+    unknown: (span: string) => `Fenêtre de ${span}, limites pas encore connues`,
+    reached: (when: string | undefined) =>
+      when ? `Limite atteinte, retour ${when}` : "Limite atteinte",
+    reachedShort: (when: string | undefined) =>
+      when ? `Limite, retour ${when}` : "Limite atteinte",
+    change: (account: string) => `Compte ${account}, changer de compte`,
+    seeUsage: "Voir la consommation",
+    main: "Principal",
+    advised: "conseillé",
+    expiring: (span: string, minutes: number, rest: string) => {
+      const hours = Math.floor(minutes / 60);
+      const left =
+        minutes < 60
+          ? `${minutes} min`
+          : hours < 24
+            ? `${hours} h ${String(minutes % 60).padStart(2, "0")}`
+            : `${Math.floor(hours / 24)} j ${hours % 24} h`;
+      return `Conseillé : les ${span} se renouvellent dans ${left}, reste ${rest}`;
+    },
+    room: (rest: string) => `Conseillé : le plus de marge, ${rest} restants`,
+    least: (rest: string) => `Conseillé faute de mieux : il reste ${rest}`,
+    noLimits: "Conseillé : les autres n’ont presque plus de marge",
+    others: "Conseillé : les autres comptes sont à leur limite",
+    blocked: (when: string | undefined) =>
+      when
+        ? `Tous vos comptes sont à leur limite, celui-ci revient ${when}`
+        : "Tous vos comptes sont à leur limite",
+  },
+
   limits: "Limites de vos abonnements",
   plan: (plan: string) => `Abonnement ${plan}`,
   window: (minutes: number) => {

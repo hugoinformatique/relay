@@ -71,6 +71,11 @@ impl Logins {
         self.known.lock().unwrap_or_else(PoisonError::into_inner).remove(id);
     }
 
+    /// Le compte est déconnecté, d'après son outil. Dans le doute, non.
+    pub async fn logged_out(&self, account: &AccountRef, home: &Path) -> bool {
+        self.get(account, home).await.state == LoginState::LoggedOut
+    }
+
     fn lifetime(&self, id: &str) -> Duration {
         let accounts = self.signing_in.lock().unwrap_or_else(PoisonError::into_inner);
         let recent = accounts.get(id).is_some_and(|since| since.elapsed() < SIGN_IN);

@@ -21,7 +21,8 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 | 9. Accompagner un débutant | codée | on installe une skill, on corrige un réglage signalé et on suit le parcours « Je ne sais pas » |
 | 10. Autres outils, comptes et serveurs MCP | codée | on installe un outil du catalogue, on met Claude Code à jour avec une session ouverte et on reconnecte un serveur MCP |
 | 11. Suivre les agents d'un coup d'œil | codée | sur un Mac, l'icône passe de « travaille » à « question » puis « terminé », et une branche avance à l'écran pendant que l'agent travaille |
-| 12. Un Mac comme serveur | non commencée | voir plus bas |
+| 12. Plusieurs comptes | codée | on atteint une vraie limite, on continue la conversation sur un second abonnement, et l'usage est compté sur le bon compte |
+| 13. Un Mac comme serveur | non commencée | voir plus bas |
 
 ## Comment c'est testé
 
@@ -42,6 +43,7 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 - Icône de la barre de menus sur un vrai Mac : rendu, animation, fenêtre fermée puis rouverte.
 - Mise à jour réelle de l'app : téléchargement, refus d'une mauvaise signature, remplacement, redémarrage.
 - Le chat de l'app face à un vrai Claude Code ou Codex, de bout en bout.
+- Passage d'une conversation entre deux vrais abonnements, après une vraie limite atteinte.
 - Connexion à un vrai compte pour chaque outil du catalogue, et reconnexion MCP menée au bout.
 - Binaires ARM64, compilés seulement. Signature Apple.
 - VPS sans systemd autre que simulé, vrai redémarrage de la machine, vraie commande `sudo` de l'app.

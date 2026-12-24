@@ -492,6 +492,77 @@ async fn an_interrupted_conversation_is_reopened_where_it_was() {
     assert_eq!((status, &body["error"]["code"]), (StatusCode::CONFLICT, &json!("session_running")));
 }
 
+/// Une conversation passe d'un compte à l'autre, et revient.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_conversation_goes_on_under_another_account() {
+    let mut home = Home::new();
+    home.script(
+        "claude",
+        r#"dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+case "$1 $2" in
+"--version ") echo "2.1.0 (Claude Code)"; exit ;;
+"auth status") [ -e "$dir/parti" ] && echo '{"loggedIn":false}' || echo '{"loggedIn":true}'; exit ;;
+esac
+echo "$4" >> "$dir/projects/x/$4.jsonl"
+echo "ARGS $3 $4 COMPTE ${CLAUDE_CONFIG_DIR##*/}"; exec sleep 60"#,
+    );
+    for name in [".claude", ".claude-perso", ".claude-parti"] {
+        std::fs::create_dir_all(home.root().join(name).join("projects/x")).unwrap();
+    }
+    std::fs::write(home.root().join(".claude-parti/parti"), "").unwrap();
+    let client = home.start().await;
+    let mut ids = Vec::new();
+    for label in ["perso", "parti"] {
+        let dir = home.root().join(format!(".claude-{label}"));
+        let account = json!({ "tool": "claude", "label": label, "config_dir": dir });
+        let (status, known) = client.call(Method::POST, "/v1/accounts", Some(account)).await;
+        assert_eq!(status, StatusCode::CREATED, "{known}");
+        let mut known = known["accounts"].as_array().unwrap().iter();
+        let added = known.rfind(|account| account["label"] == label).unwrap();
+        ids.push(added["id"].as_str().unwrap().to_owned());
+    }
+    let (_, session) =
+        client.call(Method::POST, "/v1/sessions", Some(json!({ "kind": "claude" }))).await;
+    let id = session["id"].as_str().unwrap();
+    let conversation = session["conversation_id"].as_str().unwrap();
+    Terminal::open(&client, id, "").await.until(&format!("--session-id {conversation}")).await;
+
+    let path = format!("/v1/sessions/{id}/account");
+    let go = async |account: &str| {
+        client.call(Method::POST, &path, Some(json!({ "account_id": account }))).await
+    };
+    let refused = async |account: &str, code: &str| {
+        let (status, body) = go(account).await;
+        assert!(status.is_client_error());
+        assert_eq!(body["error"]["code"], code);
+    };
+    refused("claude", "same_account").await;
+    refused("inconnu", "account_not_found").await;
+    refused(&ids[1], "account_logged_out").await;
+
+    let (status, moved) = go(&ids[0]).await;
+    assert_eq!((status, &moved["account_id"]), (StatusCode::OK, &json!(ids[0])), "{moved}");
+    assert_eq!((&moved["id"], &moved["conversation_id"]), (&json!(id), &json!(conversation)));
+    let resumed = format!("--resume {conversation} COMPTE .claude-perso");
+    Terminal::open(&client, id, "").await.until(&resumed).await;
+
+    // Retour : l'autre compte rapporte la suite.
+    let (status, back) = go("claude").await;
+    assert_eq!((status, &back["account_id"]), (StatusCode::OK, &json!("claude")), "{back}");
+    Terminal::open(&client, id, "").await.until(&format!("--resume {conversation}")).await;
+    let journal =
+        |name: &str| home.root().join(name).join(format!("projects/x/{conversation}.jsonl"));
+    let lines = |name: &str| std::fs::read_to_string(journal(name)).unwrap().lines().count();
+    assert_eq!((lines(".claude"), lines(".claude-perso")), (3, 2));
+
+    // Une suite différente sous l'autre compte n'est pas écrasée, et la session garde le sien.
+    std::fs::write(journal(".claude-perso"), "autre suite\n").unwrap();
+    refused(&ids[0], "conversation_diverged").await;
+    let kept = client.get(&format!("/v1/sessions/{id}")).await;
+    assert_eq!((&kept["account_id"], &kept["state"]), (&json!("claude"), &json!("running")));
+    assert_eq!(std::fs::read_to_string(journal(".claude-perso")).unwrap(), "autre suite\n");
+}
+
 /// Le titre du terminal dit ce que fait l'outil, sauf si l'utilisateur a nommé la session.
 #[tokio::test(flavor = "multi_thread")]
 async fn a_session_carries_the_task_announced_by_its_tool() {

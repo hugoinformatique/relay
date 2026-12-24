@@ -68,6 +68,28 @@ export const shell = {
       project ? `${kind} s’ouvre dans ${project}` : `${kind} s’ouvre`,
   },
 
+  switch: {
+    entry: "Continuer avec un autre compte",
+    accounts: "Autres comptes",
+    confirm: (account: string) => `Continuer avec ${account}`,
+    current: (name: string, account: string) => `« ${name} » utilise le compte ${account}.`,
+    limited: (name: string, account: string, when: string | undefined) =>
+      `« ${name} » utilise le compte ${account}, qui a atteint sa limite.${when ? ` Il revient ${when}.` : ""}`,
+    body: (tool: string, account: string) =>
+      `${tool} se ferme, puis reprend la même conversation avec les réglages, les skills et les serveurs MCP du compte ${account}. La conversation est copiée dans le dossier de ce compte.`,
+    agents: (count: number) =>
+      count === 1 ? "Un sous-agent travaille encore" : `${count} sous-agents travaillent encore`,
+    agentsStop: (count: number) =>
+      count === 1 ? "Changer de compte l’arrêtera." : "Changer de compte les arrêtera.",
+    loggedOut: "déconnecté",
+    working: "La session travaille encore",
+    waiting: "La session attend votre réponse",
+    later: "Vous pourrez changer de compte dès qu’elle aura fini.",
+    reached: (account: string, when: string | undefined) =>
+      `${account} a atteint sa limite${when ? `, retour ${when}` : ""}`,
+    draft: "Continue",
+  },
+
   account: {
     ending: (name: string, days: number) =>
       days === 0

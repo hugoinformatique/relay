@@ -52,8 +52,12 @@ done
 
 # --- Limites de Claude : elles arrivent par la ligne d'état, comme en vrai.
 status() { # conversation, contexte, coût
-  printf '{"session_id":"%s","model":{"id":"claude-sonnet-5-6"},"context_window":{"used_percentage":%s},"cost":{"total_cost_usd":%s},"rate_limits":{"five_hour":{"used_percentage":42,"resets_at":%s},"seven_day":{"used_percentage":83,"resets_at":%s}}}' \
-    "$1" "$2" "$3" $(($(date +%s) + 8100)) $(($(date +%s) + 2 * 86400))
+  # Un compte peut avoir les siennes : pourcentage et secondes restantes, sur 5 heures puis 7 jours.
+  limits="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/demo-limits"
+  if [ -e "$limits" ]; then read -r five five_left week week_left < "$limits" || true
+  else five=42 five_left=8100 week=83 week_left=172800; fi
+  printf '{"session_id":"%s","model":{"id":"claude-sonnet-5-6"},"context_window":{"used_percentage":%s},"cost":{"total_cost_usd":%s},"rate_limits":{"five_hour":{"used_percentage":%s,"resets_at":%s},"seven_day":{"used_percentage":%s,"resets_at":%s}}}' \
+    "$1" "$2" "$3" "$five" $(($(date +%s) + five_left)) "$week" $(($(date +%s) + week_left))
 }
 if [ -x "$agent" ]; then
   status 11111111-1111-4111-8111-111111111111 31 0.84 | "$agent" statusline >/dev/null
@@ -71,7 +75,7 @@ for arg in "$@"; do
   prev=$arg
 done
 if [ -n "$id" ]; then
-  dir="$HOME/.claude/projects/-demo-sessions"; mkdir -p "$dir"
+  dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/-demo-sessions"; mkdir -p "$dir"
   printf '{"type":"assistant","timestamp":"%s","cwd":"%s","sessionId":"%s","message":{"id":"msg_%s","role":"assistant","model":"claude-sonnet-5-6","usage":{"input_tokens":5200,"cache_read_input_tokens":388000,"cache_creation_input_tokens":24000,"output_tokens":9100}}}\n' \
     "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$PWD" "$id" "$id" >> "$dir/$id.jsonl"
   status "$id" 84 1.27 | "$HOME/.local/bin/relay-agent" statusline >/dev/null 2>&1

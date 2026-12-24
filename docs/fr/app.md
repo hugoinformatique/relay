@@ -149,6 +149,32 @@ Automatiquement, en cochant « Mettre à jour mes outils automatiquement » dans
 
 Certaines copies ne sont pas mises à jour par Relay, par exemple un outil npm que vous avez installé vous-même. Un autre outil sans commande de mise à jour ni paquet npm se met à jour à la main seulement.
 
+## Plusieurs comptes
+
+Si vous avez plusieurs comptes Claude Code ou Codex, ajoutez-les dans Réglages, « Outils IA », « Ajouter un compte ». Chacun garde sa connexion, ses réglages, ses skills et ses serveurs MCP. Le compte d'origine s'appelle « Principal ».
+
+**Sous chaque session**, une ligne montre le compte utilisé et ses limites : une barre pour les 5 heures, une pour les 7 jours. Le pourcentage s'écrit à partir de 80 %. Une barre vide en pointillé veut dire que l'outil n'a pas encore donné le chiffre. Avec un seul compte, seules les barres s'affichent.
+
+**À l'ouverture d'une session**, Relay présélectionne un compte et dit pourquoi :
+
+1. celui dont la limite se renouvelle bientôt, s'il lui reste au moins 30 % : ce reste serait perdu. « Bientôt » veut dire dans l'heure pour les 5 heures, dans un jour et demi environ pour les 7 jours ;
+2. sinon celui qui a le plus de marge ;
+3. si tous sont à leur limite, celui qui revient le premier.
+
+Vous pouvez toujours en choisir un autre.
+
+**Quand un compte atteint sa limite**, un bandeau propose de continuer avec un autre. L'outil se ferme, puis rouvre la même conversation sous l'autre compte. Le message « Continue » est prêt, vous l'envoyez quand vous voulez. Le même passage se fait à tout moment depuis le menu de la session, si elle ne travaille pas. Rien ne bascule tout seul.
+
+À savoir avant de changer de compte :
+
+- la conversation est copiée dans le dossier de l'autre compte ; l'original reste à sa place ;
+- un sous-agent encore au travail est arrêté, l'app le signale avant ;
+- le premier message peut coûter plus cher, car le nouveau compte relit toute la conversation sans cache ;
+- si la conversation a déjà continué séparément sous l'autre compte, Relay refuse plutôt que d'écraser ;
+- les [conditions d'OpenAI](https://openai.com/policies/row-terms-of-use/) interdisent de contourner les limites d'usage. Celles d'[Anthropic](https://www.anthropic.com/legal/consumer-terms) ne parlent pas du passage d'un abonnement à un autre. Vérifiez que votre usage est permis.
+
+Le passage a été essayé avec les vrais Claude Code et Codex face à un modèle simulé, pas encore entre deux vrais abonnements ni sur une vraie limite atteinte.
+
 ## Connexion des comptes
 
 Pendant les 3 derniers jours avant l'expiration annoncée par Claude Code, un bandeau propose « Se reconnecter ». La connexion se fait dans un terminal. Le bandeau apparaît aussi quand un compte dont des sessions se servent est déconnecté.

@@ -221,6 +221,26 @@ const failures: Record<string, { what: string; fix: string }> = {
     what: "Un programme tourne encore dans ce terminal",
     fix: "Quittez-le, puis rouvrez la session.",
   },
+  session_busy: {
+    what: "La session travaille encore",
+    fix: "Attendez qu’elle ait fini, ou répondez à sa question, puis réessayez.",
+  },
+  same_account: {
+    what: "La session utilise déjà ce compte",
+    fix: "Choisissez un autre compte.",
+  },
+  account_logged_out: {
+    what: "Ce compte est déconnecté",
+    fix: "Reconnectez-le depuis Réglages, dans Outils IA, puis réessayez.",
+  },
+  conversation_diverged: {
+    what: "La conversation a continué séparément sous l’autre compte",
+    fix: "Relay ne l’écrase pas. La session garde son compte actuel.",
+  },
+  wrong_account: {
+    what: "Ce compte ne convient pas à cette session",
+    fix: "Choisissez un compte du même outil.",
+  },
   session_interrupted: {
     what: "Cette session est interrompue",
     fix: "Rouvrez-la pour continuer.",

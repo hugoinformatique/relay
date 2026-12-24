@@ -46,6 +46,9 @@ pub struct Session {
     /// catalogue, session que l'agent vient de retrouver.
     #[serde(default)]
     pub working: Option<bool>,
+    /// Le compte a refusé la dernière demande : sa limite d'utilisation est atteinte.
+    #[serde(default)]
+    pub limited: bool,
     /// Sous-agents au travail, et ceux qui viennent de finir. Du plus ancien au plus récent.
     #[serde(default)]
     pub agents: Vec<SessionAgent>,
@@ -87,6 +90,12 @@ pub struct CreateSession {
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct RenameSession {
     pub name: String,
+}
+
+/// Continuer une conversation avec un autre compte du même outil : `POST /v1/sessions/{id}/account`.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct SwitchAccount {
+    pub account_id: String,
 }
 
 /// Approbation des dossiers ouverts depuis Relay : `GET` et `PUT /v1/folders/trust`.

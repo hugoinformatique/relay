@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
-use std::time::Duration;
+use std::time::{Duration, UNIX_EPOCH};
 
 use relay_protocol::chat::{ChatAgent, ToolState};
 use serde_json::Value;
@@ -52,7 +52,8 @@ impl Agents {
     }
 
     /// État de chacun, du plus ancien au plus récent. `main` sait comment ceux de fond ont fini.
-    pub fn list(&mut self, main: &mut Journal, running: bool) -> Vec<ChatAgent> {
+    /// `since` : ouverture de l'outil, s'il tourne. Muet depuis, un sous-agent est mort avec le précédent.
+    pub fn list(&mut self, main: &mut Journal, since: Option<i64>) -> Vec<ChatAgent> {
         let mut list = Vec::new();
         for (id, agent) in &mut self.0 {
             let meta = &agent.meta;
@@ -67,7 +68,11 @@ impl Agents {
             let state = ending
                 .or_else(|| (meta["finished"] == true).then_some(ToolState::Done))
                 .or(returned)
-                .unwrap_or(if running { ToolState::Running } else { ToolState::Stopped });
+                .unwrap_or_else(|| {
+                    // Strictement : une copie du journal peut précéder l'ouverture de moins d'une milliseconde.
+                    let alive = since.is_some_and(|at| written(agent.journal.tail.path()) > at);
+                    if alive { ToolState::Running } else { ToolState::Stopped }
+                });
             let text = |key: &str| meta[key].as_str().map(str::to_owned);
             let title = text("description");
             main.parser.settle_agent(id, state, &mut main.thread);
@@ -93,4 +98,12 @@ impl Agents {
         });
         list
     }
+}
+
+/// Dernière écriture d'un journal. Illisible, le doute profite à l'affichage.
+fn written(path: &Path) -> i64 {
+    let at = std::fs::metadata(path).and_then(|meta| meta.modified()).ok();
+    at.and_then(|at| at.duration_since(UNIX_EPOCH).ok())
+        .and_then(|age| i64::try_from(age.as_millis()).ok())
+        .unwrap_or(i64::MAX)
 }

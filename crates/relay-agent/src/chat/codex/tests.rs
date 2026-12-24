@@ -96,6 +96,22 @@ fn text_streams_then_settles_and_an_interruption_closes_the_turn() {
 }
 
 #[test]
+fn a_turn_refused_by_the_usage_limit_is_told_apart_from_other_failures() {
+    let (mut c, mut thread) = conversation();
+    let turn = |id: &str, info: Value| {
+        let error = json!({"message": "refusé", "codexErrorInfo": info});
+        let turn = json!({"turn": {"id": id, "status": "failed", "error": error}});
+        [event("turn/started", json!({"turn": {"id": id}})), event("turn/completed", turn)]
+    };
+    apply(&mut c, &mut thread, &turn("t1", json!("usageLimitExceeded")));
+    assert!(thread.work().1);
+    c.apply(&mut thread, &event("turn/started", json!({"turn": {"id": "t2"}})));
+    assert!(!thread.work().1);
+    apply(&mut c, &mut thread, &turn("t3", json!("serverOverloaded")));
+    assert!(!thread.work().1);
+}
+
+#[test]
 fn file_changes_become_unified_hunks_relative_to_the_session_folder() {
     let (mut c, mut thread) = conversation();
     let item = json!({"type": "fileChange", "id": "call_2", "status": "completed", "changes": [

@@ -54,6 +54,10 @@ Contract: [`api/openapi.json`](../../api/openapi.json). The terminal stream is d
 curl --unix-socket ~/.local/state/relay/agent.sock http://relay/v1/health
 ```
 
+## Change a session's account
+
+`POST /v1/sessions/{id}/account` closes the tool, copies the conversation into the chosen account's folder, then reopens the session. If it fails, the session is reopened on its previous account. Sign-in files are neither read nor copied. `~/.local/state/relay/moves.json` records each move, so tokens are counted on the right account.
+
 ## Skill library
 
 The `/v1/library` API installs skills from public GitHub repositories, after a preview. Git must be

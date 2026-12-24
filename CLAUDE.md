@@ -34,12 +34,13 @@ cd src-tauri && cargo-zigbuild clippy --target aarch64-apple-darwin -- -D warnin
   l'écran la demande d'approbation d'un dossier. `advice/` :
   réglages coûteux. `library/` : skills lues dans des dépôts GitHub nus, `catalog.json` les conseille.
   `assistants/` : outils des autres éditeurs, un `catalog.json` et un logo chacun, terminal seulement.
+  `handover.rs` et `usage/moves.rs` : conversation continuée sous un autre compte, usage réparti entre eux.
   `upkeep.rs` : installation et mise à jour des outils, automatique ou non. `aiconfig/health.rs` : état MCP.
 - `crates/relay-client` : cœur de l'app sans Tauri. `core.rs` commandes, `ssh.rs`, `install.rs`,
   `link.rs` liaison, `terminal.rs` reprise, `offers/` offres de VPS (catalogue daté),
   `pulse.rs` et `glyph.rs` icône de la barre de menus. `dev/` et `examples/bridge.rs` : VPS simulé, jamais livré.
-  `dev/claude.js` y joue Claude Code : les messages « question », « autorisation » et « plan » les
-  déclenchent ; `~/.demo/ask-folder` lui fait demander l'approbation du dossier.
+  `dev/claude.js` y joue Claude Code : les messages « question », « autorisation », « plan » et
+  « limite » les déclenchent ; `~/.demo/ask-folder` lui fait demander l'approbation du dossier.
 - `apps/desktop/src` : `app/` fenêtre, `features/` écrans, `ui/` composants, `lib/fr/` tous les textes.
 - `apps/desktop/src-tauri` : coque mince (Trousseau, menu, barre de menus, updater). Ne se compile que pour macOS.
 
@@ -61,6 +62,7 @@ cd src-tauri && cargo-zigbuild clippy --target aarch64-apple-darwin -- -D warnin
   `Sessions::holds_terminal` : si l'outil est parti, le shell exécuterait le message.
 - Jamais deux modules qui ne diffèrent que par la casse (`Eau.tsx`, `eau.ts`) : le Mac les confond et la
   compilation y échoue, pas ici. `src/names.test.ts` le vérifie.
+- Relay conseille un compte, l'utilisateur décide : jamais de bascule automatique.
 - Un outil en cours de mise à jour n'ouvre aucune session : passer par `upkeep::ready`.
 - Une route ajoutée à l'agent s'ouvre à l'interface dans `core.rs::open_to_interface` (un test le rappelle).
 - Contenu d'une skill : lu, jamais exécuté. Prix et stock d'une offre : lus et datés, jamais supposés.

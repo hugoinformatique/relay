@@ -51,7 +51,7 @@ test.describe("nouvelle version de l'app", () => {
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/maj-2.png` });
     // Les réglages le disent déjà : la petite fenêtre attend qu'on en sorte.
     await expect(card).toBeHidden();
-    await page.getByRole("button", { name: "Consommation" }).click();
+    await page.getByRole("button", { name: "Consommation", exact: true }).click();
     await expect(card).toContainText("Mise à jour installée");
 
     // Au lancement suivant, plus aucune question avant que tout soit prêt.

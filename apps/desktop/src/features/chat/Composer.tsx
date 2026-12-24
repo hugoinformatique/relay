@@ -19,6 +19,9 @@ const past = new Map<string, string[]>();
 /** Message déjà écrit dans une session qui s'ouvre. Il ne part que si on l'envoie. */
 export const prepare = (session: string, text: string) => drafts.set(session, text);
 
+/** Vrai quand un message non envoyé attend déjà : on ne l'écrase pas. */
+export const drafted = (session: string) => Boolean(drafts.get(session)?.trim());
+
 /** Commandes qui commencent par ce qui est tapé, puis celles qui le contiennent. */
 export function matching(commands: ChatCommand[], typed: string): ChatCommand[] {
   const wanted = typed.toLowerCase();

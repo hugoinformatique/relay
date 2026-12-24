@@ -121,3 +121,18 @@ export async function setup(
   await page.getByRole("button", { name: "Ouvrir Relay" }).click();
   await page.getByRole("navigation", { name: "Navigation" }).waitFor();
 }
+
+/** Passe par le cœur, comme le ferait l'interface. */
+export async function core(page: Page, name: string, args: object): Promise<unknown> {
+  return page.evaluate(
+    async ([name, args]) => {
+      const response = await fetch(`/call/${name}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(args),
+      });
+      return response.json() as Promise<unknown>;
+    },
+    [name, args] as const,
+  );
+}

@@ -147,6 +147,32 @@ Automatically, by ticking "Mettre à jour mes outils automatiquement" (update my
 
 Relay does not update some copies, for example an npm tool you installed yourself. Another tool with neither an update command nor an npm package is only updated by hand.
 
+## Several accounts
+
+If you have several Claude Code or Codex accounts, add them in Settings, "Outils IA" (AI tools), "Ajouter un compte" (add an account). Each one keeps its own sign-in, settings, skills and MCP servers. The original account is called "Principal" (main).
+
+**Under each session**, a line shows the account in use and its limits: one bar for the 5 hours, one for the 7 days. The percentage is written from 80% up. An empty dashed bar means the tool has not given the figure yet. With a single account, only the bars are shown.
+
+**When opening a session**, Relay preselects an account and says why:
+
+1. the one whose limit renews soon, if at least 30% is left: that remainder would be lost. "Soon" means within the hour for the 5 hours, within about a day and a half for the 7 days;
+2. otherwise the one with the most room;
+3. if all are at their limit, the one that comes back first.
+
+You can always pick another one.
+
+**When an account reaches its limit**, a banner offers to continue with another one. The tool closes, then reopens the same conversation under the other account. The message "Continue" is ready, you send it when you want. The same switch is available at any time from the session's menu, if it is not working. Nothing switches on its own.
+
+Before switching accounts:
+
+- the conversation is copied into the other account's folder; the original stays in place;
+- a subagent still at work is stopped, the app says so first;
+- the first message may cost more, since the new account reads the whole conversation again without a cache;
+- if the conversation has already gone on separately under the other account, Relay refuses rather than overwriting;
+- [OpenAI's terms](https://openai.com/policies/row-terms-of-use/) forbid circumventing usage limits. [Anthropic's](https://www.anthropic.com/legal/consumer-terms) do not mention moving from one subscription to another. Check that your use is allowed.
+
+The switch was tried with the real Claude Code and Codex against a simulated model, not yet between two real subscriptions nor on a real limit.
+
 ## Account sign-in
 
 During the last 3 days before the expiry announced by Claude Code, a banner offers "Se reconnecter" (sign in again). You sign in from a terminal. The banner also shows when an account that sessions are using is signed out.

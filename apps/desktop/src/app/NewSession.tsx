@@ -5,6 +5,9 @@ import { useAssistants } from "@/features/tools/Assistants";
 import { useAccounts } from "@/features/tools/signIn";
 import { useTools } from "@/features/tools/ToolList";
 import { KindIcon } from "@/features/tools/icons";
+import type { Advice, Reading } from "@/features/usage/advice";
+import { QuotaBars } from "@/features/usage/Quota";
+import { nameOf, useQuotas, why } from "@/features/usage/quotas";
 import type { Project, Session, SessionKind } from "@/lib/api";
 import { api, useAction, useLink } from "@/lib/server";
 import { t } from "@/lib/text";
@@ -35,6 +38,10 @@ interface Choice {
   name: string;
   account: string | undefined;
   ready: boolean;
+  /** Ce qui reste au compte, pour Claude Code et Codex. */
+  limits?: { account: string; reading: Reading };
+  /** Présent sur le compte conseillé de son outil. */
+  advice?: Advice;
 }
 
 export function useLaunch(
@@ -57,20 +64,39 @@ export function useLaunch(
 /** Ce qui peut être ouvert sur ce serveur : les outils installés, leurs comptes et un terminal. */
 export function useChoices(server: string): Choice[] {
   const tools = useTools(server).data;
+  const quotas = useQuotas(server);
   const accounts = useAccounts(server).data?.accounts;
   const others = useAssistants(server).data?.filter((other) => other.installed) ?? [];
   const main = KINDS.flatMap((kind): Choice[] => {
     const name = text.kinds[kind];
     const ready = tools?.find((tool) => tool.id === kind)?.installed ?? false;
     const own = accounts?.filter((account) => account.tool === kind) ?? [];
-    if (own.length < 2) return [{ key: kind, kind, name, account: own[0]?.id, ready }];
-    return own.map((account) => ({
-      key: account.id,
-      kind,
-      name: `${name}, ${account.label}`,
-      account: account.id,
-      ready,
-    }));
+    const limits = (id: string, label: string) => ({ account: label, reading: quotas.reading(id) });
+    if (own.length < 2) {
+      const [only] = own;
+      return [
+        {
+          key: kind,
+          kind,
+          name,
+          account: only?.id,
+          ready,
+          limits: only && limits(only.id, only.label),
+        },
+      ];
+    }
+    const advice = quotas.advice(kind);
+    return own
+      .map((account) => ({
+        key: account.id,
+        kind,
+        name: `${name}, ${nameOf(account)}`,
+        account: account.id,
+        ready,
+        limits: limits(account.id, nameOf(account)),
+        advice: advice?.accountId === account.id ? advice : undefined,
+      }))
+      .sort((a, b) => Number(Boolean(b.advice)) - Number(Boolean(a.advice)));
   });
   const plain = { account: undefined, ready: true };
   return [
@@ -117,6 +143,7 @@ export function NewSessionItems({
         >
           {choice.name}
           {!choice.ready && `, ${text.toInstall}`}
+          {choice.advice && <small className={css.advised}> {t.usage.quota.advised}</small>}
         </MenuItem>
       ))}
       <MenuItem icon={<Plus size={16} aria-hidden="true" />} onSelect={onInstall}>
@@ -149,6 +176,8 @@ export function NewSessionDialog({
   const [shown, setShown] = useState(mode);
   const offline = useLink(server).state === "offline";
   const chosen = choices.find((choice) => choice.key === picked) ?? choices[0];
+  // Les barres et la phrase suivent la même heure que le classement.
+  const { now } = useQuotas(server, true);
   const move = (step: number) => {
     const at = choices.findIndex((choice) => choice.key === chosen?.key);
     const next = choices[(at + step + choices.length) % choices.length];
@@ -218,6 +247,21 @@ export function NewSessionDialog({
               role="radio"
               className={css.choice}
               aria-checked={choice.key === chosen?.key}
+              aria-label={[
+                choice.name,
+                choice.advice && t.usage.quota.advised,
+                !choice.ready && text.toInstall,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+              aria-describedby={
+                [
+                  choice.advice && `choice-${choice.key}-reason`,
+                  choice.ready && choice.limits && `choice-${choice.key}-limits`,
+                ]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              }
               tabIndex={choice.key === chosen?.key ? 0 : -1}
               autoFocus={choice.key === chosen?.key}
               onClick={() => setPicked(choice.key)}
@@ -226,6 +270,16 @@ export function NewSessionDialog({
               <KindIcon of={choice} size={18} />
               <span>{choice.name}</span>
               {!choice.ready && <small>{text.toInstall}</small>}
+              {choice.ready && choice.limits && (
+                <span id={`choice-${choice.key}-limits`} className={css.limits}>
+                  <QuotaBars {...choice.limits} now={now} full />
+                </span>
+              )}
+              {choice.advice && (
+                <small id={`choice-${choice.key}-reason`} className={css.reason}>
+                  {why(choice.advice, now)}
+                </small>
+              )}
             </button>
           ))}
         </div>

@@ -659,6 +659,26 @@ export interface paths {
         patch: operations["patch_sessions_id"];
         trace?: never;
     };
+    "/v1/sessions/{id}/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ferme l'outil, puis rouvre la même conversation avec un autre compte.
+         * @description Le journal de la conversation est recopié dans le dossier de ce compte ; l'original reste en place.
+         */
+        post: operations["post_sessions_id_account"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sessions/{id}/chat": {
         parameters: {
             query?: never;
@@ -909,6 +929,11 @@ export interface components {
             daily: components["schemas"]["DailyUsage"][];
             plan?: string | null;
             rate_limits?: components["schemas"]["RateLimits"] | null;
+            /**
+             * @description Durées des fenêtres déjà vues et arrivées à échéance depuis. Le compte y repart de zéro, sauf s'il
+             *     a servi ailleurs entre-temps.
+             */
+            renewed_minutes?: number[];
             tokens?: components["schemas"]["TokenUsage"] | null;
             tool: components["schemas"]["ToolId"];
         };
@@ -1733,6 +1758,8 @@ export interface components {
             kind: components["schemas"]["SessionKind"];
             /** Format: int64 */
             last_activity_ms?: number | null;
+            /** @description Le compte a refusé la dernière demande : sa limite d'utilisation est atteinte. */
+            limited?: boolean;
             name: string;
             /** Format: int32 */
             rows: number;
@@ -1839,6 +1866,10 @@ export interface components {
         Skills: {
             problems: components["schemas"]["ConfigProblem"][];
             skills: components["schemas"]["Skill"][];
+        };
+        /** @description Continuer une conversation avec un autre compte du même outil : `POST /v1/sessions/{id}/account`. */
+        SwitchAccount: {
+            account_id: string;
         };
         /** @enum {string} */
         TaskState: "pending" | "active" | "done";
@@ -2930,6 +2961,31 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RenameSession"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+        };
+    };
+    post_sessions_id_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwitchAccount"];
             };
         };
         responses: {

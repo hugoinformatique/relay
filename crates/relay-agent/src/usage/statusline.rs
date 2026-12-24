@@ -93,20 +93,26 @@ pub(super) fn load(state_dir: &Path, cutoff_ms: i64) -> Snapshot {
     snapshot
 }
 
+/// Les fenêtres en cours d'un compte, et la durée de celles qui se sont renouvelées depuis.
 pub(super) fn account_limits(
     snapshot: &Snapshot,
     config_dir: &Path,
     now: i64,
-) -> Option<RateLimits> {
-    let account = snapshot.accounts.get(&account_file(config_dir))?;
-    let open: Vec<(u32, &Window)> = [(300, &account.five_hour), (10_080, &account.seven_day)]
-        .into_iter()
-        .filter_map(|(minutes, window)| Some((minutes, window.as_ref()?)))
-        .filter(|(_, window)| window.resets_at_ms.is_none_or(|reset| reset > now))
-        .collect();
+) -> (Option<RateLimits>, Vec<u32>) {
+    let Some(account) = snapshot.accounts.get(&account_file(config_dir)) else {
+        return (None, Vec::new());
+    };
+    let (open, renewed): (Vec<_>, Vec<_>) =
+        [(300, &account.five_hour), (10_080, &account.seven_day)]
+            .into_iter()
+            .filter_map(|(minutes, window)| Some((minutes, window.as_ref()?)))
+            .partition(|(_, window)| window.resets_at_ms.is_none_or(|reset| reset > now));
+    let renewed = renewed.into_iter().map(|(minutes, _)| minutes).collect();
     // L'heure annoncée est celle du plus vieux chiffre affiché.
-    let observed_at_ms = open.iter().map(|(_, window)| window.observed_at_ms).min()?;
-    Some(RateLimits {
+    let Some(observed_at_ms) = open.iter().map(|(_, window)| window.observed_at_ms).min() else {
+        return (None, renewed);
+    };
+    let limits = RateLimits {
         limits: open
             .into_iter()
             .map(|(window_minutes, window)| RateLimit {
@@ -117,7 +123,8 @@ pub(super) fn account_limits(
             .collect(),
         source: UsageSource::Statusline,
         observed_at_ms,
-    })
+    };
+    (Some(limits), renewed)
 }
 
 fn number(value: &Value, pointer: &str) -> Option<f64> {

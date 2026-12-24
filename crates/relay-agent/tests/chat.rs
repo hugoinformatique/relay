@@ -13,7 +13,8 @@ use hyper::{Method, Request, StatusCode};
 use hyper_util::rt::TokioIo;
 use relay_agent::paths::Paths;
 use serde_json::{Value, json};
-use tokio::net::UnixStream;
+use tokio::io::AsyncReadExt;
+use tokio::net::{UnixListener, UnixStream};
 
 const BINARY: &str = env!("CARGO_BIN_EXE_relay-agent");
 const FAKE_CLAUDE: &str = include_str!("../../relay-client/dev/claude.js");
@@ -473,6 +474,64 @@ async fn codex_starts_as_before_when_its_conversation_cannot_be_linked() {
     assert_eq!(status, StatusCode::NO_CONTENT);
 }
 
+/// Chaque compte a son propre service Codex : celui que l'on quitte répondrait encore, avec le compte
+/// à sa limite, si le chat ne changeait pas aussi.
+#[tokio::test(flavor = "multi_thread")]
+async fn the_chat_follows_codex_to_its_new_account() {
+    let mut stage = Stage::new();
+    let codex = "#!/bin/sh\n[ \"$1\" = login ] && echo Logged in && exit\n[ \"$1\" = app-server ] && exit 1\nexec sleep 60\n";
+    stage.program("codex", codex);
+    let home = stage.paths.home.clone();
+    let service = |name: &str| {
+        let dir = home.join(name);
+        UnixListener::bind(dir.join("app-server-control/app-server-control.sock")).unwrap()
+    };
+    for name in [".codex", ".codex-perso"] {
+        let dir = stage.paths.home.join(name);
+        std::fs::create_dir_all(dir.join("sessions/2026/12/23")).unwrap();
+        std::fs::create_dir_all(dir.join("app-server-control")).unwrap();
+    }
+    let first = service(".codex");
+    let journal = "sessions/2026/12/23/rollout-2026-12-23T10-00-00-conv-1.jsonl";
+    std::fs::write(stage.paths.home.join(".codex").join(journal), "{}\n").unwrap();
+    stage.start().await;
+    let perso = stage.paths.home.join(".codex-perso");
+    let account = json!({ "tool": "codex", "label": "Perso", "config_dir": perso });
+    let (status, known) = stage.call(Method::POST, "/v1/accounts", Some(account)).await;
+    assert_eq!(status, StatusCode::CREATED, "{known}");
+    let known = known["accounts"].as_array().unwrap();
+    let other = known.iter().find(|account| account["label"] == "Perso").unwrap()["id"].clone();
+
+    let (_, session) =
+        stage.call(Method::POST, "/v1/sessions", Some(json!({ "kind": "codex" }))).await;
+    let id = session["id"].as_str().unwrap();
+    let link = stage.paths.state().join("codex").join(format!("{id}.link"));
+    std::fs::create_dir_all(link.parent().unwrap()).unwrap();
+    let reached = async |service: &UnixListener| {
+        let start = Instant::now();
+        loop {
+            // Le relais écrit sa propre note en démarrant.
+            std::fs::write(&link, "conv-1").unwrap();
+            let wait = tokio::time::timeout(Duration::from_millis(500), service.accept());
+            if let Ok(connected) = wait.await {
+                return connected.unwrap().0;
+            }
+            assert!(start.elapsed() < Duration::from_secs(15), "service du compte jamais joint");
+        }
+    };
+    let mut old = reached(&first).await;
+
+    let path = format!("/v1/sessions/{id}/account");
+    let (status, moved) =
+        stage.call(Method::POST, &path, Some(json!({ "account_id": other }))).await;
+    assert_eq!((status, &moved["conversation_id"]), (StatusCode::OK, &json!("conv-1")), "{moved}");
+    assert!(perso.join(journal).is_file());
+    let _new = reached(&service(".codex-perso")).await;
+    // Plus personne ne parle à l'ancien.
+    let ended = async { while old.read(&mut [0; 1024]).await.is_ok_and(|read| read > 0) {} };
+    tokio::time::timeout(Duration::from_secs(5), ended).await.expect("ancien service encore suivi");
+}
+
 /// Quitter l'outil laisse un shell dans le terminal : un message y serait exécuté.
 #[tokio::test(flavor = "multi_thread")]
 async fn nothing_is_typed_in_the_shell_left_by_a_tool() {
@@ -554,6 +613,32 @@ async fn a_plain_terminal_has_no_conversation() {
         (status, &body["error"]["code"]),
         (StatusCode::NOT_FOUND, &json!("chat_unavailable"))
     );
+}
+
+/// La limite atteinte se voit sur la session, jusqu'au message suivant.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_session_stopped_by_its_limit_says_so_until_the_next_message() {
+    let mut stage = Stage::new();
+    stage.start().await;
+    let (_, session) =
+        stage.call(Method::POST, "/v1/sessions", Some(json!({ "kind": "claude" }))).await;
+    assert_eq!(session["limited"], false);
+    let id = session["id"].as_str().unwrap();
+    stage.chat(id, "démarrage", |chat| chat["state"] == "ready").await;
+    for (text, limited) in [("limite", true), ("bonjour", false)] {
+        let (status, sent) = stage.send(id, text).await;
+        assert!(status.is_success(), "{sent}");
+        let start = Instant::now();
+        loop {
+            let (_, session) = stage.call(Method::GET, &format!("/v1/sessions/{id}"), None).await;
+            if session["limited"] == limited {
+                break;
+            }
+            assert!(start.elapsed() < Duration::from_secs(20), "{session}");
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        stage.idle(id).await;
+    }
 }
 
 /// Un hook sans agent, ou hors d'une session Relay, sort en silence et sans échec.

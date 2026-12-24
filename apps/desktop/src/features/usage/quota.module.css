@@ -1,0 +1,50 @@
+.bars {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-s);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* D'une ligne à l'autre, les barres se comparent : tout reste en colonnes. */
+.bars[data-full] {
+  gap: 10px;
+}
+
+.bars[data-full] .value {
+  width: 5ch;
+}
+
+.window {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* Plus fine que sur la page Consommation : mêmes couleurs, une ligne de liste. */
+.window > .bar {
+  width: 24px;
+  min-width: 10px;
+  height: 4px;
+  margin: 0;
+  background: var(--water-deep);
+}
+
+/* Chiffre inconnu : un pointillé, à ne pas confondre avec une barre vide. */
+.bar[data-unknown] {
+  background: repeating-linear-gradient(90deg, var(--water-line) 0 2px, transparent 2px 5px);
+}
+
+.value[data-level="near"] {
+  color: var(--warn);
+}
+
+.value[data-level="critical"],
+.value[data-level="reached"] {
+  color: var(--danger);
+}

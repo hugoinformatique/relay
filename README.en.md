@@ -37,6 +37,10 @@ Usage is broken down by account, session and project. Relay also points out cost
   <img src="docs/images/consommation-light.webp" alt="Usage screen with the token breakdown">
 </picture>
 
+### Move from one account to another
+
+With several Claude Code or Codex accounts, each session shows its own and what is left on it. When you open a session, Relay recommends the account to use, for example the one whose limit renews soon. When one reaches its limit, you continue the same conversation with another. [What to know first](docs/en/app.md#several-accounts).
+
 ### Skills, MCP servers and accounts
 
 You install skills after reviewing them. You see whether your MCP servers respond, and Relay warns you when the Claude Code sign-in is about to end.

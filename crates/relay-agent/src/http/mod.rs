@@ -85,6 +85,7 @@ fn routes() -> OpenApiRouter<Arc<App>> {
         .routes(routes!(sessions::list, sessions::create))
         .routes(routes!(sessions::get, sessions::rename, sessions::close))
         .routes(routes!(sessions::reopen))
+        .routes(routes!(sessions::switch_account))
         .routes(routes!(sessions::trust, sessions::set_trust))
         .routes(routes!(chat::read))
         .routes(routes!(chat::agent))

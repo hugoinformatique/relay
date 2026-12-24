@@ -14,6 +14,7 @@ use tokio::sync::mpsc;
 use crate::accounts::AccountRef;
 use crate::assistants;
 use crate::auth::clean_name;
+use crate::chat::claude::transcript;
 use crate::chat::codex::bridge::{self, Linked};
 use crate::error::{ApiError, ApiResult};
 use crate::events::Events;
@@ -29,6 +30,16 @@ use crate::{launch, needs, process, tools};
 
 const PREFIX: &str = "r-";
 const DEFAULT_SIZE: (u16, u16) = (120, 32);
+/// Temps laissé à un outil pour se fermer.
+const LEAVING: Duration = Duration::from_secs(5);
+
+/// Où en est la conversation d'une session.
+#[derive(Debug, Clone)]
+pub struct Seat {
+    pub running: bool,
+    pub config_dir: Option<PathBuf>,
+    pub conversation_id: Option<String>,
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct Record {
@@ -47,6 +58,9 @@ struct Record {
     config_dir: Option<PathBuf>,
     conversation_id: Option<String>,
     created_at_ms: i64,
+    /// Dernière réouverture. Rien de ce que l'outil faisait tourner avant n'y a survécu.
+    #[serde(default)]
+    reopened_at_ms: i64,
     cols: u16,
     rows: u16,
     #[serde(default)]
@@ -78,10 +92,26 @@ struct Entry {
     waiting: bool,
     /// L'outil travaille, d'après lui-même.
     working: Option<bool>,
+    /// La dernière demande a été refusée : limite du compte atteinte.
+    limited: bool,
     /// Sous-agents montrés sous la session.
     agents: Vec<SessionAgent>,
     /// Processus de départ du terminal, le même tant que la session vit.
     root: Option<u32>,
+}
+
+impl Entry {
+    fn new(record: Record, hub: Option<Arc<Hub>>) -> Self {
+        Self {
+            record,
+            hub,
+            waiting: false,
+            working: None,
+            limited: false,
+            agents: Vec::new(),
+            root: None,
+        }
+    }
 }
 
 /// Un outil en marche, le temps de regarder où il en est.
@@ -133,6 +163,7 @@ pub struct Watched {
     pub hooks: bool,
     pub started: bool,
     pub quit: bool,
+    pub reopened_at_ms: i64,
     pub hub: Option<Arc<Hub>>,
 }
 
@@ -150,6 +181,8 @@ pub struct Sessions {
     state: Mutex<State>,
     /// Un seul démarrage du serveur tmux à la fois.
     starting: tokio::sync::Mutex<()>,
+    /// Une session vient d'être arrêtée par la limite de son compte.
+    pub limit_reached: tokio::sync::Notify,
     notices: mpsc::UnboundedSender<(String, Notice)>,
     events: Events,
 }
@@ -170,6 +203,7 @@ impl Sessions {
             service,
             state: Mutex::default(),
             starting: tokio::sync::Mutex::default(),
+            limit_reached: tokio::sync::Notify::new(),
             notices,
             events,
         });
@@ -194,17 +228,7 @@ impl Sessions {
                 let found = live.swap_remove(index);
                 (record.cols, record.rows) = (found.cols, found.rows);
                 let hub = self.connect(tmux, &record);
-                state.entries.insert(
-                    record.id.clone(),
-                    Entry {
-                        record,
-                        hub,
-                        waiting: false,
-                        working: None,
-                        agents: Vec::new(),
-                        root: None,
-                    },
-                );
+                state.entries.insert(record.id.clone(), Entry::new(record, hub));
             } else if !same_server {
                 let (id, entry) = interrupted(record);
                 state.entries.insert(id, entry);
@@ -224,6 +248,7 @@ impl Sessions {
                 config_dir: None,
                 conversation_id: None,
                 created_at_ms: now_ms(),
+                reopened_at_ms: 0,
                 cols: found.cols,
                 rows: found.rows,
                 tracked: Tracked::default(),
@@ -232,17 +257,7 @@ impl Sessions {
                 quit: false,
             };
             let hub = self.connect(tmux, &record);
-            state.entries.insert(
-                record.id.clone(),
-                Entry {
-                    record,
-                    hub,
-                    waiting: false,
-                    working: None,
-                    agents: Vec::new(),
-                    root: None,
-                },
-            );
+            state.entries.insert(record.id.clone(), Entry::new(record, hub));
         }
         state.server = server;
         self.save(&state);
@@ -436,6 +451,7 @@ impl Sessions {
             hooks: record.hooks,
             started: record.started,
             quit: record.quit,
+            reopened_at_ms: record.reopened_at_ms,
             hub: hub.clone(),
         })
     }
@@ -461,12 +477,24 @@ impl Sessions {
     }
 
     /// Ce que l'outil fait en ce moment, sous-agents compris.
-    pub fn set_work(&self, id: &str, working: Option<bool>, agents: Vec<SessionAgent>) {
+    pub fn set_work(
+        &self,
+        id: &str,
+        working: Option<bool>,
+        limited: bool,
+        agents: Vec<SessionAgent>,
+    ) {
         let mut state = self.lock();
-        let changed = |entry: &&mut Entry| entry.working != working || entry.agents != agents;
+        let changed = |entry: &&mut Entry| {
+            entry.working != working || entry.limited != limited || entry.agents != agents
+        };
         let Some(entry) = state.entries.get_mut(id).filter(changed) else { return };
-        (entry.working, entry.agents) = (working, agents);
+        let reached = limited && !entry.limited;
+        (entry.working, entry.limited, entry.agents) = (working, limited, agents);
         drop(state);
+        if reached {
+            self.limit_reached.notify_one();
+        }
         self.events.changed(Topic::Sessions, Some(id.to_owned()));
     }
 
@@ -531,6 +559,7 @@ impl Sessions {
             config_dir: account.as_ref().map(|account| account.config_dir.clone()),
             conversation_id: conversation,
             created_at_ms: now_ms(),
+            reopened_at_ms: 0,
             cols: request.cols.unwrap_or(DEFAULT_SIZE.0).clamp(2, 1000),
             rows: request.rows.unwrap_or(DEFAULT_SIZE.1).clamp(1, 500),
             tracked: Tracked::default(),
@@ -578,6 +607,7 @@ impl Sessions {
             config_dir: account.map(|account| account.config_dir.clone()),
             conversation_id: None,
             created_at_ms: now_ms(),
+            reopened_at_ms: 0,
             cols: DEFAULT_SIZE.0,
             rows: DEFAULT_SIZE.1,
             tracked: Tracked::default(),
@@ -589,6 +619,42 @@ impl Sessions {
         self.open(record, account, &command).await
     }
 
+    /// Compte et conversation d'une session prête à changer de compte : son outil attend.
+    pub fn seat(&self, id: &str) -> ApiResult<Seat> {
+        let state = self.lock();
+        let entry = state.entries.get(id).ok_or_else(unknown)?;
+        if entry.hub.is_some() && (entry.waiting || entry.working == Some(true)) {
+            return Err(ApiError::conflict("session_busy", "the tool is still working"));
+        }
+        let record = &entry.record;
+        Ok(Seat {
+            running: entry.hub.is_some(),
+            config_dir: record.config_dir.clone(),
+            conversation_id: record.conversation_id.clone(),
+        })
+    }
+
+    /// Ferme l'outil et attend qu'il soit parti : il ne doit plus rien écrire.
+    pub async fn leave(&self, id: &str) -> ApiResult<()> {
+        let root = self.root(id).await;
+        // L'outil est parti, et autre chose tourne dans le shell qu'il a laissé.
+        if root
+            .is_some_and(|root| process::tool_left(root) == Some(true) && !process::is_alone(root))
+        {
+            return Err(ApiError::conflict("session_running", "the session is still running"));
+        }
+        let programs = root.map(process::attached).unwrap_or_default();
+        self.pause(id).await?;
+        let gone = async {
+            while programs.iter().any(|pid| Path::new(&format!("/proc/{pid}")).exists()) {
+                tokio::time::sleep(Duration::from_millis(50)).await;
+            }
+        };
+        let _ = tokio::time::timeout(LEAVING, gone).await;
+        Ok(())
+    }
+
+    /// Rouvre une session, avec le compte donné : le sien, ou celui où sa conversation est passée.
     pub async fn reopen(&self, id: &str, account: Option<AccountRef>) -> ApiResult<Session> {
         let (mut record, running) = {
             let state = self.lock();
@@ -604,8 +670,13 @@ impl Sessions {
         if running {
             self.leave_shell(id).await?;
         }
+        if let Some(account) = &account {
+            record.account_id = Some(account.id.clone());
+            record.config_dir = Some(account.config_dir.clone());
+        }
         record.tracked = Tracked::default();
         record.quit = false;
+        record.reopened_at_ms = now_ms();
         (record.hooks, record.started) = (record.kind == SessionKind::Claude, false);
         if record.kind == SessionKind::Codex {
             bridge::forget(&self.paths.state(), &record.id);
@@ -645,7 +716,10 @@ impl Sessions {
                 if let Some(id) = conversation {
                     // Une conversation sans message n'a pas de journal, et ne peut pas être reprise.
                     let resumable = reopening
-                        && record.config_dir.as_ref().is_some_and(|dir| has_transcript(dir, &id));
+                        && record
+                            .config_dir
+                            .as_ref()
+                            .is_some_and(|dir| transcript(dir, &id).is_some());
                     args.extend([
                         if resumable { "--resume" } else { "--session-id" }.to_owned(),
                         id,
@@ -746,8 +820,7 @@ impl Sessions {
             .map_err(|error| ApiError::internal("tmux refused the session", error))?;
         let hub = self.connect(tmux, &record);
         let id = record.id.clone();
-        let entry =
-            Entry { record, hub, waiting: false, working: None, agents: Vec::new(), root: None };
+        let entry = Entry::new(record, hub);
         let session = describe(&entry);
         let hub = entry.hub.clone();
         let mut state = self.lock();
@@ -886,10 +959,7 @@ impl Sessions {
 }
 
 fn interrupted(record: Record) -> (String, Entry) {
-    (
-        record.id.clone(),
-        Entry { record, hub: None, waiting: false, working: None, agents: Vec::new(), root: None },
-    )
+    (record.id.clone(), Entry::new(record, None))
 }
 
 fn unknown() -> ApiError {
@@ -898,12 +968,6 @@ fn unknown() -> ApiError {
 
 fn random_failed(error: std::io::Error) -> ApiError {
     ApiError::internal("no random numbers available", error)
-}
-
-fn has_transcript(config_dir: &Path, conversation: &str) -> bool {
-    let name = format!("{conversation}.jsonl");
-    let projects = std::fs::read_dir(config_dir.join("projects")).into_iter().flatten().flatten();
-    projects.into_iter().any(|project| project.path().join(&name).is_file())
 }
 
 fn missing(name: &str) -> ApiError {
@@ -939,7 +1003,7 @@ fn task(record: &Record, title: String) -> Option<String> {
 }
 
 fn describe(entry: &Entry) -> Session {
-    let Entry { record, hub, waiting, working, agents, .. } = entry;
+    let Entry { record, hub, waiting, working, limited, agents, .. } = entry;
     let hub = hub.as_ref();
     // Sans outil au premier plan, plus rien ne travaille.
     let alive = hub.is_some() && !record.quit;
@@ -957,6 +1021,7 @@ fn describe(entry: &Entry) -> Session {
         title: hub.filter(|_| !record.named).and_then(|hub| task(record, hub.title()?)),
         waiting: *waiting,
         working: working.filter(|_| alive),
+        limited: *limited,
         agents: if alive { agents.clone() } else { Vec::new() },
         cols,
         rows,

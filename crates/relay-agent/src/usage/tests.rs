@@ -136,6 +136,101 @@ async fn copies_are_counted_once_and_subagents_join_their_conversation() {
     assert_eq!(usage.sessions[0].model.as_deref(), Some("claude-test"));
 }
 
+/// Deux comptes et une conversation qui passe de l'un à l'autre, journal recopié compris.
+struct Pair {
+    fixture: Fixture,
+    journal: &'static str,
+}
+
+impl Pair {
+    fn new(tool: ToolId, journal: &'static str) -> Self {
+        let mut fixture = Fixture::new(tool);
+        let other = fixture.root.path().join("autre");
+        fixture.accounts.push(AccountRef { id: "autre".into(), ..account(&other, tool) });
+        Self { fixture, journal }
+    }
+
+    fn append(&self, account: usize, text: &str) {
+        append(&self.fixture.accounts[account].config_dir.join(self.journal), text);
+    }
+
+    async fn go(&self, from: usize, to: usize, conversation: &str) {
+        let Fixture { index, accounts, .. } = &self.fixture;
+        index.refresh(accounts).await;
+        let (from, to) = (&accounts[from], &accounts[to]);
+        assert_eq!(index.journals(from, conversation), [from.config_dir.join(self.journal)]);
+        let gone = index.leaving(from, to, conversation);
+        let target = to.config_dir.join(self.journal);
+        std::fs::create_dir_all(target.parent().unwrap()).unwrap();
+        std::fs::copy(from.config_dir.join(self.journal), target).unwrap();
+        index.moved(gone).unwrap();
+    }
+
+    async fn read(&self) -> Vec<AccountUsage> {
+        // Un agent relancé doit retrouver la même répartition.
+        let index = UsageIndex::new(self.fixture.root.path().join("state"));
+        self.fixture.index.refresh(&self.fixture.accounts).await;
+        index.refresh(&self.fixture.accounts).await;
+        let read = |index: &UsageIndex| index.usage(30, &[], &self.fixture.accounts, &[]).accounts;
+        assert_eq!(read(&index), read(&self.fixture.index));
+        read(&index)
+    }
+}
+
+#[tokio::test]
+async fn each_account_counts_its_own_part_of_a_moved_conversation() {
+    let f = Pair::new(ToolId::Claude, "projects/p/conv-1.jsonl");
+    f.append(0, &reply("m1", 100, 1));
+    f.go(0, 1, "conv-1").await;
+    let used = |accounts: &[AccountUsage]| -> Vec<Option<u64>> {
+        accounts.iter().map(|a| a.tokens.as_ref().map(|tokens| tokens.input)).collect()
+    };
+    assert_eq!(used(&f.read().await), [Some(100), None]);
+    f.append(1, &reply("m2", 20, 1));
+    assert_eq!(used(&f.read().await), [Some(100), Some(20)]);
+
+    f.go(1, 0, "conv-1").await;
+    f.append(0, &reply("m3", 3, 1));
+    let accounts = f.read().await;
+    assert_eq!(used(&accounts), [Some(103), Some(20)]);
+    let replies =
+        |a: &AccountUsage| a.daily.iter().filter_map(|d| Some(d.habits.as_ref()?.replies)).sum();
+    let replies: Vec<u64> = accounts.iter().map(replies).collect();
+    assert_eq!(replies, [2, 1]);
+    // La conversation, elle, garde tout.
+    let usage = f.fixture.index.usage(30, &[link("conv-1")], &f.fixture.accounts, &[]);
+    assert_eq!(usage.sessions[0].tokens.as_ref().unwrap().input, 123);
+}
+
+#[tokio::test]
+async fn the_limits_in_a_copied_journal_stay_those_of_their_account() {
+    let f = Pair::new(ToolId::Codex, "sessions/2026/01/02/rollout-x.jsonl");
+    let rates = |used: f64, plan: &str| {
+        let reset = Timestamp::now().as_second() + 3600;
+        json!({"limit_id": "codex", "plan_type": plan,
+            "primary": {"used_percent": used, "window_minutes": 300, "resets_at": reset}})
+    };
+    let known = |accounts: &[AccountUsage]| -> Vec<Option<(f64, String)>> {
+        let known = |a: &AccountUsage| {
+            Some((a.rate_limits.as_ref()?.limits[0].used_percent, a.plan.clone()?))
+        };
+        accounts.iter().map(known).collect()
+    };
+    let meta = json!({"type": "session_meta", "timestamp": iso(0), "payload": {"id": "cx-1"}});
+    f.append(0, &(line(&meta) + &count(0, [100, 0, 1], [100, 0, 1], rates(100.0, "plus"))));
+    f.go(0, 1, "cx-1").await;
+    let first = Some((100.0, "plus".to_owned()));
+    assert_eq!(known(&f.read().await), [first.clone(), None]);
+
+    // Les relevés portent la seconde : le suivant doit être postérieur au passage.
+    tokio::time::sleep(Duration::from_millis(1100)).await;
+    f.append(1, &count(0, [130, 0, 1], [30, 0, 0], rates(4.0, "pro")));
+    let second = Some((4.0, "pro".to_owned()));
+    assert_eq!(known(&f.read().await), [first.clone(), second.clone()]);
+    f.go(1, 0, "cx-1").await;
+    assert_eq!(known(&f.read().await), [first, second]);
+}
+
 #[tokio::test]
 async fn index_survives_restart_and_deleted_journals() {
     let f = Fixture::new(ToolId::Claude);
@@ -199,6 +294,7 @@ async fn codex_cumulative_totals_become_daily_usage_without_cache_in_input() {
     assert_eq!(limits.limits.len(), 1);
     assert_eq!(limits.limits[0].window_minutes, 10080);
     assert_eq!(limits.limits[0].resets_at_ms, Some(future * 1000));
+    assert_eq!(usage.renewed_minutes, [300]);
     assert_eq!(f.index.usage(1, &[], &f.accounts, &[]).accounts[0].daily.len(), 1);
     let session = f.index.usage(1, &[link("cx-1")], &f.accounts, &[]).sessions.remove(0);
     assert_eq!(session.tokens, Some(tokens(140, 160, 0, 30)));
@@ -239,6 +335,7 @@ async fn statusline_is_recorded_without_leaving_its_directory() {
     assert_eq!(limits.source, UsageSource::Statusline);
     assert_eq!(limits.limits.len(), 1);
     assert_eq!(limits.limits[0].window_minutes, 10080);
+    assert_eq!(usage.accounts[0].renewed_minutes, [300]);
     let session = &usage.sessions[0];
     assert_eq!(session.context_used_percent, Some(42.0));
     assert_eq!(session.cost_usd, Some(1.5));

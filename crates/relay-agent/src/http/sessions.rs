@@ -1,6 +1,8 @@
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
-use relay_protocol::sessions::{CreateSession, RenameSession, Session, TrustFolders};
+use relay_protocol::sessions::{
+    CreateSession, RenameSession, Session, SwitchAccount, TrustFolders,
+};
 
 use super::{Json, Shared};
 use crate::error::{ApiError, ApiResult};
@@ -52,6 +54,20 @@ pub async fn reopen(State(app): Shared, Path(id): Path<String>) -> ApiResult<axu
     let session = app.sessions.get(&id)?;
     upkeep::ready(&app, session.kind, session.assistant.as_deref())?;
     app.reopen(&id).await.map(axum::Json)
+}
+
+/// Ferme l'outil, puis rouvre la même conversation avec un autre compte.
+///
+/// Le journal de la conversation est recopié dans le dossier de ce compte ; l'original reste en place.
+#[utoipa::path(post, path = "/v1/sessions/{id}/account", params(("id" = String, Path)), request_body = SwitchAccount, responses((status = 200, body = Session)), security(("token" = [])))]
+pub async fn switch_account(
+    State(app): Shared,
+    Path(id): Path<String>,
+    Json(request): Json<SwitchAccount>,
+) -> ApiResult<axum::Json<Session>> {
+    let session = app.sessions.get(&id)?;
+    upkeep::ready(&app, session.kind, session.assistant.as_deref())?;
+    app.switch_account(&id, &request.account_id).await.map(axum::Json)
 }
 
 /// Approbation automatique des dossiers.

@@ -43,6 +43,7 @@ import { Palette } from "./Palette";
 import css from "./shell.module.css";
 import { gather, SessionStage } from "./SessionStage";
 import { Sidebar } from "./Sidebar";
+import { SwitchAccount } from "./SwitchAccount";
 import { Tabs } from "./Tabs";
 import { UpdateCard } from "./UpdateCard";
 import { useAgentUpdate, useAppUpdate } from "./updates";
@@ -96,12 +97,15 @@ export function Shell({ server }: { server: Server }) {
     setReading((now) => ({ ...now, [id]: agent }));
   // Rouverte sans avoir été interrompue, une session garde son état : son terminal, lui, est neuf.
   const [reopened, setReopened] = useState<Record<string, number>>({});
+  const restarted = (next: Session) => {
+    setReopened((now) => ({ ...now, [next.id]: (now[next.id] ?? 0) + 1 }));
+    opened(next);
+  };
   const reopen = useAction((session: Session) =>
-    api<Session>(server.id, "POST", `/v1/sessions/${session.id}/reopen`).then((next) => {
-      setReopened((now) => ({ ...now, [next.id]: (now[next.id] ?? 0) + 1 }));
-      opened(next);
-    }),
+    api<Session>(server.id, "POST", `/v1/sessions/${session.id}/reopen`).then(restarted),
   );
+  const [switching, setSwitching] = useState<{ id: string; account?: string }>();
+  const moving = sessions.find((item) => item.id === switching?.id);
 
   // Les onglets d'une session terminée, ici ou depuis un autre appareil, disparaissent.
   const tabs = layout.tabs.flatMap((id) => sessions.find((session) => session.id === id) ?? []);
@@ -228,6 +232,7 @@ export function Shell({ server }: { server: Server }) {
           onLaunch={launch.mutate}
           onInstall={install}
           onReopen={reopen.mutate}
+          onSwitch={({ id }) => setSwitching({ id })}
           onAddProject={() => setOverlay("project")}
           onHide={() => act("sidebar")}
         />
@@ -294,7 +299,12 @@ export function Shell({ server }: { server: Server }) {
             </div>
           )}
         </div>
-        <Banner server={server.id} agent={agentUpdate} />
+        <Banner
+          server={server.id}
+          agent={agentUpdate}
+          session={session}
+          onSwitch={({ id }, account) => setSwitching({ id, account })}
+        />
         {/* Les réglages disent déjà la même chose. */}
         {layout.view.kind !== "settings" && <UpdateCard app={appUpdate} />}
         <main className={css.panel} data-inspected={(inspected && !narrow) || undefined}>
@@ -447,6 +457,16 @@ export function Shell({ server }: { server: Server }) {
             setOverlay(undefined);
             launch.reset();
           }}
+        />
+      )}
+      {moving && (
+        <SwitchAccount
+          key={moving.id}
+          server={server.id}
+          session={moving}
+          account={switching?.account}
+          onSwitched={restarted}
+          onClose={() => setSwitching(undefined)}
         />
       )}
       {overlay === "project" && (

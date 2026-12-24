@@ -1,24 +1,9 @@
 import { expect, type Page } from "@playwright/test";
-import { setup, test } from "./app";
+import { core, setup, test } from "./app";
 
 test.use({ demo: true });
 
 const SHOTS = process.env.RELAY_SHOTS;
-
-/** Passe par le cœur, comme le ferait l'interface. */
-async function core(page: Page, name: string, args: object): Promise<unknown> {
-  return page.evaluate(
-    async ([name, args]) => {
-      const response = await fetch(`/call/${name}`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(args),
-      });
-      return response.json() as Promise<unknown>;
-    },
-    [name, args] as const,
-  );
-}
 
 async function shoot(page: Page, name: string) {
   if (!SHOTS) return;
@@ -65,7 +50,7 @@ test("consommation : limites, jetons par jour et session en cours", async ({ pag
 
   // L'agent ne relit la consommation qu'à la demande, au plus toutes les dix secondes.
   await page.waitForTimeout(11_000);
-  await page.getByRole("button", { name: "Consommation" }).click();
+  await page.getByRole("button", { name: "Consommation", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Consommation" })).toBeVisible();
   await expect(page.getByRole("meter", { name: "Claude Code, fenêtre de 5 heures" })).toBeVisible();
   await expect(page.getByText("Limite presque atteinte")).toBeVisible();
