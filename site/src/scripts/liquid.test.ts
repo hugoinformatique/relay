@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { body, neck, passage, thickness, weave } from "./liquid.ts";
+import { body, bridge, neck, thickness, weave } from "./liquid.ts";
 
 /** Aire signée d'un tracé, arcs approchés par leur corde : seul le signe compte ici. */
 function turn(path: string) {
@@ -26,10 +26,22 @@ test("les cases et les cols tournent dans le même sens, sans quoi leur union au
   assert.ok(turn(box) > 0);
   assert.ok(turn(neck(0, 0, 14, 96, true)) > 0);
   assert.ok(turn(neck(0, 0, 14, 96, false)) > 0);
-  const below = { x: 0, y: 134, width: 200, height: 120 };
-  const above = { x: 0, y: 0, width: 200, height: 120 };
-  assert.ok(turn(passage(above, below, 0.4, true)) > 0);
-  assert.ok(turn(passage(above, below, 0.4, false)) > 0);
+  const one = { x: 0, y: 0, width: 200, height: 120 };
+  const under = { x: 0, y: 134, width: 200, height: 120 };
+  const beside = { x: 214, y: 0, width: 200, height: 120 };
+  assert.ok(turn(bridge(one, under, 100, 40, true)) > 0);
+  assert.ok(turn(bridge(one, beside, 60, 40, false)) > 0);
+});
+
+test("un col naît d'un filet et ne se croise jamais", () => {
+  const one = { x: 0, y: 0, width: 90, height: 400 };
+  const two = { x: 104, y: 0, width: 90, height: 400 };
+  assert.equal(bridge(one, two, 300, 0.4, false), "");
+  // Ses deux bouts ronds, de rayon 7, laissent exactement l'épaisseur demandée.
+  assert.equal(
+    bridge(one, two, 300, 2, false),
+    "M89 292H90A7 7 0 0 0 104 292H105V308H104A7 7 0 0 0 90 308H89Z",
+  );
 });
 
 test("un col garde une épaisseur positive aux tailles du site", () => {
