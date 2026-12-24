@@ -147,6 +147,15 @@ export const shell = {
     remoteBranches: "Distantes",
   },
 
+  ports: {
+    label: "Apps en développement",
+    open: (place: string, port: number) => `Ouvrir ${place} dans le navigateur, port ${port}`,
+    openShort: (place: string) => `Ouvrir ${place}`,
+    hint: (program: string) => `Lancée avec ${program}. S’ouvre dans votre navigateur.`,
+    hintNoPage: (program: string) =>
+      `Lancée avec ${program}. Répond sans page d’accueil, comme une API.`,
+  },
+
   addProject: {
     title: "Ajouter un projet",
     mode: "Origine du projet",

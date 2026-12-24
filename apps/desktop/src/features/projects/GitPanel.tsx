@@ -1,3 +1,5 @@
+import { PortRows } from "@/features/ports/PortButton";
+import { appsOf, type Apps } from "@/features/ports/ports";
 import { ProjectTotal } from "@/features/usage/Projects";
 import type { Project } from "@/lib/api";
 import { t } from "@/lib/text";
@@ -12,21 +14,30 @@ const text = t.shell.project;
 export function GitPanel({
   server,
   project,
+  apps,
   working,
 }: {
   server: string;
   project: Project;
+  apps: Apps;
   /** L'agent de cette session travaille. */
   working: boolean;
 }) {
   const detail = useDetail(server, project.id);
   const git = detail.data?.git ?? project.git;
+  const open = appsOf(apps.list, project);
   return (
     <div className={css.panel}>
       {git && (
         <section>
           <BranchName git={git} />
           <p className={css.quiet}>{syncText(git)}</p>
+        </section>
+      )}
+      {open.length > 0 && (
+        <section>
+          <h2>{t.shell.ports.label}</h2>
+          <PortRows className={css.apps} apps={apps} list={open} />
         </section>
       )}
       <section>

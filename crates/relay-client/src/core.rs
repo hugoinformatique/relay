@@ -2,6 +2,7 @@
 //! L'interface n'y reçoit jamais ni jeton, ni clé, ni mot de passe.
 
 use std::collections::HashMap;
+use std::net::IpAddr;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
@@ -19,6 +20,7 @@ use tokio::sync::Notify;
 use crate::appearance::Appearance;
 use crate::facts::{self, Facts};
 use crate::failure::{Failure, Outcome};
+use crate::forward::{Dial, Forwards};
 use crate::install::{self, Agents};
 use crate::link::{Guard, Link, Status, Via};
 use crate::network;
@@ -85,6 +87,8 @@ pub struct Core {
     terminals: Mutex<HashMap<u64, Terminal>>,
     next_terminal: AtomicU64,
     offers: offers::Cache,
+    /// Apps du serveur ouvertes dans le navigateur.
+    forwards: Forwards,
 }
 
 #[derive(Deserialize)]
@@ -111,6 +115,13 @@ struct Call {
     method: String,
     path: String,
     body: Option<Value>,
+}
+
+#[derive(Deserialize)]
+struct OpenPort {
+    server: String,
+    host: IpAddr,
+    port: u16,
 }
 
 #[derive(Deserialize)]
@@ -166,6 +177,7 @@ impl Core {
             terminals: Mutex::default(),
             next_terminal: AtomicU64::new(1),
             offers: offers::Cache::default(),
+            forwards: Forwards::default(),
         }))
     }
 
@@ -241,6 +253,11 @@ impl Core {
                     return Err(Failure::new("invalid_request"));
                 }
                 self.link(&server)?.request(method, &path, body.as_ref()).await
+            }
+            "port_open" => {
+                let OpenPort { server, host, port } = args(value)?;
+                let local = self.forwards.open(&server, host, port, self.dial(&server)).await?;
+                reply(json!({ "url": format!("http://localhost:{local}") }))
             }
             "agent_version" => reply(self.agent_version(&args::<ById>(value)?.server).await?),
             "agent_update" => reply(self.agent_update(&args::<ById>(value)?.server).await?),
@@ -364,6 +381,17 @@ impl Core {
         Ok(ssh)
     }
 
+    fn dial(self: &Arc<Self>, id: &str) -> Dial {
+        let (core, id) = (Arc::downgrade(self), id.to_owned());
+        Arc::new(move || {
+            let (core, id) = (core.clone(), id.clone());
+            Box::pin(async move {
+                let core = core.upgrade().ok_or(Failure::new("offline"))?;
+                core.ssh(&id).await
+            })
+        })
+    }
+
     async fn network(&self, id: &str) -> Outcome<network::Network> {
         let facts = facts::read(&*self.ssh(id).await?).await?;
         let ips = facts.tailscale_ips.clone();
@@ -476,6 +504,7 @@ impl Core {
             install::withdraw(&ssh, id).await?;
         }
         self.lock().remove(id);
+        self.forwards.close(id);
         self.beat(|beat| beat.watcher.forget(id));
         self.setups.lock().await.remove(id);
         let name = id.to_owned();
@@ -688,6 +717,7 @@ fn open_to_interface(path: &str) -> bool {
         "jobs",
         "library",
         "needs",
+        "ports",
         "projects",
         "roots",
         "sessions",

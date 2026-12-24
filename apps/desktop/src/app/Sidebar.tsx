@@ -10,6 +10,8 @@ import {
   SidebarSimple,
 } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { PortRows } from "@/features/ports/PortButton";
+import { appsOf, type Apps } from "@/features/ports/ports";
 import { KindIcon } from "@/features/tools/icons";
 import { useQuotas, type Quotas } from "@/features/usage/quotas";
 import type { Project, Server, Session } from "@/lib/api";
@@ -40,6 +42,7 @@ export function Sidebar({
   server,
   sessions,
   projects,
+  apps,
   view,
   reading,
   onShow,
@@ -54,6 +57,7 @@ export function Sidebar({
   server: Server;
   sessions: Session[];
   projects: Project[];
+  apps: Apps;
   view: View;
   /** Sous-agent affiché dans la session à l'écran. */
   reading: string | undefined;
@@ -85,8 +89,12 @@ export function Sidebar({
   // Les plus récents d'abord, plus ceux qui servent en ce moment. Affichés par ordre alphabétique :
   // une ligne ne change pas de place quand on y ouvre une session.
   const selected = view.kind === "project" ? view.id : undefined;
+  const serving = new Set(apps.list.map((port) => port.project_id));
   const shown = projects
-    .filter(({ id }, index) => all || index < RECENT || inside.has(id) || id === selected)
+    .filter(
+      ({ id }, index) =>
+        all || index < RECENT || inside.has(id) || id === selected || serving.has(id),
+    )
     .sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
   const rest = projects.length - shown.length;
   const row = (session: Session) => (
@@ -162,6 +170,7 @@ export function Sidebar({
                   </Menu>
                 </span>
               </div>
+              <PortRows className={css.apps} apps={apps} list={appsOf(apps.list, project)} />
               {inside.has(project.id) && (
                 <ul className={css.sessions}>{inside.get(project.id)?.map(row)}</ul>
               )}

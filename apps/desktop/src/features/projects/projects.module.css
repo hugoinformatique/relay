@@ -82,7 +82,7 @@
   min-width: 0;
 }
 
-.facts svg {
+.facts > span > svg {
   flex: none;
   margin-top: 2px;
 }
@@ -173,6 +173,11 @@
   padding: 0;
   border-radius: 0;
   background: none;
+}
+
+/* Aligné sur le texte des autres blocs. */
+.panel .apps {
+  margin: 0 -8px 0 -11px;
 }
 
 .panel section {

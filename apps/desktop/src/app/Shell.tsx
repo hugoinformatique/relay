@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ConfigView } from "@/features/config/ConfigView";
 import { LibraryView } from "@/features/library/LibraryView";
 import { AddProject } from "@/features/projects/AddProject";
+import { useApps } from "@/features/ports/ports";
 import { GitPanel } from "@/features/projects/GitPanel";
 import { ProjectView } from "@/features/projects/ProjectView";
 import { SettingsView } from "@/features/settings/SettingsView";
@@ -210,7 +211,8 @@ export function Shell({ server }: { server: Server }) {
   const mode = session && modeOf(layout, session);
   const awake = useCallback(() => undefined, []);
   const install = () => go({ kind: "settings" });
-  const unseen = launch.error ?? reopen.error;
+  const apps = useApps(server.id);
+  const unseen = launch.error ?? reopen.error ?? apps.error;
   return (
     <div
       className={css.window}
@@ -222,6 +224,7 @@ export function Shell({ server }: { server: Server }) {
           server={server}
           sessions={sessions}
           projects={projects}
+          apps={apps}
           view={view}
           reading={session && mode === "chat" ? reading[session.id] : undefined}
           onShow={go}
@@ -342,6 +345,7 @@ export function Shell({ server }: { server: Server }) {
                     sessions={sessions.filter(
                       (item) => projectOf(item.cwd, projects)?.id === project.id,
                     )}
+                    apps={apps}
                     onShow={go}
                     onLaunch={launch.mutate}
                     onInstall={install}
@@ -405,6 +409,7 @@ export function Shell({ server }: { server: Server }) {
                       onClick={() => {
                         launch.reset();
                         reopen.reset();
+                        apps.reset();
                       }}
                     >
                       {t.common.close}
@@ -423,6 +428,7 @@ export function Shell({ server }: { server: Server }) {
                 <GitPanel
                   server={server.id}
                   project={project}
+                  apps={apps}
                   working={session !== undefined && isActive(session)}
                 />
               </div>
@@ -435,6 +441,7 @@ export function Shell({ server }: { server: Server }) {
           server={server.id}
           sessions={sessions}
           projects={projects}
+          apps={apps}
           onShow={go}
           onLaunch={launch.mutate}
           onNewSession={() => setOverlay("session")}

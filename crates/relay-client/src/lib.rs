@@ -6,6 +6,7 @@ pub mod appearance;
 pub mod core;
 pub mod facts;
 pub mod failure;
+pub mod forward;
 pub mod glyph;
 pub mod install;
 pub mod keys;

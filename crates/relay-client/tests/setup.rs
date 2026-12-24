@@ -16,6 +16,7 @@ use relay_client::secrets::{Secrets, Volatile};
 use relay_client::ssh;
 use relay_client::terminal::{NOTICE, OUTPUT, SNAPSHOT};
 use serde_json::{Value, json};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use vps::Vps;
 
 struct App {
@@ -365,6 +366,58 @@ async fn a_real_openssh_server_accepts_the_whole_setup() {
     assert!(!vps.agent_running());
     assert_eq!(keys(&vps).lines().count(), 1, "la clé dédiée est retirée, celle d'origine reste");
     server.kill().await.unwrap();
+    vps.cleanup();
+}
+
+/// Page servie sur le serveur : elle répond `bonjour`, puis ferme.
+async fn page() -> (u16, tokio::task::JoinHandle<()>) {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let serving = tokio::spawn(async move {
+        while let Ok((mut stream, _)) = listener.accept().await {
+            let _ = stream.write_all(b"bonjour").await;
+        }
+    });
+    (port, serving)
+}
+
+async fn read(url: &str) -> std::io::Result<String> {
+    let address = url.strip_prefix("http://").unwrap();
+    let mut text = String::new();
+    tokio::net::TcpStream::connect(address).await?.read_to_string(&mut text).await?;
+    Ok(text)
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_app_of_the_server_opens_on_the_mac_only() {
+    let vps = Vps::start().await;
+    let app = App::new();
+    let server = app.login(&vps).await;
+    let (port, serving) = page().await;
+    let open = |port: u16| json!({ "server": server, "host": "127.0.0.1", "port": port });
+
+    // Le VPS simulé est cette machine : le port y est pris, comme par une autre app sur le Mac.
+    let url = app.call("port_open", open(port)).await["url"].as_str().unwrap().to_owned();
+    assert_ne!(url, format!("http://localhost:{port}"));
+    assert_eq!(read(&url).await.unwrap(), "bonjour");
+    // Un second clic rend la même adresse, même simultané.
+    let (first, second) =
+        tokio::join!(app.call("port_open", open(port)), app.call("port_open", open(port)));
+    assert_eq!((first["url"].as_str(), second["url"].as_str()), (Some(&*url), Some(&*url)));
+
+    let outside = json!({ "server": server, "host": "192.0.2.1", "port": port });
+    assert_eq!(app.fail("port_open", outside).await, "invalid_request");
+    serving.abort();
+    let _ = serving.await;
+    assert_eq!(app.fail("port_open", open(port)).await, "app_unreachable");
+
+    // Serveur retiré : plus rien n'écoute sur le Mac.
+    app.call("server_forget", json!({ "server": server, "uninstall": false })).await;
+    let start = Instant::now();
+    while read(&url).await.is_ok() {
+        assert!(start.elapsed() < Duration::from_secs(5), "le port est resté ouvert");
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
     vps.cleanup();
 }
 

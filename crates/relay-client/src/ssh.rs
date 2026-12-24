@@ -1,5 +1,6 @@
 //! Connexion SSH : identité du serveur, authentification, commandes et tunnel.
 
+use std::net::{IpAddr, Ipv4Addr};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
@@ -314,8 +315,13 @@ impl Ssh {
 
     /// Connexion à un port du serveur, à travers SSH. Aucun port n'est ouvert sur le Mac.
     pub async fn tunnel(&self, port: u16) -> Outcome<ChannelStream<Msg>> {
-        let opening =
-            self.handle.channel_open_direct_tcpip("127.0.0.1", u32::from(port), "127.0.0.1", 0);
+        self.tunnel_to(IpAddr::V4(Ipv4Addr::LOCALHOST), port).await
+    }
+
+    /// Comme [`Self::tunnel`], vers l'adresse où le serveur écoute lui-même.
+    pub async fn tunnel_to(&self, host: IpAddr, port: u16) -> Outcome<ChannelStream<Msg>> {
+        let host = host.to_string();
+        let opening = self.handle.channel_open_direct_tcpip(host, u32::from(port), "127.0.0.1", 0);
         match tokio::time::timeout(CONNECT_LIMIT, opening).await {
             Ok(Ok(channel)) => Ok(channel.into_stream()),
             Ok(Err(russh::Error::ChannelOpenFailure(reason))) => {

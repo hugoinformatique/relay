@@ -35,9 +35,9 @@ cd src-tauri && cargo-zigbuild clippy --target aarch64-apple-darwin -- -D warnin
   réglages coûteux. `library/` : skills lues dans des dépôts GitHub nus, `catalog.json` les conseille.
   `assistants/` : outils des autres éditeurs, un `catalog.json` et un logo chacun, terminal seulement.
   `handover.rs` et `usage/moves.rs` : conversation continuée sous un autre compte, usage réparti entre eux.
-  `upkeep.rs` : installation et mise à jour des outils, automatique ou non. `aiconfig/health.rs` : état MCP.
+  `ports.rs` : apps en développement, lues dans `/proc`. `upkeep.rs` : installation et mise à jour des outils, automatique ou non. `aiconfig/health.rs` : état MCP.
 - `crates/relay-client` : cœur de l'app sans Tauri. `core.rs` commandes, `ssh.rs`, `install.rs`,
-  `link.rs` liaison, `terminal.rs` reprise, `offers/` offres de VPS (catalogue daté),
+  `link.rs` liaison, `forward.rs` app du serveur ouverte dans le navigateur du Mac, `terminal.rs` reprise, `offers/` offres de VPS (catalogue daté),
   `pulse.rs` et `glyph.rs` icône de la barre de menus. `dev/` et `examples/bridge.rs` : VPS simulé, jamais livré.
   `dev/claude.js` y joue Claude Code : les messages « question », « autorisation », « plan » et
   « limite » les déclenchent ; `~/.demo/ask-folder` lui fait demander l'approbation du dossier.

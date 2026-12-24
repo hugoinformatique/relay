@@ -24,6 +24,7 @@ use crate::error::{ApiError, ApiResult};
 use crate::events::Events;
 use crate::jobs::Jobs;
 use crate::paths::Paths;
+use crate::ports::Ports;
 use crate::service::{self, Service};
 use crate::sessions::Sessions;
 use crate::system::{self, Cpu};
@@ -36,10 +37,11 @@ use crate::util::{now_ms, path_id, sha256_hex};
 use crate::{aiconfig, git, handover, library, needs};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-const CAPABILITIES: [&str; 21] = [
+const CAPABILITIES: [&str; 22] = [
     "sessions",
     "sessions.reopen",
     "sessions.account",
+    "ports",
     "sessions.chat",
     "sessions.trust",
     "projects",
@@ -80,6 +82,7 @@ pub struct App {
     pub usage: UsageIndex,
     pub library: library::Store,
     pub updates: Updates,
+    pub ports: Ports,
     pub service: Service,
     pub build_id: String,
     pub listening: Mutex<Vec<String>>,
@@ -121,6 +124,7 @@ impl App {
             usage: UsageIndex::new(paths.state()),
             library: library::Store::new(&paths),
             updates: Updates::new(&paths),
+            ports: Ports::default(),
             build_id: build_id()?,
             listening: Mutex::default(),
             cpu: Cpu::start(),

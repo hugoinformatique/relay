@@ -1,0 +1,70 @@
+.rows > li > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px 0 11px;
+  border: 0;
+  border-radius: var(--pill);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rows svg {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.port,
+.button {
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+}
+
+.buttons {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+
+.button.button {
+  flex: none;
+  gap: 3px;
+  min-height: 24px;
+  padding: 0 8px 0 10px;
+  background: var(--active);
+}
+
+.port {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px 0 9px;
+  border-radius: var(--pill);
+  background: var(--active);
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .rows > li > button:hover .port {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .rows > li > button:hover .port svg {
+    color: inherit;
+  }
+}

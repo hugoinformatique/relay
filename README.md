@@ -28,6 +28,8 @@ Avec Claude Code et Codex, vous passez de l'un à l'autre à tout moment. Le cha
 
 Les sous-agents apparaissent sous leur session, et un dessin montre les branches Git qui avancent et se rejoignent. Dans la barre de menus du Mac, l'icône de Relay dit si un agent travaille, attend votre réponse ou a terminé, même fenêtre fermée.
 
+Quand une app tourne en développement, un bouton avec son port l'ouvre dans votre navigateur, pour chaque projet et chaque copie de travail. Elle passe par SSH, sans rien exposer sur Internet.
+
 ### Voir ce que vous consommez
 
 La consommation est détaillée par compte, par session et par projet. Relay signale aussi les réglages et les habitudes qui coûtent cher.

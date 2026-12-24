@@ -22,7 +22,9 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 | 10. Autres outils, comptes et serveurs MCP | codée | on installe un outil du catalogue, on met Claude Code à jour avec une session ouverte et on reconnecte un serveur MCP |
 | 11. Suivre les agents d'un coup d'œil | codée | sur un Mac, l'icône passe de « travaille » à « question » puis « terminé », et une branche avance à l'écran pendant que l'agent travaille |
 | 12. Plusieurs comptes | codée | on atteint une vraie limite, on continue la conversation sur un second abonnement, et l'usage est compté sur le bon compte |
-| 13. Un Mac comme serveur | non commencée | voir plus bas |
+| 13. Apps en développement | codée | sur un Mac, on lance `npm run dev` dans deux worktrees et chaque bouton ouvre la bonne page, rechargement à chaud compris |
+| 14. Sécuriser le serveur | en cours | un VPS neuf n'accepte plus que les clés, filtre ses ports et bannit les essais répétés, sans jamais avoir perdu la connexion |
+| 15. Un Mac comme serveur | non commencée | voir plus bas |
 
 ## Comment c'est testé
 

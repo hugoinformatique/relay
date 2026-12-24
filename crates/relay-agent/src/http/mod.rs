@@ -100,6 +100,7 @@ fn routes() -> OpenApiRouter<Arc<App>> {
         .routes(routes!(projects::branches))
         .routes(routes!(projects::commits))
         .routes(routes!(projects::graph))
+        .routes(routes!(projects::ports))
         .routes(routes!(tools::list))
         .routes(routes!(tools::auto_update, tools::set_auto_update))
         .routes(routes!(tools::install))

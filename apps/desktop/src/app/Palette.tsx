@@ -9,6 +9,8 @@ import {
   Plus,
 } from "@phosphor-icons/react";
 import { Command } from "cmdk";
+import { PortIcon } from "@/features/ports/PortButton";
+import { placeOf, type Apps } from "@/features/ports/ports";
 import { KindIcon } from "@/features/tools/icons";
 import type { Project, Session } from "@/lib/api";
 import { t } from "@/lib/text";
@@ -24,6 +26,7 @@ export function Palette({
   server,
   sessions,
   projects,
+  apps,
   onShow,
   onLaunch,
   onNewSession,
@@ -33,6 +36,7 @@ export function Palette({
   server: string;
   sessions: Session[];
   projects: Project[];
+  apps: Apps;
   onShow: (view: View) => void;
   onLaunch: (launch: Launch) => void;
   onNewSession: () => void;
@@ -87,6 +91,31 @@ export function Palette({
                       <span className={css.meta}>{project.git?.branch}</span>
                     </Command.Item>
                   ))}
+                </Command.Group>
+              )}
+              {apps.list.length > 0 && (
+                <Command.Group heading={text.ports.label}>
+                  {apps.list.map((port) => {
+                    const project = projects.find(({ id }) => id === port.project_id)?.name;
+                    return (
+                      <Command.Item
+                        key={port.port}
+                        value={`app ${port.port}`}
+                        keywords={[
+                          text.ports.openShort(placeOf(port)),
+                          project ?? "",
+                          `${port.port}`,
+                        ]}
+                        onSelect={run(() => apps.open(port))}
+                      >
+                        <PortIcon port={port} />
+                        <span className={css.name}>
+                          {text.ports.openShort(placeOf(port))}, {port.port}
+                        </span>
+                        <span className={css.meta}>{project}</span>
+                      </Command.Item>
+                    );
+                  })}
                 </Command.Group>
               )}
               <Command.Group heading={text.palette.actions}>

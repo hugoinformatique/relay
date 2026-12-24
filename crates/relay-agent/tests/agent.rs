@@ -802,6 +802,60 @@ async fn projects_tools_and_configuration_are_served() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn an_app_in_development_is_found_in_its_worktree() {
+    if !Path::new("/usr/bin/python3").exists() {
+        eprintln!("NON VÉRIFIÉ : Python absent de cette machine");
+        return;
+    }
+    let mut home = Home::new();
+    let project = home.root().join("repos/demo");
+    let tree = home.root().join("ailleurs/demo-menu");
+    std::fs::create_dir_all(&project).unwrap();
+    let git = |args: &[&str]| {
+        let mut command = home.command("git");
+        command.args(["-c", "user.name=Essai", "-c", "user.email=essai@example.com"]).args(args);
+        assert!(command.current_dir(&project).status().unwrap().success(), "git {args:?}");
+    };
+    git(&["init", "-q", "-b", "main"]);
+    git(&["commit", "-q", "--allow-empty", "-m", "Début"]);
+    git(&["worktree", "add", "-q", "-b", "menu/hiver", tree.to_str().unwrap()]);
+    std::fs::create_dir_all(tree.join("apps/web")).unwrap();
+    std::fs::write(tree.join("apps/web/index.html"), "<h1>Bonjour</h1>").unwrap();
+    // Un port libre choisi par le système, écrit au lancement.
+    let serve = |folder: &Path| {
+        let mut command = home.command("/usr/bin/python3");
+        command.args(["-u", "-m", "http.server", "0", "--bind", "127.0.0.1"]).current_dir(folder);
+        let mut child = command.stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
+        let mut line = String::new();
+        let mut output = std::io::BufReader::new(child.stdout.take().unwrap());
+        std::io::BufRead::read_line(&mut output, &mut line).unwrap();
+        let port = line.split("port ").nth(1).and_then(|rest| rest.split(' ').next()).unwrap();
+        (child, port.parse::<u16>().unwrap())
+    };
+    let (mut app, port) = serve(&tree.join("apps/web"));
+    // Hors de tout projet : rien à montrer.
+    let (mut stranger, _) = serve(home.root());
+    let client = home.start().await;
+    let projects = client.get("/v1/projects").await;
+
+    let ports = eventually(&client, "/v1/ports", |ports| ports[0].is_object()).await;
+    assert_eq!(ports.as_array().unwrap().len(), 1, "{ports}");
+    let found = &ports[0];
+    assert_eq!(
+        (&found["port"], &found["host"], &found["page"], &found["branch"], &found["folder"]),
+        (&json!(port), &json!("127.0.0.1"), &json!(true), &json!("menu/hiver"), &json!(tree))
+    );
+    assert_eq!(found["project_id"], projects[0]["id"]);
+    assert!(found["program"].as_str().unwrap().starts_with("python"), "{found}");
+
+    app.kill().unwrap();
+    app.wait().unwrap();
+    assert_eq!(client.get("/v1/ports").await, json!([]));
+    stranger.kill().unwrap();
+    stranger.wait().unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn the_bundled_tmux_comes_before_the_one_of_the_system() {
     if relay_agent::tmux::server::BUNDLED.is_none() {
         eprintln!("NON VÉRIFIÉ : lancer scripts/build-tmux.sh pour embarquer tmux");

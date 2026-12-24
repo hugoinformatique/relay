@@ -113,6 +113,22 @@ où elle rejoint la sienne, et où en est le dossier. Il se met à jour toutes l
 Relay lit le dépôt sans rien y changer. Commits, fusions et changements de branche se font au terminal ou en
 le demandant à l'agent.
 
+## Ouvrir une app en développement
+
+Quand une app tourne sur le serveur (`npm run dev`, par exemple), sa ligne apparaît sous son projet, avec sa
+branche et le numéro de son port. Un clic l'ouvre dans le navigateur par défaut du Mac. Chaque copie de
+travail (`git worktree`) a la sienne. Le bouton se trouve aussi sur la page du projet, à côté d'une session
+et dans la recherche.
+
+- Relay relie un port de ce Mac à celui du serveur, à travers SSH. Rien n'est ouvert sur Internet, et
+  aucun autre appareil n'y a accès.
+- Le numéro est le même sur le Mac. S'il y est déjà pris, Relay en choisit un autre.
+- Le port du Mac est rendu quand l'app s'arrête, après une heure sans visite, ou en quittant Relay.
+- L'icône `{ }` signale une app sans page d'accueil, le plus souvent une API.
+
+Seules les apps lancées par votre utilisateur, depuis un dossier de projet, sont reconnues. Un port publié
+par Docker appartient à root : il n'apparaît pas. Une app en HTTPS non plus.
+
 ## Dans la barre de menus
 
 L'icône de Relay dit ce que font les agents, même fenêtre fermée.
@@ -294,5 +310,6 @@ Ce pont n'entre pas dans l'app livrée.
 |---|---|
 | « L'identité du serveur a changé » | normal après une réinstallation du serveur : le retirer puis l'ajouter. Sinon, ne pas continuer |
 | « Hors ligne » alors que le serveur répond | [dépanner l'agent](agent.md#dépanner) |
-| Tunnel refusé | le serveur interdit `AllowTcpForwarding` : passer par Tailscale |
+| Tunnel refusé | le serveur interdit `AllowTcpForwarding` : passer par Tailscale. Ouvrir une app en développement demande ce tunnel, même avec Tailscale |
+| Une app en développement n'apparaît pas | la lancer depuis le dossier du projet, pas par Docker, et vérifier qu'elle répond en HTTP sur le serveur |
 | Journal de l'app | lancer `Relay.app/Contents/MacOS/relay-desktop` dans un terminal, avec `RELAY_LOG=debug` |

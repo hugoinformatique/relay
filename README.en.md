@@ -28,6 +28,8 @@ With Claude Code and Codex, you switch between the two at any time. The chat unf
 
 Subagents show under their session, and a drawing shows the Git branches moving forward and joining. In the Mac's menu bar, Relay's icon tells whether an agent is working, waiting for your answer or done, even with the window closed.
 
+When an app runs in development, a button with its port opens it in your browser, for each project and each working copy. It goes through SSH, exposing nothing to the Internet.
+
 ### See what you use
 
 Usage is broken down by account, session and project. Relay also points out costly settings and habits.

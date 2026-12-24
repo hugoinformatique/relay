@@ -105,14 +105,29 @@ fn subdirectories(dir: &Path) -> Vec<PathBuf> {
 
 /// Pour un worktree lié, le dossier `.git` du dépôt principal.
 pub(super) fn main_git_dir(worktree: &Path) -> Option<PathBuf> {
-    // Un dépôt hostile peut placer ici un tube ou `/dev/zero`.
-    let file = open_regular(&worktree.join(".git"), OFlags::empty()).ok()??;
-    let mut content = String::new();
-    file.take(8192).read_to_string(&mut content).ok()?;
-    let git_dir = worktree.join(content.strip_prefix("gitdir: ")?.trim_end_matches(['\r', '\n']));
+    let git_dir = linked_git_dir(worktree)?;
     let parent = git_dir.parent()?;
     if parent.file_name()? != "worktrees" {
         return None;
     }
     parent.parent()?.canonicalize().ok()
+}
+
+fn linked_git_dir(worktree: &Path) -> Option<PathBuf> {
+    let content = short(&worktree.join(".git"))?;
+    Some(worktree.join(content.strip_prefix("gitdir: ")?.trim_end_matches(['\r', '\n'])))
+}
+
+/// `HEAD` d'un dépôt ou d'un worktree.
+pub(super) fn head(top: &Path) -> Option<String> {
+    let git_dir = linked_git_dir(top).unwrap_or_else(|| top.join(".git"));
+    short(&git_dir.join("HEAD"))
+}
+
+fn short(path: &Path) -> Option<String> {
+    // Un dépôt hostile peut placer ici un tube ou `/dev/zero`.
+    let file = open_regular(path, OFlags::empty()).ok()??;
+    let mut content = String::new();
+    file.take(8192).read_to_string(&mut content).ok()?;
+    Some(content)
 }

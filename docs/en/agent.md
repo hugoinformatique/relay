@@ -54,6 +54,10 @@ Contract: [`api/openapi.json`](../../api/openapi.json). The terminal stream is d
 curl --unix-socket ~/.local/state/relay/agent.sock http://relay/v1/health
 ```
 
+## Apps in development
+
+`GET /v1/ports` lists the ports opened by the agent's user from a project or one of its worktrees. The agent reads them from `/proc`, then asks once for the home page (`GET /`) to tell whether the port speaks HTTP and shows a page. It opens and forwards nothing: the app does that over SSH.
+
 ## Change a session's account
 
 `POST /v1/sessions/{id}/account` closes the tool, copies the conversation into the chosen account's folder, then reopens the session. If it fails, the session is reopened on its previous account. Sign-in files are neither read nor copied. `~/.local/state/relay/moves.json` records each move, so tokens are counted on the right account.

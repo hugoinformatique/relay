@@ -6,6 +6,7 @@ export type Session = Schemas["Session"];
 export type SessionKind = Schemas["SessionKind"];
 export type Project = Schemas["Project"];
 export type ProjectDetail = Schemas["ProjectDetail"];
+export type Port = Schemas["Port"];
 export type Tool = Schemas["Tool"];
 export type ToolId = Schemas["ToolId"];
 export type Account = Schemas["Account"];

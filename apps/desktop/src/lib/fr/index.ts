@@ -101,6 +101,14 @@ const failures: Record<string, { what: string; fix: string }> = {
     what: "L’agent ne répond pas",
     fix: "Relay réessaie. Si cela dure, vérifiez que le serveur est allumé.",
   },
+  app_unreachable: {
+    what: "Cette app ne répond plus",
+    fix: "Relancez-la sur le serveur, puis réessayez.",
+  },
+  local_port_unavailable: {
+    what: "Aucun port libre sur ce Mac",
+    fix: "Fermez une app de développement ouverte sur ce Mac, puis réessayez.",
+  },
   agent_missing: {
     what: "L’agent n’est pas installé sur ce serveur",
     fix: "Reprenez la configuration du serveur.",

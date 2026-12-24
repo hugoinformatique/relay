@@ -31,11 +31,8 @@ strip = true
 # L'agent calcule l'empreinte de son propre binaire et le reçoit par l'API : en développement aussi,
 # il doit rester petit et le calcul rapide.
 [profile.dev]
-debug = "line-tables-only"
-
-[profile.dev.package."*"]
 debug = false
+strip = "debuginfo"
 
 [profile.dev.package.sha2]
-debug = false
 opt-level = 3

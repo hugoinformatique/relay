@@ -969,6 +969,31 @@
         }
       }
     },
+    "/v1/ports": {
+      "get": {
+        "summary": "Apps en développement ouvertes par l'utilisateur depuis un projet ou un de ses worktrees.",
+        "operationId": "get_ports",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Port"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
     "/v1/projects": {
       "get": {
         "summary": "Projets et état Git de chacun.",
@@ -4444,6 +4469,51 @@
           "quality",
           "services"
         ]
+      },
+      "Port": {
+        "type": "object",
+        "description": "Port ouvert sur le serveur par un programme de l'utilisateur lancé dans un projet, et qui répond en\nHTTP : l'app en développement d'un dépôt ou d'un de ses worktrees.",
+        "required": [
+          "port",
+          "host",
+          "program",
+          "project_id",
+          "folder",
+          "page"
+        ],
+        "properties": {
+          "branch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Branche de ce dossier. `None` hors de Git ou détaché."
+          },
+          "folder": {
+            "type": "string",
+            "description": "Racine du projet ou du worktree où il a été lancé."
+          },
+          "host": {
+            "type": "string",
+            "description": "Adresse à joindre depuis le serveur lui-même : `127.0.0.1` ou `::1`."
+          },
+          "page": {
+            "type": "boolean",
+            "description": "Vrai si l'accueil est une page. Sinon, sans doute une API."
+          },
+          "port": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "program": {
+            "type": "string",
+            "description": "Programme qui écoute, par exemple `node`."
+          },
+          "project_id": {
+            "type": "string"
+          }
+        }
       },
       "Project": {
         "type": "object",

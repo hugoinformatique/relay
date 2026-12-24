@@ -3,6 +3,8 @@ import { useHome } from "@/app/data";
 import { isActive, labelOf, type View } from "@/app/layout";
 import { NewSessionItems, type Launch } from "@/app/NewSession";
 import { Page, Section } from "@/app/Page";
+import { PortButtons } from "@/features/ports/PortButton";
+import { appsIn, type Apps } from "@/features/ports/ports";
 import { KindIcon } from "@/features/tools/icons";
 import { ProjectUsage } from "@/features/usage/Projects";
 import type { Project, Session } from "@/lib/api";
@@ -19,6 +21,7 @@ export function ProjectView({
   server,
   project,
   sessions,
+  apps,
   onShow,
   onLaunch,
   onInstall,
@@ -26,6 +29,7 @@ export function ProjectView({
   server: string;
   project: Project;
   sessions: Session[];
+  apps: Apps;
   onShow: (view: View) => void;
   onLaunch: (launch: Launch) => void;
   onInstall: () => void;
@@ -59,6 +63,7 @@ export function ProjectView({
         <span>
           <FolderSimple size={15} aria-hidden="true" />
           <code>{tilde(project.path, home)}</code>
+          <PortButtons apps={apps} list={appsIn(apps.list, project, project.path)} />
         </span>
         {git && (
           <span>
@@ -113,6 +118,10 @@ export function ProjectView({
                       {tree.branch ?? text.detached}
                       {tree.main && `, ${text.main}`}
                     </span>
+                    {/* Celui du dossier principal est déjà en haut de la page. */}
+                    {!tree.main && (
+                      <PortButtons apps={apps} list={appsIn(apps.list, project, tree.path)} />
+                    )}
                   </li>
                 ))}
               </ul>

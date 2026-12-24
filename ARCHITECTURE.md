@@ -131,6 +131,9 @@ conversation revient, pas un programme en cours d'exécution.
 - Graphe des branches (`git::graph`) : la branche du dossier, la principale et les six autres les plus
   récentes, avec les parents de chaque commit. L'app calcule les couloirs (`projects/lanes.ts`) : le dossier
   tient le premier, le tronc garde sa couleur, une branche rend son couloir en rejoignant la sienne.
+- Apps en développement (`ports`) : écoutes locales de l'utilisateur lues dans `/proc/net/tcp`, reliées au
+  processus par le numéro de la prise, puis au projet par son dossier de départ. Une seule question HTTP par
+  écoute ; ce qui ne parle pas HTTP n'est jamais montré.
 - Écriture, limitée à deux cas : créer un dossier de projet et cloner un dépôt. Sans cela, un
   client au VPS vide arriverait sur un dashboard sans rien pouvoir y faire. Pas de commit, de push
   ni de changement de branche depuis l'app en V1 : le terminal est là pour ça.
@@ -370,6 +373,7 @@ Règles de stabilité :
 | `GET /v1/projects/{id}` | statut Git et worktrees |
 | `GET /v1/projects/{id}/branches`, `/commits` | branches, derniers commits |
 | `GET /v1/projects/{id}/graph?limit=` | commits avec leurs parents et leurs branches, pour le dessin |
+| `GET /v1/ports` | apps en développement : port, adresse locale, projet, worktree, branche |
 | `GET /v1/tools` | CLI détectées, version, version disponible |
 | `POST /v1/tools/{tool}/install`, `/update?close_sessions=` | renvoie un `job` ; `close_sessions` ferme puis rouvre les sessions concernées |
 | `GET, PUT /v1/tools/auto-update` | mise à jour sans intervention |
@@ -405,8 +409,13 @@ réglable.
 - L'IP peut apparaître après le démarrage du VPS : l'agent la surveille et s'y attache dès qu'elle existe.
 
 L'app essaie Tailscale, puis le tunnel SSH. Le tunnel est un canal `direct-tcpip` ouvert par
-`relay-client` : aucun port n'est ouvert sur le Mac. Écouter aussi en local rend ce repli immédiat
+`relay-client` : la liaison n'ouvre aucun port sur le Mac. Écouter aussi en local rend ce repli immédiat
 si Tailscale tombe, sans reconfigurer l'agent.
+
+Une app en développement passe aussi par SSH (`forward`), après un clic. Le Mac écoute sur `127.0.0.1` et
+`::1` seulement, sur le même numéro s'il est libre : macOS laisserait détourner un port déjà pris sur toutes
+les adresses, d'où un essai de connexion avant d'écouter. Chaque connexion du navigateur a son canal, dont
+la destination ne peut être que le serveur lui-même.
 
 ## 6. Sécurité
 
@@ -429,6 +438,7 @@ Un jeton valide donne un terminal, donc tous les droits de l'utilisateur sur le 
 | Injection de commande | programmes lancés avec une liste d'arguments, jamais par une chaîne shell construite |
 | Dépôt cloné hostile (filtres Git, nom de dossier piégé, tube ou périphérique à la place d'un fichier) | filtres et hooks neutralisés, noms jamais interprétés par tmux, lectures limitées aux fichiers ordinaires et bornées |
 | Voisin du tailnet qui sature l'agent sans jeton | 10 s par requête, 64 connexions par adresse, réserve séparée pour le tunnel SSH, essais d'appairage comptés par adresse |
+| App en développement ouverte depuis le Mac | écoute sur ce Mac seulement, après un clic ; destination limitée à la boucle locale du serveur ; port rendu à l'arrêt de l'app, après une heure sans visite ou au retrait du serveur |
 | Fuite par les journaux | ni jeton, ni mot de passe, ni contenu de terminal dans les journaux |
 
 Le mot de passe SSH ne sert qu'à déposer la clé dédiée. Il n'est ni enregistré ni journalisé ; des copies

@@ -2,6 +2,7 @@ use std::path::{Path as FilePath, PathBuf};
 
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
+use relay_protocol::ports::Port;
 use relay_protocol::projects::{
     Branch, Commit, CreateProject, Graph, Project, ProjectDetail, Roots,
 };
@@ -195,4 +196,10 @@ pub async fn read<T: Send + 'static>(
 ) -> ApiResult<T> {
     let sources = sources(app, filter).await?;
     blocking(move || work(&sources)).await
+}
+
+/// Apps en développement ouvertes par l'utilisateur depuis un projet ou un de ses worktrees.
+#[utoipa::path(get, path = "/v1/ports", responses((status = 200, body = Vec<Port>)), security(("token" = [])))]
+pub async fn ports(State(app): Shared) -> axum::Json<Vec<Port>> {
+    axum::Json(app.ports.list(app.known_projects().await).await)
 }

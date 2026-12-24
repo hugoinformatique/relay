@@ -521,6 +521,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Apps en développement ouvertes par l'utilisateur depuis un projet ou un de ses worktrees. */
+        get: operations["get_ports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects": {
         parameters: {
             query?: never;
@@ -1614,6 +1631,25 @@ export interface components {
         };
         /** @enum {string} */
         PickTheme: "interface" | "method" | "quality" | "services";
+        /**
+         * @description Port ouvert sur le serveur par un programme de l'utilisateur lancé dans un projet, et qui répond en
+         *     HTTP : l'app en développement d'un dépôt ou d'un de ses worktrees.
+         */
+        Port: {
+            /** @description Branche de ce dossier. `None` hors de Git ou détaché. */
+            branch?: string | null;
+            /** @description Racine du projet ou du worktree où il a été lancé. */
+            folder: string;
+            /** @description Adresse à joindre depuis le serveur lui-même : `127.0.0.1` ou `::1`. */
+            host: string;
+            /** @description Vrai si l'accueil est une page. Sinon, sans doute une API. */
+            page: boolean;
+            /** Format: int32 */
+            port: number;
+            /** @description Programme qui écoute, par exemple `node`. */
+            program: string;
+            project_id: string;
+        };
         Project: {
             git?: components["schemas"]["GitSummary"] | null;
             /** @description Identifiant stable, dérivé du chemin. */
@@ -2681,6 +2717,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeviceCredentials"];
+                };
+            };
+        };
+    };
+    get_ports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Port"][];
                 };
             };
         };

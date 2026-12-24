@@ -29,9 +29,22 @@ const DRAWN_BRANCHES: usize = 6;
 #[must_use]
 pub fn in_main_worktree(folder: &Path) -> Option<PathBuf> {
     // Le premier `.git` rencontré est celui du dépôt qui contient le dossier.
-    let top = folder.ancestors().find(|dir| has_dot_git(dir))?;
+    let top = top(folder)?;
     let main = discover::main_git_dir(top)?;
     Some(main.parent()?.join(folder.strip_prefix(top).ok()?))
+}
+
+/// Racine du dépôt ou du worktree qui contient ce dossier.
+#[must_use]
+pub fn top(folder: &Path) -> Option<&Path> {
+    folder.ancestors().find(|dir| has_dot_git(dir))
+}
+
+/// Branche du dossier, lue sans lancer Git. `None` hors de Git ou détaché.
+#[must_use]
+pub fn branch_at(top: &Path) -> Option<String> {
+    let head = discover::head(top)?;
+    Some(head.trim_end().strip_prefix("ref: refs/heads/")?.to_owned())
 }
 
 /// Détail d'un projet. Un dossier sans Git, ou que Git ne sait pas lire, a `git: None`.

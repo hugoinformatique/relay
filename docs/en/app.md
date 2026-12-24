@@ -111,6 +111,21 @@ where it joins its own again, and where the folder stands. It refreshes every fi
 Relay reads the repository without changing anything. Commits, merges and branch switches are done in the
 terminal or by asking the agent.
 
+## Open an app in development
+
+When an app runs on the server (`npm run dev`, for example), its line appears under its project, with its
+branch and port number. One click opens it in the Mac's default browser. Each working copy (`git worktree`)
+has its own. The button is also on the project page, next to a session and in the search.
+
+- Relay links a port of this Mac to the server's, through SSH. Nothing is opened to the Internet, and no
+  other device can reach it.
+- The number is the same on the Mac. If it is already taken there, Relay picks another one.
+- The Mac's port is released when the app stops, after an hour without a visit, or when Relay quits.
+- The `{ }` icon marks an app without a home page, most often an API.
+
+Only apps started by your user, from a project folder, are recognised. A port published by Docker belongs to
+root: it does not appear. Neither does an app served over HTTPS.
+
 ## In the menu bar
 
 Relay's icon tells what the agents are doing, even with the window closed.
@@ -290,5 +305,6 @@ This bridge is not part of the shipped app.
 |---|---|
 | "L'identité du serveur a changé" (server identity changed) | expected after reinstalling the server: remove it, then add it again. Otherwise, do not go on |
 | "Hors ligne" (offline) while the server responds | [troubleshoot the agent](agent.md#troubleshooting) |
-| Tunnel refused | the server forbids `AllowTcpForwarding`: use Tailscale |
+| Tunnel refused | the server forbids `AllowTcpForwarding`: use Tailscale. Opening an app in development needs this tunnel, even with Tailscale |
+| An app in development does not appear | start it from the project folder, not through Docker, and check that it answers over HTTP on the server |
 | App log | run `Relay.app/Contents/MacOS/relay-desktop` in a terminal, with `RELAY_LOG=debug` |

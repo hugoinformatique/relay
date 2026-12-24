@@ -25,6 +25,10 @@
   / Recommended account when opening a session, with the reason.
 - Limite atteinte : continuer la même conversation avec un autre compte.
   / Limit reached: continue the same conversation with another account.
+- Apps en développement de chaque projet et de chaque worktree : un bouton avec le port les ouvre dans le
+  navigateur du Mac, à travers SSH.
+  / Apps in development of each project and worktree: a button with the port opens them in the Mac's
+  browser, through SSH.
 
 ### Modifié / Changed
 

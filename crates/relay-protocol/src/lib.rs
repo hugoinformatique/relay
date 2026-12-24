@@ -9,6 +9,7 @@ pub mod assistants;
 pub mod chat;
 pub mod error;
 pub mod library;
+pub mod ports;
 pub mod projects;
 pub mod sessions;
 pub mod stream;
