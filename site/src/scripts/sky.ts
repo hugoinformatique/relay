@@ -67,24 +67,30 @@ void main() {
   gl_FragColor = shade(level, at);
 }`;
 
-type Values = Record<string, number | readonly number[]>;
+type Values = Record<string, number | readonly number[] | Float32Array>;
 
-/** Dessine tant que le canevas est à l'écran, à 30 images par seconde au plus. `values` parle en pixels du canevas. */
+/** Dessine tant que le canevas est à l'écran, à 30 images par seconde au plus sauf avis contraire. `values` parle en pixels du canevas. */
 export function sky(
   canvas: HTMLCanvasElement,
   fragment: string,
   values: (still: boolean) => Values,
+  // Tout est flou dans un ciel : une demi-définition suffit, et le navigateur lisse le reste.
+  { scale = (): number => 0.5, alpha = false, wait = 32 } = {},
 ) {
-  const gl = canvas.getContext("webgl", {
+  const modern = fragment.startsWith("#version 300 es");
+  const gl = canvas.getContext(modern ? "webgl2" : "webgl", {
     antialias: false,
-    alpha: false,
+    alpha,
     powerPreference: "low-power",
-  });
+  }) as WebGLRenderingContext | null;
   if (!gl) return;
 
   const program = gl.createProgram();
   for (const [kind, source] of [
-    [gl.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0, 1); }"],
+    [
+      gl.VERTEX_SHADER,
+      `${modern ? "#version 300 es\nin" : "attribute"} vec2 p; void main() { gl_Position = vec4(p, 0, 1); }`,
+    ],
     [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(kind);
@@ -104,19 +110,18 @@ export function sky(
 
   const place = new Map<string, WebGLUniformLocation | null>();
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  // Tout est flou : une demi-définition suffit, et le navigateur lisse le reste.
-  const SCALE = 0.5;
   let seen = false;
   let frame = 0;
   let last = 0;
 
-  const send = (name: string, value: number | readonly number[]) => {
+  const send = (name: string, value: Values[string]) => {
     if (!place.has(name)) place.set(name, gl.getUniformLocation(program, name));
     const at = place.get(name) ?? null;
     const list = typeof value === "number" ? [value] : value;
     if (list.length === 1) gl.uniform1f(at, list[0]);
     else if (list.length === 2) gl.uniform2f(at, list[0], list[1]);
-    else gl.uniform4f(at, list[0], list[1], list[2], list[3]);
+    else if (list.length === 4) gl.uniform4f(at, list[0], list[1], list[2], list[3]);
+    else gl.uniform3fv(at, list as Float32Array);
   };
 
   const draw = () => {
@@ -130,7 +135,7 @@ export function sky(
 
   const loop = (now: number) => {
     frame = requestAnimationFrame(loop);
-    if (now - last < 32) return;
+    if (now - last < wait) return;
     last = now;
     draw();
   };
@@ -143,8 +148,8 @@ export function sky(
   };
 
   new ResizeObserver(() => {
-    canvas.width = Math.max(1, Math.round(canvas.clientWidth * SCALE));
-    canvas.height = Math.max(1, Math.round(canvas.clientHeight * SCALE));
+    canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale()));
+    canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale()));
     gl.viewport(0, 0, canvas.width, canvas.height);
     send("size", [canvas.width, canvas.height]);
     if (seen) draw();
@@ -160,5 +165,5 @@ export function sky(
     delete canvas.dataset.on;
   });
 
-  return { draw, SCALE };
+  return { draw };
 }

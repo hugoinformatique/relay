@@ -35,17 +35,19 @@ Deuxième version. La première (un portable dessiné qui se fermait) a été re
 1. **La nuit tombe** : au défilement, l'horizon descend et s'éteint pendant qu'un bord de nuit, courbe et net, traverse la fenêtre du clair au sombre. La session, elle, est toujours là. Aucun défilement détourné.
 2. **Le relais** : la lumière part de la case du serveur et coule vers une autre case par son col. Elle suit le pointeur, sinon elle fait le tour.
 
-Le ciel et le bento sont dessinés par un petit shader WebGL sans bibliothèque (`src/scripts/sky.ts`), à demi-définition, 30 images par seconde au plus, arrêté hors de l'écran.
+3. **Le mur respire** : les ronds flottent, la nappe se creuse autour d'eux avec un écart constant et le couchant coule dedans. Tout ballotte un peu au défilement, et la matière s'écarte sous le doigt ou le pointeur. Les logos suivent leur case, de quelques pixels seulement : ils restent lisibles.
 
-`prefers-reduced-motion` : lumière immobile, la fenêtre change par simple fondu. Sans WebGL : dégradés CSS. Sans JavaScript : ciel fixe, cases séparées, tout le texte reste lisible.
+Le ciel et le bento sont dessinés par un petit shader WebGL sans bibliothèque (`src/scripts/sky.ts`), à demi-définition, 30 images par seconde au plus, arrêté hors de l'écran. Le mur emploie le même moteur en WebGL 2, à pleine définition et 60 images par seconde au plus ; son mouvement est calculé à part (`src/scripts/pool.ts`). Le mur en SVG reste dessous : même forme au repos, il prend le relais sans WebGL 2 ou sans JavaScript.
+
+`prefers-reduced-motion` : lumière et mur immobiles, la fenêtre change par simple fondu. Sans WebGL : dégradés CSS. Sans JavaScript : ciel fixe, cases séparées, tout le texte reste lisible.
 
 ## 6. Écart avec les sites récents
 
-|            | Cinq dernières entrées du carnet                            | Ici                                                    |
-| ---------- | ----------------------------------------------------------- | ------------------------------------------------------ |
-| Titrage    | Outfit, Dela Gothic One, Big Shoulders, Sofia Sans, Archivo | Familjen Grotesk                                       |
-| Palette    | fond clair ou noir et un accent                             | un ciel qui change, du pétrole à la pêche              |
-| Animations | nom, toit jouable, croquis, pièce 3D, cotes                 | nuit qui tombe, lumière qui passe d'une case à l'autre |
+|            | Cinq dernières entrées du carnet                            | Ici                                                                     |
+| ---------- | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Titrage    | Outfit, Dela Gothic One, Big Shoulders, Sofia Sans, Archivo | Familjen Grotesk                                                        |
+| Palette    | fond clair ou noir et un accent                             | un ciel qui change, du pétrole à la pêche                               |
+| Animations | nom, toit jouable, croquis, pièce 3D, cotes                 | nuit qui tombe, lumière qui passe d'une case à l'autre, mur qui respire |
 
 Le bleu ardoise revient souvent dans le carnet. Il reste ici parce que c'est la couleur de l'app.
 
@@ -57,10 +59,11 @@ Vérifié le 24/12/2026, dans Chromium sous Linux :
 - rendu à 1920, 1440, 820 et 390 px, sans débordement de 320 à 2560 px ;
 - la nuit au défilement et son retour, ancres, chat ou terminal et réponse au clavier ;
 - mouvement réduit, page sans JavaScript, page sans WebGL ;
+- le mur : mouvement, arrêt hors de l'écran, retour au SVG si le contexte graphique est perdu, passage du téléphone à l'ordinateur ;
 - contraste des textes sur les pixels réellement affichés à 1440, 820 et 390 px ;
-- relecture visuelle par un relecteur distinct.
+- relecture visuelle par un relecteur distinct, avant l'animation du mur.
 
-Pas vérifié : Safari, Firefox, un vrai téléphone, et la fluidité du shader sur une vraie carte graphique.
+Sur un vrai iPhone, le mur s'affichait correctement avant son animation. Pas vérifié : l'animation du mur sur un vrai téléphone, Safari sur ordinateur, Firefox, et la fluidité des shaders sur une vraie carte graphique.
 
 ## 8. Avant la mise en ligne
 

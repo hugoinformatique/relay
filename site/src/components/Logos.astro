@@ -1,6 +1,7 @@
 ---
 import { local, providers, tools, type Brand } from "../scripts/brands.ts";
 import { weave } from "../scripts/liquid.ts";
+import { MARGIN } from "../scripts/pool.ts";
 
 const files = import.meta.glob<string>("../logos/*.svg", { query: "?raw", import: "default", eager: true });
 // Le nom est écrit à côté : le titre du fichier ferait doublon au survol.
@@ -20,6 +21,7 @@ const layouts = [
 ---
 
 <div class="wall">
+  <canvas aria-hidden="true" style={`--margin: calc(var(--cell) * ${MARGIN})`}></canvas>
   {
     layouts.map(({ name, width, height, net, drops }) => (
       <svg class:list={["cloth", name]} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
@@ -78,6 +80,80 @@ const layouts = [
   </div>
 </div>
 
+<script>
+  import { MARGIN, pool, WALL, type Touch } from "../scripts/pool.ts";
+  import { sky } from "../scripts/sky.ts";
+
+  const wall = document.querySelector<HTMLElement>(".wall")!;
+  const canvas = wall.querySelector("canvas")!;
+  const logos = [...wall.querySelectorAll<HTMLElement>("li")];
+  const tall = matchMedia("(max-width: 640px)");
+  const touch: Touch = { x: 0, y: 0, on: false };
+  const shape = () => (tall.matches ? pool(5, 11, 100, 8) : pool(11, 5, 100, 8));
+  let water = shape();
+  let last = 0;
+  let scroll = scrollY;
+
+  const settle = () => {
+    water.rest();
+    for (const logo of logos) logo.style.transform = "";
+  };
+
+  // Au-delà de deux millions de pixels, l'œil n'y gagne rien et la batterie y perd.
+  const scale = () =>
+    Math.min(devicePixelRatio, 2, Math.sqrt(2e6 / Math.max(1, canvas.clientWidth * canvas.clientHeight)));
+
+  sky(
+    canvas,
+    WALL,
+    (still) => {
+      const now = performance.now() / 1000;
+      const elapsed = now - last;
+      const unit = (water.width + 2 * MARGIN) / canvas.clientWidth;
+      let life = 0;
+      if (still) settle();
+      else {
+        // Après une pause, la distance parcourue entre-temps n'est pas une vitesse.
+        const speed = elapsed > 0.1 ? 0 : (scrollY - scroll) / Math.max(elapsed, 0.004);
+        life = water.flow(elapsed, now, speed * unit, touch);
+        logos.forEach((logo, index) => {
+          const x = water.offset[index * 2] / unit;
+          const y = water.offset[index * 2 + 1] / unit;
+          logo.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+        });
+      }
+      last = now;
+      scroll = scrollY;
+      return {
+        life,
+        wall: [water.columns, water.rows, (water.width + 2 * MARGIN) / canvas.width, MARGIN],
+        cells: water.cells,
+        knots: water.knots,
+      };
+    },
+    { scale, alpha: true, wait: 15 },
+  );
+
+  tall.addEventListener("change", () => {
+    settle();
+    water = shape();
+  });
+  canvas.addEventListener("webglcontextlost", settle);
+
+  const press = (event: PointerEvent) => {
+    const box = wall.getBoundingClientRect();
+    touch.x = ((event.clientX - box.x) * water.width) / box.width;
+    touch.y = ((event.clientY - box.y) * water.height) / box.height;
+    touch.on = true;
+  };
+  const release = () => (touch.on = false);
+  wall.addEventListener("pointerdown", press);
+  wall.addEventListener("pointermove", press);
+  wall.addEventListener("pointerleave", release);
+  wall.addEventListener("pointercancel", release);
+  wall.addEventListener("pointerup", (event) => event.pointerType !== "mouse" && release());
+</script>
+
 <style>
   .wall {
     position: relative;
@@ -94,8 +170,34 @@ const layouts = [
     display: none;
   }
 
-  .wall ul {
+  .wall > * {
     --cell: calc(100cqw / 1180);
+  }
+
+  /* Le même mur, liquide. Il déborde de MARGIN pour que rien ne soit coupé. */
+  canvas {
+    position: absolute;
+    top: calc(var(--margin) * -1);
+    left: calc(var(--margin) * -1);
+    width: calc(100% + var(--margin) * 2);
+    height: calc(100% + var(--margin) * 2);
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  canvas[data-on] {
+    visibility: visible;
+  }
+
+  canvas[data-on] ~ .cloth {
+    visibility: hidden;
+  }
+
+  canvas[data-on] ~ ul li {
+    will-change: transform;
+  }
+
+  .wall ul {
     position: absolute;
     inset: 0;
     display: grid;
@@ -130,6 +232,9 @@ const layouts = [
   @media (hover: hover) and (pointer: fine) and (min-width: 641px) {
     .wall li:hover :global(svg) {
       transform: translateY(-12%) scale(1.12);
+    }
+    .wall li:hover {
+      z-index: 1;
     }
     .wall li:hover span {
       z-index: 1;
@@ -227,8 +332,10 @@ const layouts = [
     .cloth.tall {
       display: block;
     }
-    .wall ul {
+    .wall > * {
       --cell: calc(100cqw / 532);
+    }
+    .wall ul {
       grid-template-columns: repeat(5, 1fr);
     }
     .home {
