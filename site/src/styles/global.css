@@ -6,10 +6,8 @@
 }
 
 :root {
-  /* La nuit est le fond exact de l'app en sombre : ses captures s'y posent sans cadre. */
-  --night: #15191d;
-  --deep: #0c1013;
-  --slab: #1c242b;
+  /* La nuit du site : la fin du dégradé du bas de page. */
+  --night: #0f1d25;
   --moon: #eef3f6;
   --moon-soft: #aebbc4;
   --glow: #a6c3de;
@@ -20,14 +18,14 @@
   --slate: #2f5070;
   --mist: #d6e1e8;
 
-  --petrol: #16323f;
+  --petrol: #1d4454;
   --amber: #d8a878;
   --peach: #f0d3ba;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --round: 30px;
-  --gutter: clamp(20px, 5vw, 64px);
+  --gutter: clamp(16px, 3.2vw, 48px);
 }
 
 *,
@@ -124,13 +122,9 @@ footer {
 }
 
 .wrap {
-  width: min(100%, 1320px);
+  width: min(100%, 1480px);
   margin-inline: auto;
   padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
-}
-
-.soft {
-  color: var(--moon-soft);
 }
 
 .skip {

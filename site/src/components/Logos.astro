@@ -1,0 +1,258 @@
+---
+import { local, providers, tools, type Brand } from "../scripts/brands.ts";
+import { weave } from "../scripts/liquid.ts";
+
+const files = import.meta.glob<string>("../logos/*.svg", { query: "?raw", import: "default", eager: true });
+// Le nom est écrit à côté : le titre du fichier ferait doublon au survol.
+const svg = (file: string) =>
+  files[`../logos/${file}.svg`].replace("<svg", '<svg aria-hidden="true"').replace(/<title>.*?<\/title>/, "");
+
+/** Un outil, puis un fournisseur : les ronds et la nappe se mélangent sur tout le mur. */
+const wall: Brand[] = [];
+for (let index = 0; wall.length < tools.length + providers.length; index++) {
+  if (tools[index]) wall.push(tools[index]);
+  if (providers[index]) wall.push(providers[index]);
+}
+const layouts = [
+  { name: "wide", ...weave(11, 5, 100, 8) },
+  { name: "tall", ...weave(5, 11, 100, 8) },
+];
+---
+
+<div class="wall">
+  {
+    layouts.map(({ name, width, height, net, drops }) => (
+      <svg class:list={["cloth", name]} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+        <linearGradient id={`cloth-${name}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#c3d5de" />
+          <stop offset="0.45" stop-color="#e4dcd5" />
+          <stop offset="0.75" stop-color="#f0d3ba" />
+          <stop offset="1" stop-color="#e2b793" />
+        </linearGradient>
+        <path d={net} fill={`url(#cloth-${name})`} />
+        {drops.map(({ x, y }) => (
+          <circle cx={x} cy={y} r="50" fill="#f8fbfc" />
+        ))}
+      </svg>
+    ))
+  }
+  <ul>
+    {
+      wall.map(([file, name]) => (
+        <li>
+          <Fragment set:html={svg(file)} />
+          <span>{name}</span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<div class="notes">
+  <div>
+    <p>
+      Relay installe l’outil sur le serveur et l’ouvre. Claude Code et Codex ont en plus le chat et le suivi
+      de consommation.
+    </p>
+    <p>
+      OpenCode, Goose, Cline, Kilo Code, Crush et Pi se branchent sur le fournisseur de votre choix, avec
+      votre propre clé.
+    </p>
+  </div>
+  <div class="home">
+    <ul>
+      {
+        local.map(([file, name]) => (
+          <li>
+            <Fragment set:html={svg(file)} />
+            <span>{name}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <h3>Et bientôt une IA chez vous</h3>
+    <p>
+      Ces six outils acceptent aussi un modèle local. Il reste à l’essayer avec Relay et à guider le
+      branchement. C’est prévu.
+    </p>
+  </div>
+</div>
+
+<style>
+  .wall {
+    position: relative;
+    container-type: inline-size;
+  }
+
+  .cloth {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .cloth.tall {
+    display: none;
+  }
+
+  .wall ul {
+    --cell: calc(100cqw / 1180);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    grid-auto-rows: 1fr;
+    gap: calc(var(--cell) * 8);
+  }
+
+  .wall li {
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+  }
+
+  .wall li :global(svg) {
+    width: 38%;
+    height: 38%;
+    transition: transform 220ms var(--ease-out);
+  }
+
+  /* Le nom, toujours lu par un lecteur d'écran, s'affiche au survol. */
+  .wall li span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (min-width: 641px) {
+    .wall li:hover :global(svg) {
+      transform: translateY(-12%) scale(1.12);
+    }
+    .wall li:hover span {
+      z-index: 1;
+      bottom: 4%;
+      width: auto;
+      height: auto;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--moon);
+      font-size: 0.9375rem;
+      line-height: 1.35;
+      clip-path: none;
+      animation: name 140ms ease;
+    }
+    .wall li:nth-child(11n + 1) span {
+      left: 0;
+    }
+    .wall li:nth-child(11n) span {
+      right: 0;
+    }
+  }
+
+  @keyframes name {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .notes {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+    gap: 40px clamp(40px, 7vw, 110px);
+    margin-top: clamp(56px, 7vw, 100px);
+  }
+
+  .notes > div:first-child {
+    display: grid;
+    gap: 20px;
+  }
+
+  .home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px 40px;
+    padding: clamp(30px, 4vw, 56px);
+    border-radius: 44px;
+    background: radial-gradient(120% 170% at 100% 100%, #f6e9dc 8%, #f0d3ba 34%, #d3ab8b 78%, #c99b78);
+  }
+
+  .home h3 {
+    align-self: end;
+  }
+
+  .home p {
+    align-self: start;
+    max-width: 25em;
+    color: #2b2a28;
+  }
+
+  .home ul {
+    grid-area: 1 / 2 / 3 / 3;
+    display: grid;
+    gap: 10px;
+  }
+
+  .home li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 580;
+  }
+
+  .home li :global(svg) {
+    box-sizing: content-box;
+    width: 28px;
+    height: 28px;
+    padding: 14px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.62);
+  }
+
+  @media (max-width: 960px) {
+    .notes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .cloth.wide {
+      display: none;
+    }
+    .cloth.tall {
+      display: block;
+    }
+    .wall ul {
+      --cell: calc(100cqw / 532);
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .home {
+      grid-template-columns: minmax(0, 1fr);
+      border-radius: 36px;
+    }
+    .home ul {
+      grid-area: auto;
+      grid-template-columns: repeat(3, auto);
+      justify-content: start;
+      gap: 12px 18px;
+      margin-bottom: 14px;
+    }
+    .home li {
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      font-size: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wall li :global(svg) {
+      transition: none;
+    }
+  }
+</style>

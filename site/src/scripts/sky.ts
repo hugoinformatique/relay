@@ -1,0 +1,164 @@
+/**
+ * La lumière de Relay : un couchant liquide dessiné par un shader, sans bibliothèque.
+ * Le dégradé est celui du bas de page ; sans WebGL, un dégradé CSS reste affiché à sa place.
+ */
+const COMMON = `
+precision highp float;
+uniform vec2 size;
+uniform float time;
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y) * 2.0 - 1.0;
+}
+float silk(vec2 p) {
+  vec2 q = vec2(noise(p + time * 0.05), noise(p + vec2(5.2, 1.3) - time * 0.04));
+  return noise(p + q * 1.3 + vec2(time * 0.03, 0.0)) * 0.7 + noise(p * 2.1 + q * 2.0) * 0.3;
+}
+vec3 light(float level) {
+  vec3 c = vec3(0.059, 0.114, 0.145);
+  c = mix(c, vec3(0.114, 0.267, 0.329), smoothstep(0.0, 0.3, level));
+  c = mix(c, vec3(0.310, 0.490, 0.553), smoothstep(0.26, 0.56, level));
+  c = mix(c, vec3(0.788, 0.608, 0.471), smoothstep(0.52, 0.78, level));
+  c = mix(c, vec3(0.941, 0.827, 0.729), smoothstep(0.76, 0.93, level));
+  return mix(c, vec3(0.965, 0.914, 0.863), smoothstep(0.92, 1.0, level));
+}
+vec4 shade(float level, vec2 at) {
+  return vec4(light(level) + (hash(at + fract(time)) - 0.5) / 90.0, 1.0);
+}
+`;
+
+/** Le soir : l'horizon `line` (en pixels) descend et s'éteint quand `fall` va de 0 à 1. */
+export const DUSK = `${COMMON}
+uniform float line;
+uniform float reach;
+uniform float fall;
+void main() {
+  vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
+  float wave = silk(vec2(at.x / reach * 0.4, at.y / reach * 0.62));
+  float lean = (at.x / size.x - 0.5) * 0.42;
+  float d = (line + fall * reach * 0.55 - at.y) / reach - lean + wave * 0.34;
+  float up = exp(-d * d * mix(2.8, 3.2, fall));
+  float down = exp(-d * d * 1.5);
+  float level = d > 0.0 ? mix(mix(0.27, 0.08, fall), mix(1.0, 0.68, fall), up) : mix(0.12, mix(1.0, 0.68, fall), down);
+  level = mix(level, 0.0, smoothstep(size.y - reach * 0.7, size.y - reach * 0.05, at.y));
+  gl_FragColor = shade(level, at);
+}`;
+
+/** Le bento : la lumière part de la case centrale et coule vers un coin par son col. */
+export const RELAY = `${COMMON}
+uniform vec4 heart;
+uniform vec4 pull;
+void main() {
+  vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
+  vec2 q = (at - heart.xy) / heart.zw;
+  float wave = silk(at / max(heart.z, heart.w) * 0.5);
+  vec2 s = smoothstep(-0.35, 0.35, q);
+  float toward = mix(mix(pull.x, pull.y, s.x), mix(pull.z, pull.w, s.x), s.y);
+  vec2 q2 = q * q;
+  float m = pow(dot(q2, q2), 0.25) / (1.0 + 0.5 * toward + 0.3 * q2.x * q2.y / (0.6 + q2.x * q2.y)) + wave * 0.12;
+  float level = 1.0 - smoothstep(0.45, 1.0, m) * 0.2 - smoothstep(0.92, 1.55, m) * 0.42 - smoothstep(1.4, 3.0, m) * 0.17;
+  gl_FragColor = shade(level, at);
+}`;
+
+type Values = Record<string, number | readonly number[]>;
+
+/** Dessine tant que le canevas est à l'écran, à 30 images par seconde au plus. `values` parle en pixels du canevas. */
+export function sky(
+  canvas: HTMLCanvasElement,
+  fragment: string,
+  values: (still: boolean) => Values,
+) {
+  const gl = canvas.getContext("webgl", {
+    antialias: false,
+    alpha: false,
+    powerPreference: "low-power",
+  });
+  if (!gl) return;
+
+  const program = gl.createProgram();
+  for (const [kind, source] of [
+    [gl.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0, 1); }"],
+    [gl.FRAGMENT_SHADER, fragment],
+  ] as const) {
+    const shader = gl.createShader(kind);
+    if (!shader) return;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.bindAttribLocation(program, 0, "p");
+  gl.vertexAttribPointer(gl.getAttribLocation(program, "p"), 2, gl.FLOAT, false, 0, 0);
+
+  const place = new Map<string, WebGLUniformLocation | null>();
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  // Tout est flou : une demi-définition suffit, et le navigateur lisse le reste.
+  const SCALE = 0.5;
+  let seen = false;
+  let frame = 0;
+  let last = 0;
+
+  const send = (name: string, value: number | readonly number[]) => {
+    if (!place.has(name)) place.set(name, gl.getUniformLocation(program, name));
+    const at = place.get(name) ?? null;
+    const list = typeof value === "number" ? [value] : value;
+    if (list.length === 1) gl.uniform1f(at, list[0]);
+    else if (list.length === 2) gl.uniform2f(at, list[0], list[1]);
+    else gl.uniform4f(at, list[0], list[1], list[2], list[3]);
+  };
+
+  const draw = () => {
+    send("time", still.matches ? 12 : 12 + performance.now() / 1000);
+    for (const [name, value] of Object.entries(values(still.matches))) {
+      send(name, value);
+    }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    canvas.dataset.on = "";
+  };
+
+  const loop = (now: number) => {
+    frame = requestAnimationFrame(loop);
+    if (now - last < 32) return;
+    last = now;
+    draw();
+  };
+
+  const run = () => {
+    cancelAnimationFrame(frame);
+    if (!seen) return;
+    if (still.matches) draw();
+    else frame = requestAnimationFrame(loop);
+  };
+
+  new ResizeObserver(() => {
+    canvas.width = Math.max(1, Math.round(canvas.clientWidth * SCALE));
+    canvas.height = Math.max(1, Math.round(canvas.clientHeight * SCALE));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    send("size", [canvas.width, canvas.height]);
+    if (seen) draw();
+  }).observe(canvas);
+  new IntersectionObserver(([entry]) => {
+    seen = entry.isIntersecting;
+    run();
+  }).observe(canvas);
+  still.addEventListener("change", run);
+  canvas.addEventListener("webglcontextlost", () => {
+    seen = false;
+    run();
+    delete canvas.dataset.on;
+  });
+
+  return { draw, SCALE };
+}

@@ -1,0 +1,71 @@
+/** Les logos du mur, dans l'ordre d'affichage. Le nom sert de texte de remplacement. */
+export type Brand = readonly [file: string, name: string];
+
+/** Les outils que Relay sait installer sur le serveur. Crush, sans logo fourni, est cité dans le texte. Mistral a le même logo pour son outil et ses modèles. */
+export const tools: readonly Brand[] = [
+  ["claude", "Claude Code"],
+  ["codex", "Codex"],
+  ["gemini", "Gemini CLI"],
+  ["copilot", "GitHub Copilot"],
+  ["vibe", "Mistral AI, Mistral Vibe"],
+  ["opencode", "OpenCode"],
+  ["grok", "Grok Build"],
+  ["kimi", "Kimi Code"],
+  ["qwen", "Qwen Code"],
+  ["antigravity", "Antigravity"],
+  ["goose", "Goose"],
+  ["cline", "Cline"],
+  ["kilo", "Kilo Code"],
+  ["junie", "Junie"],
+  ["kiro", "Kiro"],
+  ["devin", "Devin"],
+  ["amp", "Amp"],
+  ["droid", "Droid"],
+  ["auggie", "Auggie"],
+  ["pi", "Pi"],
+  ["minimax", "MiniMax Code"],
+];
+
+/** Des fournisseurs acceptés par OpenCode, d'après son annuaire models.dev relevé le 24 décembre 2026. */
+export const providers: readonly Brand[] = [
+  ["openai", "OpenAI"],
+  ["google", "Google"],
+  ["meta", "Meta"],
+  ["anthropic", "Anthropic"],
+  ["deepseek", "DeepSeek"],
+  ["nvidia", "NVIDIA"],
+  ["xai", "xAI"],
+  ["bedrock", "Amazon Bedrock"],
+  ["azureai", "Microsoft Azure AI"],
+  ["huggingface", "Hugging Face"],
+  ["moonshot", "Moonshot AI"],
+  ["alibaba", "Alibaba"],
+  ["perplexity", "Perplexity"],
+  ["vertexai", "Google Vertex AI"],
+  ["zai", "Z.ai"],
+  ["cohere", "Cohere"],
+  ["openrouter", "OpenRouter"],
+  ["groq", "Groq"],
+  ["cerebras", "Cerebras"],
+  ["together", "Together AI"],
+  ["fireworks", "Fireworks AI"],
+  ["ibm", "IBM watsonx"],
+  ["cloudflare", "Cloudflare Workers AI"],
+  ["vercel", "Vercel AI Gateway"],
+  ["xiaomimimo", "Xiaomi MiMo"],
+  ["tencent", "Tencent"],
+  ["volcengine", "Volcengine"],
+  ["stepfun", "StepFun"],
+  ["snowflake", "Snowflake Cortex"],
+  ["sambanova", "SambaNova"],
+  ["siliconcloud", "SiliconFlow"],
+  ["nebius", "Nebius"],
+  ["deepinfra", "DeepInfra"],
+  ["baseten", "Baseten"],
+];
+
+export const local: readonly Brand[] = [
+  ["ollama", "Ollama"],
+  ["lmstudio", "LM Studio"],
+  ["vllm", "vLLM"],
+];

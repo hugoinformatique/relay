@@ -1,6 +1,6 @@
 # Relay : plan
 
-Mis à jour le 23/12/2026. Le détail technique est dans [ARCHITECTURE.md](ARCHITECTURE.md), les changements
+Mis à jour le 24/12/2026. Le détail technique est dans [ARCHITECTURE.md](ARCHITECTURE.md), les changements
 dans [CHANGELOG.md](CHANGELOG.md).
 
 Une étape est terminée quand son critère est rempli **et** que `cargo fmt`, `clippy`, les tests, ESLint et
@@ -25,6 +25,7 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 | 13. Apps en développement | codée | sur un Mac, on lance `npm run dev` dans deux worktrees et chaque bouton ouvre la bonne page, rechargement à chaud compris |
 | 14. Sécuriser le serveur | codée, essayée sur de vrais Debian et Ubuntu en conteneurs | un VPS neuf n'accepte plus que les clés, filtre ses ports et bannit les essais répétés, sans jamais avoir perdu la connexion |
 | 15. Un Mac comme serveur | non commencée | voir plus bas |
+| 16. Une IA locale | non commencée | un outil du catalogue répond avec un modèle qui tourne chez l'utilisateur, branché depuis l'app sans éditer de fichier |
 
 ## Comment c'est testé
 
@@ -65,3 +66,13 @@ L'accueil propose « Sur une machine à moi » mais refuse un Mac : l'agent est 
 - **À adapter** : processus d'une session (nécessaire au chat), mesures du serveur, commandes d'envoi,
   Homebrew, mise en veille du Mac.
 - **Vérification** : la compilation peut se faire sous Linux ; tout le reste demande un Mac.
+
+## Une IA locale
+
+Annoncée comme prévue sur la page de présentation. OpenCode, Goose, Cline, Kilo Code, Crush et Pi acceptent
+un modèle local d'après leurs documentations (Ollama, LM Studio, vLLM selon l'outil). Rien n'est fait dans
+Relay : `sizing.ts` reconnaît seulement ces programmes pour estimer la taille du serveur.
+
+- **À essayer d'abord** : un de ces outils avec Ollama sur le serveur, réglé à la main dans une session Relay.
+- **Ensuite** : détecter le serveur de modèles, lister ses modèles, écrire le réglage de l'outil choisi.
+- **À décider** : modèle sur le serveur de travail, ou sur une autre machine jointe à travers SSH.

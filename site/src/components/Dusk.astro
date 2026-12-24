@@ -1,0 +1,185 @@
+---
+import { Image } from "astro:assets";
+import day from "../images/jour.png";
+import daySmall from "../images/jour-mobile.png";
+import night from "../images/nuit.png";
+import nightSmall from "../images/nuit-mobile.png";
+
+const wide = { widths: [760, 1180, 1770, 2360], sizes: "(max-width: 1300px) 92vw, 1180px" };
+const narrow = { widths: [420, 840, 1260], sizes: "90vw" };
+const common = { format: "webp", quality: 85 } as const;
+---
+
+{/* La nuit tombe avec le défilement : l'horizon s'éteint, la fenêtre passe du clair au sombre, la session est toujours là. */}
+<div class="dusk" data-dusk>
+  <canvas class="sky" aria-hidden="true"></canvas>
+  <slot />
+  <div class="stage wrap">
+    <div class="window" data-window>
+      <Image
+        class="wide"
+        src={day}
+        alt="Relay : une session Claude Code travaille sur le serveur, avec ses sous-agents, ses fichiers modifiés et ses branches."
+        {...common}
+        {...wide}
+        loading="eager"
+        fetchpriority="high"
+      />
+      <Image
+        class="narrow"
+        src={daySmall}
+        alt="Relay : une session Claude Code travaille sur le serveur, avec ses sous-agents, ses fichiers modifiés et ses branches."
+        {...common}
+        {...narrow}
+        loading="eager"
+      />
+      <div class="after" data-after>
+        <Image
+          class="wide"
+          src={night}
+          alt="La même session, la nuit tombée."
+          {...common}
+          {...wide}
+          loading="eager"
+        />
+        <Image
+          class="narrow"
+          src={nightSmall}
+          alt="La même session, la nuit tombée."
+          {...common}
+          {...narrow}
+          loading="eager"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .dusk {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-bottom: clamp(120px, 15vw, 230px);
+    /* Le même couchant, immobile, tant que le shader ne dessine pas. */
+    background: linear-gradient(
+      #1d4454,
+      #2b5668 28%,
+      #4f7d8d 40%,
+      #c99b78 53%,
+      #f0d3ba 62%,
+      #c99b78 71%,
+      #4f7d8d 81%,
+      #1d4454 90%,
+      var(--night)
+    );
+  }
+
+  .sky {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 600ms ease;
+  }
+
+  .sky[data-on] {
+    opacity: 1;
+  }
+
+  .window {
+    position: relative;
+    width: min(100%, 1180px);
+    margin-inline: auto;
+    border-radius: 18px;
+    overflow: clip;
+    box-shadow:
+      0 60px 110px -30px rgb(7 16 21 / 0.55),
+      0 18px 44px -12px rgb(7 16 21 / 0.35);
+  }
+
+  .window :global(img) {
+    width: 100%;
+  }
+
+  .after {
+    --fall: 0;
+    position: absolute;
+    inset: 0;
+    /* Le bord de la nuit est courbe et net : un fondu large laisserait un voile gris sur le texte. */
+    --edge: calc(20% + var(--fall) * 90%);
+    --night-edge: radial-gradient(140% 150% at 22% -30%, #000 calc(var(--edge) - 5%), transparent var(--edge));
+    -webkit-mask-image: var(--night-edge);
+    mask-image: var(--night-edge);
+  }
+
+  .window :global(.narrow) {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    .window {
+      border-radius: 26px;
+    }
+    .window :global(.wide) {
+      display: none;
+    }
+    .window :global(.narrow) {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .after {
+      -webkit-mask-image: none;
+      mask-image: none;
+      opacity: var(--fall);
+    }
+  }
+</style>
+
+<script>
+  import { DUSK, sky } from "../scripts/sky.ts";
+
+  const dusk = document.querySelector<HTMLElement>("[data-dusk]");
+  const canvas = dusk?.querySelector("canvas");
+  const pane = dusk?.querySelector<HTMLElement>("[data-window]");
+  const after = dusk?.querySelector<HTMLElement>("[data-after]");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (canvas && pane && after) {
+    let fall = 0;
+    let frame = 0;
+    let last = 0;
+
+    /** La nuit est tombée quand le bas de la fenêtre arrive à l'écran. */
+    const target = () => {
+      const end = pane.offsetTop + pane.offsetHeight - innerHeight * 0.96;
+      return Math.min(1, Math.max(0, scrollY / Math.max(end, 320)));
+    };
+
+    const sun = sky(canvas, DUSK, () => {
+      const scale = canvas.height / Math.max(1, canvas.clientHeight);
+      const reach = Math.min(460, Math.max(300, innerWidth * 0.42)) * scale;
+      return { line: (pane.offsetTop + Math.min(pane.offsetHeight * 0.42, 300)) * scale, reach, fall };
+    });
+
+    const step = (now: number) => {
+      const goal = target();
+      const share = 1 - Math.exp(-Math.min(now - last, 200) / 90);
+      last = now;
+      fall = still.matches || Math.abs(goal - fall) < 0.002 ? goal : fall + (goal - fall) * share;
+      after.style.setProperty("--fall", fall.toFixed(3));
+      if (still.matches) sun?.draw();
+      frame = fall === goal ? 0 : requestAnimationFrame(step);
+    };
+    const wake = () => {
+      frame ||= requestAnimationFrame(step);
+    };
+    addEventListener("scroll", wake, { passive: true });
+    addEventListener("resize", wake);
+    wake();
+  }
+</script>

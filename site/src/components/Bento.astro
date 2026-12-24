@@ -1,0 +1,790 @@
+---
+const commits = [
+  ["Travail en cours", "3 fichiers modifiés", 0],
+  ["Rappel avant l’hiver", "entretien-hiver", 1],
+  ["Choix du vélo à réviser", "reservation-en-ligne", 0],
+  ["Page des tarifs", "main", 0],
+] as const;
+---
+
+{
+  /* Cinq cases ne font qu'une seule matière : la lumière part du serveur, au centre, et passe d'une case à l'autre par les cols. */
+}
+<div class="bento" data-bento>
+  <div class="stream" aria-hidden="true"><canvas></canvas></div>
+
+  <div class="cell flow heart" data-flow="heart">
+    <h2>Le serveur prend le relais</h2>
+    <p>
+      Vos sessions vivent sur le serveur. Couvercle fermé, Wi-Fi coupé, batterie vide : elles continuent.
+    </p>
+  </div>
+
+  <div class="cell flow question" data-flow="question">
+    <h3>Une question peut attendre le matin</h3>
+    <p>Quand un agent demande un choix ou une autorisation, vous répondez dans le chat, d’une touche.</p>
+    <fieldset class="glass ask">
+      <legend>Quels créneaux proposer le samedi ?</legend>
+      <label>
+        <input type="radio" name="creneau" value="9-12" />
+        <span>9h à 12h<small>Les horaires actuels du samedi</small></span>
+      </label>
+      <label>
+        <input type="radio" name="creneau" value="9-13" />
+        <span>9h à 13h<small>Une heure de plus</small></span>
+      </label>
+    </fieldset>
+  </div>
+
+  <div class="cell flow agents" data-flow="agents">
+    <h3>Les sous-agents restent sous leur session</h3>
+    <p>Chacun montre ce qu’il fait et depuis combien de temps.</p>
+    <ul class="glass crew">
+      <li><b>Créneaux du samedi</b><em>actif</em></li>
+      <li class="done"><b>Relire les horaires</b><em>12 s</em></li>
+      <li class="busy"><b>Relire la grille des tarifs</b><em>4 min 37</em></li>
+    </ul>
+  </div>
+
+  <div class="cell flow branches" data-flow="branches">
+    <ol class="glass graph">
+      {
+        commits.map(([title, branch, lane]) => (
+          <li class:list={{ side: lane }}>
+            <b>{title}</b>
+            <em>{branch}</em>
+          </li>
+        ))
+      }
+      <svg viewBox="0 0 40 208" aria-hidden="true">
+        <path d="M12 26V78" class="draft"></path>
+        <path d="M12 130V182M12 78V130"></path>
+        <path d="M12 182C12 150 30 168 30 136V78" class="side"></path>
+        <circle cx="12" cy="26" r="6"></circle>
+        <circle cx="30" cy="78" r="5" class="side"></circle>
+        <circle cx="12" cy="130" r="5" class="hollow"></circle>
+        <circle cx="12" cy="182" r="5"></circle>
+      </svg>
+    </ol>
+    <h3>Vos branches Git sont dessinées</h3>
+    <p>Fichiers modifiés, commits et fusions se lisent à côté de la conversation.</p>
+  </div>
+
+  <div class="cell flow modes" data-flow="modes">
+    <div class="glass talk">
+      <fieldset>
+        <legend class="hidden">Affichage de la session</legend>
+        <label><input type="radio" name="mode" value="chat" checked /><span>Chat</span></label>
+        <label><input type="radio" name="mode" value="terminal" /><span>Terminal</span></label>
+      </fieldset>
+      <div class="chat">
+        <p class="mine">Ajoute les créneaux du samedi au formulaire</p>
+        <p>Les créneaux apparaissent dans le formulaire. Les 12 tests passent.</p>
+      </div>
+      <div class="terminal">
+        <p><i>&gt;</i> Ajoute les créneaux du samedi au formulaire</p>
+        <p><i>●</i> Les créneaux apparaissent dans le formulaire. Les 12 tests passent.</p>
+      </div>
+    </div>
+    <h3>Chat ou terminal, c’est la même session</h3>
+    <p>Vous passez de l’un à l’autre sans rien relancer.</p>
+  </div>
+
+  <div class="cell petal limits">
+    <h3>Vous savez ce qu’il vous reste</h3>
+    <dl>
+      <div style="--used: 42%"><dt>5 heures</dt><dd>42 % utilisés</dd><i></i></div>
+      <div style="--used: 83%" class="near"><dt>7 jours</dt><dd>83 % utilisés</dd><i></i></div>
+    </dl>
+  </div>
+
+  <div class="cell petal restart">
+    <svg class="sign" viewBox="0 0 172 40" aria-hidden="true">
+      <path d="M20 0H62C78 0 78 15 92 15H98C112 15 112 0 128 0H152a20 20 0 0 1 0 40H128C112 40 112 25 98 25H92C78 25 78 40 62 40H20a20 20 0 0 1 0-40Z"></path>
+      <circle cx="152" cy="20" r="9"></circle>
+    </svg>
+    <h3>Le serveur redémarre, la conversation se rouvre</h3>
+    <p>Les programmes s’arrêtent avec lui. Relay reprend là où elle en était.</p>
+  </div>
+
+  <div class="cell petal open">
+    <div class="address" aria-hidden="true">localhost:4321</div>
+    <h3>Voyez le résultat dans votre navigateur</h3>
+    <p>Un clic ouvre le projet sur votre Mac, à travers SSH. Rien n’est exposé sur Internet.</p>
+  </div>
+
+  <div class="cell petal keys">
+    <svg class="sign" viewBox="0 0 172 40" aria-hidden="true">
+      {[...Array(8)].map((_, index) => <circle cx={10 + index * 21.5} cy="20" r={9 - index} opacity={1 - index * 0.12} />)}
+    </svg>
+    <h3>Votre mot de passe n’est jamais enregistré</h3>
+    <p>La clé SSH et le jeton restent dans le Trousseau du Mac.</p>
+  </div>
+</div>
+
+<style>
+  .bento {
+    --gap: 14px;
+    --round: 44px;
+    --joint: clamp(76px, 7.4vw, 108px);
+    --petrol: #17343f;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template: "question limits agents" auto "restart heart open" auto "branches keys modes" auto / 1.26fr 1fr 1.02fr;
+    gap: var(--gap);
+  }
+
+  .stream {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    visibility: hidden;
+    background: radial-gradient(
+      44% 46% at 50.5% 50%,
+      #f6e9dc,
+      #f0d3ba 30%,
+      #c99b78 52%,
+      #4f7d8d 76%,
+      #1d4454 100%
+    );
+  }
+
+  .bento[data-liquid] .stream {
+    visibility: visible;
+  }
+
+  .bento[data-liquid] .flow {
+    background: none;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 600ms ease;
+  }
+
+  canvas[data-on] {
+    opacity: 1;
+  }
+
+  .cell {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(26px, 2.6vw, 40px);
+    border-radius: var(--round);
+  }
+
+  .cell h3 {
+    max-width: 14em;
+    font-size: clamp(1.5rem, 1.1rem + 0.95vw, 2rem);
+  }
+
+  .cell > p {
+    max-width: 25em;
+    margin-top: 12px;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    color: #bccbd3;
+  }
+
+  .flow {
+    background: var(--petrol);
+  }
+
+  .flow > p {
+    color: #d5e0e6;
+  }
+
+  /* Le cœur */
+  .heart {
+    grid-area: heart;
+    justify-content: center;
+    min-height: 360px;
+    padding-inline: 24px;
+    color: var(--ink);
+    text-align: center;
+    background: var(--peach);
+  }
+
+  .heart h2 {
+    font-size: clamp(2.5rem, 1.2rem + 2.7vw, 3.6rem);
+  }
+
+  .heart > p {
+    max-width: 19em;
+    margin: 20px auto 0;
+    color: #2b2a28;
+  }
+
+  .question {
+    grid-area: question;
+  }
+  .agents {
+    grid-area: agents;
+  }
+  .branches {
+    grid-area: branches;
+  }
+  .modes {
+    grid-area: modes;
+  }
+
+  .glass {
+    margin-top: auto;
+    border-radius: 26px;
+    background: rgb(8 18 24 / 0.44);
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  .question p,
+  .agents p {
+    margin-bottom: 28px;
+  }
+
+  .branches h3,
+  .modes h3 {
+    margin-top: 30px;
+  }
+
+  .branches .glass,
+  .modes .glass {
+    margin-top: 0;
+  }
+
+  /* La question */
+  .ask {
+    display: grid;
+    gap: 6px;
+    width: min(100%, 350px);
+    margin-top: auto;
+    padding: 18px;
+  }
+
+  .ask legend {
+    float: left;
+    width: 100%;
+    padding: 2px 6px 10px;
+    font-weight: 620;
+  }
+
+  .ask label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 58px;
+    padding: 8px 14px;
+    border-radius: 18px;
+    background: rgb(255 255 255 / 0.07);
+    cursor: pointer;
+    transition: background-color 160ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ask input {
+    appearance: none;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, transparent 5px, rgb(255 255 255 / 0.3) 6px);
+    outline-offset: 5px;
+  }
+
+  .ask input:checked {
+    background: var(--moon);
+  }
+
+  .ask label:has(:checked) {
+    background: rgb(166 195 222 / 0.32);
+  }
+
+  small {
+    display: block;
+    font-size: 0.9375rem;
+    color: #bccbd3;
+  }
+
+  /* Les sous-agents */
+  .crew {
+    width: min(100%, 360px);
+    margin-left: auto;
+    padding: 12px 22px;
+  }
+
+  .crew li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 48px;
+  }
+
+  .crew li + li {
+    padding-left: 34px;
+  }
+
+  b {
+    font-weight: 560;
+  }
+
+  em {
+    flex: none;
+    font-style: normal;
+    font-size: 0.9375rem;
+    color: #bccbd3;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .crew li:first-child em {
+    color: #8fd6b4;
+  }
+
+  /* Chaque sous-agent pend à sa session par une goutte. */
+  .crew li + li::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    border-radius: 50%;
+    background: var(--glow);
+  }
+
+  .crew li + li::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    bottom: calc(50% + 6px);
+    width: 4px;
+    height: 30px;
+    border-radius: 2px;
+    background: var(--glow);
+    opacity: 0.45;
+  }
+
+  .crew li + li.busy::before {
+    background: var(--amber);
+    animation: breathe 2.4s var(--ease-in-out) infinite alternate;
+  }
+
+  @keyframes breathe {
+    from {
+      transform: scale(0.72);
+    }
+    to {
+      transform: scale(1.12);
+    }
+  }
+
+  /* Les branches */
+  .graph {
+    position: relative;
+    width: min(100%, 340px);
+    padding: 12px 20px 12px 62px;
+  }
+
+  .graph li {
+    display: grid;
+    align-content: center;
+    height: 52px;
+  }
+
+  .graph .side em {
+    color: #8fd6b4;
+  }
+
+  .graph svg {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    width: 40px;
+    height: 208px;
+    fill: var(--glow);
+  }
+
+  .graph path {
+    fill: none;
+    stroke: var(--glow);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .graph path.draft {
+    stroke-dasharray: 0.1 7;
+  }
+
+  .graph path.side {
+    stroke: #8fd6b4;
+  }
+
+  .graph circle.side {
+    fill: #8fd6b4;
+  }
+
+  .graph .hollow {
+    fill: #10222b;
+    stroke: var(--glow);
+    stroke-width: 3;
+  }
+
+  /* Chat ou terminal */
+  .talk {
+    width: min(100%, 380px);
+    margin-left: auto;
+    padding: 14px;
+  }
+
+  .talk fieldset {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .talk fieldset::before {
+    content: "";
+    position: absolute;
+    inset: 0 50% 0 0;
+    border-radius: 999px;
+    background: var(--moon);
+    transition: transform 260ms var(--ease-out);
+  }
+
+  .talk:has([value="terminal"]:checked) fieldset::before {
+    transform: translateX(100%);
+  }
+
+  .talk label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border-radius: 999px;
+    font-weight: 580;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .talk input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .talk label:has(:checked) {
+    color: var(--ink);
+  }
+
+  .talk label:has(:focus-visible) {
+    outline: 3px solid var(--glow);
+    outline-offset: 3px;
+  }
+
+  .chat,
+  .terminal {
+    display: grid;
+    align-content: center;
+    gap: 10px;
+    min-height: 150px;
+    padding: 14px 10px 6px;
+  }
+
+  .chat .mine {
+    justify-self: end;
+    max-width: 88%;
+    padding: 9px 15px;
+    border-radius: 18px 18px 6px;
+    background: rgb(166 195 222 / 0.24);
+  }
+
+  .terminal {
+    display: none;
+    font: 0.8438rem / 1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  .terminal i {
+    font-style: normal;
+    color: var(--amber);
+  }
+
+  .talk:has([value="terminal"]:checked) .chat {
+    display: none;
+  }
+
+  .talk:has([value="terminal"]:checked) .terminal {
+    display: grid;
+  }
+
+  .hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Les pétales : quatre cases à part, logées dans les creux. */
+  .petal {
+    justify-content: center;
+    background: #16262f;
+  }
+
+  .sign {
+    width: 172px;
+    height: 40px;
+    margin-bottom: 26px;
+    fill: var(--glow);
+  }
+
+  .restart .sign path {
+    opacity: 0.3;
+  }
+
+  .address {
+    align-self: flex-start;
+    margin-bottom: 26px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: rgb(166 195 222 / 0.16);
+    color: var(--glow);
+    font: 0.9375rem / 40px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  .limits {
+    grid-area: limits;
+    border-radius: var(--round) var(--round) var(--joint) var(--joint);
+  }
+
+  .restart {
+    grid-area: restart;
+    border-radius: var(--round) var(--joint) var(--joint) var(--round);
+  }
+
+  .open {
+    grid-area: open;
+    border-radius: var(--joint) var(--round) var(--round) var(--joint);
+    padding-left: clamp(40px, 4.4vw, 68px);
+  }
+
+  .keys {
+    grid-area: keys;
+    border-radius: var(--joint) var(--joint) var(--round) var(--round);
+  }
+
+  .limits dl {
+    display: grid;
+    gap: 22px;
+    margin-top: 34px;
+  }
+
+  .limits dl div {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    font-size: 1.0625rem;
+  }
+
+  .limits dt {
+    color: #bccbd3;
+  }
+
+  .limits i {
+    flex-basis: 100%;
+    height: 14px;
+    margin-top: 10px;
+    border-radius: 7px;
+    background: rgb(255 255 255 / 0.09);
+  }
+
+  .limits i::before {
+    content: "";
+    display: block;
+    width: var(--used);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--tint, var(--glow));
+  }
+
+  .limits .near {
+    --tint: var(--amber);
+  }
+
+  @media (max-width: 1000px) {
+    .bento {
+      --round: 36px;
+      --joint: 36px;
+      --gap: 14px;
+      grid-template: none / minmax(0, 1fr);
+    }
+
+    .bento[data-liquid] .petal {
+      background: none;
+    }
+
+    .cell {
+      grid-area: auto;
+      padding: 40px clamp(24px, 5vw, 48px);
+    }
+
+    /* La lumière du serveur déborde sur le haut de la case suivante. */
+    .question {
+      padding-top: 56px;
+    }
+
+    .heart {
+      min-height: 320px;
+    }
+
+    .branches .glass,
+    .modes .glass {
+      order: 1;
+    }
+
+    .flow .glass {
+      width: 100%;
+      margin: 26px 0 0;
+    }
+
+    .question p,
+    .agents p {
+      margin-bottom: 0;
+    }
+
+    .branches h3,
+    .modes h3 {
+      margin-top: 0;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ask label:hover {
+      background: rgb(255 255 255 / 0.12);
+    }
+    .ask label:has(:checked):hover {
+      background: rgb(166 195 222 / 0.38);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .crew li + li.busy::before {
+      animation: none;
+    }
+    .talk fieldset::before {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { body, neck, passage, type Box } from "../scripts/liquid.ts";
+  import { RELAY, sky } from "../scripts/sky.ts";
+
+  const bento = document.querySelector<HTMLElement>("[data-bento]");
+  const stream = bento?.querySelector<HTMLElement>(".stream");
+  const canvas = bento?.querySelector("canvas");
+
+  if (bento && stream && canvas) {
+    const cells = new Map(
+      [...bento.querySelectorAll<HTMLElement>("[data-flow]")].map((cell) => [cell.dataset.flow ?? "", cell]),
+    );
+    const measure = ({ offsetLeft: x, offsetTop: y, offsetWidth: width, offsetHeight: height }: HTMLElement): Box => ({
+      x,
+      y,
+      width,
+      height,
+    });
+    const box = (name: string) => measure(cells.get(name) as HTMLElement);
+    const wide = matchMedia("(min-width: 1001px)");
+    const size = (name: string) => Number.parseFloat(getComputedStyle(bento).getPropertyValue(name));
+
+    /** Les cinq cases et leurs cols, en un seul tracé. */
+    const shape = () => {
+      const heart = box("heart");
+      const round = size("--round");
+      const gap = size("--gap");
+      if (!wide.matches) {
+        // Un serpentin : la case suivante s'accroche une fois à gauche, une fois à droite.
+        const chain = [...bento.querySelectorAll<HTMLElement>(".cell")].map(measure);
+        return chain
+          .map((cell, index) => {
+            const next = chain[index + 1];
+            const last = !next;
+            const onLeft = index % 2 === 0;
+            const fromLeft = index > 0 && !onLeft;
+            const fromRight = index > 0 && onLeft;
+            const radii = [
+              fromLeft ? 0 : round,
+              fromRight ? 0 : round,
+              !last && !onLeft ? 0 : round,
+              !last && onLeft ? 0 : round,
+            ] as const;
+            return body(cell, radii) + (next ? passage(cell, next, 0.42, onLeft) : "");
+          })
+          .join("");
+      }
+      const joint = Number.parseFloat(
+        getComputedStyle(bento.querySelector(".limits") as HTMLElement).borderBottomLeftRadius,
+      );
+      const left = heart.x - gap / 2;
+      const right = heart.x + heart.width + gap / 2;
+      const top = heart.y - gap / 2;
+      const bottom = heart.y + heart.height + gap / 2;
+      return [
+        body(heart, [0, 0, 0, 0]),
+        body(box("question"), [round, round, 0, round]),
+        body(box("agents"), [round, round, round, 0]),
+        body(box("branches"), [round, 0, round, round]),
+        body(box("modes"), [0, round, round, round]),
+        neck(left, top, gap, joint, true),
+        neck(right, top, gap, joint, false),
+        neck(left, bottom, gap, joint, false),
+        neck(right, bottom, gap, joint, true),
+      ].join("");
+    };
+
+    const watch = new ResizeObserver(() => {
+      stream.style.clipPath = `path("${shape()}")`;
+      bento.dataset.liquid = "";
+    });
+    for (const cell of [bento, ...bento.querySelectorAll(".cell")]) watch.observe(cell);
+
+    // La lumière va vers la case regardée ; sans pointeur dessus, elle fait le tour toute seule.
+    const corners = ["question", "agents", "branches", "modes"];
+    const tour = [0, 3, 1, 2];
+    const pull = [0, 0, 0, 0];
+    let looked = -1;
+    corners.forEach((name, index) => {
+      const cell = cells.get(name) as HTMLElement;
+      cell.addEventListener("pointerenter", () => (looked = index));
+      cell.addEventListener("pointerleave", () => (looked = -1));
+      cell.addEventListener("focusin", () => (looked = index));
+      cell.addEventListener("focusout", () => (looked = -1));
+    });
+
+    sky(canvas, RELAY, (still) => {
+      const scale = canvas.height / Math.max(1, canvas.clientHeight);
+      const { x, y, width, height } = box("heart");
+      const turn = tour[Math.floor(performance.now() / 3200) % 4];
+      const goal = looked < 0 ? turn : looked;
+      pull.forEach((value, index) => {
+        const aim = !still && wide.matches && index === goal ? 1 : 0;
+        pull[index] = still ? 0 : value + (aim - value) * 0.045;
+      });
+      return {
+        heart: [x + width / 2, y + height / 2, width / 2, height / 2].map((part) => part * scale),
+        pull,
+      };
+    });
+  }
+</script>

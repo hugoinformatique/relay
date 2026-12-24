@@ -6,7 +6,7 @@ Page statique en Astro, en français. / Static Astro page, in French.
 npm ci
 npm run dev      # développement / development
 npm run check    # types
-npm test         # la nuit de la démonstration / the night of the demonstration
+npm test         # la géométrie des cases / the geometry of the cells
 npm run build    # sortie dans dist/ / output in dist/
 ```
 
