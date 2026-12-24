@@ -1264,6 +1264,58 @@
         ]
       }
     },
+    "/v1/security": {
+      "get": {
+        "summary": "Protection du serveur, et ports visibles de l'extérieur.",
+        "operationId": "get_security",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Security"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Ouvre un terminal qui applique ces réglages. Sans la preuve d'une nouvelle connexion dans les trois\nminutes, ceux qui touchent à SSH ou au pare-feu s'annulent.",
+        "operationId": "post_security",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Secure"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
     "/v1/sessions": {
       "get": {
         "summary": "Terminaux connus, y compris ceux que le redémarrage du VPS a interrompus.",
@@ -3715,6 +3767,26 @@
           }
         }
       },
+      "Guard": {
+        "type": "object",
+        "description": "Une protection du serveur, vue sans droits d'administrateur.",
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "`null` : un outil est en service, mais ses règles ne se lisent pas sans administrateur."
+          },
+          "by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Programme qui s'en charge, par exemple `ufw`."
+          }
+        }
+      },
       "Habits": {
         "type": "object",
         "description": "Façon dont les conversations se relisent en une journée, sous-agents exclus.\n\nÀ chaque réponse, le modèle relit toute la conversation. Le cache rend cette relecture bien moins\nchère, sauf après une pause trop longue ou un changement de modèle.",
@@ -4140,6 +4212,23 @@
           "failed"
         ]
       },
+      "KeepPort": {
+        "type": "object",
+        "required": [
+          "port",
+          "transport"
+        ],
+        "properties": {
+          "port": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "transport": {
+            "$ref": "#/components/schemas/Transport"
+          }
+        }
+      },
       "Library": {
         "type": "object",
         "required": [
@@ -4369,6 +4458,16 @@
           "unknown"
         ]
       },
+      "Measure": {
+        "type": "string",
+        "description": "Réglage de sécurité que Relay sait appliquer.",
+        "enum": [
+          "ssh",
+          "firewall",
+          "bans",
+          "updates"
+        ]
+      },
       "Need": {
         "type": "string",
         "description": "Ce qui manque au serveur et que seul un administrateur peut ajouter.",
@@ -4412,6 +4511,14 @@
           "compacted",
           "interrupted",
           "error"
+        ]
+      },
+      "Obstacle": {
+        "type": "string",
+        "description": "Ce qui empêche Relay d'appliquer ces réglages.",
+        "enum": [
+          "system",
+          "admin"
         ]
       },
       "PairingCode": {
@@ -4632,6 +4739,43 @@
           }
         }
       },
+      "PublicPort": {
+        "type": "object",
+        "description": "Port ouvert par un programme du serveur sur une adresse visible de l'extérieur.",
+        "required": [
+          "port",
+          "transport",
+          "ssh"
+        ],
+        "properties": {
+          "port": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "program": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Programme qui l'écoute. `null` s'il appartient à un autre utilisateur."
+          },
+          "service": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Service habituel de ce port, par exemple `PostgreSQL`."
+          },
+          "ssh": {
+            "type": "boolean",
+            "description": "Celui de SSH, toujours laissé ouvert."
+          },
+          "transport": {
+            "$ref": "#/components/schemas/Transport"
+          }
+        }
+      },
       "QuestionOption": {
         "type": "object",
         "required": [
@@ -4849,6 +4993,129 @@
           "local",
           "plugin"
         ]
+      },
+      "Secure": {
+        "type": "object",
+        "required": [
+          "measures"
+        ],
+        "properties": {
+          "keep": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeepPort"
+            },
+            "description": "Ports à laisser ouverts, en plus de celui de SSH."
+          },
+          "measures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Measure"
+            }
+          }
+        }
+      },
+      "Security": {
+        "type": "object",
+        "description": "Protection du serveur.",
+        "required": [
+          "ssh",
+          "firewall",
+          "bans",
+          "updates",
+          "ports",
+          "docker",
+          "reboot_required",
+          "script"
+        ],
+        "properties": {
+          "bans": {
+            "$ref": "#/components/schemas/Guard"
+          },
+          "docker": {
+            "type": "boolean",
+            "description": "Les ports publiés par Docker passent à côté du pare-feu."
+          },
+          "firewall": {
+            "$ref": "#/components/schemas/Guard"
+          },
+          "obstacle": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Obstacle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicPort"
+            }
+          },
+          "reboot_required": {
+            "type": "boolean"
+          },
+          "run": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SecurityRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "script": {
+            "type": "string",
+            "description": "Le script, tel qu'il sera exécuté."
+          },
+          "ssh": {
+            "$ref": "#/components/schemas/Guard",
+            "description": "Connexion par clé seulement. Actif si Relay l'a réglé, sinon `null` : ce que SSH accepte se constate\nde l'extérieur."
+          },
+          "updates": {
+            "$ref": "#/components/schemas/Guard"
+          }
+        }
+      },
+      "SecurityPhase": {
+        "type": "string",
+        "enum": [
+          "applying",
+          "confirm",
+          "done",
+          "undone",
+          "cancelled",
+          "failed"
+        ]
+      },
+      "SecurityRun": {
+        "type": "object",
+        "description": "Dernière application des réglages, depuis le démarrage du serveur.",
+        "required": [
+          "token",
+          "phase",
+          "notes"
+        ],
+        "properties": {
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ce qui n'a pas été fait, par exemple `firewall_kept`. Un code inconnu est à ignorer."
+          },
+          "phase": {
+            "$ref": "#/components/schemas/SecurityPhase"
+          },
+          "token": {
+            "type": "string",
+            "description": "À rapporter au serveur par une nouvelle connexion SSH pour confirmer."
+          }
+        }
       },
       "SendMessage": {
         "type": "object",
@@ -5616,6 +5883,13 @@
           "devices",
           "update",
           "mcp"
+        ]
+      },
+      "Transport": {
+        "type": "string",
+        "enum": [
+          "tcp",
+          "udp"
         ]
       },
       "TrustFolders": {

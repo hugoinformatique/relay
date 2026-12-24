@@ -76,6 +76,7 @@ fn routes() -> OpenApiRouter<Arc<App>> {
         .routes(routes!(system::health))
         .routes(routes!(system::needs))
         .routes(routes!(system::fix_needs))
+        .routes(routes!(system::security, system::secure))
         .routes(routes!(system::events))
         .routes(routes!(system::job))
         .routes(routes!(system::devices))

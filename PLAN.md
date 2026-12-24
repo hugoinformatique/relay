@@ -23,7 +23,7 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 | 11. Suivre les agents d'un coup d'œil | codée | sur un Mac, l'icône passe de « travaille » à « question » puis « terminé », et une branche avance à l'écran pendant que l'agent travaille |
 | 12. Plusieurs comptes | codée | on atteint une vraie limite, on continue la conversation sur un second abonnement, et l'usage est compté sur le bon compte |
 | 13. Apps en développement | codée | sur un Mac, on lance `npm run dev` dans deux worktrees et chaque bouton ouvre la bonne page, rechargement à chaud compris |
-| 14. Sécuriser le serveur | en cours | un VPS neuf n'accepte plus que les clés, filtre ses ports et bannit les essais répétés, sans jamais avoir perdu la connexion |
+| 14. Sécuriser le serveur | codée, essayée sur de vrais Debian et Ubuntu en conteneurs | un VPS neuf n'accepte plus que les clés, filtre ses ports et bannit les essais répétés, sans jamais avoir perdu la connexion |
 | 15. Un Mac comme serveur | non commencée | voir plus bas |
 
 ## Comment c'est testé
@@ -36,6 +36,9 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
   mise en page dans WebKit sous Linux.
 - **Mises à jour de l'app** : archive modifiée, signée par une autre clé ou pour une autre version refusée
   par le script de publication.
+- **Protection du serveur** : le script est appliqué à de vrais Debian 12 et 13, Ubuntu 22.04 et 24.04 jetables, avec
+  leurs vrais SSH, `ufw` et `fail2ban` : réglages gardés, retour arrière, terminal fermé en route, serveur coupé net
+  pendant l'attente, deux passages à la fois.
 - **App livrée** : sur un Mac de GitHub, elle démarre et reste ouverte 15 secondes.
 
 ## Pas encore testé
@@ -45,6 +48,7 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 - Icône de la barre de menus sur un vrai Mac : rendu, animation, fenêtre fermée puis rouverte.
 - Mise à jour réelle de l'app : téléchargement, refus d'une mauvaise signature, remplacement, redémarrage.
 - Le chat de l'app face à un vrai Claude Code ou Codex, de bout en bout.
+- Protection d'un vrai VPS loué chez un hébergeur, puis redémarrage.
 - Passage d'une conversation entre deux vrais abonnements, après une vraie limite atteinte.
 - Connexion à un vrai compte pour chaque outil du catalogue, et reconnexion MCP menée au bout.
 - Binaires ARM64, compilés seulement. Signature Apple.

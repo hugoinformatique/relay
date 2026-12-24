@@ -584,8 +584,13 @@ impl Sessions {
 
     /// Terminal ouvert sur une commande écrite par Relay, montrée avant d'être lancée.
     pub async fn run(&self, command: &str) -> ApiResult<Session> {
+        self.run_shell(&needs::arguments(command)).await
+    }
+
+    /// Terminal ouvert sur `/bin/sh`, avec ces arguments.
+    pub async fn run_shell(&self, arguments: &[String]) -> ApiResult<Session> {
         let name = known_name(SessionKind::Shell, None);
-        self.start_program(name, None, Path::new("/bin/sh"), &needs::arguments(command)).await
+        self.start_program(name, None, Path::new("/bin/sh"), arguments).await
     }
 
     async fn start_program(

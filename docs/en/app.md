@@ -41,8 +41,10 @@ Then:
 2. **Network**: Tailscale when both sides have it, otherwise an SSH tunnel.
 3. **Agent**: every command is shown before you agree. If a setting or a program is missing from the
    server, the app shows the `sudo` command to run and opens a terminal for it.
-4. **AI tools**: Claude Code and Codex, installed and signed in from a real terminal. Optional.
-5. **Check**: a session is created, cut, then resumed.
+4. **Security**: the app shows what already protects the server and offers to set up the rest. See
+   [Protect the server](#protect-the-server). Optional.
+5. **AI tools**: Claude Code and Codex, installed and signed in from a real terminal. Optional.
+6. **Check**: a session is created, cut, then resumed.
 
 Closing the app midway loses nothing, it resumes at the right step.
 
@@ -60,6 +62,51 @@ The app then shows real offers.
   app no longer shows it.
 - **Order**: cheapest first, without promotions, sold-out offers last. A paid link would be marked and
   would not change the order. There is none today.
+
+## Protect the server
+
+During the setup, then at any time in **Réglages** (settings), **Protection du serveur**. Four settings, each with its
+own checkbox:
+
+| Setting | What changes |
+|---|---|
+| Connexion par clé seulement (keys only) | SSH refuses passwords, including for the other accounts of the server |
+| Pare-feu (firewall) | `ufw` closes every port, except SSH and the ones you tick |
+| Bannissement automatique (automatic bans) | `fail2ban` blocks an address that tries 5 wrong names or passwords in 10 minutes: for one hour, then longer and longer |
+| Mises à jour de sécurité (security updates) | `unattended-upgrades` installs them every day, without restarting the server |
+
+**Protéger le serveur** opens a terminal. You type your server password there, and Relay does not save it. The script
+can be read beforehand, under **Lire le script avant de le lancer**.
+
+**These settings cannot lock you out.** Once they are in place, Relay opens a new SSH connection. If it does not
+succeed within three minutes, if you close the terminal or if the server restarts meanwhile, it goes back to its
+previous settings by itself.
+
+Good to know:
+
+- **Keep a second way in.** Without a password, the key of this Mac becomes the only entrance. If the Mac is lost,
+  what remains is another key you have added, or your provider's console.
+- **Docker bypasses the firewall.** A port published by a container stays visible to everyone. Publish it on
+  `127.0.0.1` to keep it private: `127.0.0.1:5432:5432`.
+- **What exists is respected.** A firewall or a ban tool that is already set up is left as it is.
+- **With Tailscale SSH**, the app does not offer keys only: it could not check that the key still works without
+  Tailscale.
+- **Your apps in development still open from Relay**, even when the firewall closes their port: they go through the
+  SSH connection.
+- **Your provider's firewall** is set on their side. Relay does not see it.
+- These settings apply to Debian and Ubuntu, with an administrator account. Elsewhere, the app only shows the state
+  of the server.
+
+To open a port later, or to go back, on the server:
+
+```bash
+sudo ufw allow 8080/tcp                      # open a port
+sudo fail2ban-client unban 203.0.113.7       # lift a ban
+sudo ufw disable                             # stop the firewall
+sudo rm /etc/fail2ban/jail.d/relay.local && sudo systemctl restart fail2ban
+sudo rm /etc/ssh/sshd_config.d/00-relay.conf && sudo systemctl reload ssh
+sudo rm /etc/apt/apt.conf.d/60relay-upgrades
+```
 
 ## Chat or terminal
 
@@ -305,6 +352,8 @@ This bridge is not part of the shipped app.
 |---|---|
 | "L'identité du serveur a changé" (server identity changed) | expected after reinstalling the server: remove it, then add it again. Otherwise, do not go on |
 | "Hors ligne" (offline) while the server responds | [troubleshoot the agent](agent.md#troubleshooting) |
+| The server stops answering after several login attempts | the address may be banned: wait one hour, use another Internet connection, or lift the ban from the provider's console |
+| A site or a service stops answering after the protection | [open its port](#protect-the-server) in the firewall |
 | Tunnel refused | the server forbids `AllowTcpForwarding`: use Tailscale. Opening an app in development needs this tunnel, even with Tailscale |
 | An app in development does not appear | start it from the project folder, not through Docker, and check that it answers over HTTP on the server |
 | App log | run `Relay.app/Contents/MacOS/relay-desktop` in a terminal, with `RELAY_LOG=debug` |

@@ -2,7 +2,7 @@
 //!
 //! `cargo run -p relay-client --example bridge -- [--home DOSSIER] [--port 1421] [--origin URL]`
 //!
-//! Avec `--demo`, le VPS contient des projets et de faux outils IA. Avec `--bare`, il lui manque curl et Git. Avec `--web DOSSIER`, sert aussi l'interface compilée : c'est ce que font les tests.
+//! Avec `--demo`, le VPS contient des projets et de faux outils IA. Avec `--bare`, il lui manque curl et Git. Avec `--admin`, c'est une Debian dont l'utilisateur est administrateur. Avec `--web DOSSIER`, sert aussi l'interface compilée : c'est ce que font les tests.
 //!
 //! Écoute seulement sur la machine et refuse toute autre page que la sienne ou celle de `--origin`.
 //! N'entre jamais dans une app livrée : c'est un exemple, compilé à part.
@@ -65,9 +65,11 @@ async fn main() {
         }
         None => Vps::start().await,
     };
-    for (option, scripts) in
-        [("--demo", &["demo.sh", "demo-usage.sh", "demo-skills.sh"][..]), ("--bare", &["bare.sh"])]
-    {
+    for (option, scripts) in [
+        ("--demo", &["demo.sh", "demo-usage.sh", "demo-skills.sh"][..]),
+        ("--bare", &["bare.sh"]),
+        ("--admin", &["admin.sh"]),
+    ] {
         if std::env::args().any(|arg| arg == option) {
             for script in scripts {
                 let script = vps::root().join("crates/relay-client/dev").join(script);

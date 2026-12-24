@@ -37,11 +37,12 @@ use crate::util::{now_ms, path_id, sha256_hex};
 use crate::{aiconfig, git, handover, library, needs};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-const CAPABILITIES: [&str; 22] = [
+const CAPABILITIES: [&str; 23] = [
     "sessions",
     "sessions.reopen",
     "sessions.account",
     "ports",
+    "security",
     "sessions.chat",
     "sessions.trust",
     "projects",

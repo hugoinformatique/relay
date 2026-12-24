@@ -10,12 +10,13 @@ import { ChooseStep } from "./ChooseStep";
 import { MachineStep, type Reach } from "./MachineStep";
 import { NetworkStep } from "./NetworkStep";
 import { PlaceStep, type Place } from "./PlaceStep";
+import { SecureStep } from "./SecureStep";
 import { ServerStep } from "./ServerStep";
 import css from "./setup.module.css";
 import { ToolsStep } from "./ToolsStep";
 import { VerifyStep } from "./VerifyStep";
 
-const ORDER = ["place", "server", "network", "agent", "tools", "verify"] as const;
+const ORDER = ["place", "server", "network", "agent", "secure", "tools", "verify"] as const;
 type Stage = (typeof ORDER)[number];
 
 /** Avant la connexion, rien n'existe encore côté cœur : le chemin choisi vit ici. */
@@ -121,7 +122,9 @@ export function Setup({ server, onDone }: { server: Server | undefined; onDone: 
         ) : stage === "network" ? (
           <NetworkStep server={server} facts={facts} onNext={() => go("agent")} />
         ) : stage === "agent" ? (
-          <AgentStep server={server} onNext={() => go("tools")} />
+          <AgentStep server={server} onNext={() => go("secure")} />
+        ) : stage === "secure" ? (
+          <SecureStep server={server} onNext={() => go("tools")} />
         ) : stage === "tools" ? (
           <ToolsStep server={server} onNext={() => go("verify")} />
         ) : (
@@ -136,10 +139,13 @@ export function Setup({ server, onDone }: { server: Server | undefined; onDone: 
 export function Step({
   title,
   intro,
+  fit = false,
   children,
 }: {
   title: string;
   intro?: string;
+  /** Tient dans la fenêtre : c'est au contenu de défiler. */
+  fit?: boolean;
   children: ReactNode;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -148,7 +154,7 @@ export function Step({
     if (document.activeElement === document.body) heading.current?.focus();
   }, [title]);
   return (
-    <section className={`glass ${css.step}`}>
+    <section className={`glass ${css.step}`} data-fit={fit || undefined}>
       <header className={css.head}>
         <h1 ref={heading} tabIndex={-1}>
           {title}

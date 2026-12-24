@@ -18,6 +18,8 @@ FAUX
 
 cat > "$HOME/.outils/sudo" <<'FAUX'
 #!/bin/sh
+# Oublier le mot de passe ne demande rien.
+if [ "$*" = -k ]; then rm -f "$HOME/.outils/ouvert"; exit 0; fi
 if [ ! -e "$HOME/.outils/ouvert" ]; then
   stty -echo; printf '[sudo] Mot de passe de demo : '; read -r password; stty echo; echo
   [ "$password" = secret ] || { echo "sudo : mot de passe incorrect"; exit 1; }

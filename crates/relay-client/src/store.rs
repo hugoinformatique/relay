@@ -16,6 +16,7 @@ use crate::ssh::{Accepted, Target};
 pub enum Step {
     Network,
     Agent,
+    Secure,
     Tools,
     Verify,
     Done,

@@ -30,6 +30,10 @@ Subagents show under their session, and a drawing shows the Git branches moving 
 
 When an app runs in development, a button with its port opens it in your browser, for each project and each working copy. It goes through SSH, exposing nothing to the Internet.
 
+### Protect the server
+
+Right after the installation, Relay shows what already protects your server and offers the rest: keys only, firewall, bans for addresses that insist, security updates. It then checks that it can still connect. If not, the server goes back to its previous settings by itself. On Debian and Ubuntu, [with an administrator account](docs/en/app.md#protect-the-server).
+
 ### See what you use
 
 Usage is broken down by account, session and project. Relay also points out costly settings and habits.

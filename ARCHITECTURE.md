@@ -374,6 +374,7 @@ Règles de stabilité :
 | `GET /v1/projects/{id}/branches`, `/commits` | branches, derniers commits |
 | `GET /v1/projects/{id}/graph?limit=` | commits avec leurs parents et leurs branches, pour le dessin |
 | `GET /v1/ports` | apps en développement : port, adresse locale, projet, worktree, branche |
+| `GET, POST /v1/security` | protection du serveur et ports visibles ; ouvrir le terminal qui la complète |
 | `GET /v1/tools` | CLI détectées, version, version disponible |
 | `POST /v1/tools/{tool}/install`, `/update?close_sessions=` | renvoie un `job` ; `close_sessions` ferme puis rouvre les sessions concernées |
 | `GET, PUT /v1/tools/auto-update` | mise à jour sans intervention |
@@ -439,6 +440,7 @@ Un jeton valide donne un terminal, donc tous les droits de l'utilisateur sur le 
 | Dépôt cloné hostile (filtres Git, nom de dossier piégé, tube ou périphérique à la place d'un fichier) | filtres et hooks neutralisés, noms jamais interprétés par tmux, lectures limitées aux fichiers ordinaires et bornées |
 | Voisin du tailnet qui sature l'agent sans jeton | 10 s par requête, 64 connexions par adresse, réserve séparée pour le tunnel SSH, essais d'appairage comptés par adresse |
 | App en développement ouverte depuis le Mac | écoute sur ce Mac seulement, après un clic ; destination limitée à la boucle locale du serveur ; port rendu à l'arrêt de l'app, après une heure sans visite ou au retrait du serveur |
+| Protection du serveur qui couperait l'accès | retour arrière programmé avant le changement, levé seulement par une nouvelle connexion SSH |
 | Fuite par les journaux | ni jeton, ni mot de passe, ni contenu de terminal dans les journaux |
 
 Le mot de passe SSH ne sert qu'à déposer la clé dédiée. Il n'est ni enregistré ni journalisé ; des copies
@@ -455,8 +457,9 @@ Relay ne protège pas contre un VPS déjà compromis ni contre root sur ce VPS.
 | a. Connexion | IP, utilisateur, mot de passe ou clé ; empreinte du serveur, comparée à `known_hosts` ; création et dépôt de la clé dédiée ; reconnexion avec elle | message précis : adresse injoignable, identifiants refusés, mot de passe désactivé par le serveur |
 | b. Réseau | cherche Tailscale des deux côtés et teste une vraie connexion | guide d'installation, ou « Continuer sans Tailscale » (tunnel SSH) |
 | c. Agent | affiche chaque commande, attend l'accord, exécute, montre le résultat | retour arrière de l'étape, relance possible |
-| d. Terminaux IA | installe ceux choisis, puis ouvre un vrai terminal pour la connexion au compte ; le lien s'ouvre sur le Mac | étape à passer et à reprendre depuis le dashboard |
-| e. Vérification | crée une session, écrit, coupe, reprend, compare, supprime | dit quelle étape a échoué et propose de la relancer |
+| d. Sécurité | montre ce qui protège le serveur, propose le reste, l'applique dans un terminal | retour arrière automatique, étape à passer et à reprendre dans les réglages |
+| e. Terminaux IA | installe ceux choisis, puis ouvre un vrai terminal pour la connexion au compte ; le lien s'ouvre sur le Mac | étape à passer et à reprendre depuis le dashboard |
+| f. Vérification | crée une session, écrit, coupe, reprend, compare, supprime | dit quelle étape a échoué et propose de la relancer |
 
 - **Offres de VPS** (`relay-client/src/offers/`) : catalogue livré avec l'app et daté, complété en direct
   par les API publiques d'OVHcloud (prix, stock) et de Scaleway (stock). Seules des URL fixes sont lues,
@@ -470,6 +473,32 @@ Relay ne protège pas contre un VPS déjà compromis ni contre root sur ce VPS.
   servi par Tailscale, sans mot de passe ni clé (**constaté**). `relay-client` essaie donc d'abord cette
   authentification et adapte l'écran au lieu de réclamer un mot de passe inutile.
 
+### Protéger le serveur
+
+`security/apply.sh` demande root : l'agent ne l'exécute pas lui-même, il ouvre un terminal où l'utilisateur tape son
+mot de passe pour `sudo`. Le script est montré avant, puis comparé à son empreinte : un autre programme de
+l'utilisateur ne peut pas le remplacer. `sudo -k` ne garde pas le mot de passe pour le shell qui reste ouvert.
+
+- **Ne jamais enfermer l'utilisateur dehors.** Avant de toucher à SSH ou au pare-feu, le script programme son
+  retour arrière avec `systemd-run`, hors du terminal, et une unité qui le fait au démarrage : un serveur
+  relancé par le panneau de l'hébergeur pendant l'attente revient aussi en arrière. Il attend ensuite un fichier que seule une nouvelle connexion
+  SSH de l'app dépose. Une connexion déjà ouverte ne prouverait rien : elle survit à un pare-feu qui bloque les
+  suivantes. Sans ce fichier en 180 s, ou si le terminal se ferme, les fichiers d'origine sont remis. Les
+  copies sont dans `/var/lib/relay-secure`, effacé une fois la décision prise. Un verrou interdit deux passages à la
+  fois, et une annulation interrompue se reprend.
+- **SSH** : un fichier à part, `00-relay.conf`, lu avant les autres. `sshd -t` puis `sshd -T` vérifient l'effet réel
+  avant le rechargement. Les comptes sans clé sont listés avant d'aller plus loin.
+- **Pare-feu** : `ufw`, seulement si aucun autre n'est réglé. Les ports SSH viennent de la configuration effective et des
+  prises réellement ouvertes.
+  Tailscale, WireGuard et les réseaux des conteneurs restent autorisés.
+- **Bannissement** : `fail2ban` sur le journal de systemd ; les adresses de Tailscale en sont exemptées. Ni les
+  sondes de l'app ni une clé refusée ne comptent comme un échec.
+- **État affiché** : ce que SSH accepte est constaté de l'extérieur par `ssh_probe`, pas déduit d'un fichier. Un
+  pare-feu dont les règles ne se lisent pas sans root est annoncé comme tel.
+- **Tailscale SSH** : la connexion n'y passe pas par `sshd`, la preuve ne vaudrait rien pour la clé. Ce réglage
+  n'est alors pas proposé.
+- Écarté : changer le port de SSH (ne protège pas, et complique tout), bloquer le compte root sans prévenir.
+
 ## 8. Fonctionner sans root
 
 Détail dans [ROOT-LIMITS.md](ROOT-LIMITS.md).
@@ -481,7 +510,8 @@ Détail dans [ROOT-LIMITS.md](ROOT-LIMITS.md).
 | tmux absent ou trop vieux | binaire statique dans le dossier de Relay | aucun |
 | Git absent | aucun contournement prévu en V1 | terminaux disponibles, écran Projets expliqué |
 | Tailscale absent | `tailscaled` en mode *userspace*, dans le home (**à prouver**) | tunnel SSH |
-| Port inférieur à 1024, pare-feu | inutile, Relay n'ouvre rien vers l'extérieur | sans objet |
+| Port inférieur à 1024 | inutile, Relay n'ouvre rien vers l'extérieur | sans objet |
+| Pare-feu, réglages de SSH | aucun moyen sans root | l'utilisateur lance le script dans un terminal, sinon l'app montre seulement l'état |
 
 Appartenir au groupe `docker` équivaut à être root. Relay ne s'en sert pas et les tests non plus, sinon
 ils ne prouveraient rien pour un utilisateur ordinaire.
@@ -563,6 +593,7 @@ des versions livrées, et applique la même politique de contenu (CSP) qu'elles.
 | Connexion à un vrai compte pour chaque outil du catalogue (installation et premier écran seulement) | au fil des essais | entrée corrigée ou retirée |
 | Icône de la barre de menus : rendu, animation, menu, fenêtre fermée puis rouverte (dessins contrôlés sur planche, code vérifié par `clippy`) | premier essai du Mac | correctif |
 | Le chat face à un vrai Claude Code et un vrai Codex, depuis l'app et non par l'API | premier essai du Mac | correctif |
+| Protection d'un vrai VPS chez un hébergeur, depuis l'app (le script est essayé sur de vrais Debian 12 et 13, Ubuntu 22.04 et 24.04 en conteneurs) | premier VPS neuf | correctif ; le retour arrière limite le risque |
 | Conversation continuée entre deux vrais abonnements, après une vraie limite atteinte (essayé avec les vrais outils face à un modèle simulé) | premier essai avec deux comptes | reprendre dans une nouvelle conversation |
 
 Limites connues du chat avec Codex :

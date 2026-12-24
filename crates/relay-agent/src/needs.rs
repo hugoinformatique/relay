@@ -11,7 +11,9 @@ use crate::run;
 
 const LIMIT: Duration = Duration::from_secs(5);
 /// Affiche la commande puis l'exécute telle quelle : ce qui est montré est ce qui est lancé.
-const SHOW_AND_RUN: &str = r#"printf '\033[1m%s\033[0m\n\n' "$0"; exec /bin/sh -c "$0""#;
+/// `sudo -k` oublie ensuite le mot de passe : le shell qui reste ouvert ne doit pas en profiter.
+const SHOW_AND_RUN: &str = r#"printf '\033[1m%s\033[0m\n\n' "$0"; /bin/sh -c "$0"; status=$?
+sudo -k 2>/dev/null; exit "$status""#;
 
 /// Programme trouvé dans `PATH`.
 #[must_use]
@@ -37,12 +39,25 @@ pub async fn read(mode: ServiceMode, linger: Option<bool>) -> Needs {
         return Needs { missing, command: None, can_run: false };
     }
     let root = rustix::process::getuid().is_root();
-    let groups = identity("-nG").await;
-    let admin = groups.split_whitespace().any(|name| matches!(name, "sudo" | "wheel" | "admin"));
     let managers = ["apt-get", "dnf", "yum", "zypper", "pacman", "apk"];
     let manager = managers.into_iter().find(|name| installed(name));
-    let command = command(&missing, manager, &user(&identity("-un").await), root);
-    Needs { can_run: command.is_some() && (root || admin && installed("sudo")), missing, command }
+    let command = command(&missing, manager, &user_name().await, root);
+    Needs { can_run: command.is_some() && is_admin().await, missing, command }
+}
+
+/// L'utilisateur semble pouvoir obtenir les droits d'administrateur.
+pub async fn is_admin() -> bool {
+    if rustix::process::getuid().is_root() {
+        return true;
+    }
+    let groups = identity("-nG").await;
+    let admin = groups.split_whitespace().any(|name| matches!(name, "sudo" | "wheel" | "admin"));
+    admin && installed("sudo")
+}
+
+/// Nom sans danger dans un shell.
+pub async fn user_name() -> String {
+    user(&identity("-un").await)
 }
 
 async fn identity(argument: &str) -> String {

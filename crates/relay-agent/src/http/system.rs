@@ -6,6 +6,7 @@ use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::extract::{DefaultBodyLimit, Path, Query, State};
 use axum::http::StatusCode;
 use axum::response::Response;
+use relay_protocol::security::{Secure, Security};
 use relay_protocol::sessions::Session;
 use relay_protocol::system::{
     ClaimPairing, Device, DeviceCredentials, Event, Health, Job, Needs, PairingCode, Topic,
@@ -18,6 +19,7 @@ use super::{Caller, Json, Peer, Shared};
 use crate::app::App;
 use crate::auth::PairingError;
 use crate::error::{ApiError, ApiResult};
+use crate::security;
 use crate::update::AdminState;
 
 const PING_INTERVAL: Duration = Duration::from_secs(20);
@@ -43,6 +45,34 @@ pub async fn fix_needs(State(app): Shared) -> ApiResult<(StatusCode, axum::Json<
     let command = command
         .ok_or_else(|| ApiError::conflict("nothing_to_fix", "nothing can be fixed this way"))?;
     Ok((StatusCode::CREATED, axum::Json(app.sessions.run(&command).await?)))
+}
+
+/// Protection du serveur, et ports visibles de l'extérieur.
+#[utoipa::path(get, path = "/v1/security", responses((status = 200, body = Security)), security(("token" = [])))]
+pub async fn security() -> axum::Json<Security> {
+    axum::Json(security::read().await)
+}
+
+/// Ouvre un terminal qui applique ces réglages. Sans la preuve d'une nouvelle connexion dans les trois
+/// minutes, ceux qui touchent à SSH ou au pare-feu s'annulent.
+#[utoipa::path(post, path = "/v1/security", request_body = Secure, responses((status = 201, body = Session)), security(("token" = [])))]
+pub async fn secure(
+    State(app): Shared,
+    Json(request): Json<Secure>,
+) -> ApiResult<(StatusCode, axum::Json<Session>)> {
+    if request.measures.is_empty()
+        || request.keep.len() > security::MAX_PORTS
+        || request.keep.iter().any(|kept| kept.port == 0)
+    {
+        return Err(ApiError::invalid("invalid_request", "choose at least one measure"));
+    }
+    if security::read().await.obstacle.is_some() {
+        return Err(ApiError::conflict("security_unavailable", "these settings cannot be applied"));
+    }
+    let arguments = security::arguments(&app.paths, &request)
+        .await
+        .map_err(|error| ApiError::internal("cannot prepare the security script", error))?;
+    Ok((StatusCode::CREATED, axum::Json(app.sessions.run_shell(&arguments).await?)))
 }
 
 /// Changements en direct, sur WebSocket. Chaque message est un `Event`.

@@ -369,6 +369,110 @@ async fn a_real_openssh_server_accepts_the_whole_setup() {
     vps.cleanup();
 }
 
+/// Debian simulée, dont l'utilisateur est administrateur. Les vrais outils sont essayés à part, sur des
+/// systèmes jetables (`scripts/test-security.sh`).
+async fn protected(undo_after: &str) -> (Vps, App, Value) {
+    let vps = Vps::start().await;
+    let admin = vps::root().join("crates/relay-client/dev/admin.sh");
+    assert!(vps.command("sh").arg(admin).status().unwrap().success());
+    // `sudo` déjà ouvert : aucun mot de passe à taper dans ce test.
+    std::fs::write(vps.home.join(".outils/ouvert"), "").unwrap();
+    std::fs::write(vps.home.join(".machine/delai"), undo_after).unwrap();
+    let app = App::new();
+    let server = json!({ "server": app.login(&vps).await });
+    app.call("install_run", server.clone()).await;
+    app.call("connect", server.clone()).await;
+    app.until("liaison en ligne", |event| event["status"]["state"] == "online").await;
+    (vps, app, server["server"].clone())
+}
+
+impl App {
+    async fn api(&self, server: &Value, method: &str, path: &str, body: Value) -> Value {
+        let call = json!({ "server": server, "method": method, "path": path, "body": body });
+        self.call("api", call).await
+    }
+
+    async fn phase(&self, server: &Value, wanted: &str) -> Value {
+        let start = Instant::now();
+        loop {
+            let run = self.api(server, "GET", "/v1/security", Value::Null).await["run"].clone();
+            if run["phase"] == wanted {
+                return run;
+            }
+            assert!(start.elapsed() < Duration::from_secs(20), "jamais {wanted} : {run}");
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_server_is_secured_once_a_new_connection_has_proved_it_is_reachable() {
+    let (vps, app, server) = protected("60").await;
+    let before = app.api(&server, "GET", "/v1/security", Value::Null).await;
+    assert_eq!(before["obstacle"], Value::Null, "{before}");
+    for guard in ["firewall", "bans", "updates"] {
+        assert_eq!(before[guard]["active"], false, "{guard}");
+    }
+    let ports: Vec<String> = before["ports"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|port| format!("{} {}", port["port"], port["service"].as_str().unwrap_or("?")))
+        .collect();
+    assert_eq!(ports, ["22 SSH", "80 HTTP", "443 HTTPS", "5432 PostgreSQL", "51820 WireGuard"]);
+    assert_eq!(app.call("ssh_probe", json!(vps.target())).await["password"], true);
+
+    let request = json!({
+        "measures": ["ssh", "firewall", "bans", "updates"],
+        "keep": [{ "port": 80, "transport": "tcp" }, { "port": 51820, "transport": "udp" }],
+    });
+    app.api(&server, "POST", "/v1/security", request).await;
+    let run = app.phase(&server, "confirm").await;
+    // Un jeton est écrit dans une commande : rien d'autre que de l'hexadécimal.
+    let confirm = |token: &str| json!({ "server": server, "token": token });
+    assert_eq!(app.fail("security_confirm", confirm("a;reboot")).await, "invalid_request");
+    app.call("security_confirm", confirm(run["token"].as_str().unwrap())).await;
+    app.phase(&server, "done").await;
+
+    let after = app.api(&server, "GET", "/v1/security", Value::Null).await;
+    assert_eq!(after["firewall"], json!({ "active": true, "by": "ufw" }));
+    assert_eq!(after["bans"], json!({ "active": true, "by": "fail2ban" }));
+    assert_eq!(after["updates"]["active"], true);
+    assert_eq!(app.call("ssh_probe", json!(vps.target())).await["password"], false);
+    let rules = std::fs::read_to_string(vps.home.join(".machine/etc/ufw/user.rules")).unwrap();
+    for rule in ["default deny incoming", "prepend allow 22/tcp", "allow 80/tcp", "allow 51820/udp"]
+    {
+        assert!(rules.lines().any(|line| line == rule), "{rule} : {rules}");
+    }
+    assert!(!rules.contains("5432"), "{rules}");
+    vps.cleanup();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn settings_that_would_lock_the_user_out_undo_themselves() {
+    let (vps, app, server) = protected("3").await;
+    let request = json!({ "measures": ["ssh", "firewall", "bans"] });
+    app.api(&server, "POST", "/v1/security", request).await;
+    let run = app.phase(&server, "confirm").await;
+    // Le serveur ne reconnaît plus la clé de l'app : la preuve est impossible.
+    std::fs::write(vps.home.join(".ssh/authorized_keys"), "").unwrap();
+    let confirm = json!({ "server": server, "token": run["token"] });
+    assert_eq!(app.fail("security_confirm", confirm).await, "key_refused");
+    app.phase(&server, "undone").await;
+    let machine = vps.home.join(".machine/etc");
+    assert!(!machine.join("ssh/sshd_config.d/00-relay.conf").exists());
+    assert!(!machine.join("fail2ban/jail.d/relay.local").exists());
+    let after = app.api(&server, "GET", "/v1/security", Value::Null).await;
+    assert_eq!(
+        (&after["firewall"]["active"], &after["bans"]["active"]),
+        (&json!(false), &json!(false))
+    );
+    let rules = std::fs::read_to_string(machine.join("ufw/user.rules")).unwrap();
+    assert_eq!(rules, "# aucune règle\n");
+    assert_eq!(app.call("ssh_probe", json!(vps.target())).await["password"], true);
+    vps.cleanup();
+}
+
 /// Page servie sur le serveur : elle répond `bonjour`, puis ferme.
 async fn page() -> (u16, tokio::task::JoinHandle<()>) {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

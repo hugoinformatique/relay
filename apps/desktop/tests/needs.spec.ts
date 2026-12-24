@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { expect } from "@playwright/test";
 import { expectScreen, setup, test } from "./app";
 
@@ -15,6 +15,8 @@ test("un serveur nu se complète avec une seule commande", async ({ page, stage 
 
   // Sans y toucher, l'étape suivante rappelle seulement ce qui la bloque.
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
+  await page.getByRole("heading", { name: "Protégez votre serveur" }).waitFor();
+  await page.getByRole("button", { name: /^(Plus tard|Continuer)$/ }).click();
   await expect(notice).toBeVisible();
 
   await page.getByRole("button", { name: "Ouvrir un terminal" }).click();
@@ -26,6 +28,8 @@ test("un serveur nu se complète avec une seule commande", async ({ page, stage 
   await expect(page.locator(".xterm-helper-textarea:focus")).toBeAttached();
   await page.keyboard.type("secret\n");
   await expect(dialog.getByRole("heading", { name: "Le serveur est complet" })).toBeVisible();
+  // Le shell qui reste ouvert redemande le mot de passe.
+  await expect.poll(() => existsSync(`${stage.vps.home}/.outils/ouvert`)).toBe(false);
   expect(readFileSync(`${stage.vps.home}/.outils/sudo.txt`, "utf8").trim().split("\n")).toEqual([
     "apt-get update",
     "apt-get install -y ca-certificates git curl",

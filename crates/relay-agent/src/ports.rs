@@ -3,18 +3,19 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
-use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use futures_util::future::join_all;
 use relay_protocol::ports::Port;
+use relay_protocol::security::Transport;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::time::timeout;
 
 use crate::git;
+use crate::sockets::{self, Listener};
 use crate::util::path_id;
 
 /// Un serveur de développement compile parfois avant de répondre : il est redemandé plus tard.
@@ -142,29 +143,13 @@ fn read_head(head: &str) -> Answer {
 }
 
 fn search(projects: &[PathBuf]) -> BTreeMap<Key, App> {
-    let user = rustix::process::getuid().as_raw();
-    let mut listening: HashMap<u64, (u16, IpAddr)> = HashMap::new();
-    for table in ["/proc/net/tcp", "/proc/net/tcp6"] {
-        let table = std::fs::read_to_string(table).unwrap_or_default();
-        listening.extend(table.lines().filter_map(|line| listener(line, user)));
-    }
+    let mut listeners = sockets::listening(Transport::Tcp, |table| PathBuf::from(table));
+    listeners.retain(|listener| local(listener.ip).is_some());
     let mut found: BTreeMap<Key, App> = BTreeMap::new();
-    let entries = std::fs::read_dir("/proc").into_iter().flatten().flatten();
-    let own = entries
-        .filter(|entry| entry.file_name().to_str().is_some_and(|name| name.parse::<u32>().is_ok()))
-        .filter(|entry| entry.metadata().is_ok_and(|data| data.uid() == user));
-    for process in own.map(|entry| entry.path()) {
-        let files = std::fs::read_dir(process.join("fd")).into_iter().flatten().flatten();
-        let sockets: Vec<u64> = files
-            .filter_map(|file| socket(&std::fs::read_link(file.path()).ok()?))
-            .filter(|inode| listening.contains_key(inode))
-            .collect();
-        if sockets.is_empty() {
-            continue;
-        }
+    for (process, held) in sockets::holders(&listeners) {
         let Some((program, project, folder)) = origin(&process, projects) else { continue };
-        for inode in sockets {
-            let (port, host) = listening[&inode];
+        for Listener { ip, port, inode, .. } in held {
+            let Some(host) = local(ip) else { continue };
             // Écouté en IPv4 et en IPv6 par deux prises : une seule app.
             let twin = found.range((port, 0)..=(port, u64::MAX)).next().map(|(key, _)| *key);
             match twin {
@@ -179,19 +164,22 @@ fn search(projects: &[PathBuf]) -> BTreeMap<Key, App> {
     found
 }
 
+/// Adresse par laquelle le serveur se joint lui-même. `None` si l'app n'écoute qu'ailleurs.
+fn local(ip: IpAddr) -> Option<IpAddr> {
+    if !ip.is_unspecified() && !ip.is_loopback() {
+        return None;
+    }
+    Some(if ip.is_ipv4() { Ipv4Addr::LOCALHOST.into() } else { Ipv6Addr::LOCALHOST.into() })
+}
+
 /// Programme et dossier de départ, si c'est un projet.
 fn origin(process: &Path, projects: &[PathBuf]) -> Option<(String, PathBuf, PathBuf)> {
-    let name = std::fs::read_to_string(process.join("comm")).ok()?;
-    let name = match name.trim_end() {
-        // Node nomme ainsi son fil principal.
-        "MainThread" => "node",
-        name => name.strip_suffix("-MainThread").unwrap_or(name),
-    };
-    if OWN.contains(&name) {
+    let name = sockets::program(process)?;
+    if OWN.contains(&name.as_str()) {
         return None;
     }
     let (project, folder) = place(&std::fs::read_link(process.join("cwd")).ok()?, projects)?;
-    Some((name.to_owned(), project, folder))
+    Some((name, project, folder))
 }
 
 /// Projet d'un dossier, et la racine du worktree où il se trouve.
@@ -204,69 +192,17 @@ fn place(folder: &Path, projects: &[PathBuf]) -> Option<(PathBuf, PathBuf)> {
     Some((project.clone(), root.to_path_buf()))
 }
 
-/// `socket:[12345]`.
-fn socket(link: &Path) -> Option<u64> {
-    link.to_str()?.strip_prefix("socket:[")?.strip_suffix(']')?.parse().ok()
-}
-
-/// Une ligne de `/proc/net/tcp` ou `tcp6` : écoute de cet utilisateur, joignable depuis le serveur même.
-fn listener(line: &str, user: u32) -> Option<(u64, (u16, IpAddr))> {
-    const LISTEN: &str = "0A";
-    let fields: Vec<&str> = line.split_whitespace().collect();
-    let [_, local, _, LISTEN, _, _, _, uid, _, inode, ..] = fields[..] else { return None };
-    if uid.parse() != Ok(user) {
-        return None;
-    }
-    let (address, port) = local.split_once(':')?;
-    let host = match address.len() {
-        8 => {
-            let bytes = u32::from_str_radix(address, 16).ok()?.to_ne_bytes();
-            let address = Ipv4Addr::from(bytes);
-            let near = address.is_unspecified() || address.is_loopback();
-            near.then_some(IpAddr::V4(Ipv4Addr::LOCALHOST))
-        }
-        32 => {
-            let mut bytes = [0; 16];
-            for (index, word) in bytes.as_chunks_mut::<4>().0.iter_mut().enumerate() {
-                let text = address.get(index * 8..index * 8 + 8)?;
-                *word = u32::from_str_radix(text, 16).ok()?.to_ne_bytes();
-            }
-            let address = Ipv6Addr::from(bytes);
-            match address.to_ipv4_mapped() {
-                Some(mapped) => mapped.is_loopback().then_some(IpAddr::V4(Ipv4Addr::LOCALHOST)),
-                None => (address.is_unspecified() || address.is_loopback())
-                    .then_some(IpAddr::V6(Ipv6Addr::LOCALHOST)),
-            }
-        }
-        _ => None,
-    }?;
-    Some((inode.parse().ok()?, (u16::from_str_radix(port, 16).ok()?, host)))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn only_local_listeners_of_the_user_are_kept() {
-        let line = |local: &str, state: &str, uid: u32| {
-            format!(
-                "   0: {local} 00000000:0000 {state} 00000000:00000000 00:00000000 00000000  {uid}        0 4242 1 0000000000000000 100 0 0 10 0"
-            )
-        };
-        let read = |local: &str| listener(&line(local, "0A", 1000), 1000);
-        // Tel que Linux l'écrit sur x86_64 et aarch64, tous deux petit-boutistes.
-        let four = IpAddr::V4(Ipv4Addr::LOCALHOST);
-        let six = IpAddr::V6(Ipv6Addr::LOCALHOST);
-        assert_eq!(read("0100007F:0BB8"), Some((4242, (3000, four))));
-        assert_eq!(read("00000000:1435"), Some((4242, (5173, four))));
-        assert_eq!(read("00000000000000000000000001000000:1435"), Some((4242, (5173, six))));
-        assert_eq!(read("00000000000000000000000000000000:0BB8"), Some((4242, (3000, six))));
-        // Adresse publique, connexion établie, autre utilisateur, en-tête du tableau.
-        assert_eq!(read("0A0000C0:0BB8"), None);
-        assert_eq!(listener(&line("0100007F:0BB8", "01", 1000), 1000), None);
-        assert_eq!(listener(&line("0100007F:0BB8", "0A", 0), 1000), None);
-        assert_eq!(listener("  sl  local_address rem_address   st tx_queue rx_queue", 1000), None);
+    fn an_app_is_reached_from_the_server_itself() {
+        let seen = |ip: &str| local(ip.parse().unwrap()).map(|ip| ip.to_string());
+        assert_eq!(seen("0.0.0.0").as_deref(), Some("127.0.0.1"));
+        assert_eq!(seen("127.0.0.1").as_deref(), Some("127.0.0.1"));
+        assert_eq!(seen("::").as_deref(), Some("::1"));
+        assert_eq!(seen("192.0.2.10"), None);
     }
 
     #[test]

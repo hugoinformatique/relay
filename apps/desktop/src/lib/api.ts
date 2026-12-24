@@ -20,6 +20,10 @@ export type ChatReply = Schemas["ChatReply"];
 export type ChatCommand = Schemas["ChatCommand"];
 export type Need = Schemas["Need"];
 export type Needs = Schemas["Needs"];
+export type Guard = Schemas["Guard"];
+export type Measure = Schemas["Measure"];
+export type PublicPort = Schemas["PublicPort"];
+export type Security = Schemas["Security"];
 
 export interface Target {
   host: string;
@@ -27,7 +31,7 @@ export interface Target {
   user: string;
 }
 
-export type SetupStep = "network" | "agent" | "tools" | "verify" | "done";
+export type SetupStep = "network" | "agent" | "secure" | "tools" | "verify" | "done";
 
 export interface Server {
   id: string;

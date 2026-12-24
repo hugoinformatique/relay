@@ -3,9 +3,10 @@ import { useHealth } from "@/app/data";
 import { Page, Section } from "@/app/Page";
 import { linkText } from "@/app/Sidebar";
 import type { useAgentUpdate, useAppUpdate } from "@/app/updates";
+import { ProtectionPanel } from "@/features/security/ProtectionPanel";
 import { NeedsNotice } from "@/features/tools/NeedsNotice";
 import { ToolList } from "@/features/tools/ToolList";
-import type { Appearance, AppState, Schemas, Server } from "@/lib/api";
+import type { Appearance, AppState, Schemas, Security, Server } from "@/lib/api";
 import { ago, gigabytes, percent } from "@/lib/format";
 import { api, client, refreshState, useAction, useApi, useAppState, useLink } from "@/lib/server";
 import { t } from "@/lib/text";
@@ -37,6 +38,7 @@ export function SettingsView({
         <ServerName key={server.name} server={server} />
         <Health server={server} />
       </Section>
+      <Protection server={server} />
       <Section title={text.tools}>
         <ToolList server={server.id} full />
       </Section>
@@ -125,6 +127,17 @@ function ServerName({ server }: { server: Server }) {
       </form>
       {rename.error && <FailureNotice failure={rename.error} />}
     </>
+  );
+}
+
+/** Un agent plus ancien ne sait pas le faire : la section n'apparaît pas. */
+function Protection({ server }: { server: Server }) {
+  const known = useApi<Security>(server.id, "security", "/v1/security").data !== undefined;
+  if (!known) return null;
+  return (
+    <Section title={t.security.section}>
+      <ProtectionPanel server={server} />
+    </Section>
   );
 }
 

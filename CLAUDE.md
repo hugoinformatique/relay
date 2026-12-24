@@ -24,6 +24,8 @@ cd src-tauri && cargo-zigbuild clippy --target aarch64-apple-darwin -- -D warnin
 ```
 
 `cargo test -p relay-agent --test terminal -- --ignored` compare de vrais Claude Code et Codex.
+`scripts/test-security.sh debian:13` applique la protection à un vrai système jetable : sur GitHub (`security.yml`), jamais sur
+une machine partagée. Les autres tests lisent un faux système par `RELAY_SYSTEM` (`dev/admin.sh`).
 
 ## Carte
 
@@ -35,7 +37,7 @@ cd src-tauri && cargo-zigbuild clippy --target aarch64-apple-darwin -- -D warnin
   réglages coûteux. `library/` : skills lues dans des dépôts GitHub nus, `catalog.json` les conseille.
   `assistants/` : outils des autres éditeurs, un `catalog.json` et un logo chacun, terminal seulement.
   `handover.rs` et `usage/moves.rs` : conversation continuée sous un autre compte, usage réparti entre eux.
-  `ports.rs` : apps en développement, lues dans `/proc`. `upkeep.rs` : installation et mise à jour des outils, automatique ou non. `aiconfig/health.rs` : état MCP.
+  `sockets.rs` : ports ouverts, lus dans `/proc` ; `ports.rs` : apps en développement. `security.rs` : protection du serveur, et `security/apply.sh` que l'utilisateur lance avec `sudo`. `upkeep.rs` : installation et mise à jour des outils, automatique ou non. `aiconfig/health.rs` : état MCP.
 - `crates/relay-client` : cœur de l'app sans Tauri. `core.rs` commandes, `ssh.rs`, `install.rs`,
   `link.rs` liaison, `forward.rs` app du serveur ouverte dans le navigateur du Mac, `terminal.rs` reprise, `offers/` offres de VPS (catalogue daté),
   `pulse.rs` et `glyph.rs` icône de la barre de menus. `dev/` et `examples/bridge.rs` : VPS simulé, jamais livré.
@@ -46,7 +48,7 @@ cd src-tauri && cargo-zigbuild clippy --target aarch64-apple-darwin -- -D warnin
 
 ## Règles
 
-- Jamais de root, rien hors du home, jamais d'écoute hors `127.0.0.1` et Tailscale (`net::check`).
+- Jamais de root, sauf `security/apply.sh` et la commande de `needs.rs`, lancées par l'utilisateur dans un terminal où il tape son mot de passe. Rien hors du home, jamais d'écoute hors `127.0.0.1` et Tailscale (`net::check`).
 - Une valeur inconnue vaut `None`, jamais zéro ni une estimation.
 - Programmes lancés avec une liste d'arguments ; ni secret ni contenu de terminal dans les journaux.
 - Ne jamais ouvrir `auth.json` ni `.credentials.json`.

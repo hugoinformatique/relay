@@ -31,7 +31,13 @@ async function firstLine(child: ChildProcess, pattern: RegExp): Promise<string> 
 }
 
 /** Vraie interface, vrai cœur Rust, vrai agent, dans un VPS simulé propre à chaque test. */
-export const test = base.extend<{ stage: Stage; demo: boolean; bare: boolean; update: string }>({
+export const test = base.extend<{
+  stage: Stage;
+  demo: boolean;
+  bare: boolean;
+  admin: boolean;
+  update: string;
+}>({
   // Le pont applique la politique de contenu de l'app livrée : aucun écran ne doit s'y heurter.
   page: async ({ page }, provide) => {
     const refused: string[] = [];
@@ -43,11 +49,15 @@ export const test = base.extend<{ stage: Stage; demo: boolean; bare: boolean; up
   },
   demo: [false, { option: true }],
   bare: [false, { option: true }],
+  admin: [false, { option: true }],
   update: ["", { option: true }],
-  stage: async ({ demo, bare, update }, provide) => {
+  stage: async ({ demo, bare, admin, update }, provide) => {
+    const given = Object.entries({ demo, bare, admin }).flatMap(([name, on]) =>
+      on ? [`--${name}`] : [],
+    );
     const core = spawn(
       `${ROOT}/target/debug/examples/bridge`,
-      ["--port", "0", "--web", WEB, ...(demo ? ["--demo"] : []), ...(bare ? ["--bare"] : [])],
+      ["--port", "0", "--web", WEB, ...given],
       {
         stdio: ["ignore", "pipe", "inherit"],
         env: { ...process.env, ...(update && { RELAY_DEMO_UPDATE: update }) },
@@ -87,7 +97,7 @@ export async function expectScreen(page: Page, text: string, timeout = 15_000): 
 export async function setup(
   page: Page,
   { url, vps }: Stage,
-  until: "login" | "network" | "agent" | "tools" | "verify" | "done",
+  until: "login" | "network" | "agent" | "secure" | "tools" | "verify" | "done",
 ): Promise<void> {
   await page.goto(url);
   await page.getByRole("button", { name: /^Sur un VPS/ }).click();
@@ -107,7 +117,14 @@ export async function setup(
   await install.waitFor();
   if (until === "agent") return;
   await install.click();
-  await page.getByRole("button", { name: "Continuer", exact: true }).click();
+  // Quelques secondes d'habitude, bien plus sur une machine chargée.
+  const next = page.getByRole("button", { name: "Continuer", exact: true });
+  await next.click({ timeout: 60_000 });
+  await page.getByRole("heading", { name: "Protégez votre serveur" }).waitFor();
+  const later = page.getByRole("button", { name: /^(Plus tard|Continuer)$/ });
+  await page.getByText("Pare-feu", { exact: true }).waitFor();
+  if (until === "secure") return;
+  await later.click();
   // L'étape précédente a elle aussi un bouton « Continuer », encore là pendant la transition.
   await page.getByRole("heading", { name: "Préparez vos outils IA" }).waitFor();
   const skip = page.getByRole("button", { name: /^(Passer cette étape|Continuer)$/ });

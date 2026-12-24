@@ -41,8 +41,10 @@ Ensuite :
 2. **Réseau** : Tailscale s'il est présent des deux côtés, sinon un tunnel SSH.
 3. **Agent** : chaque commande est affichée avant l'accord. S'il manque un réglage ou un programme au
    serveur, l'app montre la commande `sudo` à lancer et ouvre un terminal pour la taper.
-4. **Outils IA** : Claude Code et Codex, installés et connectés dans un vrai terminal. Étape facultative.
-5. **Vérification** : une session est créée, coupée puis reprise.
+4. **Sécurité** : l'app montre ce qui protège déjà le serveur et propose de poser le reste. Voir
+   [Protéger le serveur](#protéger-le-serveur). Étape facultative.
+5. **Outils IA** : Claude Code et Codex, installés et connectés dans un vrai terminal. Étape facultative.
+6. **Vérification** : une session est créée, coupée puis reprise.
 
 Fermer l'app en cours de route ne perd rien, elle reprend à la bonne étape.
 
@@ -61,6 +63,51 @@ L'app montre ensuite des offres réelles.
   ne l'affiche plus.
 - **Ordre** : du moins cher au plus cher, hors promotion, les offres épuisées à la fin. Un lien rémunéré
   serait signalé et ne changerait pas l'ordre. Il n'y en a aucun aujourd'hui.
+
+## Protéger le serveur
+
+Pendant la configuration, puis à tout moment dans **Réglages**, **Protection du serveur**. Quatre réglages, à
+cocher un par un :
+
+| Réglage | Ce qui change |
+|---|---|
+| Connexion par clé seulement | SSH refuse les mots de passe, y compris pour les autres comptes du serveur |
+| Pare-feu | `ufw` ferme tous les ports, sauf SSH et ceux que vous cochez |
+| Bannissement automatique | `fail2ban` écarte une adresse qui essaie 5 noms ou mots de passe faux en 10 minutes : une heure, puis de plus en plus longtemps |
+| Mises à jour de sécurité | `unattended-upgrades` les installe chaque jour, sans redémarrer le serveur |
+
+**Protéger le serveur** ouvre un terminal. Vous y tapez votre mot de passe du serveur, que Relay n'enregistre
+pas. Le script exécuté se lit avant, sous **Lire le script avant de le lancer**.
+
+**Vous ne pouvez pas vous enfermer dehors avec ces réglages.** Une fois posés, Relay ouvre une nouvelle connexion
+SSH. Si elle n'aboutit pas en trois minutes, si vous fermez le terminal ou si le serveur redémarre entre-temps, il
+reprend de lui-même les réglages d'avant.
+
+À savoir :
+
+- **Gardez un second accès.** Sans mot de passe, la clé de ce Mac devient la seule entrée. Si le Mac est perdu,
+  il reste une autre clé que vous avez ajoutée, ou la console de votre hébergeur.
+- **Docker passe à côté du pare-feu.** Un port publié par un conteneur reste visible de tous. Publiez-le sur
+  `127.0.0.1` pour le garder privé : `127.0.0.1:5432:5432`.
+- **Ce qui existe est respecté.** Un pare-feu ou un bannissement déjà réglé reste tel quel.
+- **Avec Tailscale SSH**, l'app ne propose pas la connexion par clé seulement : elle ne pourrait pas vérifier que
+  la clé fonctionne encore sans Tailscale.
+- **Vos apps en développement s'ouvrent toujours depuis Relay**, même quand le pare-feu ferme leur port : elles
+  passent par la connexion SSH.
+- **Le pare-feu de votre hébergeur** se règle chez lui. Relay ne le voit pas.
+- Ces réglages se posent sur Debian et Ubuntu, avec un compte administrateur. Ailleurs, l'app affiche seulement
+  l'état du serveur.
+
+Pour ouvrir un port ensuite, ou revenir en arrière, sur le serveur :
+
+```bash
+sudo ufw allow 8080/tcp                      # ouvrir un port
+sudo fail2ban-client unban 203.0.113.7       # lever un bannissement
+sudo ufw disable                             # arrêter le pare-feu
+sudo rm /etc/fail2ban/jail.d/relay.local && sudo systemctl restart fail2ban
+sudo rm /etc/ssh/sshd_config.d/00-relay.conf && sudo systemctl reload ssh
+sudo rm /etc/apt/apt.conf.d/60relay-upgrades
+```
 
 ## Chat ou terminal
 
@@ -310,6 +357,8 @@ Ce pont n'entre pas dans l'app livrée.
 |---|---|
 | « L'identité du serveur a changé » | normal après une réinstallation du serveur : le retirer puis l'ajouter. Sinon, ne pas continuer |
 | « Hors ligne » alors que le serveur répond | [dépanner l'agent](agent.md#dépanner) |
+| Le serveur ne répond plus après plusieurs essais de connexion | l'adresse est peut-être bannie : attendre une heure, passer par une autre connexion Internet, ou lever le bannissement depuis la console de l'hébergeur |
+| Un site ou un service ne répond plus après la protection | [ouvrir son port](#protéger-le-serveur) dans le pare-feu |
 | Tunnel refusé | le serveur interdit `AllowTcpForwarding` : passer par Tailscale. Ouvrir une app en développement demande ce tunnel, même avec Tailscale |
 | Une app en développement n'apparaît pas | la lancer depuis le dossier du projet, pas par Docker, et vérifier qu'elle répond en HTTP sur le serveur |
 | Journal de l'app | lancer `Relay.app/Contents/MacOS/relay-desktop` dans un terminal, avec `RELAY_LOG=debug` |

@@ -640,6 +640,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/security": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Protection du serveur, et ports visibles de l'extérieur. */
+        get: operations["get_security"];
+        put?: never;
+        /**
+         * Ouvre un terminal qui applique ces réglages. Sans la preuve d'une nouvelle connexion dans les trois
+         *     minutes, ceux qui touchent à SSH ou au pare-feu s'annulent.
+         */
+        post: operations["post_security"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sessions": {
         parameters: {
             query?: never;
@@ -1390,6 +1411,13 @@ export interface components {
             /** @description Ouverte dans un autre dossier de travail, souvent par un agent. */
             worktree: boolean;
         };
+        /** @description Une protection du serveur, vue sans droits d'administrateur. */
+        Guard: {
+            /** @description `null` : un outil est en service, mais ses règles ne se lisent pas sans administrateur. */
+            active?: boolean | null;
+            /** @description Programme qui s'en charge, par exemple `ufw`. */
+            by?: string | null;
+        };
         /**
          * @description Façon dont les conversations se relisent en une journée, sous-agents exclus.
          *
@@ -1537,6 +1565,11 @@ export interface components {
         };
         /** @enum {string} */
         JobState: "running" | "succeeded" | "failed";
+        KeepPort: {
+            /** Format: int32 */
+            port: number;
+            transport: components["schemas"]["Transport"];
+        };
         Library: {
             banks: components["schemas"]["Bank"][];
             installed: components["schemas"]["InstalledSkill"][];
@@ -1600,6 +1633,11 @@ export interface components {
         /** @enum {string} */
         McpTransport: "stdio" | "http" | "sse" | "unknown";
         /**
+         * @description Réglage de sécurité que Relay sait appliquer.
+         * @enum {string}
+         */
+        Measure: "ssh" | "firewall" | "bans" | "updates";
+        /**
          * @description Ce qui manque au serveur et que seul un administrateur peut ajouter.
          * @enum {string}
          */
@@ -1613,6 +1651,11 @@ export interface components {
         };
         /** @enum {string} */
         NoticeKind: "command" | "output" | "compacted" | "interrupted" | "error";
+        /**
+         * @description Ce qui empêche Relay d'appliquer ces réglages.
+         * @enum {string}
+         */
+        Obstacle: "system" | "admin";
         PairingCode: {
             /** @description Code à usage unique à saisir sur le nouvel appareil. */
             code: string;
@@ -1676,6 +1719,18 @@ export interface components {
             tokens: components["schemas"]["TokenUsage"];
             tools: components["schemas"]["ToolUsage"][];
         };
+        /** @description Port ouvert par un programme du serveur sur une adresse visible de l'extérieur. */
+        PublicPort: {
+            /** Format: int32 */
+            port: number;
+            /** @description Programme qui l'écoute. `null` s'il appartient à un autre utilisateur. */
+            program?: string | null;
+            /** @description Service habituel de ce port, par exemple `PostgreSQL`. */
+            service?: string | null;
+            /** @description Celui de SSH, toujours laissé ouvert. */
+            ssh: boolean;
+            transport: components["schemas"]["Transport"];
+        };
         QuestionOption: {
             description?: string | null;
             label: string;
@@ -1730,6 +1785,40 @@ export interface components {
         };
         /** @enum {string} */
         Scope: "user" | "project" | "local" | "plugin";
+        Secure: {
+            /** @description Ports à laisser ouverts, en plus de celui de SSH. */
+            keep?: components["schemas"]["KeepPort"][];
+            measures: components["schemas"]["Measure"][];
+        };
+        /** @description Protection du serveur. */
+        Security: {
+            bans: components["schemas"]["Guard"];
+            /** @description Les ports publiés par Docker passent à côté du pare-feu. */
+            docker: boolean;
+            firewall: components["schemas"]["Guard"];
+            obstacle?: components["schemas"]["Obstacle"] | null;
+            ports: components["schemas"]["PublicPort"][];
+            reboot_required: boolean;
+            run?: components["schemas"]["SecurityRun"] | null;
+            /** @description Le script, tel qu'il sera exécuté. */
+            script: string;
+            /**
+             * @description Connexion par clé seulement. Actif si Relay l'a réglé, sinon `null` : ce que SSH accepte se constate
+             *     de l'extérieur.
+             */
+            ssh: components["schemas"]["Guard"];
+            updates: components["schemas"]["Guard"];
+        };
+        /** @enum {string} */
+        SecurityPhase: "applying" | "confirm" | "done" | "undone" | "cancelled" | "failed";
+        /** @description Dernière application des réglages, depuis le démarrage du serveur. */
+        SecurityRun: {
+            /** @description Ce qui n'a pas été fait, par exemple `firewall_kept`. Un code inconnu est à ignorer. */
+            notes: string[];
+            phase: components["schemas"]["SecurityPhase"];
+            /** @description À rapporter au serveur par une nouvelle connexion SSH pour confirmer. */
+            token: string;
+        };
         /**
          * @description Message envoyé : `POST /v1/sessions/{id}/chat/messages`.
          *
@@ -1966,6 +2055,8 @@ export interface components {
          * @enum {string}
          */
         Topic: "sessions" | "projects" | "tools" | "accounts" | "usage" | "chat" | "devices" | "update" | "mcp";
+        /** @enum {string} */
+        Transport: "tcp" | "udp";
         /** @description Approbation des dossiers ouverts depuis Relay : `GET` et `PUT /v1/folders/trust`. */
         TrustFolders: {
             /**
@@ -2918,6 +3009,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Roots"];
+                };
+            };
+        };
+    };
+    get_security: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Security"];
+                };
+            };
+        };
+    };
+    post_security: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Secure"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
                 };
             };
         };

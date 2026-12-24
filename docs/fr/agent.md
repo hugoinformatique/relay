@@ -58,6 +58,13 @@ curl --unix-socket ~/.local/state/relay/agent.sock http://relay/v1/health
 
 `GET /v1/ports` liste les ports ouverts par l'utilisateur de l'agent depuis un projet ou un de ses worktrees. L'agent les lit dans `/proc`, puis demande une fois l'accueil (`GET /`) pour savoir si le port répond en HTTP et montre une page. Il n'ouvre et ne transmet rien : l'app s'en charge par SSH.
 
+## Protection du serveur
+
+`GET /v1/security` décrit ce qui protège le serveur, sans droits d'administrateur : une valeur `null` veut dire
+que l'agent ne peut pas le savoir. `POST /v1/security` ouvre un terminal où `sudo` lance le script
+[`apply.sh`](../../crates/relay-agent/src/security/apply.sh), le même que renvoie le champ `script`. L'agent, lui, ne
+devient jamais administrateur. `scripts/test-security.sh` applique ce script à de vrais Debian et Ubuntu jetables.
+
 ## Changer le compte d'une session
 
 `POST /v1/sessions/{id}/account` ferme l'outil, recopie la conversation dans le dossier du compte choisi, puis rouvre la session. En cas d'échec, elle est rouverte sur son ancien compte. Les fichiers de connexion ne sont ni lus ni copiés. `~/.local/state/relay/moves.json` retient chaque passage, pour compter les jetons sur le bon compte.

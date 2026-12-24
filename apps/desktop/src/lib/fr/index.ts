@@ -5,6 +5,7 @@ import { chat } from "./chat";
 import { config } from "./config";
 import { library } from "./library";
 import { plural } from "./plural";
+import { security } from "./security";
 import { shell } from "./shell";
 import { usage } from "./usage";
 
@@ -200,6 +201,10 @@ const failures: Record<string, { what: string; fix: string }> = {
   mcp_not_found: {
     what: "Ce serveur MCP n’est plus dans vos réglages",
     fix: "Vérifiez de nouveau les connexions pour relire la liste.",
+  },
+  security_unavailable: {
+    what: "Relay ne peut pas poser ces réglages ici",
+    fix: "Ils demandent Debian ou Ubuntu, et un compte administrateur.",
   },
   session_not_found: {
     what: "Cette session n’existe plus",
@@ -397,6 +402,7 @@ export const fr = {
       server: "Connexion",
       network: "Réseau",
       agent: "Agent",
+      secure: "Sécurité",
       tools: "Outils IA",
       verify: "Vérification",
     },
@@ -628,6 +634,12 @@ export const fr = {
       } as Record<string, { title: string; body: string }>,
     },
 
+    secure: {
+      title: "Protégez votre serveur",
+      intro: "Quatre réglages contre les robots qui visitent chaque serveur.",
+      later: "Plus tard",
+    },
+
     tools: {
       title: "Préparez vos outils IA",
       intro: "Ils s’exécutent sur le serveur, avec vos propres abonnements.",
@@ -737,5 +749,6 @@ export const fr = {
   config,
   assistants,
   library,
+  security,
   plural,
 };

@@ -27,6 +27,9 @@ Les mesures sont estimées à l'oeil sur des vignettes (800 px de large pour Ref
 | Subframe | app développeur calme, barre latérale, terminal | Faible : surtout des landing pages. Aucun projet touché |
 | Palate | guide, 1 recherche, 1 capture (trunk.io) | Faible : landing pages, pas d'écrans d'application |
 | Bencho | registre, `context-meter.json`, LICENSE | Rien à intégrer (voir plus bas) |
+| 21st | liste de réglages de sécurité avec état | Moyen : structure de ligne seulement |
+| Refero | bilan de sécurité, état de chaque protection | Utile (Lovable) |
+| Bencho | registre, bloc `checklist` | Rien à intégrer, des cases natives suffisent |
 
 ## Références retenues par écran
 
@@ -71,6 +74,11 @@ Les mesures sont estimées à l'oeil sur des vignettes (800 px de large pour Ref
 - [Raycast, store](https://refero.design/pages/d907406e-b209-461b-a53a-bf87e3c406b6) : champ sans cadre en tête, lignes d'environ 34 px (icône, titre, description grise), sélection en aplat avec touche Entrée affichée.
 - [Linear, apprentissage de la palette](https://refero.design/pages/7be65bdd-5156-44c6-94c1-61cd115b0d83) : puce de contexte au-dessus du champ, raccourci par ligne ; la palette s'enseigne pendant l'onboarding.
 - [Command Palette](https://21st.dev/@infiniterraetincelle/components/command-palette) : groupes, touches à droite, pied « naviguer, ouvrir, fermer ».
+
+### Protection du serveur
+- [Lovable, sécurité](https://refero.design/pages/4999e3a0-adee-4d18-b722-c58f42727bcc) : une seule liste à cocher et un seul bouton pour tout corriger. Le bandeau vert et les étiquettes « Critical » sont écartés.
+- [Server Settings Toggle](https://21st.dev/@cnippet-dev/components/v-toggle-14) : libellé, puis état en une ligne. Une carte par réglage : écartée.
+- Subframe et Palate non consultés pour cet écran : leurs catalogues sont des pages de présentation.
 
 ## Bencho
 Licence MIT (nom et mascotte exclus). `context-meter` dépend de `framer-motion` et de `bencho-tokens` : écarté, un quota est une valeur avec échéance, pas une répartition, et la dépendance ne se justifie pas. Aucun autre bloc retenu (les descriptions seules ont été lues).

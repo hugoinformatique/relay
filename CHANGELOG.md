@@ -29,6 +29,10 @@
   navigateur du Mac, à travers SSH.
   / Apps in development of each project and worktree: a button with the port opens them in the Mac's
   browser, through SSH.
+- Protection du serveur pendant la configuration et dans les réglages : connexion par clé seulement, pare-feu,
+  bannissement, mises à jour de sécurité. Retour arrière automatique si l'accès est perdu. Debian et Ubuntu.
+  / Server protection during the setup and in the settings: keys only, firewall, bans, security updates. Goes back
+  by itself if access is lost. Debian and Ubuntu.
 
 ### Modifié / Changed
 

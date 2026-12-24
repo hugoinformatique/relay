@@ -31,6 +31,11 @@ for (const scheme of ["light", "dark"] as const) {
     await page.getByRole("button", { name: "Continuer", exact: true }).waitFor();
     await shot("6-agent-installe");
     await page.getByRole("button", { name: "Continuer", exact: true }).click();
+    await page.getByRole("heading", { name: "Protégez votre serveur" }).waitFor();
+    await page.getByText("Pare-feu", { exact: true }).waitFor();
+    await page.waitForTimeout(700);
+    await shot("6b-securite");
+    await page.getByRole("button", { name: /^(Plus tard|Continuer)$/ }).click();
     await page.getByText("Claude Code").waitFor();
     await page.waitForTimeout(700);
     await shot("7-outils");

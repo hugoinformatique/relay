@@ -47,7 +47,8 @@ fn parse_status(json: &[u8]) -> Vec<IpAddr> {
 }
 
 /// Plages réservées à Tailscale. Vérifiées en plus de sa réponse, jamais à sa place.
-fn is_tailscale(ip: IpAddr) -> bool {
+#[must_use]
+pub fn is_tailscale(ip: IpAddr) -> bool {
     match ip {
         IpAddr::V4(ip) => ip.octets()[0] == 100 && (64..128).contains(&ip.octets()[1]),
         IpAddr::V6(ip) => ip.segments()[..3] == [0xfd7a, 0x115c, 0xa1e0],

@@ -30,6 +30,10 @@ Les sous-agents apparaissent sous leur session, et un dessin montre les branches
 
 Quand une app tourne en développement, un bouton avec son port l'ouvre dans votre navigateur, pour chaque projet et chaque copie de travail. Elle passe par SSH, sans rien exposer sur Internet.
 
+### Protéger le serveur
+
+Juste après l'installation, Relay montre ce qui protège déjà votre serveur et propose le reste : connexion par clé seulement, pare-feu, bannissement des adresses qui insistent, mises à jour de sécurité. Il vérifie ensuite qu'il peut encore se connecter. Sinon, le serveur revient seul à ses réglages d'avant. Sur Debian et Ubuntu, [avec un compte administrateur](docs/fr/app.md#protéger-le-serveur).
+
 ### Voir ce que vous consommez
 
 La consommation est détaillée par compte, par session et par projet. Relay signale aussi les réglages et les habitudes qui coûtent cher.

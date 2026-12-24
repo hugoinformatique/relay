@@ -227,6 +227,8 @@ fn environment(command: &mut std::process::Command, home: &Path) {
         .env("SHELL", "/bin/bash")
         .env("PATH", format!("{}:{system}", home.join(".outils").display()))
         .env("LANG", "C.UTF-8")
+        // Le pare-feu, les ports et les services de la vraie machine ne se voient pas d'ici.
+        .env("RELAY_SYSTEM", home.join(".machine"))
         // Les banques de skills se lisent sur le disque : aucun parcours ne dépend de GitHub.
         .env("RELAY_SKILLS_BASE", format!("file://{}", home.join(".banques").display()))
         .current_dir(home)
@@ -241,7 +243,12 @@ struct Handler {
 
 impl Handler {
     fn rules(&self) -> Rules {
-        self.rules.lock().unwrap().clone()
+        let mut rules = self.rules.lock().unwrap().clone();
+        // Écrit par le script de sécurisation, face aux faux outils de `admin.sh`.
+        if self.home.join(".machine/etc/ssh/sshd_config.d/00-relay.conf").exists() {
+            rules.password = None;
+        }
+        rules
     }
 
     fn reject(&self) -> Auth {

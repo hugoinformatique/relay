@@ -125,6 +125,12 @@ struct OpenPort {
 }
 
 #[derive(Deserialize)]
+struct Confirm {
+    server: String,
+    token: String,
+}
+
+#[derive(Deserialize)]
 struct Rename {
     server: String,
     name: String,
@@ -259,6 +265,11 @@ impl Core {
                 let local = self.forwards.open(&server, host, port, self.dial(&server)).await?;
                 reply(json!({ "url": format!("http://localhost:{local}") }))
             }
+            "security_confirm" => {
+                let Confirm { server, token } = args(value)?;
+                self.confirm_security(&server, &token).await?;
+                Ok(Value::Null)
+            }
             "agent_version" => reply(self.agent_version(&args::<ById>(value)?.server).await?),
             "agent_update" => reply(self.agent_update(&args::<ById>(value)?.server).await?),
             _ => Err(Failure::with("unknown_command", name)),
@@ -369,16 +380,33 @@ impl Core {
         if let Some(ssh) = setups.get(id).filter(|ssh| !ssh.is_closed()) {
             return Ok(Arc::clone(ssh));
         }
+        let ssh = Arc::new(self.fresh_ssh(id).await?);
+        setups.insert(id.to_owned(), Arc::clone(&ssh));
+        Ok(ssh)
+    }
+
+    async fn fresh_ssh(&self, id: &str) -> Outcome<Ssh> {
         let server = self.store.get(id)?;
         let secrets = self.secrets_for(&server).await?;
         let credential = match &secrets.ssh_key {
             Some(key) => Credential::Dedicated(Box::new(keys::parse(key, None)?)),
             None => Credential::Automatic,
         };
-        let ssh = Ssh::connect(&server.target, &server.host_fingerprint, &credential).await?;
-        let ssh = Arc::new(ssh);
-        setups.insert(id.to_owned(), Arc::clone(&ssh));
-        Ok(ssh)
+        Ssh::connect(&server.target, &server.host_fingerprint, &credential).await
+    }
+
+    /// Prouve au serveur qu'une nouvelle connexion aboutit avec ses nouveaux réglages. Une connexion déjà
+    /// ouverte ne prouverait rien : elle survit à un pare-feu qui bloquerait les suivantes.
+    async fn confirm_security(&self, id: &str, token: &str) -> Outcome<()> {
+        if token.is_empty() || !token.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            return Err(Failure::new("invalid_request"));
+        }
+        let ssh = self.fresh_ssh(id).await?;
+        let script = format!("umask 077; : > \"$HOME/.local/state/relay/secure-{token}\"");
+        let output = ssh.run(&script, &[], Duration::from_secs(20)).await;
+        ssh.close().await;
+        let output = output?;
+        if output.success { Ok(()) } else { Err(Failure::with("no_shell", output.stderr.trim())) }
     }
 
     fn dial(self: &Arc<Self>, id: &str) -> Dial {
@@ -719,6 +747,7 @@ fn open_to_interface(path: &str) -> bool {
         "needs",
         "ports",
         "projects",
+        "security",
         "roots",
         "sessions",
         "tools",
