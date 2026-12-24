@@ -59,6 +59,8 @@
   / A subagent cut off when the tool closed is no longer shown at work after reopening.
 - Codex s'ouvre même quand son service en arrière-plan refuse de démarrer.
   / Codex opens even when its background service refuses to start.
+- La palette ne cherche plus dans les identifiants internes : taper un port n'ouvre plus un projet ou une session.
+  / The palette no longer searches internal identifiers: typing a port no longer opens a project or a session.
 
 ## 0.1.0, 23/12/2026
 

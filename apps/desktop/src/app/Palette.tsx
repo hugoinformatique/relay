@@ -10,7 +10,7 @@ import {
   PlugsConnected,
   Plus,
 } from "@phosphor-icons/react";
-import { Command } from "cmdk";
+import { Command, defaultFilter } from "cmdk";
 import { PortIcon } from "@/features/ports/PortButton";
 import { placeOf, type Apps } from "@/features/ports/ports";
 import { KindIcon } from "@/features/tools/icons";
@@ -23,6 +23,13 @@ import { useChoices, type Launch } from "./NewSession";
 import css from "./shell.module.css";
 
 const text = t.shell;
+
+/**
+ * La valeur d'une ligne est son genre puis son identifiant, qui ne se lit pas à l'écran : la
+ * recherche étant approchée, un numéro de port y trouverait n'importe quelle session.
+ */
+const readable = (value: string, search: string, keywords?: string[]) =>
+  defaultFilter(keywords?.length ? (value.split(" ")[0] ?? "") : value, search, keywords);
 
 export function Palette({
   server,
@@ -55,7 +62,7 @@ export function Palette({
       <Base.Portal>
         <Base.Backdrop className={ui.backdrop} />
         <Popup className={`glass ${css.palette}`} aria-label={text.palette.label}>
-          <Command loop label={text.palette.label}>
+          <Command loop label={text.palette.label} filter={readable}>
             <Command.Input autoFocus placeholder={text.palette.placeholder} />
             <Command.List>
               <Command.Empty>{text.palette.empty}</Command.Empty>
