@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BEAT, LANDED, notch, turn } from "./key.ts";
+import { BEAT, LANDED, fall, notch, turn } from "./key.ts";
 
 test("avant le premier coup, la clé est pleine et froide", () => {
   assert.deepEqual(notch(0), [0, 0, 0]);
@@ -22,6 +22,12 @@ test("l'entaille ne se rebouche jamais en route", () => {
 test("le réglage s'éclaire quand la goutte arrive en bas, avant qu'elle ne disparaisse", () => {
   const [, drop] = notch(LANDED);
   assert.ok(drop > 0.6 && drop < 1);
+});
+
+test("la goutte part de l'entaille et finit sur son réglage, réduite à rien", () => {
+  assert.deepEqual(fall(0, [1, 2], [5, 9]), [1, 2, 0]);
+  assert.deepEqual(fall(1, [1, 2], [5, 9]), [5, 9, 0]);
+  assert.ok(fall(0.5, [1, 2], [5, 9])[2] > 0.1);
 });
 
 test("les entailles se chevauchent : la suivante part avant la fin de la précédente", () => {
