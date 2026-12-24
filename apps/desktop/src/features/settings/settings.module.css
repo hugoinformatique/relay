@@ -100,3 +100,26 @@
   font-size: var(--text-s);
   color: var(--ink-2);
 }
+
+.phone {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+/* Noir sur blanc dans les deux apparences : un QR code inversé se lit mal. */
+.qr {
+  width: 220px;
+  height: 220px;
+  border-radius: var(--radius-m);
+  background: #fff;
+  fill: #000;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-2);
+}

@@ -59,6 +59,15 @@ export interface AppState {
   auto_update: boolean;
 }
 
+/** Code montré à un iPhone pour le relier au serveur. */
+export interface PhonePairing {
+  link: string;
+  /** Chemin SVG des modules sombres, sur `size` modules de côté. */
+  qr: { size: number; path: string };
+  code: string;
+  expires_at_ms: number;
+}
+
 /** Offre d'un hébergeur. Un prix `null` est inconnu, ou lu il y a trop longtemps. */
 export interface Offer {
   provider: string;

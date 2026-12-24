@@ -13,6 +13,7 @@ pub mod keys;
 pub mod link;
 pub mod network;
 pub mod offers;
+pub mod phone;
 pub mod preference;
 pub mod pulse;
 pub mod secrets;

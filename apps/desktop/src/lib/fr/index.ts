@@ -136,6 +136,10 @@ const failures: Record<string, { what: string; fix: string }> = {
     what: "L’accès au serveur manque dans le Trousseau",
     fix: "Reprenez la configuration du serveur.",
   },
+  phone_needs_tailscale: {
+    what: "L’iPhone ne peut pas joindre ce serveur",
+    fix: "Installez et connectez Tailscale sur le serveur et sur l’iPhone, avec le même compte, puis réessayez.",
+  },
   secrets_failed: {
     what: "Le Trousseau de votre Mac refuse l’accès",
     fix: "Déverrouillez-le, autorisez Relay, puis réessayez.",

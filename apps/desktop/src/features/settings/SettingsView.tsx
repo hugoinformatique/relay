@@ -13,6 +13,7 @@ import { t } from "@/lib/text";
 import { call } from "@/lib/transport";
 import { Button, Dialog, FailureNotice, Field, Notice, Segments } from "@/ui";
 import { ForgetDialog } from "./ForgetDialog";
+import { PhoneDialog } from "./PhoneDialog";
 import { Roots } from "./Roots";
 import { Toggle } from "./Toggle";
 import css from "./settings.module.css";
@@ -184,6 +185,12 @@ function Devices({ server }: { server: string }) {
     await api(server, "DELETE", `/v1/devices/${id}`);
     await devices.refetch();
   });
+  const [phone, setPhone] = useState({
+    open: false,
+    attempt: 0,
+    known: new Set<string>(),
+  });
+  const renew = () => setPhone((now) => ({ ...now, attempt: now.attempt + 1 }));
   const close = () => {
     setTarget(undefined);
     revoke.reset();
@@ -206,6 +213,28 @@ function Devices({ server }: { server: string }) {
         ))}
       </ul>
       {devices.error && <FailureNotice failure={devices.error} />}
+      {devices.data && (
+        <div>
+          <Button
+            onClick={() =>
+              setPhone((now) => ({
+                open: true,
+                attempt: now.attempt + 1,
+                known: new Set(devices.data.map((device) => device.id)),
+              }))
+            }
+          >
+            {text.phone.add}
+          </Button>
+        </div>
+      )}
+      <PhoneDialog
+        server={server}
+        devices={devices.data ?? []}
+        {...phone}
+        onRenew={renew}
+        onClose={() => setPhone((now) => ({ ...now, open: false }))}
+      />
       <Dialog
         open={target !== undefined}
         onClose={close}

@@ -217,6 +217,21 @@ export const shell = {
     lastSeen: (when: string) => `vu ${when}`,
     neverSeen: "jamais connecté",
     revoke: "Révoquer l’accès",
+    phone: {
+      add: "Ajouter un iPhone",
+      scan: "Ouvrez Relay sur l’iPhone et visez ce code.",
+      qr: "QR code pour relier un iPhone à votre serveur",
+      other:
+        "Pas d’appareil photo sous la main ? Copiez le lien, puis collez-le dans Relay sur l’iPhone.",
+      copy: "Copier le lien",
+      remaining: (time: string) => `Ce code expire dans ${time}`,
+      expired: "Ce code a expiré.",
+      renew: "Nouveau code",
+      tailscale: "Sur l’iPhone, Tailscale doit être connecté au même compte.",
+      preparing: "Préparation du code…",
+      joined: (name: string) => `${name} est relié à votre serveur`,
+      done: "Terminé",
+    },
     revokeTitle: (name: string) => `Révoquer l’accès de ${name} ?`,
     revokeBody:
       "Cet appareil ne pourra plus ouvrir vos sessions. Il faudra le configurer de nouveau.",

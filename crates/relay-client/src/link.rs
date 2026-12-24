@@ -152,6 +152,12 @@ impl Link {
         });
     }
 
+    /// Empreinte du certificat exigée par cette liaison, vérifiée avec ses secrets.
+    #[must_use]
+    pub fn fingerprint(&self) -> &str {
+        self.server.agent.as_ref().map_or("", |agent| &agent.fingerprint)
+    }
+
     fn port(&self) -> u16 {
         self.server.agent.as_ref().map_or(relay_protocol::DEFAULT_PORT, |agent| agent.port)
     }

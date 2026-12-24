@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use bytes::Bytes;
 use hyper::Method;
-use relay_protocol::system::{Event, Topic, UpdatePhase, UpdateStatus};
+use relay_protocol::system::{Event, Health, PairingCode, Topic, UpdatePhase, UpdateStatus};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -25,6 +25,7 @@ use crate::install::{self, Agents};
 use crate::link::{Guard, Link, Status, Via};
 use crate::network;
 use crate::offers;
+use crate::phone::{self, PhonePairing};
 use crate::pulse::{Pulse, Watcher};
 use crate::secrets::{self, Secrets, ServerSecrets};
 use crate::services;
@@ -276,6 +277,7 @@ impl Core {
                 }
                 self.link(&server)?.request(method, &path, body.as_ref()).await
             }
+            "pair_phone" => reply(self.pair_phone(&args::<ById>(value)?.server).await?),
             "port_open" => {
                 let OpenPort { server, host, port } = args(value)?;
                 let local = self.forwards.open(&server, host, port, self.dial(&server)).await?;
@@ -717,6 +719,21 @@ impl Core {
         finished.map_err(|_| Failure::new("update_timeout"))
     }
 
+    // --- Appairage d'un iPhone
+
+    async fn pair_phone(&self, id: &str) -> Outcome<PhonePairing> {
+        let link = self.link(id)?;
+        let health = link.request(Method::GET, "/v1/health", None).await?;
+        let health: Health = args(health)?;
+        // Avant de demander un code : il serait perdu sans adresse à lui donner.
+        let address = phone::reachable(&health.listening)?;
+        let opened = link.request(Method::POST, "/v1/pairing", None).await?;
+        let PairingCode { code, expires_at_ms } = args(opened)?;
+        let url = phone::link(address, link.fingerprint(), &code, &health.host.hostname);
+        // Seul secret que l'interface reçoit : un code à usage unique, montré exprès à l'utilisateur.
+        Ok(PhonePairing { qr: phone::draw(&url)?, link: url, code, expires_at_ms })
+    }
+
     // --- Terminaux
 
     pub async fn terminal_open(
@@ -791,7 +808,7 @@ mod tests {
     fn every_route_of_the_contract_is_open_or_closed_on_purpose() {
         let contract: Value =
             serde_json::from_str(include_str!("../../../api/openapi.json")).unwrap();
-        let closed = ["/v1/agent", "/v1/events", "/v1/pairing"];
+        let closed = ["/v1/agent", "/v1/events", "/v1/live", "/v1/pairing", "/v1/push"];
         for path in contract["paths"].as_object().unwrap().keys() {
             let kept = closed.iter().any(|closed| path.starts_with(closed));
             assert!(open_to_interface(path) != kept, "{path}");
