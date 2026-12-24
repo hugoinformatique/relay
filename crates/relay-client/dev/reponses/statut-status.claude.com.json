@@ -1,0 +1,63 @@
+{
+ "status": {
+  "indicator": "none",
+  "description": "All Systems Operational"
+ },
+ "components": [
+  {
+   "id": "rwppv331jlwc",
+   "name": "claude.ai",
+   "status": "operational"
+  },
+  {
+   "id": "w14q5j51spbm",
+   "name": "Claude Platform on AWS",
+   "status": "operational",
+   "group_id": "60k546tlxqz7"
+  },
+  {
+   "id": "0qbwn08sd68x",
+   "name": "Claude Console (platform.claude.com)",
+   "status": "operational"
+  },
+  {
+   "id": "69zh8pryjjgp",
+   "name": "Claude in Microsoft Foundry",
+   "status": "operational",
+   "group_id": "60k546tlxqz7"
+  },
+  {
+   "id": "k8w3r06qmzrp",
+   "name": "Claude API (api.anthropic.com)",
+   "status": "operational"
+  },
+  {
+   "id": "csth13wtqbd6",
+   "name": "Claude Models on Google Cloud (Anthropic managed)",
+   "status": "operational",
+   "group_id": "60k546tlxqz7"
+  },
+  {
+   "id": "yyzkbfz2thpt",
+   "name": "Claude Code",
+   "status": "operational"
+  },
+  {
+   "id": "bpp5gb3hpjcl",
+   "name": "Claude Cowork",
+   "status": "operational"
+  },
+  {
+   "id": "0scnb50nvy53",
+   "name": "Claude for Government",
+   "status": "operational"
+  },
+  {
+   "id": "60k546tlxqz7",
+   "name": "Claude on Cloud Platforms",
+   "status": "operational"
+  }
+ ],
+ "incidents": [],
+ "scheduled_maintenances": []
+}

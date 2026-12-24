@@ -7,7 +7,7 @@ use super::*;
 const TODAY: &str = "2026-12-23";
 
 fn recorded() -> Web {
-    Web::Folder(Path::new(env!("CARGO_MANIFEST_DIR")).join("dev/offres"))
+    Web::Folder(Path::new(env!("CARGO_MANIFEST_DIR")).join("dev/reponses"))
 }
 
 fn silent() -> Web {

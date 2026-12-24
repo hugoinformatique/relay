@@ -24,12 +24,14 @@ use crate::forward::{Dial, Forwards};
 use crate::install::{self, Agents};
 use crate::link::{Guard, Link, Status, Via};
 use crate::network;
-use crate::offers::{self, Web};
+use crate::offers;
 use crate::pulse::{Pulse, Watcher};
 use crate::secrets::{self, Secrets, ServerSecrets};
+use crate::services;
 use crate::ssh::{self, Accepted, Credential, Ssh, Target};
 use crate::store::{AgentIdentity, Server, Step, Store};
 use crate::terminal::{Sink, Terminal};
+use crate::web::{Cache, Web};
 use crate::{keys, preference, verify};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -53,7 +55,7 @@ pub struct Host {
     /// Nom sous lequel cet appareil apparaît sur le serveur.
     pub device: String,
     pub emit: Emit,
-    /// Où lire les prix et le stock des hébergeurs.
+    /// Où lire les prix des hébergeurs et l'état des fournisseurs d'IA.
     pub web: Web,
     /// Applique l'apparence à la fenêtre : au démarrage, puis à chaque changement.
     pub appear: Arc<dyn Fn(Appearance) + Send + Sync>,
@@ -86,7 +88,8 @@ pub struct Core {
     setups: tokio::sync::Mutex<HashMap<String, Arc<Ssh>>>,
     terminals: Mutex<HashMap<u64, Terminal>>,
     next_terminal: AtomicU64,
-    offers: offers::Cache,
+    /// Pages publiques déjà lues.
+    pages: Cache,
     /// Apps du serveur ouvertes dans le navigateur.
     forwards: Forwards,
 }
@@ -158,6 +161,15 @@ struct Wanted {
 }
 
 #[derive(Deserialize)]
+struct Followed {
+    /// Outils dont on veut l'état.
+    ids: Vec<String>,
+    /// Relire les pages maintenant.
+    #[serde(default)]
+    fresh: bool,
+}
+
+#[derive(Deserialize)]
 struct Forget {
     server: String,
     uninstall: bool,
@@ -182,7 +194,7 @@ impl Core {
             setups: tokio::sync::Mutex::default(),
             terminals: Mutex::default(),
             next_terminal: AtomicU64::new(1),
-            offers: offers::Cache::default(),
+            pages: Cache::default(),
             forwards: Forwards::default(),
         }))
     }
@@ -210,7 +222,11 @@ impl Core {
             }
             "offers" => {
                 let Wanted { ram_gb } = args(value)?;
-                reply(offers::read(&self.host.web, &self.offers, ram_gb).await?)
+                reply(offers::read(&self.host.web, &self.pages, ram_gb).await?)
+            }
+            "services" => {
+                let Followed { ids, fresh } = args(value)?;
+                reply(services::read(&self.host.web, &self.pages, &ids, fresh).await?)
             }
             "ssh_probe" => reply(ssh::probe(&args(value)?).await?),
             "ssh_login" => reply(self.login(args(value)?).await?),

@@ -139,6 +139,23 @@ export async function setup(
   await page.getByRole("navigation", { name: "Navigation" }).waitFor();
 }
 
+const SHOTS = process.env.RELAY_SHOTS;
+
+/** Captures à la demande : `RELAY_SHOTS=dossier`. */
+export async function shoot(page: Page, name: string): Promise<void> {
+  if (!SHOTS) return;
+  for (const width of [1180, 760]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.waitForTimeout(350);
+      await page.screenshot({ path: `${SHOTS}/${name}-${width}-${colorScheme}.png` });
+    }
+  }
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.setViewportSize({ width: 1180, height: 760 });
+}
+
 /** Passe par le cœur, comme le ferait l'interface. */
 export async function core(page: Page, name: string, args: object): Promise<unknown> {
   return page.evaluate(

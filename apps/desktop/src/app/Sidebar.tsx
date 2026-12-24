@@ -5,6 +5,7 @@ import {
   FolderSimplePlus,
   Gear,
   GraduationCap,
+  Heartbeat,
   PlugsConnected,
   Plus,
   SidebarSimple,
@@ -12,6 +13,7 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PortRows } from "@/features/ports/PortButton";
 import { appsOf, type Apps } from "@/features/ports/ports";
+import { failing, useServices } from "@/features/services/services";
 import { KindIcon } from "@/features/tools/icons";
 import { useQuotas, type Quotas } from "@/features/usage/quotas";
 import type { Project, Server, Session } from "@/lib/api";
@@ -72,6 +74,7 @@ export function Sidebar({
 }) {
   const status = useLink(server.id);
   const quotas = useQuotas(server.id);
+  const incident = useServices(server.id).data?.some(failing);
   // La ligne de l'écran affiché reste visible, même choisie ailleurs que dans cette barre.
   const list = useRef<HTMLDivElement>(null);
   const place = "id" in view ? view.id : view.kind;
@@ -203,6 +206,15 @@ export function Sidebar({
         <Link current={view.kind === "config"} onClick={() => onShow({ kind: "config" })}>
           <PlugsConnected size={16} aria-hidden="true" />
           {text.nav.config}
+        </Link>
+        <Link current={view.kind === "services"} onClick={() => onShow({ kind: "services" })}>
+          <Heartbeat size={16} aria-hidden="true" />
+          <span className={css.name}>{text.nav.services}</span>
+          {incident && (
+            <span className={css.meta} data-tone="warn">
+              {text.nav.incident}
+            </span>
+          )}
         </Link>
         <Link current={view.kind === "settings"} onClick={() => onShow({ kind: "settings" })}>
           <Gear size={16} aria-hidden="true" />

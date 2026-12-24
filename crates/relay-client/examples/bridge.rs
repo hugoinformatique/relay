@@ -24,9 +24,9 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{any, get, post};
 use futures_util::{SinkExt, StreamExt};
 use relay_client::core::{Core, Host};
-use relay_client::offers::Web;
 use relay_client::pulse::Pulse;
 use relay_client::secrets::Volatile;
+use relay_client::web::Web;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use tokio::sync::{broadcast, mpsc};
@@ -39,6 +39,8 @@ struct App {
     origin: String,
     web: Option<PathBuf>,
     agents: PathBuf,
+    /// Réponses publiques servies à l'app, copiées pour pouvoir changer.
+    pages: PathBuf,
     pulse: Arc<Mutex<Pulse>>,
 }
 
@@ -79,6 +81,9 @@ async fn main() {
     }
     let data = tempfile::tempdir().unwrap();
     let agents = data.path().join("agents");
+    let pages = data.path().join("pages");
+    std::fs::create_dir(&pages).unwrap();
+    serve_pages("", &pages);
     let (events, _) = broadcast::channel(1024);
     let sender = events.clone();
     let pulse = Arc::new(Mutex::new(Pulse::default()));
@@ -89,7 +94,7 @@ async fn main() {
         secrets: Arc::new(Volatile::default()),
         device: "MacBook de démonstration".into(),
         // Réponses enregistrées : les parcours ne touchent jamais le réseau.
-        web: Web::Folder(vps::root().join("crates/relay-client/dev/offres")),
+        web: Web::Folder(pages.clone()),
         emit: Arc::new(move |event| drop(sender.send(event.to_string()))),
         // Un navigateur garde sa propre apparence : les parcours la changent eux-mêmes.
         appear: Arc::new(|_| ()),
@@ -99,8 +104,16 @@ async fn main() {
         "url": origin, "target": vps.target(), "home": vps.home, "password": "secret",
     });
     println!("{greeting}");
-    let app =
-        Arc::new(App { core: Core::new(host).unwrap(), events, vps, origin, web, agents, pulse });
+    let app = Arc::new(App {
+        core: Core::new(host).unwrap(),
+        events,
+        vps,
+        origin,
+        web,
+        agents,
+        pages,
+        pulse,
+    });
     let router = axum::Router::new()
         .route("/call/{name}", post(call))
         .route("/events", any(follow))
@@ -269,12 +282,31 @@ async fn app_update() -> Json<Value> {
     Json(available.map_or(Value::Null, |version| json!({ "version": version, "notes": null })))
 }
 
-/// Incidents provoqués pour regarder comment l'interface réagit.
 /// Ce que montrerait l'icône de la barre de menus.
 async fn current_pulse(State(app): Shared) -> Json<Pulse> {
     Json(app.pulse.lock().unwrap().clone())
 }
 
+/// Copie les réponses enregistrées de `folder`, un incident y étant toujours récent.
+fn serve_pages(folder: &str, pages: &std::path::Path) {
+    let ago = |minutes: u32| {
+        let ago = format!("-{minutes} minutes");
+        let output =
+            std::process::Command::new("date").args(["-u", "-d", &ago, "+%FT%TZ"]).output();
+        String::from_utf8(output.unwrap().stdout).unwrap().trim().to_owned()
+    };
+    let (start, last) = (ago(24), ago(6));
+    let source = vps::root().join("crates/relay-client/dev/reponses").join(folder);
+    for entry in std::fs::read_dir(source).unwrap().flatten() {
+        if entry.path().extension().is_some_and(|extension| extension == "json") {
+            let page = std::fs::read_to_string(entry.path()).unwrap();
+            let page = page.replace("DEBUT", &start).replace("DERNIER", &last);
+            std::fs::write(pages.join(entry.file_name()), page).unwrap();
+        }
+    }
+}
+
+/// Incidents provoqués pour regarder comment l'interface réagit.
 async fn demo(State(app): Shared, Path(action): Path<String>) -> StatusCode {
     let vps = &app.vps;
     match action.as_str() {
@@ -287,6 +319,13 @@ async fn demo(State(app): Shared, Path(action): Path<String>) -> StatusCode {
             binary.extend_from_slice(b"nouvelle compilation");
             std::fs::remove_file(&path).unwrap();
             std::fs::write(&path, binary).unwrap();
+        }
+        "incident" => serve_pages("incident", &app.pages),
+        "no-incident" => serve_pages("", &app.pages),
+        "no-pages" => {
+            for page in std::fs::read_dir(&app.pages).unwrap() {
+                std::fs::remove_file(page.unwrap().path()).unwrap();
+            }
         }
         "no-password" => vps.change(|rules| rules.password = None),
         "open" => vps.change(|rules| rules.open = true),

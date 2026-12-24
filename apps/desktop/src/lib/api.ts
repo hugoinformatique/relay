@@ -82,6 +82,30 @@ export interface Offers {
   offers: Offer[];
 }
 
+/** État d'un fournisseur d'IA, lu sur sa page de statut. */
+export interface Service {
+  id: string;
+  name: string;
+  vendor: string;
+  page: string | null;
+  /** Relay sait lire cette page. Sinon, seul son lien est proposé. */
+  readable: boolean;
+  /** `null` : inconnu, jamais « tout va bien ». */
+  level: "operational" | "maintenance" | "degraded" | "partial_outage" | "major_outage" | null;
+  incidents: ServiceIncident[];
+  read_at_ms: number | null;
+}
+
+export interface ServiceIncident {
+  name: string;
+  phase: "investigating" | "identified" | "monitoring" | "maintenance" | "other";
+  /** L'incident touche ce dont dépend l'outil. `null` : le fournisseur ne le dit pas. */
+  direct: boolean | null;
+  started_at: string | null;
+  updated_at: string | null;
+  message: string | null;
+}
+
 export interface Probe {
   fingerprint: string;
   algorithm: string;

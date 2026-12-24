@@ -208,6 +208,24 @@ autres, gris pour celles qui n'existent plus. Le nom est écrit en toutes lettre
 le sens seule. Seul un commit nouveau s'anime. Dans la barre de menus, une même bulle pour les trois états ; la
 seule forme pleine est celle qui demande une réponse.
 
+## État des services et pull requests
+
+Recherche du 24/12/2026, avant le premier code de ces deux écrans.
+
+| Service | Requête | Résultat |
+|---|---|---|
+| 21st | page de statut avec incidents | Frises de disponibilité sur 60 ou 90 jours (Uptime Card, Status Bar). Écartées : Relay n'a pas cet historique |
+| 21st | relecture d'une pull request | Très utile : [Pull Request Card](https://21st.dev/@aadixc0de/components/pull-request-card), fichiers, vérifications, accord, fusion, une ligne chacun puis une seule action |
+| Refero | liste de pull requests | GitHub seulement : liste dense à étiquettes et arbre de fichiers. Gardé : fichiers repliables |
+| Refero | page de statut | Utile : [Zendesk](https://refero.design/pages/7957c520-682f-4b22-ba1d-d86b77ed661c), la réponse en une phrase, le détail ensuite |
+| Palate | outil de développeur calme | Faible : pages d'accueil (Lovable, Checkly) |
+| Subframe | relecture entre collègues | [Interfere](https://interfere.com/) : le problème en tête, l'activité ensuite |
+| Bencho | registre | Rien à intégrer : effets isolés |
+
+- **État des services** : une phrase répond d'abord, « vos fournisseurs n'annoncent aucune panne ». Seul ce qui
+  va mal prend une couleur ; le reste est écrit en gris, sans pastille verte.
+- Le message du fournisseur est cité tel quel, avec son heure, et n'est pas traduit.
+
 ## Les deux directions étudiées
 
 ### A. Atelier (trois zones, calme et familier)

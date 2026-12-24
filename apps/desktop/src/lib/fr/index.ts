@@ -6,6 +6,7 @@ import { config } from "./config";
 import { library } from "./library";
 import { plural } from "./plural";
 import { security } from "./security";
+import { services } from "./services";
 import { shell } from "./shell";
 import { usage } from "./usage";
 
@@ -750,5 +751,6 @@ export const fr = {
   assistants,
   library,
   security,
+  services,
   plural,
 };

@@ -1,0 +1,137 @@
+[
+  {
+    "id": "claude",
+    "name": "Claude Code",
+    "vendor": "Anthropic",
+    "page": "https://status.claude.com",
+    "feed": "https://status.claude.com/api/v2/summary.json",
+    "watch": ["Claude Code", "Claude API (api.anthropic.com)"]
+  },
+  {
+    "id": "codex",
+    "name": "Codex",
+    "vendor": "OpenAI",
+    "page": "https://status.openai.com",
+    "feed": "https://status.openai.com/api/v2/summary.json",
+    "watch": ["CLI", "Codex API"]
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi Code",
+    "vendor": "Moonshot AI",
+    "page": "https://status.moonshot.cn",
+    "feed": "https://status.moonshot.cn/api/v2/summary.json",
+    "watch": ["Kimi Code"]
+  },
+  {
+    "id": "vibe",
+    "name": "Mistral Vibe",
+    "vendor": "Mistral AI",
+    "page": "https://status.mistral.ai",
+    "feed": "https://status.mistral.ai/api/v2/summary.json",
+    "watch": ["Vibe", "Completion API"]
+  },
+  {
+    "id": "grok",
+    "name": "Grok Build",
+    "vendor": "xAI",
+    "page": "https://status.x.ai",
+    "feed": "https://status.x.ai/api/compat/summary.json",
+    "watch": ["Grok Build: Terminal UI"]
+  },
+  {
+    "id": "copilot",
+    "name": "GitHub Copilot",
+    "vendor": "GitHub",
+    "page": "https://www.githubstatus.com",
+    "feed": "https://www.githubstatus.com/api/v2/summary.json",
+    "watch": ["Copilot", "Copilot AI Model Providers"]
+  },
+  {
+    "id": "github",
+    "name": "GitHub",
+    "vendor": "GitHub",
+    "page": "https://www.githubstatus.com",
+    "feed": "https://www.githubstatus.com/api/v2/summary.json",
+    "watch": ["Pull Requests", "API Requests", "Git Operations"]
+  },
+  {
+    "id": "devin",
+    "name": "Devin",
+    "vendor": "Cognition",
+    "page": "https://www.devinstatus.com",
+    "feed": "https://www.devinstatus.com/api/v2/summary.json",
+    "watch": ["Cloud Agent", "Desktop Agent"]
+  },
+  {
+    "id": "amp",
+    "name": "Amp",
+    "vendor": "Amp",
+    "page": "https://ampcodestatus.com",
+    "feed": "https://ampcodestatus.com/api/v2/summary.json",
+    "watch": ["Amp Agent", "ampcode.com"]
+  },
+  {
+    "id": "droid",
+    "name": "Droid",
+    "vendor": "Factory",
+    "page": "https://status.factory.ai",
+    "feed": "https://status.factory.ai/api/v2/summary.json",
+    "watch": ["CLI", "api.factory.ai"]
+  },
+  {
+    "id": "kilo",
+    "name": "Kilo Code",
+    "vendor": "Kilo",
+    "page": "https://status.kilo.ai",
+    "feed": "https://status.kilo.ai/api/v2/summary.json",
+    "watch": ["Kilo AI Gateway", "Kilo Cloud Platform (app.kilo.ai)"]
+  },
+  {
+    "id": "gemini",
+    "name": "Gemini CLI",
+    "vendor": "Google",
+    "page": "https://aistudio.google.com/status"
+  },
+  {
+    "id": "antigravity",
+    "name": "Antigravity",
+    "vendor": "Google",
+    "page": "https://aistudio.google.com/status"
+  },
+  {
+    "id": "minimax",
+    "name": "MiniMax Code",
+    "vendor": "MiniMax",
+    "page": "https://status.minimax.io"
+  },
+  {
+    "id": "opencode",
+    "name": "OpenCode",
+    "vendor": "Anomaly",
+    "page": "https://status.opencode.ai"
+  },
+  {
+    "id": "cline",
+    "name": "Cline",
+    "vendor": "Cline",
+    "page": "https://status.cline.bot"
+  },
+  {
+    "id": "kiro",
+    "name": "Kiro",
+    "vendor": "AWS",
+    "page": "https://health.aws.amazon.com/health/status"
+  },
+  {
+    "id": "junie",
+    "name": "Junie",
+    "vendor": "JetBrains",
+    "page": "https://status.jetbrains.cloud"
+  },
+  { "id": "qwen", "name": "Qwen Code", "vendor": "Alibaba" },
+  { "id": "auggie", "name": "Auggie", "vendor": "Augment Code" },
+  { "id": "goose", "name": "Goose", "vendor": "AAIF" },
+  { "id": "crush", "name": "Crush", "vendor": "Charm" },
+  { "id": "pi", "name": "Pi", "vendor": "Earendil" }
+]

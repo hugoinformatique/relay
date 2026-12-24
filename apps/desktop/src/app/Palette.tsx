@@ -5,6 +5,7 @@ import {
   FolderSimplePlus,
   Gear,
   GraduationCap,
+  Heartbeat,
   PlugsConnected,
   Plus,
 } from "@phosphor-icons/react";
@@ -138,6 +139,10 @@ export function Palette({
                 <Command.Item onSelect={run(() => onShow({ kind: "config" }))}>
                   <PlugsConnected size={16} aria-hidden="true" />
                   {text.nav.config}
+                </Command.Item>
+                <Command.Item onSelect={run(() => onShow({ kind: "services" }))}>
+                  <Heartbeat size={16} aria-hidden="true" />
+                  {text.nav.services}
                 </Command.Item>
                 <Command.Item onSelect={run(() => onShow({ kind: "settings" }))}>
                   <Gear size={16} aria-hidden="true" />

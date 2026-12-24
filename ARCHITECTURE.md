@@ -341,6 +341,23 @@ logo dans l'app.
 - Si l'agent redémarre pendant une mise à jour, les sessions fermées pour elle restent « interrompues » et
   se rouvrent à la main.
 
+### 3.11 État des fournisseurs
+
+Lu par l'app et non par l'agent (`relay-client/src/services/`) : l'état reste connu quand le serveur ne
+répond plus, et les pages sont publiques.
+
+- `catalog.json` donne pour chaque outil sa page de statut, son flux et les services dont il dépend : un
+  incident sur le site de discussion d'Anthropic ne dit rien de Claude Code. Format Statuspage, repris par
+  onze entrées du catalogue. Les autres n'ont qu'un lien, ou rien quand aucune page n'existe.
+- État : le pire des services suivis. Un incident ouvert qui les touche l'aggrave même s'ils sont encore
+  verts. Un incident corrigé et sous surveillance ne l'aggrave plus.
+- OpenAI et Amp ne disent pas quels services un incident touche : il est montré avec cette réserve, sans
+  accuser l'outil.
+- Page illisible : état inconnu, jamais « tout va bien ». Services suivis introuvables : état général de la
+  page.
+- Adresses fixes, sans aucune donnée de l'utilisateur ; aucune redirection suivie. Une réponse sert une
+  minute. L'app relit toutes les cinq minutes, chaque minute pendant un incident, et pas en arrière-plan.
+
 ## 4. API /v1
 
 Règles de stabilité :
@@ -589,6 +606,8 @@ des versions livrées, et applique la même politique de contenu (CSP) qu'elles.
 | Service de Codex quand l'agent tourne sous systemd | premier VPS systemd avec Codex | Codex lancé seul |
 | L'app lit les offres par `/usr/bin/curl` sur macOS | premier essai du Mac | client HTTP intégré |
 | L'API de stock de Scaleway reste lisible sans jeton (sa documentation en demande un) | à chaque version | stock « inconnu » |
+| Les pages de statut gardent leur adresse, leur format et le nom des services suivis (lues le 24/12/2026, `live_services` les relit) | à chaque version | état général de la page, ou « inconnu » |
+| Un vrai incident s'affiche comme l'incident passé rejoué dans les tests | premier incident | correctif |
 | Reconnexion d'un serveur MCP menée au bout par `mcp login --no-browser` depuis l'app (la commande et son terminal sont testés, pas un vrai compte) | premier essai du Mac | commande tapée dans un terminal |
 | Connexion à un vrai compte pour chaque outil du catalogue (installation et premier écran seulement) | au fil des essais | entrée corrigée ou retirée |
 | Icône de la barre de menus : rendu, animation, menu, fenêtre fermée puis rouverte (dessins contrôlés sur planche, code vérifié par `clippy`) | premier essai du Mac | correctif |

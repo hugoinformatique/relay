@@ -252,6 +252,20 @@ Quand un serveur est « À reconnecter », le bouton ouvre la connexion dans un 
 
 Pour Codex, « Compte relié » dit qu'un compte est enregistré, sans que la connexion soit essayée. Les adresses et les arguments des serveurs ne sortent pas de l'agent pendant cette vérification.
 
+## État des services
+
+Quand un outil ne répond plus, la panne vient parfois de son fournisseur. L'écran « État des services » lit les pages de statut officielles des outils installés sur votre serveur, et celle de GitHub.
+
+- Un incident chez un fournisseur s'affiche en tête, avec son message d'origine, souvent en anglais.
+- La session affichée reçoit un bandeau si son outil est touché. « Plus tard » l'écarte jusqu'au prochain incident.
+- « Aucune panne annoncée » ne prouve pas que tout va bien : un fournisseur met parfois du temps à publier.
+
+| Lu par Relay | Lien seulement | Aucune page publiée |
+|---|---|---|
+| Claude Code, Codex, Kimi Code, Mistral Vibe, Grok Build, GitHub Copilot, Devin, Amp, Droid, Kilo Code, GitHub | Gemini CLI, Antigravity, MiniMax Code, OpenCode, Cline, Kiro, Junie | Qwen Code, Auggie, Goose, Crush, Pi |
+
+Votre Mac lit ces pages directement, toutes les cinq minutes quand Relay est à l'écran, chaque minute pendant un incident. Rien sur vous ni sur vos projets n'est envoyé.
+
 ## Consommation par projet
 
 L'écran Consommation répartit les jetons par projet, d'après le dossier où chaque conversation a tourné.

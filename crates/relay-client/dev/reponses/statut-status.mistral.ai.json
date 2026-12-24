@@ -1,0 +1,90 @@
+{
+ "status": {
+  "indicator": "none",
+  "description": "All Systems Operational"
+ },
+ "components": [
+  {
+   "id": "38c479d8-b68b-4259-8361-0f52c7cc5abd",
+   "name": "Completion API",
+   "status": "operational"
+  },
+  {
+   "id": "ca6957e1-6702-46d6-a315-c5c2705ea904",
+   "name": "Embedding API",
+   "status": "operational"
+  },
+  {
+   "id": "02854346-5ace-4d07-8060-fbce92868dee",
+   "name": "OCR API",
+   "status": "operational"
+  },
+  {
+   "id": "040448d1-a48a-46a2-b902-738630eb3dc0",
+   "name": "Agents API",
+   "status": "operational"
+  },
+  {
+   "id": "54557689-02de-44ef-93a0-b1623fd0e2d8",
+   "name": "Conversations API",
+   "status": "operational"
+  },
+  {
+   "id": "1682e120-dca1-4fea-b344-e2f8dd12ebd9",
+   "name": "Fine-Tuning API",
+   "status": "operational"
+  },
+  {
+   "id": "42f444f1-0899-4c61-8700-4deff117fbb9",
+   "name": "Audio API",
+   "status": "operational"
+  },
+  {
+   "id": "f1e6b7cd-e1fc-44ab-8b7e-f3cfde127193",
+   "name": "Integrations API",
+   "status": "operational"
+  },
+  {
+   "id": "dd45369c-fe82-4a81-b177-248cecec6fd8",
+   "name": "Files API",
+   "status": "operational"
+  },
+  {
+   "id": "9bee7300-775f-4cb7-b181-d4efa024c4ca",
+   "name": "Batch API",
+   "status": "operational"
+  },
+  {
+   "id": "ba78005e-a0b7-498b-8688-dd3529e9780c",
+   "name": "Workflows API",
+   "status": "operational"
+  },
+  {
+   "id": "e08a5be3-c333-4874-9a51-01c2683fe9dd",
+   "name": "Console",
+   "status": "operational"
+  },
+  {
+   "id": "5550b7f7-8d2b-4a86-89d7-d842c94f365a",
+   "name": "Prompts API",
+   "status": "operational"
+  },
+  {
+   "id": "5249fd86-918d-4e0f-8093-5a7cd3613f89",
+   "name": "Responses API",
+   "status": "operational"
+  },
+  {
+   "id": "9f221a35-eb8a-411d-8767-3686dbd7881d",
+   "name": "Skills API",
+   "status": "operational"
+  },
+  {
+   "id": "6d9b50b6-5eb3-4e0b-b84e-858077bb7817",
+   "name": "Vibe",
+   "status": "operational"
+  }
+ ],
+ "incidents": [],
+ "scheduled_maintenances": []
+}

@@ -1,0 +1,133 @@
+{
+ "status": {
+  "description": "All Systems Operational",
+  "indicator": "none"
+ },
+ "components": [
+  {
+   "id": "01KBQ3ZK9NMBWKR7DY9H7NQ17D",
+   "name": "Amp Agent",
+   "status": "operational"
+  },
+  {
+   "id": "01M0WN9KPF89TDEHSPQ918XHTH",
+   "name": "ampcode.com",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NKHM304AB94N2ZB4S",
+   "name": "Payment Processing",
+   "status": "operational"
+  },
+  {
+   "id": "01M0G2PYP778P0PC58H7R22D2Z",
+   "name": "OpenAI",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NF1ARGQ5GJE7TNHAC",
+   "name": "Anthropic",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9N84N2FMQBAJW3S361",
+   "name": "Gemini Enterprise Agent Platform",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9N4W8C2N1BW28P2E8Q",
+   "name": "WorkOS AuthKit",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NQ2JVSX7SQKS340T5",
+   "name": "WorkOS SSO",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NPY6RRR43HVGE40HK",
+   "name": "WorkOS Directory Sync",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9N7PJ6VJFW5B3TFYYH",
+   "name": "WorkOS Admin Portal",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NDX64ZF3P7VK0GZ4P",
+   "name": "Cloudflare DNS Root Servers",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NDF4P5Y76JQWZ51CY",
+   "name": "Cloudflare Authoritative DNS",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NV08VC3HQ96PMS0TS",
+   "name": "Cloudflare Secondary DNS",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NTMDMB7TFBSB3SNBY",
+   "name": "Google Cloud Platform Google Cloud Networking",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9N4SJ3H54M2AQPX4GX",
+   "name": "Google Cloud Platform Google BigQuery",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NRCDXFPEWRAN6Y34T",
+   "name": "Google Cloud Platform Google Cloud SQL",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NMEH9P9ARWGA4ZX5J",
+   "name": "Google Cloud Platform Google Container Engine",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NGZAGRTYQ1DV79GE3",
+   "name": "GitHub Git Operations",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NJT3F2EHC3KTWCACT",
+   "name": "npm Package installation",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NFN5QV3AJZ9PNTZSB",
+   "name": "npm Package publishing",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NS6WMCD44GW156P7J",
+   "name": "Google Cloud Platform Identity & Access Management",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NDWGD64SSAFFYCJJZ",
+   "name": "GitHub API Requests",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NNP526NFFSA9VZJCX",
+   "name": "GitHub Actions",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NJDH29N55BBCK3CTK",
+   "name": "Slack Apps/Integrations/APIs",
+   "status": "operational"
+  },
+  {
+   "id": "01KBQ3ZK9NQGMMMNQ1TSRN2PM5",
+   "name": "Google Apps Gmail",
+   "status": "operational"
+  }
+ ]
+}

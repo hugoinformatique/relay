@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
+import { failing, near, stateOf, toolOf, useServices } from "@/features/services/services";
 import { daysLeft, useAccounts, useSignIn } from "@/features/tools/signIn";
 import { limitOf } from "@/features/usage/advice";
 import { accountOf, nameOf, useQuotas } from "@/features/usage/quotas";
-import type { Account, Session } from "@/lib/api";
+import type { Account, Service, Session } from "@/lib/api";
 import { when } from "@/lib/format";
 import { useLink } from "@/lib/server";
 import { t } from "@/lib/text";
@@ -52,9 +53,17 @@ function useStopped(server: string, session: Session | undefined) {
 }
 
 /** Au plus un bandeau : la liaison, la limite atteinte, les comptes et enfin l'agent. */
+/** Panne annoncée chez le fournisseur de l'outil affiché. */
+function useOutage(server: string, session: Session | undefined) {
+  const services = useServices(server).data;
+  const tool = session && toolOf(session);
+  return services?.find((service) => service.id === tool && failing(service));
+}
+
 export function Banner({
   session,
   onSwitch,
+  onServices,
   ...props
 }: {
   server: string;
@@ -62,13 +71,23 @@ export function Banner({
   /** Session affichée, s'il y en a une. */
   session?: Session;
   onSwitch: (session: Session, account: string) => void;
+  onServices: () => void;
 }) {
   const signIn = useSignIn(props.server);
   const ending = useEnding(props.server);
   const stopped = useStopped(props.server, session);
+  const outage = useOutage(props.server, session);
   return (
     <>
-      <Message {...props} stopped={stopped} onSwitch={onSwitch} ending={ending} signIn={signIn} />
+      <Message
+        {...props}
+        stopped={stopped}
+        onSwitch={onSwitch}
+        outage={outage}
+        onServices={onServices}
+        ending={ending}
+        signIn={signIn}
+      />
       {signIn.terminal}
     </>
   );
@@ -79,18 +98,23 @@ function Message({
   agent,
   stopped,
   onSwitch,
+  outage,
+  onServices,
   ending,
   signIn,
 }: {
   stopped: ReturnType<typeof useStopped>;
   onSwitch: (session: Session, account: string) => void;
+  outage?: Service;
+  onServices: () => void;
   server: string;
   agent: ReturnType<typeof useAgentUpdate>;
   ending?: Account;
   signIn?: ReturnType<typeof useSignIn>;
 }) {
   const status = useLink(server);
-  const [hidden, setHidden] = useState<string>();
+  const [hidden, setHidden] = useState<string[]>([]);
+  const hide = (message: string) => setHidden((known) => [...known, message]);
   const offline = status.state === "offline";
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -116,14 +140,14 @@ function Message({
     );
   }
 
-  if (stopped && hidden !== `limit ${stopped.session.id}`) {
+  if (stopped && !hidden.includes(`limit ${stopped.session.id}`)) {
     const { session, account, reached } = stopped;
     return (
       <div className={css.banner} data-tone="warn" role="status">
         <p>
           <strong>{reached}</strong>
         </p>
-        <Button variant="plain" onClick={() => setHidden(`limit ${session.id}`)}>
+        <Button variant="plain" onClick={() => hide(`limit ${session.id}`)}>
           {t.common.later}
         </Button>
         <Button variant="primary" onClick={() => onSwitch(session, account.id)}>
@@ -133,8 +157,25 @@ function Message({
     );
   }
 
+  // Un nouvel incident se montre, même après avoir écarté le précédent.
+  const trouble = outage && `service ${outage.id} ${near(outage)[0]?.name ?? outage.level}`;
+  if (outage && trouble && !hidden.includes(trouble)) {
+    return (
+      <div className={css.banner} data-tone="warn" role="status">
+        <p>
+          <strong>{t.services.banner(outage.vendor, outage.name, stateOf(outage))}</strong>{" "}
+          <span>{t.services.bannerBody}</span>
+        </p>
+        <Button variant="plain" onClick={() => hide(trouble)}>
+          {t.common.later}
+        </Button>
+        <Button onClick={onServices}>{t.services.details}</Button>
+      </div>
+    );
+  }
+
   const expiry = ending && `${ending.id} ${ending.login_expires_at_ms ?? ending.login}`;
-  if (ending && signIn && hidden !== expiry) {
+  if (ending && signIn && expiry && !hidden.includes(expiry)) {
     const days = daysLeft(ending);
     const failure = signIn.error && t.failure(signIn.error.code);
     return (
@@ -149,7 +190,7 @@ function Message({
           </strong>{" "}
           <span>{failure ? failure.fix : text.account.body}</span>
         </p>
-        <Button variant="plain" onClick={() => setHidden(expiry)}>
+        <Button variant="plain" onClick={() => hide(expiry)}>
           {t.common.later}
         </Button>
         <Button variant="primary" busy={signIn.pending} onClick={() => signIn.start(ending)}>
@@ -159,7 +200,7 @@ function Message({
     );
   }
 
-  if (agent.version.data?.update_available && hidden !== "agent") {
+  if (agent.version.data?.update_available && !hidden.includes("agent")) {
     const { isPending, error, data } = agent.update;
     // L'agent a refusé la nouvelle version et remis l'ancienne : rien n'est cassé, mais il faut le dire.
     const undone = data?.phase === "rolled_back" || data?.phase === "failed";
@@ -177,7 +218,7 @@ function Message({
           </span>
         </p>
         {!isPending && (
-          <Button variant="plain" onClick={() => setHidden("agent")}>
+          <Button variant="plain" onClick={() => hide("agent")}>
             {t.common.later}
           </Button>
         )}

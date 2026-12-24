@@ -1,0 +1,87 @@
+{
+ "status": {
+  "indicator": "none",
+  "description": "All Systems Operational"
+ },
+ "components": [
+  {
+   "id": "d87cp5jknh1c",
+   "name": "Cloud Web Client",
+   "status": "operational"
+  },
+  {
+   "id": "y4zznb49vqqy",
+   "name": "Cloud Web Client (Enterprise)",
+   "status": "operational",
+   "group_id": "92j5h0ttqxfb"
+  },
+  {
+   "id": "dcwvkrgpzxkl",
+   "name": "Desktop Agent (Fedstart)",
+   "status": "operational",
+   "group_id": "9ydbk2b55pk1"
+  },
+  {
+   "id": "q72cy1kjpk4r",
+   "name": "Cloud Agent",
+   "status": "operational"
+  },
+  {
+   "id": "c20stk646s0v",
+   "name": "Cloud Agent (Enterprise)",
+   "status": "operational",
+   "group_id": "92j5h0ttqxfb"
+  },
+  {
+   "id": "767fhhcg1xh6",
+   "name": "Enterprise Portal (Fedstart)",
+   "status": "operational",
+   "group_id": "9ydbk2b55pk1"
+  },
+  {
+   "id": "h6z52njyz22z",
+   "name": "Desktop Agent",
+   "status": "operational"
+  },
+  {
+   "id": "n7v68h5h9010",
+   "name": "Desktop Agent (Enterprise)",
+   "status": "operational",
+   "group_id": "92j5h0ttqxfb"
+  },
+  {
+   "id": "q604f8cp8q9q",
+   "name": "Desktop Tab (Fedstart)",
+   "status": "operational",
+   "group_id": "9ydbk2b55pk1"
+  },
+  {
+   "id": "170m7l75sh6m",
+   "name": "Desktop Tab",
+   "status": "operational"
+  },
+  {
+   "id": "jmr17mx1kt4c",
+   "name": "Desktop Tab (Enterprise)",
+   "status": "operational",
+   "group_id": "92j5h0ttqxfb"
+  },
+  {
+   "id": "hgmbfbs72ryp",
+   "name": "Integrations",
+   "status": "operational"
+  },
+  {
+   "id": "92j5h0ttqxfb",
+   "name": "Enterprise",
+   "status": "operational"
+  },
+  {
+   "id": "9ydbk2b55pk1",
+   "name": "Federal",
+   "status": "operational"
+  }
+ ],
+ "incidents": [],
+ "scheduled_maintenances": []
+}

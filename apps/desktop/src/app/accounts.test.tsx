@@ -200,7 +200,9 @@ const agent = {
 test("le bandeau propose l'autre compte quand la session affichée est à sa limite", async () => {
   serve([usage("pro", 100), usage("perso", 20)]);
   const choose = vi.fn();
-  show(<Banner server="s" agent={agent} session={session} onSwitch={choose} />);
+  show(
+    <Banner server="s" agent={agent} session={session} onSwitch={choose} onServices={vi.fn()} />,
+  );
   await userEvent.click(await screen.findByRole("button", { name: "Continuer avec Perso" }));
   expect(screen.getByText(/^Principal a atteint sa limite/)).toBeTruthy();
   expect(choose).toHaveBeenCalledWith(session, "perso");
@@ -209,7 +211,9 @@ test("le bandeau propose l'autre compte quand la session affichée est à sa lim
 
 test("pas de bandeau quand aucun autre compte n'est utilisable", async () => {
   serve([usage("pro", 100), usage("perso", 100)]);
-  show(<Banner server="s" agent={agent} session={session} onSwitch={vi.fn()} />);
+  show(
+    <Banner server="s" agent={agent} session={session} onSwitch={vi.fn()} onServices={vi.fn()} />,
+  );
   await act(() => new Promise((done) => setTimeout(done, 20)));
   expect(screen.queryByRole("status")).toBeNull();
 });

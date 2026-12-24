@@ -1,0 +1,65 @@
+{
+ "status": {
+  "indicator": "none",
+  "description": "All Systems Operational"
+ },
+ "components": [
+  {
+   "id": "rflc60xp5jp2",
+   "name": "IDE",
+   "status": "operational"
+  },
+  {
+   "id": "vsny1qv7v86c",
+   "name": "Grok Build: Terminal UI",
+   "status": "operational"
+  },
+  {
+   "id": "cursor-ios",
+   "name": "Grok Build: iOS",
+   "status": "operational"
+  },
+  {
+   "id": "jh0714rgjgt4",
+   "name": "Grok Build: cursor.com",
+   "status": "operational"
+  },
+  {
+   "id": "mwv1g9sc7kdh",
+   "name": "Grok Build: Cloud Agents",
+   "status": "operational"
+  },
+  {
+   "id": "k0trcq273dr6",
+   "name": "Grok Build: Automations",
+   "status": "operational"
+  },
+  {
+   "id": "2x2chyqwmkzl",
+   "name": "Grok Build: Review Agents",
+   "status": "operational"
+  },
+  {
+   "id": "enterprise-dashboard",
+   "name": "Grok Build: Dashboard",
+   "status": "operational"
+  },
+  {
+   "id": "sm5wkcnqkvr9",
+   "name": "Grok Bot",
+   "status": "operational"
+  },
+  {
+   "id": "xwjpvdf81qh9",
+   "name": "Origin",
+   "status": "operational"
+  },
+  {
+   "id": "third-party-models",
+   "name": "Third-party Model Providers",
+   "status": "operational"
+  }
+ ],
+ "incidents": [],
+ "scheduled_maintenances": []
+}

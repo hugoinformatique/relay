@@ -1,0 +1,99 @@
+{
+ "status": {
+  "indicator": "major",
+  "description": "Partial System Outage"
+ },
+ "components": [
+  {
+   "id": "rwppv331jlwc",
+   "name": "claude.ai",
+   "status": "partial_outage"
+  },
+  {
+   "id": "w14q5j51spbm",
+   "name": "Claude Platform on AWS",
+   "status": "operational",
+   "group_id": "60k546tlxqz7"
+  },
+  {
+   "id": "0qbwn08sd68x",
+   "name": "Claude Console (platform.claude.com)",
+   "status": "operational"
+  },
+  {
+   "id": "69zh8pryjjgp",
+   "name": "Claude in Microsoft Foundry",
+   "status": "operational",
+   "group_id": "60k546tlxqz7"
+  },
+  {
+   "id": "k8w3r06qmzrp",
+   "name": "Claude API (api.anthropic.com)",
+   "status": "partial_outage"
+  },
+  {
+   "id": "csth13wtqbd6",
+   "name": "Claude Models on Google Cloud (Anthropic managed)",
+   "status": "operational",
+   "group_id": "60k546tlxqz7"
+  },
+  {
+   "id": "yyzkbfz2thpt",
+   "name": "Claude Code",
+   "status": "partial_outage"
+  },
+  {
+   "id": "bpp5gb3hpjcl",
+   "name": "Claude Cowork",
+   "status": "partial_outage"
+  },
+  {
+   "id": "0scnb50nvy53",
+   "name": "Claude for Government",
+   "status": "operational"
+  },
+  {
+   "id": "60k546tlxqz7",
+   "name": "Claude on Cloud Platforms",
+   "status": "operational"
+  }
+ ],
+ "incidents": [
+  {
+   "name": "Elevated errors for Claude Mythos 5.2 and Claude Fable 5.2",
+   "status": "identified",
+   "impact": "major",
+   "started_at": "DEBUT",
+   "updated_at": "DERNIER",
+   "components": [
+    {
+     "id": "rwppv331jlwc",
+     "name": "claude.ai",
+     "status": "partial_outage"
+    },
+    {
+     "id": "k8w3r06qmzrp",
+     "name": "Claude API (api.anthropic.com)",
+     "status": "partial_outage"
+    },
+    {
+     "id": "yyzkbfz2thpt",
+     "name": "Claude Code",
+     "status": "partial_outage"
+    },
+    {
+     "id": "bpp5gb3hpjcl",
+     "name": "Claude Cowork",
+     "status": "partial_outage"
+    }
+   ],
+   "incident_updates": [
+    {
+     "status": "identified",
+     "body": "We are investigating elevated errors on requests to Claude Fable 5.2 and Claude Mythos 5.2. We will provide an update as soon as possible."
+    }
+   ]
+  }
+ ],
+ "scheduled_maintenances": []
+}

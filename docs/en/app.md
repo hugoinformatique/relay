@@ -249,6 +249,20 @@ When a server is "À reconnecter" (needs sign-in), the button opens the sign-in 
 
 For Codex, "Compte relié" (account linked) means an account is recorded, without trying the connection. Server addresses and arguments do not leave the agent during this check.
 
+## Status of the services
+
+When a tool stops answering, the outage sometimes comes from its vendor. The "État des services" screen reads the official status pages of the tools installed on your server, and GitHub's.
+
+- An incident at a vendor shows at the top, with its original message.
+- The session on screen gets a banner if its tool is affected. "Plus tard" dismisses it until the next incident.
+- "No outage announced" does not prove that all is well: a vendor sometimes takes time to publish.
+
+| Read by Relay | Link only | No page published |
+|---|---|---|
+| Claude Code, Codex, Kimi Code, Mistral Vibe, Grok Build, GitHub Copilot, Devin, Amp, Droid, Kilo Code, GitHub | Gemini CLI, Antigravity, MiniMax Code, OpenCode, Cline, Kiro, Junie | Qwen Code, Auggie, Goose, Crush, Pi |
+
+Your Mac reads these pages directly, every five minutes while Relay is on screen, every minute during an incident. Nothing about you or your projects is sent.
+
 ## Usage per project
 
 The Usage screen splits tokens by project, from the folder each conversation ran in. Anything that ran

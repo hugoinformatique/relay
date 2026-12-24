@@ -1,0 +1,82 @@
+{
+ "status": {
+  "indicator": "maintenance",
+  "description": "Service Under Maintenance"
+ },
+ "components": [
+  {
+   "id": "6b639s6f0020",
+   "name": "Kilo Website (kilo.ai)",
+   "status": "operational"
+  },
+  {
+   "id": "fb51g9rxt50p",
+   "name": "Cloudflare Workers",
+   "status": "operational",
+   "group_id": "frgc645htq00"
+  },
+  {
+   "id": "rkvq7kvz2zlh",
+   "name": "Kilo Cloud Platform (app.kilo.ai)",
+   "status": "operational"
+  },
+  {
+   "id": "54kd1py3bzkn",
+   "name": "Cloudflare Workers KV",
+   "status": "operational",
+   "group_id": "frgc645htq00"
+  },
+  {
+   "id": "kdk5t7ljzmm1",
+   "name": "Kilo AI Gateway",
+   "status": "operational"
+  },
+  {
+   "id": "tt86nbd4frb4",
+   "name": "Cloudflare Durable Objects",
+   "status": "operational",
+   "group_id": "frgc645htq00"
+  },
+  {
+   "id": "pv5q35z5f729",
+   "name": "KiloClaw",
+   "status": "operational"
+  },
+  {
+   "id": "dbgp7t1t86ss",
+   "name": "Fly.io Machines API",
+   "status": "under_maintenance",
+   "group_id": "frgc645htq00"
+  },
+  {
+   "id": "bhs995vvc96d",
+   "name": "Kilo Bot",
+   "status": "operational"
+  },
+  {
+   "id": "ydyhpvmgywsq",
+   "name": "Fly.io Persistent Storage (Volumes)",
+   "status": "under_maintenance",
+   "group_id": "frgc645htq00"
+  },
+  {
+   "id": "0lp2kqyp3x9c",
+   "name": "Fly.io Customer Applications",
+   "status": "under_maintenance",
+   "group_id": "frgc645htq00"
+  },
+  {
+   "id": "7m7nmhbzynqx",
+   "name": "WorkOS SSO",
+   "status": "operational",
+   "group_id": "frgc645htq00"
+  },
+  {
+   "id": "frgc645htq00",
+   "name": "Service Provider",
+   "status": "under_maintenance"
+  }
+ ],
+ "incidents": [],
+ "scheduled_maintenances": []
+}

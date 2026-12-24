@@ -30,6 +30,10 @@ Subagents show under their session, and a drawing shows the Git branches moving 
 
 When an app runs in development, a button with its port opens it in your browser, for each project and each working copy. It goes through SSH, exposing nothing to the Internet.
 
+### Know where an outage comes from
+
+When Claude Code or Codex stops answering, Relay tells you whether the vendor has announced an incident. It reads the official status pages of the tools you installed and warns you in the session concerned. [Vendors followed](docs/en/app.md#status-of-the-services).
+
 ### Protect the server
 
 Right after the installation, Relay shows what already protects your server and offers the rest: keys only, firewall, bans for addresses that insist, security updates. It then checks that it can still connect. If not, the server goes back to its previous settings by itself. On Debian and Ubuntu, [with an administrator account](docs/en/app.md#protect-the-server).
@@ -136,6 +140,7 @@ Not checked yet:
 - opening a downloaded `.dmg`
 - updating the app itself
 - the menu bar icon on a real Mac
+- the outage notice during a real incident: it is tested with a past incident, replayed
 - the agent on an ARM64 machine
 
 ## Develop

@@ -125,6 +125,20 @@
   color: var(--ink-2);
 }
 
+.link:has(> .meta[data-tone="warn"]) svg {
+  color: var(--warn);
+}
+
+/* Barre étroite : le nom reste entier, l'icône suffit à signaler. */
+@media (max-width: 960px) {
+  .link > .meta {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
 .name {
   flex: 1;
   min-width: 0;

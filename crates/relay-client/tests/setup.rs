@@ -11,10 +11,10 @@ use std::time::{Duration, Instant};
 
 use relay_client::appearance::Appearance;
 use relay_client::core::{Core, Host};
-use relay_client::offers::Web;
 use relay_client::secrets::{Secrets, Volatile};
 use relay_client::ssh;
 use relay_client::terminal::{NOTICE, OUTPUT, SNAPSHOT};
+use relay_client::web::Web;
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use vps::Vps;
@@ -45,7 +45,7 @@ impl App {
             agents: vps::agents(&dir.path().join("agents")),
             secrets: Arc::clone(&secrets) as Arc<dyn Secrets>,
             device: "Mac d'essai".into(),
-            web: Web::Folder(vps::root().join("crates/relay-client/dev/offres")),
+            web: Web::Folder(vps::root().join("crates/relay-client/dev/reponses")),
             emit: Arc::new(move |event| sink.lock().unwrap().push(event)),
             appear: Arc::new(move |appearance| window.lock().unwrap().push(appearance)),
             pulse: Arc::new(|_| ()),

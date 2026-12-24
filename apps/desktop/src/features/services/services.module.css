@@ -1,0 +1,174 @@
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+.quiet {
+  color: var(--ink-2);
+}
+
+/* La réponse, avant le détail. */
+.verdict {
+  display: grid;
+  gap: 6px;
+  max-width: 62ch;
+}
+
+.verdict h2 {
+  font-size: var(--text-xl);
+  font-weight: 620;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.verdict p {
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+
+.upset {
+  display: grid;
+  gap: 12px;
+}
+
+.upset > li {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  border-radius: 26px;
+  background: var(--sunken);
+}
+
+.upset > li[data-tone="warn"] {
+  background: var(--warn-soft);
+}
+
+.upset h3 {
+  font-size: var(--text-l);
+  font-weight: 620;
+}
+
+.upset > li[data-tone="warn"] .name span {
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 30px;
+}
+
+.head > svg {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.upset .head > svg {
+  color: var(--ink);
+}
+
+.head > button {
+  flex: none;
+  margin-right: -8px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.name small {
+  display: block;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+/* Aligné sous le nom : le logo reste seul dans sa colonne. */
+.incident {
+  display: grid;
+  gap: 4px;
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+}
+
+.upset .incident,
+.upset > li > p {
+  margin-left: 34px;
+}
+
+.incident h4,
+.incident p {
+  margin: 0;
+}
+
+.incident h4 {
+  font-weight: 600;
+}
+
+.incident > p {
+  color: var(--ink-2);
+}
+
+.incident blockquote {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-l);
+  background: var(--card);
+  line-height: 1.55;
+}
+
+.incident footer {
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.list {
+  display: grid;
+  padding: 4px 18px;
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+}
+
+.list > li {
+  display: grid;
+  gap: 8px;
+  padding: 9px 0;
+}
+
+.list > li > details {
+  margin-left: 30px;
+}
+
+.state,
+.list .head > span {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.list .head > .state[data-unknown] {
+  color: var(--warn);
+}
+
+@media (max-width: 720px) {
+  .upset .incident,
+  .upset > li > p,
+  .list > li > details {
+    margin-left: 0;
+  }
+}

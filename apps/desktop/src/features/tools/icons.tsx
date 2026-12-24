@@ -1,4 +1,4 @@
-import { TerminalWindow } from "@phosphor-icons/react";
+import { GithubLogo, TerminalWindow } from "@phosphor-icons/react";
 import type { Session } from "@/lib/api";
 
 /** Logos des éditeurs, un fichier par outil. Origine et droits : `logos/LISEZMOI.md`. */
@@ -16,6 +16,7 @@ const drawings = new Map(
 
 /** Logo d'un outil ; un terminal pour ceux dont l'éditeur n'en fournit pas. */
 export function Logo({ id, size = 16 }: { id: string; size?: number }) {
+  if (id === "github") return <GithubLogo size={size} weight="fill" aria-hidden="true" />;
   const drawing = drawings.get(id);
   if (!drawing) return <TerminalWindow size={size} aria-hidden="true" />;
   return (

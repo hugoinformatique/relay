@@ -1,0 +1,58 @@
+{
+ "incidents": [
+  {
+   "name": "Investigating slow interactions",
+   "status": "resolved",
+   "impact": "none",
+   "created_at": "2026-12-22T16:18:19Z",
+   "updated_at": "2026-12-22T17:20:49Z",
+   "resolved_at": "2026-12-22T17:20:49Z",
+   "incident_updates": [
+    {
+     "body": "We found the bottleneck, and interaction latencies have dropped back to their normal levels. Sorry for the slowness!",
+     "status": "resolved"
+    },
+    {
+     "body": "We’re seeing some some slow interactions which might affect threads and orb startups - we’re investigating",
+     "status": "investigating"
+    }
+   ]
+  },
+  {
+   "name": "Amp unvailable",
+   "status": "resolved",
+   "impact": "none",
+   "created_at": "2026-12-15T16:25:06Z",
+   "updated_at": "2026-12-15T16:53:06Z",
+   "resolved_at": "2026-12-15T16:53:06Z",
+   "incident_updates": [
+    {
+     "body": "Amp is operational again",
+     "status": "resolved"
+    },
+    {
+     "body": "Infrastructure recovered, threads and orbs are starting again",
+     "status": "monitoring"
+    }
+   ]
+  },
+  {
+   "name": "New threads can't be created",
+   "status": "resolved",
+   "impact": "none",
+   "created_at": "2026-12-14T09:41:15Z",
+   "updated_at": "2026-12-14T11:12:28Z",
+   "resolved_at": "2026-12-14T11:12:28Z",
+   "incident_updates": [
+    {
+     "body": "Postmortem: Yesterday a deployment with a database migration added a trigger in the database for an unused, to-be-released feature, but that was attached to in-use tables. That trigger wasn't efficient but didn't cause any problems. At 9:29am UTC today, while load was rising due to usage in EU picking up, a burst of database-heavy requests (triggered by an agent) came in and caused the database load to reach a tipping point. After that, the database couldn't work off the queries fast enough and connections started to pile up. At 10:05am UTC, one of our engineers shipped a fix to improve that database trigger's performance. The database queue immediately drained and after a few minutes all services recovered and operated normally again. As follow-ups we will (a) improve our timeout/deadlock handling in the database configuration (b) speed-up our investigation process, which is where we spent 20min after the alarms kicked off (c) improve visibility into deployments so that database performance can be more easily tied to prior commits and (d) we'll add rate limiting for the database-heavy requests.",
+     "status": "resolved"
+    },
+    {
+     "body": "Increased database load caused contention on a specific table, which we fixed now. Performance is improving.",
+     "status": "monitoring"
+    }
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Relay : plan
 
-Mis à jour le 23/12/2026. Le détail technique est dans [ARCHITECTURE.md](ARCHITECTURE.md), les changements
+Mis à jour le 24/12/2026. Le détail technique est dans [ARCHITECTURE.md](ARCHITECTURE.md), les changements
 dans [CHANGELOG.md](CHANGELOG.md).
 
 Une étape est terminée quand son critère est rempli **et** que `cargo fmt`, `clippy`, les tests, ESLint et
@@ -25,6 +25,7 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 | 13. Apps en développement | codée | sur un Mac, on lance `npm run dev` dans deux worktrees et chaque bouton ouvre la bonne page, rechargement à chaud compris |
 | 14. Sécuriser le serveur | codée, essayée sur de vrais Debian et Ubuntu en conteneurs | un VPS neuf n'accepte plus que les clés, filtre ses ports et bannit les essais répétés, sans jamais avoir perdu la connexion |
 | 15. Un Mac comme serveur | non commencée | voir plus bas |
+| 16. État des services | codée, pages réelles lues, incident passé rejoué | pendant une vraie panne d'un fournisseur, le bandeau l'annonce dans la session concernée |
 
 ## Comment c'est testé
 

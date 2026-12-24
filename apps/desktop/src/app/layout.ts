@@ -8,6 +8,7 @@ export type View =
   | { kind: "usage" }
   | { kind: "library" }
   | { kind: "config" }
+  | { kind: "services" }
   | { kind: "settings" };
 
 /** Une même session se lit en conversation ou dans son terminal. */

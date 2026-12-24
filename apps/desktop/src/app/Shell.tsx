@@ -13,6 +13,7 @@ import { AddProject } from "@/features/projects/AddProject";
 import { useApps } from "@/features/ports/ports";
 import { GitPanel } from "@/features/projects/GitPanel";
 import { ProjectView } from "@/features/projects/ProjectView";
+import { ServicesView } from "@/features/services/ServicesView";
 import { SettingsView } from "@/features/settings/SettingsView";
 import { UsageView } from "@/features/usage/UsageView";
 import type { Server, Session } from "@/lib/api";
@@ -307,6 +308,7 @@ export function Shell({ server }: { server: Server }) {
           agent={agentUpdate}
           session={session}
           onSwitch={({ id }, account) => setSwitching({ id, account })}
+          onServices={() => go({ kind: "services" })}
         />
         {/* Les réglages disent déjà la même chose. */}
         {layout.view.kind !== "settings" && <UpdateCard app={appUpdate} />}
@@ -361,6 +363,8 @@ export function Shell({ server }: { server: Server }) {
                   <LibraryView server={server.id} />
                 ) : view.kind === "config" ? (
                   <ConfigView server={server.id} />
+                ) : view.kind === "services" ? (
+                  <ServicesView server={server.id} />
                 ) : view.kind === "settings" ? (
                   <SettingsView server={server} app={appUpdate} agent={agentUpdate} />
                 ) : (

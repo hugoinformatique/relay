@@ -1,0 +1,94 @@
+{
+ "status": {
+  "indicator": "none",
+  "description": "All Systems Operational"
+ },
+ "components": [
+  {
+   "id": "kfqc4mfdkrqx",
+   "name": "api.factory.ai",
+   "status": "operational"
+  },
+  {
+   "id": "8j6062wq4cl6",
+   "name": "Anthropic",
+   "status": "operational",
+   "group_id": "c9sjq8nsz2kq"
+  },
+  {
+   "id": "m3m0vdtgtfwv",
+   "name": "Web App",
+   "status": "operational"
+  },
+  {
+   "id": "r06b64mgx3fx",
+   "name": "OpenAI",
+   "status": "operational",
+   "group_id": "c9sjq8nsz2kq"
+  },
+  {
+   "id": "06hkh9ffb4l2",
+   "name": "Gemini",
+   "status": "operational",
+   "group_id": "c9sjq8nsz2kq"
+  },
+  {
+   "id": "jfcmwr3grbyc",
+   "name": "CLI",
+   "status": "operational"
+  },
+  {
+   "id": "f1rrp7q0347f",
+   "name": "Nemotron",
+   "status": "operational",
+   "group_id": "c9sjq8nsz2kq"
+  },
+  {
+   "id": "z1frly8fm1l5",
+   "name": "Desktop",
+   "status": "operational"
+  },
+  {
+   "id": "jnvwmd4fv57n",
+   "name": "Droid Computers",
+   "status": "operational"
+  },
+  {
+   "id": "w5hflrhnd717",
+   "name": "Grok",
+   "status": "operational",
+   "group_id": "c9sjq8nsz2kq"
+  },
+  {
+   "id": "c9sjq8nsz2kq",
+   "name": "Models",
+   "status": "operational"
+  },
+  {
+   "id": "j10vb27rt143",
+   "name": "GLM",
+   "status": "operational",
+   "group_id": "c9sjq8nsz2kq"
+  },
+  {
+   "id": "2vqf4gx25mg5",
+   "name": "Kimi",
+   "status": "operational",
+   "group_id": "c9sjq8nsz2kq"
+  },
+  {
+   "id": "qzf53gldr8s5",
+   "name": "DeepSeek",
+   "status": "operational",
+   "group_id": "c9sjq8nsz2kq"
+  },
+  {
+   "id": "3rsz2xndmrhp",
+   "name": "MiniMax",
+   "status": "operational",
+   "group_id": "c9sjq8nsz2kq"
+  }
+ ],
+ "incidents": [],
+ "scheduled_maintenances": []
+}

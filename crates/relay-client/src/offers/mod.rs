@@ -3,16 +3,14 @@
 //!
 //! La rémunération (`affiliate_url`) ne change que le lien : le classement ne la lit jamais.
 
-use std::collections::{BTreeMap, HashMap};
-use std::path::PathBuf;
-use std::process::Stdio;
-use std::sync::{Arc, Mutex, PoisonError};
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::collections::BTreeMap;
+use std::time::Duration;
 
 use futures_util::future::{join, join_all};
 use serde::{Deserialize, Serialize};
 
 use crate::failure::{Failure, Outcome};
+use crate::web::{Cache, Web, now_ms};
 
 const CATALOG: &str = include_str!("catalog.json");
 /// Au-delà, un prix relevé à la main a pu changer.
@@ -45,63 +43,6 @@ const SCALEWAY_ZONES: [(&str, &str); 7] = [
 ];
 /// La liste d'une zone dépasse cent types : elle tient en deux pages.
 const SCALEWAY_PAGES: [u8; 2] = [1, 2];
-
-/// D'où viennent les réponses des hébergeurs.
-pub enum Web {
-    /// Les API publiques, par le `curl` du système.
-    Live,
-    /// Des réponses enregistrées, pour les tests et le pont de développement.
-    Folder(PathBuf),
-}
-
-impl Web {
-    /// `url` est toujours l'une des adresses fixes de ce module : rien sur l'utilisateur ne part.
-    async fn get(&self, url: &str, file: &str) -> Option<String> {
-        match self {
-            Self::Folder(folder) => tokio::fs::read_to_string(folder.join(file)).await.ok(),
-            Self::Live => {
-                let output = tokio::process::Command::new("/usr/bin/curl")
-                    // `-q` doit rester en tête : il écarte `~/.curlrc`.
-                    .args(["-q", "-fsS", "--proto", "=https", "--max-time", "8"])
-                    .args(["--max-filesize", "20000000", "--compressed", "-A", "Relay", url])
-                    .stdin(Stdio::null())
-                    .stderr(Stdio::null())
-                    .kill_on_drop(true)
-                    .output()
-                    .await
-                    .ok()?;
-                output.status.success().then(|| String::from_utf8(output.stdout).ok()).flatten()
-            }
-        }
-    }
-}
-
-#[derive(Clone)]
-struct Answer {
-    body: Arc<str>,
-    at_ms: i64,
-}
-
-/// Réponses reçues, gardées dix minutes. Un échec n'est pas retenu : il sera retenté.
-#[derive(Default)]
-pub struct Cache(Mutex<HashMap<String, (Instant, Answer)>>);
-
-impl Cache {
-    async fn get(&self, web: &Web, url: &str, file: &str) -> Option<Answer> {
-        let kept = self.lock().get(url).filter(|(since, _)| since.elapsed() < KEPT).cloned();
-        if let Some((_, answer)) = kept {
-            return Some(answer);
-        }
-        let body = web.get(url, file).await?;
-        let answer = Answer { body: body.into(), at_ms: now_ms() };
-        self.lock().insert(url.to_owned(), (Instant::now(), answer.clone()));
-        Some(answer)
-    }
-
-    fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<String, (Instant, Answer)>> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-}
 
 #[derive(Deserialize)]
 struct Catalog {
@@ -247,8 +188,8 @@ async fn offer(
             let stock_url = format!("{OVH_STOCK}{}", plan.code);
             let stock_file = format!("ovh-stock-{}.json", plan.code);
             let (prices, stock) = join(
-                cache.get(web, OVH_CATALOG, "ovh-catalog.json"),
-                cache.get(web, &stock_url, &stock_file),
+                cache.get(web, OVH_CATALOG, "ovh-catalog.json", KEPT),
+                cache.get(web, &stock_url, &stock_file, KEPT),
             )
             .await;
             if let Some(answer) = &prices
@@ -395,7 +336,7 @@ async fn scaleway_stock(
             let url = format!(
                 "https://api.scaleway.com/instance/v1/zones/{zone}/products/servers/availability?per_page=100&page={page}"
             );
-            let answer = cache.get(web, &url, &format!("scaleway-{zone}-{page}.json")).await;
+            let answer = cache.get(web, &url, &format!("scaleway-{zone}-{page}.json"), KEPT).await;
             (city, answer)
         })
     });
@@ -435,11 +376,6 @@ async fn scaleway_stock(
 fn cents(euros: f64) -> u32 {
     // Montants positifs et petits : la conversion ne perd que la fraction de centime.
     (euros * 100.0).round() as u32
-}
-
-fn now_ms() -> i64 {
-    let elapsed = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
-    i64::try_from(elapsed.as_millis()).unwrap_or(i64::MAX)
 }
 
 /// Minuit UTC d'une date `AAAA-MM-JJ` (algorithme « days from civil » de Howard Hinnant).

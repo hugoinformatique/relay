@@ -12,6 +12,8 @@ export const shell = {
     usage: "Consommation",
     library: "Skills",
     config: "MCP et consignes",
+    services: "État des services",
+    incident: "incident",
     settings: "Réglages",
     hide: "Masquer la barre latérale",
     show: "Afficher la barre latérale",

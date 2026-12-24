@@ -34,6 +34,11 @@
   / Server protection during the setup and in the settings: keys only, firewall, bans, security updates. Goes back
   by itself if access is lost. Debian and Ubuntu.
 
+- État des services : les pages de statut officielles des fournisseurs d'IA installés et de GitHub, lues par
+  l'app. Un bandeau prévient quand l'outil de la session affichée est touché par un incident.
+  / Status of the services: the official status pages of the installed AI vendors and of GitHub, read by the
+  app. A banner warns when the tool of the session on screen is affected by an incident.
+
 ### Modifié / Changed
 
 - Fermer la fenêtre ne quitte plus l'app : l'icône de la barre de menus reste. ⌘Q quitte.
