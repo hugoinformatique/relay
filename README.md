@@ -34,6 +34,15 @@ Quand une app tourne en développement, un bouton avec son port l'ouvre dans vot
 
 Quand Claude Code ou Codex ne répond plus, Relay dit si le fournisseur a annoncé un incident. Il lit les pages de statut officielles des outils que vous avez installés et vous prévient dans la session concernée. [Fournisseurs suivis](docs/fr/app.md#état-des-services).
 
+### Relire et fusionner à plusieurs
+
+Les pull requests GitHub de tous vos projets sont dans un seul écran, celles qui attendent votre avis en premier. Relay montre les vérifications, les relectures et les fichiers modifiés. Vous donnez votre avis, vous fusionnez, ou vous demandez d'abord une relecture à Claude Code ou Codex. [Comment ça marche](docs/fr/app.md#pull-requests).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/pulls-dark.webp">
+  <img src="docs/images/pulls-light.webp" alt="Une pull request dans Relay : vérifications, relecture attendue et fichiers modifiés">
+</picture>
+
 ### Protéger le serveur
 
 Juste après l'installation, Relay montre ce qui protège déjà votre serveur et propose le reste : connexion par clé seulement, pare-feu, bannissement des adresses qui insistent, mises à jour de sécurité. Il vérifie ensuite qu'il peut encore se connecter. Sinon, le serveur revient seul à ses réglages d'avant. Sur Debian et Ubuntu, [avec un compte administrateur](docs/fr/app.md#protéger-le-serveur).

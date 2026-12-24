@@ -652,6 +652,50 @@
         ]
       }
     },
+    "/v1/github/install": {
+      "post": {
+        "summary": "Installe `gh`, l'outil officiel de GitHub, dans le home.",
+        "operationId": "post_github_install",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/github/login": {
+      "post": {
+        "summary": "Ouvre un terminal sur la connexion à GitHub.",
+        "operationId": "post_github_login",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
     "/v1/health": {
       "get": {
         "summary": "État de l'agent et de la machine.",
@@ -1200,6 +1244,177 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Graph"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/projects/{id}/pulls/{number}": {
+      "get": {
+        "summary": "Une pull request, avec ses fichiers, ses vérifications et sa discussion.",
+        "operationId": "get_projects_id_pulls_number",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PullDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/projects/{id}/pulls/{number}/merge": {
+      "post": {
+        "summary": "Fusionne une pull request, selon les règles du dépôt.",
+        "operationId": "post_projects_id_pulls_number_merge",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergePull"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Merged"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/projects/{id}/pulls/{number}/reviews": {
+      "post": {
+        "summary": "Publie un avis sur GitHub, au nom du compte connecté.",
+        "operationId": "post_projects_id_pulls_number_reviews",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewPull"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {}
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/pulls": {
+      "get": {
+        "summary": "Pull requests ouvertes des projets hébergés sur GitHub.",
+        "operationId": "get_pulls",
+        "parameters": [
+          {
+            "name": "fresh",
+            "in": "query",
+            "description": "Relit GitHub, même si la dernière lecture date de moins d'une minute.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pulls"
                 }
               }
             }
@@ -3071,6 +3286,15 @@
           }
         }
       },
+      "CheckState": {
+        "type": "string",
+        "enum": [
+          "passed",
+          "failed",
+          "running",
+          "skipped"
+        ]
+      },
       "ChoiceEffect": {
         "type": "string",
         "enum": [
@@ -4468,6 +4692,60 @@
           "updates"
         ]
       },
+      "MergeMethod": {
+        "type": "string",
+        "enum": [
+          "merge",
+          "squash",
+          "rebase"
+        ]
+      },
+      "MergePull": {
+        "type": "object",
+        "required": [
+          "method",
+          "head"
+        ],
+        "properties": {
+          "head": {
+            "type": "string",
+            "description": "Commit lu : GitHub refuse la fusion si un autre a été poussé depuis."
+          },
+          "method": {
+            "$ref": "#/components/schemas/MergeMethod"
+          }
+        }
+      },
+      "MergeReadiness": {
+        "type": "string",
+        "description": "Ce que GitHub répondrait à une demande de fusion.",
+        "enum": [
+          "ready",
+          "unstable",
+          "blocked",
+          "behind",
+          "conflict",
+          "draft",
+          "unknown"
+        ]
+      },
+      "Merged": {
+        "type": "object",
+        "description": "État relu sur GitHub après une demande de fusion.",
+        "required": [
+          "state",
+          "pending"
+        ],
+        "properties": {
+          "pending": {
+            "type": "boolean",
+            "description": "Acceptée, mais pas encore faite."
+          },
+          "state": {
+            "$ref": "#/components/schemas/PullState"
+          }
+        }
+      },
       "Need": {
         "type": "string",
         "description": "Ce qui manque au serveur et que seul un administrateur peut ajouter.",
@@ -4776,6 +5054,488 @@
           }
         }
       },
+      "Pull": {
+        "type": "object",
+        "required": [
+          "number",
+          "title",
+          "url",
+          "state",
+          "mine",
+          "asked",
+          "reviewed",
+          "draft",
+          "branch",
+          "base",
+          "head",
+          "added",
+          "removed",
+          "changed_files"
+        ],
+        "properties": {
+          "added": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "asked": {
+            "type": "boolean",
+            "description": "Une relecture est demandée au compte connecté, ou à une de ses équipes."
+          },
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`null` si le compte n'existe plus."
+          },
+          "base": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string",
+            "description": "Branche proposée, et celle qui la recevrait."
+          },
+          "changed_files": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "checks": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CheckState",
+                "description": "Verdict de toutes les vérifications. `null` s'il n'y en a aucune."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comments": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "conflict": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "`null` tant que GitHub ne l'a pas calculé."
+          },
+          "created_at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "decision": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PullDecision",
+                "description": "`null` si le dépôt n'exige aucune relecture."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "draft": {
+            "type": "boolean"
+          },
+          "head": {
+            "type": "string",
+            "description": "Commit proposé, à redonner pour relire ou fusionner : c'est celui-là qui a été lu."
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Ouverte par le compte connecté."
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "removed": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "reviewed": {
+            "type": "boolean",
+            "description": "Le compte connecté a déjà relu ce dernier commit."
+          },
+          "state": {
+            "$ref": "#/components/schemas/PullState"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "PullAccess": {
+        "type": "string",
+        "description": "Ce qui permet, ou empêche, de lire GitHub.",
+        "enum": [
+          "ready",
+          "tool_missing",
+          "signed_out",
+          "no_repository"
+        ]
+      },
+      "PullCheck": {
+        "type": "object",
+        "required": [
+          "name",
+          "state",
+          "required"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Le dépôt l'exige avant de fusionner."
+          },
+          "state": {
+            "$ref": "#/components/schemas/CheckState"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PullComment": {
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "properties": {
+          "at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "body": {
+            "type": "string"
+          }
+        }
+      },
+      "PullDecision": {
+        "type": "string",
+        "description": "Ce que les relectures décident, selon les règles du dépôt.",
+        "enum": [
+          "approved",
+          "changes_requested",
+          "required"
+        ]
+      },
+      "PullDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Pull"
+          },
+          {
+            "type": "object",
+            "required": [
+              "repository",
+              "body",
+              "checks_list",
+              "checks_total",
+              "waiting_for",
+              "opinions",
+              "reviews",
+              "comments_list",
+              "threads",
+              "discussion_truncated",
+              "files",
+              "files_truncated",
+              "merge",
+              "methods",
+              "can_merge",
+              "merge_pending"
+            ],
+            "properties": {
+              "body": {
+                "type": "string"
+              },
+              "can_merge": {
+                "type": "boolean",
+                "description": "Le compte connecté a le droit de fusionner dans ce dépôt."
+              },
+              "checks_list": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PullCheck"
+                }
+              },
+              "checks_total": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Nombre total de vérifications : `checks_list` peut en montrer moins.",
+                "minimum": 0
+              },
+              "comments_list": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PullComment"
+                }
+              },
+              "commits": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int32",
+                "minimum": 0
+              },
+              "discussion_truncated": {
+                "type": "boolean",
+                "description": "Vrai si une partie de la discussion ne figure pas ici."
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FileChange"
+                },
+                "description": "Un fichier sans `patch` est binaire ou trop gros pour GitHub."
+              },
+              "files_truncated": {
+                "type": "boolean",
+                "description": "Vrai si la liste des fichiers a été raccourcie."
+              },
+              "merge": {
+                "$ref": "#/components/schemas/MergeReadiness"
+              },
+              "merge_pending": {
+                "type": "boolean",
+                "description": "Fusion déjà demandée : GitHub la fera à son tour, ou une fois les vérifications passées."
+              },
+              "methods": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MergeMethod"
+                },
+                "description": "Façons de fusionner permises par le dépôt, l'habituelle d'abord."
+              },
+              "opinions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PullReview"
+                },
+                "description": "Dernier avis de chacun."
+              },
+              "repository": {
+                "type": "string",
+                "description": "`proprietaire/depot`."
+              },
+              "reviews": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PullReview"
+                },
+                "description": "Relectures accompagnées d'un texte, de la plus ancienne à la plus récente."
+              },
+              "threads": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PullThread"
+                }
+              },
+              "waiting_for": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Comptes et équipes dont la relecture est attendue."
+              }
+            }
+          }
+        ]
+      },
+      "PullRepository": {
+        "type": "object",
+        "required": [
+          "name",
+          "projects",
+          "readable",
+          "pulls"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "`proprietaire/depot`."
+          },
+          "open": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Nombre total de pull requests ouvertes : `pulls` peut en montrer moins.",
+            "minimum": 0
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Projets du serveur dont c'est le dépôt distant, au moins un."
+          },
+          "pulls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Pull"
+            },
+            "description": "Pull requests ouvertes, la dernière modifiée d'abord."
+          },
+          "readable": {
+            "type": "boolean",
+            "description": "Faux si GitHub n'a pas montré ce dépôt à ce compte."
+          }
+        }
+      },
+      "PullReview": {
+        "type": "object",
+        "required": [
+          "verdict",
+          "body",
+          "outdated"
+        ],
+        "properties": {
+          "at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "outdated": {
+            "type": "boolean",
+            "description": "Porte sur un commit plus ancien que le dernier."
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/PullVerdict"
+          }
+        }
+      },
+      "PullState": {
+        "type": "string",
+        "enum": [
+          "open",
+          "merged",
+          "closed"
+        ]
+      },
+      "PullThread": {
+        "type": "object",
+        "description": "Discussion attachée à une ligne.",
+        "required": [
+          "path",
+          "resolved",
+          "outdated",
+          "comments"
+        ],
+        "properties": {
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PullComment"
+            }
+          },
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "outdated": {
+            "type": "boolean"
+          },
+          "path": {
+            "type": "string"
+          },
+          "resolved": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PullVerdict": {
+        "type": "string",
+        "enum": [
+          "approve",
+          "request_changes",
+          "comment"
+        ]
+      },
+      "Pulls": {
+        "type": "object",
+        "required": [
+          "access",
+          "repositories",
+          "read_at_ms"
+        ],
+        "properties": {
+          "access": {
+            "$ref": "#/components/schemas/PullAccess"
+          },
+          "me": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Nom du compte GitHub connecté."
+          },
+          "read_at_ms": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "repositories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PullRepository"
+            }
+          }
+        }
+      },
       "QuestionOption": {
         "type": "object",
         "required": [
@@ -4969,6 +5729,27 @@
             }
           }
         ]
+      },
+      "ReviewPull": {
+        "type": "object",
+        "description": "Avis à publier sur GitHub, au nom du compte connecté.",
+        "required": [
+          "verdict",
+          "head"
+        ],
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "Facultatif pour un accord, obligatoire sinon."
+          },
+          "head": {
+            "type": "string",
+            "description": "Commit lu."
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/PullVerdict"
+          }
+        }
       },
       "Roots": {
         "type": "object",

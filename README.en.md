@@ -34,6 +34,15 @@ When an app runs in development, a button with its port opens it in your browser
 
 When Claude Code or Codex stops answering, Relay tells you whether the vendor has announced an incident. It reads the official status pages of the tools you installed and warns you in the session concerned. [Vendors followed](docs/en/app.md#status-of-the-services).
 
+### Review and merge as a team
+
+The GitHub pull requests of all your projects are on one screen, those waiting for your review first. Relay shows the checks, the reviews and the changed files. You give your opinion, you merge, or you first ask Claude Code or Codex for a review. [How it works](docs/en/app.md#pull-requests).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/pulls-dark.webp">
+  <img src="docs/images/pulls-light.webp" alt="A pull request in Relay: checks, expected review and changed files">
+</picture>
+
 ### Protect the server
 
 Right after the installation, Relay shows what already protects your server and offers the rest: keys only, firewall, bans for addresses that insist, security updates. It then checks that it can still connect. If not, the server goes back to its previous settings by itself. On Debian and Ubuntu, [with an administrator account](docs/en/app.md#protect-the-server).

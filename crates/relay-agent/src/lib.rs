@@ -11,6 +11,7 @@ pub mod config;
 pub mod error;
 pub mod events;
 pub mod git;
+pub mod github;
 pub mod handover;
 pub mod http;
 pub mod install;

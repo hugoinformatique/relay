@@ -252,6 +252,32 @@ Quand un serveur est « À reconnecter », le bouton ouvre la connexion dans un 
 
 Pour Codex, « Compte relié » dit qu'un compte est enregistré, sans que la connexion soit essayée. Les adresses et les arguments des serveurs ne sortent pas de l'agent pendant cette vérification.
 
+## Pull requests
+
+Une pull request propose des changements à un projet : quelqu'un les relit, puis les fusionne. L'écran « Pull requests » réunit celles de tous vos projets hébergés sur github.com. Il apparaît dans la barre latérale dès qu'un projet y a son dépôt distant.
+
+Relay passe par [`gh`](https://cli.github.com), l'outil officiel de GitHub, sur votre serveur :
+
+1. s'il manque, « Installer gh » le pose dans votre dossier personnel, sans droits d'administrateur ;
+2. « Se connecter à GitHub » ouvre un terminal : validez le choix proposé avec Entrée, puis recopiez le code sur github.com/login/device.
+
+`gh` garde l'accès au compte. Relay ne lit ni ce fichier ni le jeton.
+
+Pour chaque pull request, vous voyez ce qui la bloque, la description, les fichiers modifiés et la discussion. Ensuite :
+
+- **Donner votre avis** : approuver, demander une correction ou commenter. L'avis est publié à votre nom, sur la version que vous avez lue. GitHub ne permet pas d'approuver sa propre pull request.
+- **Fusionner** : proposé seulement quand GitHub l'accepte et que votre compte en a le droit. Relay ne contourne jamais une règle du dépôt, et GitHub refuse la fusion si de nouveaux commits sont arrivés entre-temps. La branche proposée n'est pas supprimée.
+- **Faire relire par une IA**, ou **Faire corriger** quand la vôtre est bloquée : une session Claude Code ou Codex s'ouvre avec une demande déjà écrite. Rien ne part avant que vous l'envoyiez.
+
+À savoir :
+
+- les dépôts GitLab, Bitbucket et GitHub Enterprise ne sont pas pris en charge ;
+- Relay montre les 30 pull requests modifiées en dernier par dépôt et les 100 premiers fichiers de chacune, et le dit quand il en manque ;
+- commenter une ligne précise ou ouvrir une pull request se fait encore sur GitHub, ou en le demandant à l'agent ;
+- `gh` n'est pas mis à jour par Relay.
+
+La lecture a été essayée sur des dépôts publics. Un avis et une fusion n'ont été essayés que face à un faux `gh`, pas encore sur le vrai dépôt d'une équipe.
+
 ## État des services
 
 Quand un outil ne répond plus, la panne vient parfois de son fournisseur. L'écran « État des services » lit les pages de statut officielles des outils installés sur votre serveur, et celle de GitHub.

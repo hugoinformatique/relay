@@ -225,6 +225,11 @@ Recherche du 24/12/2026, avant le premier code de ces deux écrans.
 - **État des services** : une phrase répond d'abord, « vos fournisseurs n'annoncent aucune panne ». Seul ce qui
   va mal prend une couleur ; le reste est écrit en gris, sans pastille verte.
 - Le message du fournisseur est cité tel quel, avec son heure, et n'est pas traduit.
+- **Pull requests, liste** : trois groupes selon ce qui est attendu de la personne, et non selon l'état GitHub.
+  Un seul mot d'état par ligne, le plus bloquant. Ni étiquettes ni avatars.
+- **Pull requests, détail** : trois lignes (vérifications, relectures, fusion) puis une seule action en avant,
+  « Donner votre avis » ou « Fusionner » selon le moment. La fusion absente est expliquée, jamais grisée.
+- Les fichiers se replient, ouverts d'office jusqu'à trois. Les échanges réglés sont rangés à part.
 
 ## Les deux directions étudiées
 

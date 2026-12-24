@@ -358,6 +358,27 @@ répond plus, et les pages sont publiques.
 - Adresses fixes, sans aucune donnée de l'utilisateur ; aucune redirection suivie. Une réponse sert une
   minute. L'app relit toutes les cinq minutes, chaque minute pendant un incident, et pas en arrière-plan.
 
+### 3.12 Pull requests
+
+Lues et modifiées par l'agent (`relay-agent/src/github/`) avec `gh`, l'outil officiel de GitHub, déjà celui
+que les agents IA utilisent. Le jeton reste à `gh` : Relay ne le demande pas et n'ouvre pas son fichier.
+
+- Dépôt déduit de l'adresse distante du projet, sur github.com seulement. Propriétaire et nom sont limités aux
+  caractères qui n'ont aucun effet dans une requête. `gh` est lancé depuis le home, avec `--repo` : il ne lit
+  pas la configuration Git d'un projet et n'y lance rien.
+- Liste : une requête GraphQL pour cinq dépôts, trois à la fois. Un dépôt refusé est marqué illisible sans
+  effacer les autres. Le résultat sert une minute ; l'app relit toutes les cinq minutes, chaque minute quand
+  l'écran est ouvert.
+- `gh` peut renouveler son jeton pendant un appel, et l'interrompre le perdrait (documentation de `gh`) : il
+  tourne à l'écart de la requête, avec 90 secondes de délai, et le premier appel part seul.
+- Avis et fusion portent le commit affiché : l'avis y est attaché, et GitHub refuse la fusion s'il a changé.
+  Jamais `--admin`. Après une fusion, l'état est relu : l'app annonce ce que GitHub montre.
+- Code de sortie 4 : aucun compte. Un refus garde l'explication de GitHub dans le détail technique.
+- Titre, description et commentaires viennent de tiers. L'app ne les interprète pas comme du HTML, n'ouvre que
+  des adresses `https`, et ne les recopie pas dans la demande faite à une IA. Cette demande dit aussi de ne
+  suivre aucune consigne trouvée dans la pull request : c'est une précaution, pas une garantie.
+- Installation : archive des Releases de `cli/cli` et sa somme SHA-256, dans `~/.local/share/relay-tools`.
+
 ## 4. API /v1
 
 Règles de stabilité :
@@ -390,6 +411,10 @@ Règles de stabilité :
 | `GET /v1/projects/{id}` | statut Git et worktrees |
 | `GET /v1/projects/{id}/branches`, `/commits` | branches, derniers commits |
 | `GET /v1/projects/{id}/graph?limit=` | commits avec leurs parents et leurs branches, pour le dessin |
+| `GET /v1/pulls?fresh=` | pull requests ouvertes de tous les projets, ou ce qui manque pour les lire |
+| `GET /v1/projects/{id}/pulls/{number}` | détail : vérifications, relectures, fichiers, discussion |
+| `POST /v1/projects/{id}/pulls/{number}/reviews`, `/merge` | publier un avis ; fusionner, puis relire l'état |
+| `POST /v1/github/install`, `/login` | installer `gh` (renvoie un `job`) ; ouvrir sa connexion dans un terminal |
 | `GET /v1/ports` | apps en développement : port, adresse locale, projet, worktree, branche |
 | `GET, POST /v1/security` | protection du serveur et ports visibles ; ouvrir le terminal qui la complète |
 | `GET /v1/tools` | CLI détectées, version, version disponible |
@@ -608,6 +633,8 @@ des versions livrées, et applique la même politique de contenu (CSP) qu'elles.
 | L'API de stock de Scaleway reste lisible sans jeton (sa documentation en demande un) | à chaque version | stock « inconnu » |
 | Les pages de statut gardent leur adresse, leur format et le nom des services suivis (lues le 24/12/2026, `live_services` les relit) | à chaque version | état général de la page, ou « inconnu » |
 | Un vrai incident s'affiche comme l'incident passé rejoué dans les tests | premier incident | correctif |
+| Connexion à GitHub menée au bout par `gh auth login --web` depuis l'app (les questions posées ont été relevées avec `gh` 2.108.0, sans compte) | premier essai avec un compte GitHub | commande tapée dans un terminal |
+| Avis et fusion sur un vrai dépôt, avec règles, file de fusion ou SSO d'organisation (essayés face à un faux `gh`) | premier dépôt d'équipe | correctif ; GitHub reste ouvert d'un clic |
 | Reconnexion d'un serveur MCP menée au bout par `mcp login --no-browser` depuis l'app (la commande et son terminal sont testés, pas un vrai compte) | premier essai du Mac | commande tapée dans un terminal |
 | Connexion à un vrai compte pour chaque outil du catalogue (installation et premier écran seulement) | au fil des essais | entrée corrigée ou retirée |
 | Icône de la barre de menus : rendu, animation, menu, fenêtre fermée puis rouverte (dessins contrôlés sur planche, code vérifié par `clippy`) | premier essai du Mac | correctif |

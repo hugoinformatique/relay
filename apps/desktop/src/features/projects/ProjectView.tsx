@@ -5,6 +5,8 @@ import { NewSessionItems, type Launch } from "@/app/NewSession";
 import { Page, Section } from "@/app/Page";
 import { PortButtons } from "@/features/ports/PortButton";
 import { appsIn, type Apps } from "@/features/ports/ports";
+import { group, usePulls } from "@/features/pulls/pulls";
+import { PullRows, type OpenPull } from "@/features/pulls/PullsView";
 import { KindIcon } from "@/features/tools/icons";
 import { ProjectUsage } from "@/features/usage/Projects";
 import type { Project, Session } from "@/lib/api";
@@ -25,6 +27,7 @@ export function ProjectView({
   onShow,
   onLaunch,
   onInstall,
+  onPull,
 }: {
   server: string;
   project: Project;
@@ -33,10 +36,13 @@ export function ProjectView({
   onShow: (view: View) => void;
   onLaunch: (launch: Launch) => void;
   onInstall: () => void;
+  onPull: OpenPull;
 }) {
   const home = useHome(server);
   const detail = useDetail(server, project.id);
   const git = detail.data?.git ?? project.git;
+  const { asked, mine, others } = group(usePulls(server).data, project.id);
+  const pulls = [...asked, ...mine, ...others].slice(0, 5);
   return (
     <Page
       title={project.name}
@@ -96,6 +102,11 @@ export function ProjectView({
               </li>
             ))}
           </ul>
+        </Section>
+      )}
+      {pulls.length > 0 && (
+        <Section title={t.pulls.title}>
+          <PullRows list={pulls} onOpen={onPull} />
         </Section>
       )}
       <ProjectUsage server={server} project={project.id} />

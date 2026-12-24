@@ -125,6 +125,10 @@
   color: var(--ink-2);
 }
 
+.link:has(> .meta[data-tone="waiting"]) svg {
+  color: var(--accent);
+}
+
 .link:has(> .meta[data-tone="warn"]) svg {
   color: var(--warn);
 }

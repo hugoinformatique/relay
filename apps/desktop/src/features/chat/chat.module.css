@@ -358,6 +358,12 @@ button.step {
   background: var(--sunken);
 }
 
+/* Déjà dans une surface qui porte le nom du fichier. */
+.diff[data-bare] {
+  border-radius: 0;
+  background: none;
+}
+
 .diff figcaption {
   display: flex;
   align-items: center;

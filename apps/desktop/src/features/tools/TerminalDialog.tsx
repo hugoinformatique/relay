@@ -1,4 +1,5 @@
 import { Dialog as Base } from "@base-ui/react/dialog";
+import type { ReactNode } from "react";
 import type { Session } from "@/lib/api";
 import { t } from "@/lib/text";
 import { Button, Popup } from "@/ui";
@@ -11,6 +12,7 @@ export function TerminalDialog({
   session,
   title,
   help,
+  action,
   done,
   onClose,
 }: {
@@ -18,6 +20,7 @@ export function TerminalDialog({
   session: Session;
   title: string;
   help: string;
+  action?: ReactNode;
   done: boolean;
   onClose: () => void;
 }) {
@@ -31,6 +34,7 @@ export function TerminalDialog({
               <Base.Title>{title}</Base.Title>
               {!done && <p>{help}</p>}
             </div>
+            {!done && action}
             <Button variant={done ? "primary" : "quiet"} onClick={onClose}>
               {t.common.close}
             </Button>

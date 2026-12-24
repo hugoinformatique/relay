@@ -5,6 +5,8 @@ use std::path::Path;
 use relay_protocol::chat::{ChatTool, FileChange, GivenAnswer, ToolAction, ToolState};
 use serde_json::Value;
 
+use crate::util::cut;
+
 const OUTPUT_LIMIT: usize = 8 * 1024;
 const PATCH_LINES: usize = 400;
 /// Au-delà, les deux textes sont montrés comme retirés puis ajoutés, sans les comparer.
@@ -61,15 +63,6 @@ pub fn call(name: &str, input: &Value, cwd: &Path) -> ChatTool {
         tasks: Vec::new(),
         answers: Vec::new(),
     }
-}
-
-/// Coupe à une frontière de caractère.
-pub fn cut(text: &str, limit: usize) -> (String, bool) {
-    if text.len() <= limit {
-        return (text.to_owned(), false);
-    }
-    let end = (0..=limit).rev().find(|end| text.is_char_boundary(*end)).unwrap_or(0);
-    (text[..end].to_owned(), true)
 }
 
 /// Retire les couleurs et les autres séquences d'un texte destiné au terminal.

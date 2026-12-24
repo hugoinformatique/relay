@@ -4,6 +4,7 @@ import {
   Folder,
   FolderSimplePlus,
   Gear,
+  GitPullRequest,
   GraduationCap,
   Heartbeat,
   PlugsConnected,
@@ -139,6 +140,10 @@ export function Palette({
                 <Command.Item onSelect={run(() => onShow({ kind: "config" }))}>
                   <PlugsConnected size={16} aria-hidden="true" />
                   {text.nav.config}
+                </Command.Item>
+                <Command.Item onSelect={run(() => onShow({ kind: "pulls" }))}>
+                  <GitPullRequest size={16} aria-hidden="true" />
+                  {text.nav.pulls}
                 </Command.Item>
                 <Command.Item onSelect={run(() => onShow({ kind: "services" }))}>
                   <Heartbeat size={16} aria-hidden="true" />

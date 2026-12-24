@@ -4,6 +4,7 @@ import {
   Folder,
   FolderSimplePlus,
   Gear,
+  GitPullRequest,
   GraduationCap,
   Heartbeat,
   PlugsConnected,
@@ -13,6 +14,7 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PortRows } from "@/features/ports/PortButton";
 import { appsOf, type Apps } from "@/features/ports/ports";
+import { group, usePulls } from "@/features/pulls/pulls";
 import { failing, useServices } from "@/features/services/services";
 import { KindIcon } from "@/features/tools/icons";
 import { useQuotas, type Quotas } from "@/features/usage/quotas";
@@ -74,6 +76,8 @@ export function Sidebar({
 }) {
   const status = useLink(server.id);
   const quotas = useQuotas(server.id);
+  const pulls = usePulls(server.id);
+  const asked = group(pulls.data).asked.length;
   const incident = useServices(server.id).data?.some(failing);
   // La ligne de l'écran affiché reste visible, même choisie ailleurs que dans cette barre.
   const list = useRef<HTMLDivElement>(null);
@@ -195,6 +199,20 @@ export function Sidebar({
         )}
       </div>
       <div className={css.foot}>
+        {pulls.data && pulls.data.access !== "no_repository" && (
+          <Link
+            current={view.kind === "pulls" || view.kind === "pull"}
+            onClick={() => onShow({ kind: "pulls" })}
+          >
+            <GitPullRequest size={16} aria-hidden="true" />
+            <span className={css.name}>{text.nav.pulls}</span>
+            {asked > 0 && (
+              <span className={css.meta} data-tone="waiting">
+                {text.nav.toReview(asked)}
+              </span>
+            )}
+          </Link>
+        )}
         <Link current={view.kind === "usage"} onClick={() => onShow({ kind: "usage" })}>
           <ChartBar size={16} aria-hidden="true" />
           {text.nav.usage}

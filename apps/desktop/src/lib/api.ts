@@ -24,6 +24,9 @@ export type Guard = Schemas["Guard"];
 export type Measure = Schemas["Measure"];
 export type PublicPort = Schemas["PublicPort"];
 export type Security = Schemas["Security"];
+export type Pull = Schemas["Pull"];
+export type PullDetail = Schemas["PullDetail"];
+export type Pulls = Schemas["Pulls"];
 
 export interface Target {
   host: string;

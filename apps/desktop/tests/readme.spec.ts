@@ -54,6 +54,11 @@ test("images du README", async ({ page, stage }) => {
   await expect(page.getByRole("meter").first()).toBeVisible();
   await shoot(page, "consommation");
 
+  await nav.getByRole("button", { name: /^Pull requests/ }).click();
+  await page.getByRole("button", { name: /^Prévenir par SMS/ }).click();
+  await expect(page.getByText("Relecture attendue de camille")).toBeVisible();
+  await shoot(page, "pulls");
+
   await nav.getByRole("button", { name: "atelier-velo", exact: false }).first().click();
   await page.getByRole("button", { name: "Nouvelle session", exact: true }).first().click();
   const dialog = page.getByRole("dialog");

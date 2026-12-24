@@ -6,6 +6,7 @@ import { config } from "./config";
 import { library } from "./library";
 import { plural } from "./plural";
 import { security } from "./security";
+import { pulls } from "./pulls";
 import { services } from "./services";
 import { shell } from "./shell";
 import { usage } from "./usage";
@@ -350,6 +351,46 @@ const failures: Record<string, { what: string; fix: string }> = {
   account_exists: {
     what: "Ce compte est déjà ajouté",
     fix: "Choisissez un autre dossier de configuration.",
+  },
+  github_tool_missing: {
+    what: "L’outil de GitHub n’est pas installé",
+    fix: "Installez gh depuis l’écran des pull requests, puis réessayez.",
+  },
+  github_signed_out: {
+    what: "GitHub demande une nouvelle connexion",
+    fix: "Reconnectez-vous depuis l’écran des pull requests.",
+  },
+  github_unreachable: {
+    what: "GitHub ne répond pas",
+    fix: "Regardez l’état des services, puis réessayez dans un instant.",
+  },
+  github_rate_limited: {
+    what: "GitHub demande de patienter",
+    fix: "Trop de demandes ont été faites avec ce compte. Réessayez dans quelques minutes.",
+  },
+  github_refused: {
+    what: "GitHub a refusé",
+    fix: "Sa raison est dans le détail technique. Rien n’a été changé.",
+  },
+  pull_changed: {
+    what: "La pull request a changé entre-temps",
+    fix: "De nouveaux commits sont arrivés. Relisez-la avant de continuer.",
+  },
+  pull_not_found: {
+    what: "Cette pull request est introuvable",
+    fix: "Elle a été retirée, ou votre compte GitHub n’y a pas accès.",
+  },
+  not_on_github: {
+    what: "Ce projet n’est pas relié à GitHub",
+    fix: "Son dépôt distant doit être sur github.com.",
+  },
+  review_empty: {
+    what: "Votre avis est vide",
+    fix: "Écrivez quelques mots pour expliquer ce que vous attendez.",
+  },
+  review_too_long: {
+    what: "Ce message est trop long pour GitHub",
+    fix: "Raccourcissez-le, puis réessayez.",
   },
   update_running: {
     what: "Une mise à jour est déjà en cours",
@@ -751,6 +792,7 @@ export const fr = {
   assistants,
   library,
   security,
+  pulls,
   services,
   plural,
 };

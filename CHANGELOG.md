@@ -33,7 +33,12 @@
   bannissement, mises à jour de sécurité. Retour arrière automatique si l'accès est perdu. Debian et Ubuntu.
   / Server protection during the setup and in the settings: keys only, firewall, bans, security updates. Goes back
   by itself if access is lost. Debian and Ubuntu.
-
+- Pull requests GitHub de tous les projets : liste, vérifications, relectures, fichiers et discussion ; donner un
+  avis, fusionner selon les règles du dépôt, faire relire ou corriger par Claude Code ou Codex. Par `gh`,
+  l'outil officiel de GitHub, que Relay installe au besoin.
+  / GitHub pull requests of all projects: list, checks, reviews, files and discussion; give a review, merge
+  under the repository's rules, have Claude Code or Codex review or fix it. Through `gh`, GitHub's official
+  tool, which Relay installs if needed.
 - État des services : les pages de statut officielles des fournisseurs d'IA installés et de GitHub, lues par
   l'app. Un bandeau prévient quand l'outil de la session affichée est touché par un incident.
   / Status of the services: the official status pages of the installed AI vendors and of GitHub, read by the

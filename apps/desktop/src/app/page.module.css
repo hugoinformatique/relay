@@ -15,6 +15,11 @@
   padding: calc(var(--head) + 14px) 36px 64px;
 }
 
+/* Aligné sur le texte de la page, malgré la marge intérieure du bouton. */
+.above {
+  margin: -10px 0 calc(6px - var(--space-6)) -14px;
+}
+
 .bar {
   display: flex;
   align-items: center;
@@ -33,6 +38,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.bar h1[data-long] {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  white-space: normal;
 }
 
 .bar h1:focus {

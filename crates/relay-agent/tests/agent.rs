@@ -802,6 +802,73 @@ async fn projects_tools_and_configuration_are_served() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn pull_requests_are_read_and_answered_through_gh() {
+    let mut home = Home::new();
+    let answers = home.root().join("reponses");
+    std::fs::create_dir_all(&answers).unwrap();
+    let head = "a312ffa8fba1016afb2e36322c7ffce06671492d";
+    let mut pull = json!({
+        "id": "PR_7", "number": 7, "title": "Choisir le vélo", "state": "OPEN", "isDraft": false,
+        "url": "https://github.com/exemple/atelier/pull/7", "viewerDidAuthor": false,
+        "headRefName": "reservation", "baseRefName": "main", "headRefOid": head,
+        "additions": 2, "deletions": 1, "changedFiles": 1, "body": "Bonjour"
+    });
+    let list = json!({ "data": { "viewer": { "login": "lou" }, "asked": { "nodes": [{ "id": "PR_7" }] },
+        "r0": { "pullRequests": { "totalCount": 1, "nodes": [&pull] } } } });
+    std::fs::write(answers.join("liste"), list.to_string()).unwrap();
+    pull["state"] = json!("MERGED");
+    let detail = json!({ "data": { "viewer": { "login": "lou" },
+        "repository": { "viewerPermission": "WRITE", "pullRequest": pull } } });
+    std::fs::write(answers.join("detail"), detail.to_string()).unwrap();
+    home.script(
+        "gh",
+        r#"cd "$HOME/reponses"; [ -e connecte ] || { [ "$1" = auth ] && echo "gh $*"; exit 4; }
+case "$*" in
+  *"/reviews "*) echo "$*" >> avis ;;
+  *r0:*) cat liste ;;
+  *graphql*) cat detail ;;
+  *files*) echo '[{"filename":"a.ts","additions":2,"deletions":1,"patch":"@@ -1 +1 @@"}]' ;;
+esac"#,
+    );
+    let project = home.root().join("repos/atelier");
+    std::fs::create_dir_all(&project).unwrap();
+    for args in [
+        &["init", "-q", "-b", "main"][..],
+        &["remote", "add", "origin", "git@github.com:exemple/atelier.git"],
+    ] {
+        let mut git = home.command("git");
+        assert!(git.args(args).current_dir(&project).status().unwrap().success());
+    }
+    let client = home.start().await;
+    let id = client.get("/v1/projects").await[0]["id"].as_str().unwrap().to_owned();
+
+    // Sans compte : l'app propose de se connecter, dans un vrai terminal.
+    assert_eq!(client.get("/v1/pulls").await["access"], "signed_out");
+    let (status, session) = client.call(Method::POST, "/v1/github/login", None).await;
+    assert_eq!(status, StatusCode::CREATED, "{session}");
+    let mut terminal = Terminal::open(&client, session["id"].as_str().unwrap(), "").await;
+    terminal.until("gh auth login --hostname github.com --git-protocol https --web").await;
+
+    std::fs::write(answers.join("connecte"), "").unwrap();
+    let pulls = client.get("/v1/pulls").await;
+    assert_eq!((&pulls["access"], &pulls["me"]), (&json!("ready"), &json!("lou")));
+    let first = &pulls["repositories"][0];
+    assert_eq!((&first["projects"], &first["pulls"][0]["asked"]), (&json!([id]), &json!(true)));
+
+    let path = format!("/v1/projects/{id}/pulls/7");
+    let detail = client.get(&path).await;
+    assert_eq!((&detail["files"][0]["path"], &detail["can_merge"]), (&json!("a.ts"), &json!(true)));
+    let review = json!({ "verdict": "approve", "head": head });
+    let (status, _) = client.call(Method::POST, &format!("{path}/reviews"), Some(review)).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let sent = std::fs::read_to_string(answers.join("avis")).unwrap();
+    assert!(sent.contains("event=APPROVE") && sent.contains(head), "{sent}");
+    let merge = json!({ "method": "squash", "head": head });
+    let (status, merged) = client.call(Method::POST, &format!("{path}/merge"), Some(merge)).await;
+    assert_eq!((status, &merged["state"]), (StatusCode::OK, &json!("merged")));
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn an_app_in_development_is_found_in_its_worktree() {
     if !Path::new("/usr/bin/python3").exists() {
         eprintln!("NON VÉRIFIÉ : Python absent de cette machine");

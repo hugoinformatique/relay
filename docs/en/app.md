@@ -249,6 +249,32 @@ When a server is "À reconnecter" (needs sign-in), the button opens the sign-in 
 
 For Codex, "Compte relié" (account linked) means an account is recorded, without trying the connection. Server addresses and arguments do not leave the agent during this check.
 
+## Pull requests
+
+A pull request proposes changes to a project: someone reviews them, then merges them. The "Pull requests" screen gathers those of all your projects hosted on github.com. It appears in the sidebar as soon as a project has its remote there.
+
+Relay goes through [`gh`](https://cli.github.com), GitHub's official tool, on your server:
+
+1. if it is missing, "Installer gh" (install gh) puts it in your home folder, without administrator rights;
+2. "Se connecter à GitHub" (sign in to GitHub) opens a terminal: confirm the suggested choice with Enter, then copy the code to github.com/login/device.
+
+`gh` keeps the access to the account. Relay reads neither that file nor the token.
+
+For each pull request, you see what blocks it, the description, the changed files and the discussion. Then:
+
+- **"Donner votre avis"** (give your opinion): approve, ask for a fix or comment. The review is published in your name, on the version you read. GitHub does not allow approving your own pull request.
+- **"Fusionner"** (merge): offered only when GitHub accepts it and your account may do it. Relay never bypasses a rule of the repository, and GitHub refuses the merge if new commits arrived in the meantime. The proposed branch is not deleted.
+- **"Faire relire par une IA"** (have an AI review it), or **"Faire corriger"** (have it fixed) when yours is blocked: a Claude Code or Codex session opens with a request already written. Nothing goes out until you send it.
+
+Good to know:
+
+- GitLab, Bitbucket and GitHub Enterprise repositories are not supported;
+- Relay shows the 30 most recently updated pull requests per repository and the first 100 files of each, and says so when some are missing;
+- commenting on a given line or opening a pull request is still done on GitHub, or by asking the agent;
+- Relay does not update `gh`.
+
+Reading was tried on public repositories. A review and a merge were only tried against a fake `gh`, not yet on a team's real repository.
+
 ## Status of the services
 
 When a tool stops answering, the outage sometimes comes from its vendor. The "État des services" screen reads the official status pages of the tools installed on your server, and GitHub's.

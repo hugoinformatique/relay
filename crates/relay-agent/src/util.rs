@@ -34,6 +34,16 @@ pub fn path_id(path: &Path) -> String {
     sha256_hex(path.as_os_str().as_bytes())[..16].to_owned()
 }
 
+/// Coupe à une frontière de caractère.
+#[must_use]
+pub fn cut(text: &str, limit: usize) -> (String, bool) {
+    if text.len() <= limit {
+        return (text.to_owned(), false);
+    }
+    let end = (0..=limit).rev().find(|end| text.is_char_boundary(*end)).unwrap_or(0);
+    (text[..end].to_owned(), true)
+}
+
 /// Octets aléatoires du système, en hexadécimal.
 pub fn random_hex(bytes: usize) -> io::Result<String> {
     let mut buffer = vec![0_u8; bytes];

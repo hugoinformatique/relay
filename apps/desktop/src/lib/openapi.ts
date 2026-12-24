@@ -334,6 +334,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/github/install": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Installe `gh`, l'outil officiel de GitHub, dans le home. */
+        post: operations["post_github_install"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/github/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ouvre un terminal sur la connexion à GitHub. */
+        post: operations["post_github_login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/health": {
         parameters: {
             query?: never;
@@ -614,6 +648,74 @@ export interface paths {
         };
         /** Branches récentes et leurs liens, de quoi les dessiner. */
         get: operations["get_projects_id_graph"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{id}/pulls/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Une pull request, avec ses fichiers, ses vérifications et sa discussion. */
+        get: operations["get_projects_id_pulls_number"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{id}/pulls/{number}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fusionne une pull request, selon les règles du dépôt. */
+        post: operations["post_projects_id_pulls_number_merge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{id}/pulls/{number}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publie un avis sur GitHub, au nom du compte connecté. */
+        post: operations["post_projects_id_pulls_number_reviews"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pulls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pull requests ouvertes des projets hébergés sur GitHub. */
+        get: operations["get_pulls"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1211,6 +1313,8 @@ export interface components {
             title?: string | null;
         };
         /** @enum {string} */
+        CheckState: "passed" | "failed" | "running" | "skipped";
+        /** @enum {string} */
         ChoiceEffect: "allow_once" | "allow_session" | "allow_always" | "accept_edits" | "deny";
         ClaimPairing: {
             code: string;
@@ -1637,6 +1741,24 @@ export interface components {
          * @enum {string}
          */
         Measure: "ssh" | "firewall" | "bans" | "updates";
+        /** @enum {string} */
+        MergeMethod: "merge" | "squash" | "rebase";
+        MergePull: {
+            /** @description Commit lu : GitHub refuse la fusion si un autre a été poussé depuis. */
+            head: string;
+            method: components["schemas"]["MergeMethod"];
+        };
+        /**
+         * @description Ce que GitHub répondrait à une demande de fusion.
+         * @enum {string}
+         */
+        MergeReadiness: "ready" | "unstable" | "blocked" | "behind" | "conflict" | "draft" | "unknown";
+        /** @description État relu sur GitHub après une demande de fusion. */
+        Merged: {
+            /** @description Acceptée, mais pas encore faite. */
+            pending: boolean;
+            state: components["schemas"]["PullState"];
+        };
         /**
          * @description Ce qui manque au serveur et que seul un administrateur peut ajouter.
          * @enum {string}
@@ -1731,6 +1853,145 @@ export interface components {
             ssh: boolean;
             transport: components["schemas"]["Transport"];
         };
+        Pull: {
+            /** Format: int32 */
+            added: number;
+            /** @description Une relecture est demandée au compte connecté, ou à une de ses équipes. */
+            asked: boolean;
+            /** @description `null` si le compte n'existe plus. */
+            author?: string | null;
+            base: string;
+            /** @description Branche proposée, et celle qui la recevrait. */
+            branch: string;
+            /** Format: int32 */
+            changed_files: number;
+            checks?: components["schemas"]["CheckState"] | null;
+            /** Format: int32 */
+            comments?: number | null;
+            /** @description `null` tant que GitHub ne l'a pas calculé. */
+            conflict?: boolean | null;
+            /** Format: int64 */
+            created_at_ms?: number | null;
+            decision?: components["schemas"]["PullDecision"] | null;
+            draft: boolean;
+            /** @description Commit proposé, à redonner pour relire ou fusionner : c'est celui-là qui a été lu. */
+            head: string;
+            /** @description Ouverte par le compte connecté. */
+            mine: boolean;
+            /** Format: int32 */
+            number: number;
+            /** Format: int32 */
+            removed: number;
+            /** @description Le compte connecté a déjà relu ce dernier commit. */
+            reviewed: boolean;
+            state: components["schemas"]["PullState"];
+            title: string;
+            /** Format: int64 */
+            updated_at_ms?: number | null;
+            url: string;
+        };
+        /**
+         * @description Ce qui permet, ou empêche, de lire GitHub.
+         * @enum {string}
+         */
+        PullAccess: "ready" | "tool_missing" | "signed_out" | "no_repository";
+        PullCheck: {
+            name: string;
+            /** @description Le dépôt l'exige avant de fusionner. */
+            required: boolean;
+            state: components["schemas"]["CheckState"];
+            url?: string | null;
+        };
+        PullComment: {
+            /** Format: int64 */
+            at_ms?: number | null;
+            author?: string | null;
+            body: string;
+        };
+        /**
+         * @description Ce que les relectures décident, selon les règles du dépôt.
+         * @enum {string}
+         */
+        PullDecision: "approved" | "changes_requested" | "required";
+        PullDetail: components["schemas"]["Pull"] & {
+            body: string;
+            /** @description Le compte connecté a le droit de fusionner dans ce dépôt. */
+            can_merge: boolean;
+            checks_list: components["schemas"]["PullCheck"][];
+            /**
+             * Format: int32
+             * @description Nombre total de vérifications : `checks_list` peut en montrer moins.
+             */
+            checks_total: number;
+            comments_list: components["schemas"]["PullComment"][];
+            /** Format: int32 */
+            commits?: number | null;
+            /** @description Vrai si une partie de la discussion ne figure pas ici. */
+            discussion_truncated: boolean;
+            /** @description Un fichier sans `patch` est binaire ou trop gros pour GitHub. */
+            files: components["schemas"]["FileChange"][];
+            /** @description Vrai si la liste des fichiers a été raccourcie. */
+            files_truncated: boolean;
+            merge: components["schemas"]["MergeReadiness"];
+            /** @description Fusion déjà demandée : GitHub la fera à son tour, ou une fois les vérifications passées. */
+            merge_pending: boolean;
+            /** @description Façons de fusionner permises par le dépôt, l'habituelle d'abord. */
+            methods: components["schemas"]["MergeMethod"][];
+            /** @description Dernier avis de chacun. */
+            opinions: components["schemas"]["PullReview"][];
+            /** @description `proprietaire/depot`. */
+            repository: string;
+            /** @description Relectures accompagnées d'un texte, de la plus ancienne à la plus récente. */
+            reviews: components["schemas"]["PullReview"][];
+            threads: components["schemas"]["PullThread"][];
+            /** @description Comptes et équipes dont la relecture est attendue. */
+            waiting_for: string[];
+        };
+        PullRepository: {
+            /** @description `proprietaire/depot`. */
+            name: string;
+            /**
+             * Format: int32
+             * @description Nombre total de pull requests ouvertes : `pulls` peut en montrer moins.
+             */
+            open?: number | null;
+            /** @description Projets du serveur dont c'est le dépôt distant, au moins un. */
+            projects: string[];
+            /** @description Pull requests ouvertes, la dernière modifiée d'abord. */
+            pulls: components["schemas"]["Pull"][];
+            /** @description Faux si GitHub n'a pas montré ce dépôt à ce compte. */
+            readable: boolean;
+        };
+        PullReview: {
+            /** Format: int64 */
+            at_ms?: number | null;
+            author?: string | null;
+            body: string;
+            /** @description Porte sur un commit plus ancien que le dernier. */
+            outdated: boolean;
+            verdict: components["schemas"]["PullVerdict"];
+        };
+        /** @enum {string} */
+        PullState: "open" | "merged" | "closed";
+        /** @description Discussion attachée à une ligne. */
+        PullThread: {
+            comments: components["schemas"]["PullComment"][];
+            /** Format: int32 */
+            line?: number | null;
+            outdated: boolean;
+            path: string;
+            resolved: boolean;
+        };
+        /** @enum {string} */
+        PullVerdict: "approve" | "request_changes" | "comment";
+        Pulls: {
+            access: components["schemas"]["PullAccess"];
+            /** @description Nom du compte GitHub connecté. */
+            me?: string | null;
+            /** Format: int64 */
+            read_at_ms: number;
+            repositories: components["schemas"]["PullRepository"][];
+        };
         QuestionOption: {
             description?: string | null;
             label: string;
@@ -1778,6 +2039,14 @@ export interface components {
             plan: string;
             /** @enum {string} */
             type: "plan";
+        };
+        /** @description Avis à publier sur GitHub, au nom du compte connecté. */
+        ReviewPull: {
+            /** @description Facultatif pour un accord, obligatoire sinon. */
+            body?: string;
+            /** @description Commit lu. */
+            head: string;
+            verdict: components["schemas"]["PullVerdict"];
         };
         /** @description Dossiers dans lesquels l'agent cherche des projets. */
         Roots: {
@@ -2581,6 +2850,44 @@ export interface operations {
             };
         };
     };
+    post_github_install: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
+    post_github_login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+        };
+    };
     get_health: {
         parameters: {
             query?: never;
@@ -2967,6 +3274,100 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Graph"];
+                };
+            };
+        };
+    };
+    get_projects_id_pulls_number: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PullDetail"];
+                };
+            };
+        };
+    };
+    post_projects_id_pulls_number_merge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergePull"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Merged"];
+                };
+            };
+        };
+    };
+    post_projects_id_pulls_number_reviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewPull"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_pulls: {
+        parameters: {
+            query?: {
+                /** @description Relit GitHub, même si la dernière lecture date de moins d'une minute. */
+                fresh?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pulls"];
                 };
             };
         };

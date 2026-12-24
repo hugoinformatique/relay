@@ -74,6 +74,14 @@ pub async fn detail(path: &Path) -> ApiResult<ProjectDetail> {
     Ok(detail)
 }
 
+/// Adresse du dépôt distant, sans identifiants. `None` hors de Git ou sans dépôt distant.
+pub async fn remote(path: &Path) -> Option<String> {
+    if !has_dot_git(path) {
+        return None;
+    }
+    Repo::open(path).await.ok()?.remote_url().await
+}
+
 /// Branches locales et distantes : la courante d'abord, puis les plus récentes.
 pub async fn branches(path: &Path) -> ApiResult<Vec<Branch>> {
     let repo = open(path).await?;

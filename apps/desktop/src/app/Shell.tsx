@@ -13,6 +13,8 @@ import { AddProject } from "@/features/projects/AddProject";
 import { useApps } from "@/features/ports/ports";
 import { GitPanel } from "@/features/projects/GitPanel";
 import { ProjectView } from "@/features/projects/ProjectView";
+import { PullsView } from "@/features/pulls/PullsView";
+import { PullView } from "@/features/pulls/PullView";
 import { ServicesView } from "@/features/services/ServicesView";
 import { SettingsView } from "@/features/settings/SettingsView";
 import { UsageView } from "@/features/usage/UsageView";
@@ -125,6 +127,9 @@ export function Shell({ server }: { server: Server }) {
     view.kind === "project"
       ? projects.find((item) => item.id === view.id)
       : session && projectOf(session.cwd, projects);
+  const pullProject =
+    view.kind === "pull" ? projects.find((item) => item.id === view.project) : undefined;
+  const openPull = (project: string, number: number) => go({ kind: "pull", project, number });
   const [peeking, setPeeking] = useState(false);
   const inspecting = narrow ? peeking : layout.inspector;
   const inspected = Boolean(session && project?.git && inspecting);
@@ -351,7 +356,19 @@ export function Shell({ server }: { server: Server }) {
                     onShow={go}
                     onLaunch={launch.mutate}
                     onInstall={install}
+                    onPull={openPull}
                   />
+                ) : view.kind === "pull" && pullProject ? (
+                  <PullView
+                    key={`${pullProject.id} ${view.number}`}
+                    server={server.id}
+                    project={pullProject}
+                    number={view.number}
+                    onBack={() => go({ kind: "pulls" })}
+                    onLaunch={launch.mutate}
+                  />
+                ) : view.kind === "pulls" || view.kind === "pull" ? (
+                  <PullsView server={server.id} projects={projects} onOpen={openPull} />
                 ) : view.kind === "usage" ? (
                   <UsageView
                     server={server.id}

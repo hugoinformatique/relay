@@ -1,0 +1,13 @@
+fragment pull on PullRequest {
+  id number title url state isDraft createdAt updatedAt viewerDidAuthor
+  author { login } headRefName baseRefName headRefOid
+  additions deletions changedFiles totalCommentsCount
+  reviewDecision mergeable
+  viewerLatestReview { state commit { oid } }
+  commits(last: 1) { totalCount nodes { commit { statusCheckRollup { state } } } }
+}
+fragment depot on Repository {
+  pullRequests(first: 30, states: OPEN, orderBy: { field: UPDATED_AT, direction: DESC }) {
+    totalCount nodes { ...pull }
+  }
+}

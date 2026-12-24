@@ -5,6 +5,8 @@ export type View =
   | { kind: "home" }
   | { kind: "session"; id: string }
   | { kind: "project"; id: string }
+  | { kind: "pulls" }
+  | { kind: "pull"; project: string; number: number }
   | { kind: "usage" }
   | { kind: "library" }
   | { kind: "config" }

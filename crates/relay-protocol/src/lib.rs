@@ -11,6 +11,7 @@ pub mod error;
 pub mod library;
 pub mod ports;
 pub mod projects;
+pub mod pulls;
 pub mod security;
 pub mod sessions;
 pub mod stream;

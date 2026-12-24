@@ -26,7 +26,7 @@ use crate::tmux::server::{NewSession, Tmux};
 use crate::upkeep::Target;
 use crate::usage::{SESSION_VARIABLE, SessionLink, forget_link, linked_conversation};
 use crate::util::{expand_home, now_ms, random_hex, read_json, uuid, write_json};
-use crate::{launch, needs, process, tools};
+use crate::{github, launch, needs, process, tools};
 
 const PREFIX: &str = "r-";
 const DEFAULT_SIZE: (u16, u16) = (120, 32);
@@ -580,6 +580,11 @@ impl Sessions {
         };
         let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
         self.start_program(tools::name(account.tool), Some(account), &program, &args).await
+    }
+
+    /// Terminal ouvert sur la connexion à GitHub.
+    pub async fn github_login(&self, gh: &Path) -> ApiResult<Session> {
+        self.start_program("GitHub", None, gh, &github::login_args()).await
     }
 
     /// Terminal ouvert sur une commande écrite par Relay, montrée avant d'être lancée.

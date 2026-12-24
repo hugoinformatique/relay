@@ -9,6 +9,8 @@ export const shell = {
     outside: "Hors projet",
     allProjects: (count: number) => `Afficher les ${count} autres projets`,
     fewer: "Réduire la liste",
+    pulls: "Pull requests",
+    toReview: (count: number) => `${count} à relire`,
     usage: "Consommation",
     library: "Skills",
     config: "MCP et consignes",

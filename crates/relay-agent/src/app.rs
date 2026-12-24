@@ -34,10 +34,10 @@ use crate::update::Updates;
 use crate::upkeep::{self, Busy};
 use crate::usage::UsageIndex;
 use crate::util::{now_ms, path_id, sha256_hex};
-use crate::{aiconfig, git, handover, library, needs};
+use crate::{aiconfig, git, github, handover, library, needs};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-const CAPABILITIES: [&str; 23] = [
+const CAPABILITIES: [&str; 24] = [
     "sessions",
     "sessions.reopen",
     "sessions.account",
@@ -48,6 +48,7 @@ const CAPABILITIES: [&str; 23] = [
     "projects",
     "projects.graph",
     "projects.create",
+    "pulls",
     "tools",
     "assistants",
     "auto_update",
@@ -84,6 +85,7 @@ pub struct App {
     pub library: library::Store,
     pub updates: Updates,
     pub ports: Ports,
+    pub pulls: github::Store,
     pub service: Service,
     pub build_id: String,
     pub listening: Mutex<Vec<String>>,
@@ -126,6 +128,7 @@ impl App {
             library: library::Store::new(&paths),
             updates: Updates::new(&paths),
             ports: Ports::default(),
+            pulls: github::Store::default(),
             build_id: build_id()?,
             listening: Mutex::default(),
             cpu: Cpu::start(),

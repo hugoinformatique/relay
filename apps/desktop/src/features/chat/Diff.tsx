@@ -29,17 +29,24 @@ export function lines(patch: string): Line[] {
     });
 }
 
-export function Diff({ file }: { file: FileChange }) {
+export function Sums({ file }: { file: Pick<FileChange, "added" | "removed"> }) {
+  return (
+    <span className={css.sums} aria-label={t.chat.lines(file.added, file.removed)}>
+      {file.added > 0 && <ins>+{file.added}</ins>} {file.removed > 0 && <del>−{file.removed}</del>}
+    </span>
+  );
+}
+
+export function Diff({ file, bare = false }: { file: FileChange; bare?: boolean }) {
   const rows = useMemo(() => lines(file.patch), [file.patch]);
   return (
-    <figure className={css.diff}>
-      <figcaption>
-        <code>{file.path}</code>
-        <span className={css.sums} aria-label={t.chat.lines(file.added, file.removed)}>
-          {file.added > 0 && <ins>+{file.added}</ins>}{" "}
-          {file.removed > 0 && <del>−{file.removed}</del>}
-        </span>
-      </figcaption>
+    <figure className={css.diff} data-bare={bare || undefined}>
+      {!bare && (
+        <figcaption>
+          <code>{file.path}</code>
+          <Sums file={file} />
+        </figcaption>
+      )}
       <pre tabIndex={0}>
         {rows.map((row, index) =>
           row.sign === "@" ? (

@@ -1,0 +1,33 @@
+query($owner: String!, $name: String!, $number: Int!, $asked: String!) {
+  viewer { login }
+  asked: search(query: $asked, type: ISSUE, first: 100) { nodes { ... on PullRequest { id } } }
+  repository(owner: $owner, name: $name) {
+    viewerPermission mergeCommitAllowed squashMergeAllowed rebaseMergeAllowed viewerDefaultMergeMethod
+    pullRequest(number: $number) {
+      id number title url state isDraft createdAt updatedAt viewerDidAuthor
+      author { login } headRefName baseRefName headRefOid
+      additions deletions changedFiles totalCommentsCount
+      reviewDecision mergeable mergeStateStatus body
+      isInMergeQueue autoMergeRequest { enabledAt }
+      viewerLatestReview { state commit { oid } }
+      commits(last: 1) { totalCount nodes { commit { statusCheckRollup { state contexts(first: 100) {
+        totalCount nodes {
+          ... on CheckRun { name status conclusion detailsUrl isRequired(pullRequestNumber: $number) }
+          ... on StatusContext { context state targetUrl isRequired(pullRequestNumber: $number) }
+        }
+      } } } } }
+      reviewRequests(first: 20) { nodes { requestedReviewer {
+        ... on User { login } ... on Bot { login } ... on Mannequin { login } ... on Team { name }
+      } } }
+      latestOpinionatedReviews(last: 50) {
+        nodes { author { login } state body submittedAt commit { oid } }
+      }
+      reviews(last: 40) { totalCount nodes { author { login } state body submittedAt commit { oid } } }
+      comments(last: 40) { totalCount nodes { author { login } body createdAt } }
+      reviewThreads(last: 60) { totalCount nodes {
+        isResolved isOutdated path line
+        comments(first: 20) { totalCount nodes { author { login } body createdAt } }
+      } }
+    }
+  }
+}

@@ -5,6 +5,7 @@ mod chat;
 mod config;
 mod library;
 mod projects;
+mod pulls;
 mod sessions;
 mod stream;
 mod system;
@@ -102,6 +103,12 @@ fn routes() -> OpenApiRouter<Arc<App>> {
         .routes(routes!(projects::commits))
         .routes(routes!(projects::graph))
         .routes(routes!(projects::ports))
+        .routes(routes!(pulls::list))
+        .routes(routes!(pulls::get))
+        .routes(routes!(pulls::review))
+        .routes(routes!(pulls::merge))
+        .routes(routes!(pulls::install))
+        .routes(routes!(pulls::login))
         .routes(routes!(tools::list))
         .routes(routes!(tools::auto_update, tools::set_auto_update))
         .routes(routes!(tools::install))

@@ -26,6 +26,7 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 | 14. Sécuriser le serveur | codée, essayée sur de vrais Debian et Ubuntu en conteneurs | un VPS neuf n'accepte plus que les clés, filtre ses ports et bannit les essais répétés, sans jamais avoir perdu la connexion |
 | 15. Un Mac comme serveur | non commencée | voir plus bas |
 | 16. État des services | codée, pages réelles lues, incident passé rejoué | pendant une vraie panne d'un fournisseur, le bandeau l'annonce dans la session concernée |
+| 17. Pull requests | codée, lecture essayée sur de vrais dépôts publics | à deux sur un vrai dépôt, une pull request est relue, corrigée puis fusionnée depuis Relay |
 
 ## Comment c'est testé
 
@@ -51,6 +52,8 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 - Le chat de l'app face à un vrai Claude Code ou Codex, de bout en bout.
 - Protection d'un vrai VPS loué chez un hébergeur, puis redémarrage.
 - Passage d'une conversation entre deux vrais abonnements, après une vraie limite atteinte.
+- Pull requests : connexion à GitHub menée au bout depuis l'app, avis et fusion sur un vrai dépôt, file de
+  fusion, dépôt d'une organisation avec authentification unique (SSO).
 - Connexion à un vrai compte pour chaque outil du catalogue, et reconnexion MCP menée au bout.
 - Binaires ARM64, compilés seulement. Signature Apple.
 - VPS sans systemd autre que simulé, vrai redémarrage de la machine, vraie commande `sudo` de l'app.

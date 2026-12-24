@@ -18,8 +18,9 @@ use relay_protocol::usage::TokenUsage;
 use serde_json::Value;
 
 use self::tail::Tail;
-use self::tools::{cut, plain, without_block};
+use self::tools::{plain, without_block};
 use super::thread::Thread;
+use crate::util::cut;
 
 const TEXT_LIMIT: usize = 100_000;
 /// Réponses gardées pour reconnaître un texte en cours arrivé après sa ligne du journal.
