@@ -1,60 +1,44 @@
 ---
-const files = import.meta.glob<string>("../logos/{apple,linux,windows}.svg", { query: "?raw", import: "default", eager: true });
+const files = import.meta.glob<string>("../logos/{apple,linux}.svg", { query: "?raw", import: "default", eager: true });
 const logo = (name: string) =>
   files[`../logos/${name}.svg`].replace(/ role="img"/, "").replace("<svg", '<svg aria-hidden="true"').replace(/<title>.*?<\/title>/, "");
 ---
 
-{/* Le Mac et le serveur ne font qu'une seule matière. Les versions à venir sont des gouttes pas encore rattachées. */}
+{/* Deux logos écrits en caractères de terminal. La lumière passe du Mac au serveur. Les versions à venir se devinent. */}
 <div class="needs" data-needs>
   <canvas aria-hidden="true"></canvas>
-  <div class="body mac" data-body data-tone="night">
-    <span class="logo" data-lamp set:html={logo("apple")} />
-    <div>
-      <h3>Un Mac</h3>
-      <p>macOS 13 ou plus récent, puce Apple ou Intel.</p>
-    </div>
+  <div class="need mac">
+    <span class="logo" data-mark set:html={logo("apple")} />
+    <h3>Un Mac</h3>
+    <p>macOS 13 ou plus récent, puce Apple ou Intel.</p>
   </div>
-  <div class="body server" data-body data-tone="night">
-    <span class="logo" data-lamp set:html={logo("linux")} />
-    <div>
-      <h3>Un serveur Linux</h3>
-      <p>Loué ou chez vous, accessible en SSH. Relay vous aide à le choisir.</p>
-    </div>
+  <div class="need server">
+    <span class="logo" data-mark="fine" set:html={logo("linux")} />
+    <h3>Un serveur Linux</h3>
+    <p>Loué ou chez vous, accessible en SSH. Relay vous aide à le choisir.</p>
   </div>
-  <div class="later">
-    <ul>
-      <li class="drop" data-body>
-        <span class="logo" set:html={logo("windows")} />
-        Windows
-      </li>
-      <li class="drop" data-body>
-        <span class="logo" set:html={logo("apple")} />
-        iPhone et Apple&nbsp;Watch
-      </li>
-    </ul>
-    <p>Ces versions arriveront plus tard.</p>
+  <div class="need later">
+    <div class="soon">
+      <span class="logo windows" data-mark="later">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M0 0h10.6v10.6H0ZM13.4 0H24v10.6H13.4ZM0 13.4h10.6V24H0ZM13.4 13.4H24V24H13.4Z" /></svg>
+      </span>
+      <span class="logo phone" data-mark="later">
+        <svg aria-hidden="true" viewBox="0 0 26 52"><path fill-rule="evenodd" d="M6 0h14a6 6 0 0 1 6 6v40a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6Zm.8 3.8a3 3 0 0 0-3 3v38.4a3 3 0 0 0 3 3h12.4a3 3 0 0 0 3-3V6.8a3 3 0 0 0-3-3ZM9 6.8h8v3H9Z" /></svg>
+      </span>
+      <span class="logo watch" data-mark="later">
+        <svg aria-hidden="true" viewBox="0 0 30 44"><path fill-rule="evenodd" d="M7 0h16l1.6 8H5.4ZM7 44h16l1.6-8H5.4ZM7.5 9.5h13A6.5 6.5 0 0 1 27 16v12a6.5 6.5 0 0 1-6.5 6.5h-13A6.5 6.5 0 0 1 1 28V16a6.5 6.5 0 0 1 6.5-6.5Zm.7 4A3.2 3.2 0 0 0 5 16.7v10.6a3.2 3.2 0 0 0 3.2 3.2h11.6a3.2 3.2 0 0 0 3.2-3.2V16.7a3.2 3.2 0 0 0-3.2-3.2ZM28 18.5h2v5h-2Z" /></svg>
+      </span>
+    </div>
+    <h3>Plus tard</h3>
+    <p>Windows, iPhone et Apple&nbsp;Watch.</p>
   </div>
   <p class="account">Et un compte chez l’éditeur de votre outil IA&nbsp;: Relay ne vend ni abonnement ni crédits.</p>
 </div>
 
 <script>
-  import { pour } from "../scripts/goo.ts";
+  import { write } from "../scripts/glyphs.ts";
 
-  const needs = document.querySelector<HTMLElement>("[data-needs]")!;
-  const stacked = matchMedia("(max-width: 760px)");
-  const goo = pour(needs, { glow: 0.8, neck: 24, flare: 70, share: stacked.matches ? 0.3 : 0.5 });
-
-  // De temps en temps, une goutte de lumière passe du Mac au serveur.
-  if (goo.drawn) {
-    let timer = 0;
-    new IntersectionObserver(
-      ([{ isIntersecting }]) => {
-        clearInterval(timer);
-        if (isIntersecting) timer = window.setInterval(() => goo.pass(), 3600);
-      },
-      { threshold: 0.4 },
-    ).observe(needs);
-  }
+  write(document.querySelector<HTMLElement>("[data-needs]")!);
 </script>
 
 <style>
@@ -62,19 +46,20 @@ const logo = (name: string) =>
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr) 262px;
-    gap: 0 42px;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.56fr);
+    grid-template-rows: auto auto auto auto;
+    column-gap: clamp(32px, 4.4vw, 72px);
   }
 
+  /* D'un bord à l'autre de la fenêtre : les signes épars n'ont pas de cadre. */
   canvas {
     position: absolute;
     z-index: -1;
-    /* La marge laisse place à l'ombre et au souffle, sans déborder de la page. */
-    --side: min(60px, var(--gutter));
-    inset: -60px calc(-1 * var(--side));
-    width: calc(100% + 2 * var(--side));
-    height: calc(100% + 120px);
+    top: -80px;
+    left: 50%;
+    width: 100vw;
+    height: calc(100% + 80px);
+    transform: translateX(-50%);
     pointer-events: none;
     opacity: 0;
   }
@@ -83,26 +68,22 @@ const logo = (name: string) =>
     opacity: 1;
   }
 
-  .body {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: clamp(26px, 2.6vw, 44px);
-    align-items: center;
-    min-height: 268px;
-    padding: 30px clamp(28px, 2.8vw, 46px);
-    border-radius: 104px;
-    /* Le même couchant, immobile, tant que le shader ne dessine pas. */
-    background: radial-gradient(circle at 22% 50%, #f6e9dc, var(--peach) 9%, #c99b78 19%, #4f7d8d 28%, var(--petrol) 40%);
-    color: var(--moon);
+  /* Les logos pleins gardent la place et le tracé ; une fois écrits, ils s'effacent. */
+  canvas[data-on] ~ .need .logo {
+    visibility: hidden;
   }
 
-  .server {
-    margin-top: 64px;
+  /* Dessin, nom et précision tombent sur les mêmes lignes d'une colonne à l'autre. */
+  .need {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    justify-items: start;
   }
 
   .logo {
     display: block;
-    color: var(--night);
+    color: var(--petrol);
   }
 
   .logo :global(svg) {
@@ -112,146 +93,128 @@ const logo = (name: string) =>
     fill: currentColor;
   }
 
-  .body .logo {
-    width: clamp(118px, 10.4vw, 156px);
+  .mac .logo,
+  .server .logo {
+    width: min(100%, 420px);
   }
 
-  .body p {
-    margin-top: 10px;
-    color: #e2eaef;
+  .need h3 {
+    margin-top: 30px;
+    font-size: clamp(1.875rem, 1.3rem + 1.5vw, 2.625rem);
+    letter-spacing: -0.034em;
   }
 
-  .later {
-    align-self: center;
-    padding-left: 6px;
-  }
-
-  ul {
-    display: grid;
-    justify-items: start;
-  }
-
-  .drop {
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    gap: 10px;
-    width: 138px;
-    height: 138px;
-    border-radius: 58px;
-    background: #cedce4;
-    color: var(--ink-soft);
-    font-size: 1.0625rem;
-    font-weight: 580;
-    letter-spacing: -0.015em;
-    line-height: 1.15;
-    text-align: center;
-  }
-
-  .drop .logo {
-    width: 40px;
-    color: #5f7482;
-  }
-
-  .drop + .drop {
-    justify-self: end;
-    width: 158px;
-    height: 158px;
-    margin-top: -22px;
-  }
-
-  canvas[data-on] ~ .body,
-  canvas[data-on] ~ .later .drop {
-    background: none;
-  }
-
-  .later p,
-  .account {
+  .need p {
+    max-width: 23em;
+    margin-top: 12px;
     color: var(--ink-soft);
   }
 
-  .later p {
-    margin-top: 18px;
-    font-size: 1.0625rem;
+  .soon {
+    display: grid;
+    grid-template-columns: 112px 116px;
+    gap: 36px 34px;
+    align-self: end;
+    align-items: end;
+  }
+
+  .later .logo {
+    color: #a9bac6;
+  }
+
+  .phone {
+    grid-area: 1 / 2 / 3;
+  }
+
+  .watch {
+    width: 112px;
+  }
+
+  .later h3 {
+    color: var(--ink-soft);
   }
 
   .account {
     grid-column: 1 / -1;
-    margin-top: 30px;
+    margin-top: clamp(26px, 3vw, 44px);
+    color: var(--ink-soft);
   }
 
-  @media (max-width: 1180px) {
+  @media (max-width: 1100px) {
     .needs {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 0 34px;
-    }
-
-    .body {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
-      align-content: center;
-      min-height: 380px;
-      border-radius: 90px;
     }
 
     .later {
       grid-column: 1 / -1;
+      grid-row: auto;
+      grid-template: auto auto / auto minmax(0, 1fr);
+      column-gap: 40px;
+      margin-top: 64px;
+    }
+
+    .soon {
+      grid-row: 1 / 3;
       display: flex;
       align-items: center;
       gap: 26px;
-      margin-top: 40px;
     }
 
-    ul {
-      display: flex;
-      align-items: center;
-      gap: 18px;
+    .windows {
+      width: 84px;
     }
 
-    .drop + .drop {
+    .phone {
+      width: 62px;
+    }
+
+    .watch {
+      width: 74px;
+    }
+
+    .later h3 {
+      align-self: end;
       margin-top: 0;
     }
   }
 
-  @media (max-width: 760px) {
+  /* L'un sous l'autre et décalés : la lumière descend en diagonale. */
+  @media (max-width: 700px) {
     .needs {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
     }
 
-    .body {
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 24px;
-      min-height: 196px;
-      padding: 24px 26px;
-      border-radius: 72px;
+    .need {
+      grid-row: auto;
+      grid-template-rows: none;
     }
 
-    .body .logo {
-      width: 92px;
+    .mac .logo,
+    .server .logo {
+      width: 236px;
+    }
+
+    .need h3 {
+      margin-top: 20px;
     }
 
     .server {
-      margin-top: 30px;
+      width: 236px;
+      margin: 44px 0 0 auto;
     }
 
     .later {
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 34px;
-    }
-  }
-
-  @media (max-width: 360px) {
-    ul {
-      gap: 12px;
+      grid-template: none;
+      margin-top: 56px;
     }
 
-    .drop {
-      width: 122px;
+    .soon {
+      grid-row: auto;
     }
 
-    .drop + .drop {
-      width: 146px;
+    .later h3 {
+      margin-top: 24px;
     }
   }
 </style>

@@ -1,27 +1,21 @@
 /**
- * Des blocs de la page changés en matière liquide : le shader lit leur place dans la page,
+ * La réponse et le champ changés en une seule matière liquide : le shader lit leur place dans la page,
  * les relie par un col et y fait passer une goutte. Sans WebGL, leur fond CSS reste en place.
  */
 import type { Box } from "./liquid.ts";
 import { COMMON, sky } from "./sky.ts";
 
-/** Le col entre deux blocs voisins : ses deux bouts, posés sur les bords qui se font face. `share` : sa place le long de ces bords. */
-export function bridge(a: Box, b: Box, share = 0.5): [number, number, number, number] {
-  const along = (from: number, to: number) => from + (to - from) * share;
-  if (b.x >= a.x + a.width) {
-    const y = along(Math.max(a.y, b.y), Math.min(a.y + a.height, b.y + b.height));
-    return [a.x + a.width, y, b.x, y];
-  }
-  const x = along(Math.max(a.x, b.x), Math.min(a.x + a.width, b.x + b.width));
+/** Le col entre deux blocs empilés : ses deux bouts, posés sur les bords qui se font face. `share` : sa place dans leur largeur commune. */
+export function bridge(a: Box, b: Box, share: number): [number, number, number, number] {
+  const from = Math.max(a.x, b.x);
+  const x = from + (Math.min(a.x + a.width, b.x + b.width) - from) * share;
   return [x, a.y + a.height, x, b.y];
 }
 
-/** `count` blocs. Les deux premiers sont allumés et reliés, les suivants attendent, éteints. */
-const shader = (count: number) => `#version 300 es
+const SHADER = `#version 300 es
 ${COMMON}
 uniform float zoom;
-uniform float clear;
-uniform vec3 boxes[${count * 2}];
+uniform vec3 boxes[4];
 uniform vec3 lamps[2];
 uniform vec3 link[2];
 uniform vec3 bead;
@@ -54,17 +48,7 @@ void main() {
   vec2 q = p + 3.5 * vec2(noise(p / 170.0 + time * 0.13), noise(p / 150.0 + vec2(7.3, 2.1) - time * 0.11));
   ink = vec4(0.0);
 
-  over(mix(vec3(0.06, 0.14, 0.19), vec3(0.42, 0.33, 0.27), clear), mix(0.2, 0.13, clear) * smoothstep(38.0, -34.0, warmed(q - vec2(0.0, 24.0))));
-
-${
-  count > 2
-    ? `  float cold = 1e3;
-  for (int i = 2; i < ${count}; i++) cold = min(cold, box(q, i));
-  float edge = smoothstep(-16.0, 0.0, cold);
-  vec3 mist = vec3(0.808, 0.863, 0.894) + noise(p / 90.0 + time * 0.1) * 0.012;
-  over(mist + edge * lit(cold) * 0.1, cover(cold));`
-    : ""
-}
+  over(vec3(0.42, 0.33, 0.27), 0.13 * smoothstep(38.0, -34.0, warmed(q - vec2(0.0, 24.0))));
 
   float d = warmed(q);
   if (d < 2.0) {
@@ -72,40 +56,35 @@ ${
     float sun = 0.0;
     for (int i = 0; i < 2; i++) {
       vec2 far = (p - lamps[i].xy) / lamps[i].z;
-      // Au couchant, le texte est à droite de la lumière : elle s'y éteint plus vite.
-      float side = 1.0 - 0.85 * (1.0 - clear) * smoothstep(0.25, 1.5, far.x + wave * 0.25);
-      sun += side * exp(-dot(far, far) * (1.15 - wave * mix(0.4, 0.75, clear)));
+      sun += exp(-dot(far, far) * (1.15 - wave * 0.75));
     }
     vec2 way = p - mix(link[0].xy, link[1].xy, 0.5);
     sun += (0.34 + 0.4 * bead.z) * exp(-dot(way, way) / (link[0].z * link[0].z * 6.0));
     vec2 drop = p - bead.xy;
     sun += bead.z * 0.45 * exp(-dot(drop, drop) / 1500.0);
-    vec3 dusk = light(clamp(0.18 + wave * 0.06 + sun * 0.8, 0.0, 1.0));
     // Le champ est tiède d'un bout à l'autre, et le bas de la réponse garde un horizon.
     float low = p.y - boxes[0].y - boxes[1].y;
     float horizon = exp(-low * low / 5200.0) * (0.3 + 0.22 * silk(vec2(p.x / 420.0, 3.0)));
     float g = sun * (0.8 + warm * 0.5) + warm * 0.1 + wave * 0.1 + horizon + 0.42 * smoothstep(12.0, -22.0, box(p, 1));
     g = clamp(g, 0.0, 1.0);
-    vec3 day = mix(vec3(0.984, 0.990, 0.994), vec3(0.965, 0.900, 0.840), smoothstep(0.0, 0.6, g));
-    day = mix(day, vec3(0.925, 0.765, 0.630), smoothstep(0.55, 1.0, g));
-    vec3 color = mix(dusk, day, clear);
+    vec3 color = mix(vec3(0.984, 0.990, 0.994), vec3(0.965, 0.900, 0.840), smoothstep(0.0, 0.6, g));
+    color = mix(color, vec3(0.925, 0.765, 0.630), smoothstep(0.55, 1.0, g));
     float slope = lit(d), rim = smoothstep(-13.0, 0.0, d);
-    color += rim * rim * max(slope, 0.0) * mix(0.2, 0.05, clear);
-    color -= rim * rim * max(-slope, 0.0) * mix(0.03, 0.09, clear);
+    color += rim * rim * max(slope, 0.0) * 0.05;
+    color -= rim * rim * max(-slope, 0.0) * 0.09;
     over(color + (hash(p + fract(time)) - 0.5) / 110.0, cover(d));
   }
 }`;
 
+/** La goutte met ce temps à passer, en millisecondes. */
 const PASS = 720;
+/** Le col : sa place dans la largeur commune, sa demi-épaisseur et son évasement. */
+const SHARE = 0.16;
+const NECK = 26;
+const FLARE = 62;
 
-/**
- * Anime les `[data-body]` de `root`. `[data-lamp]` : là où se tient la lumière de chacun des deux premiers.
- * `share` : la place du col ; `neck` : sa demi-épaisseur ; `clear` : matière claire au lieu du couchant.
- */
-export function pour(
-  root: HTMLElement,
-  { clear = false, share = 0.5, neck = 20, flare = 60, glow = 1 } = {},
-) {
+/** Anime les deux `[data-body]` de `root`, la réponse puis le champ. `[data-lamp]` : leurs deux lumières. */
+export function pour(root: HTMLElement) {
   const canvas = root.querySelector("canvas")!;
   const bodies = [...root.querySelectorAll<HTMLElement>("[data-body]")];
   const lights = [...root.querySelectorAll<HTMLElement>("[data-lamp]")];
@@ -113,9 +92,8 @@ export function pour(
   const now: Box[] = [];
   const round: number[] = [];
   const lamps = new Float32Array(6);
-  const boxes = new Float32Array(bodies.length * 6);
-  const drift = bodies.map(() => ({ x: 0, y: 0 }));
-  let passing: { start: number; back: boolean } | undefined;
+  const boxes = new Float32Array(12);
+  let passing: number | undefined;
   let last = 0;
 
   const measure = () => {
@@ -123,8 +101,8 @@ export function pour(
     bodies.forEach((element, index) => {
       const { left, top, width, height } = element.getBoundingClientRect();
       goal[index] = {
-        x: left - origin.left - drift[index].x,
-        y: top - origin.top - drift[index].y,
+        x: left - origin.left,
+        y: top - origin.top,
         width,
         height,
       };
@@ -137,10 +115,7 @@ export function pour(
     });
     lights.forEach((element, index) => {
       const { left, top, width, height } = element.getBoundingClientRect();
-      lamps.set(
-        [left - origin.left + width / 2, top - origin.top + height / 2, width * glow],
-        index * 3,
-      );
+      lamps.set([left - origin.left + width / 2, top - origin.top + height / 2, width], index * 3);
     });
   };
   measure();
@@ -153,31 +128,20 @@ export function pour(
   let width = canvas.clientWidth;
   for (const element of [canvas, ...bodies]) watch.observe(element);
 
-  const drawing = sky(
+  sky(
     canvas,
-    shader(bodies.length),
+    SHADER,
     (still) => {
       const time = performance.now();
       const ease = still ? 1 : 1 - Math.exp(-Math.min(80, time - last) / 90);
       last = time;
-      bodies.forEach((element, index) => {
-        const box = now[index];
+      now.forEach((box, index) => {
         for (const side of ["x", "y", "width", "height"] as const)
           box[side] += (goal[index][side] - box[side]) * ease;
-        if (index > 1) {
-          const beat = time / 1000 + index * 2.1;
-          drift[index] = still
-            ? { x: 0, y: 0 }
-            : { x: Math.sin(beat * 0.53) * 5, y: Math.sin(beat * 0.81) * 7 };
-          element.style.transform = still
-            ? ""
-            : `translate3d(${drift[index].x}px, ${drift[index].y}px, 0)`;
-        }
-        const { x, y } = drift[index];
         boxes.set(
           [
-            box.x + box.width / 2 + x,
-            box.y + box.height / 2 + y,
+            box.x + box.width / 2,
+            box.y + box.height / 2,
             round[index],
             box.width / 2,
             box.height / 2,
@@ -187,18 +151,16 @@ export function pour(
         );
       });
 
-      const [ax, ay, bx, by] = bridge(now[0], now[1], share);
-      const step = passing ? Math.min(1, (time - passing.start) / PASS) : 0;
+      const [ax, ay, bx, by] = bridge(now[0], now[1], SHARE);
+      const step = passing === undefined ? 0 : Math.min(1, (time - passing) / PASS);
       if (step === 1) passing = undefined;
-      // La goutte part d'un bloc, gonfle le col et se fond dans l'autre.
-      const along = step * step * (3 - 2 * step) * 1.8 - 0.4;
-      const at = passing?.back ? 1 - along : along;
+      // La goutte part du champ, gonfle le col et se fond dans la réponse.
+      const at = 1.4 - step * step * (3 - 2 * step) * 1.8;
       return {
         zoom: canvas.width / Math.max(1, canvas.clientWidth),
-        clear: clear ? 1 : 0,
         boxes,
         lamps,
-        link: new Float32Array([ax, ay, neck, bx, by, flare]),
+        link: new Float32Array([ax, ay, NECK, bx, by, FLARE]),
         bead: new Float32Array([
           ax + (bx - ax) * at,
           ay + (by - ay) * at,
@@ -220,10 +182,9 @@ export function pour(
   );
 
   return {
-    drawn: Boolean(drawing),
-    /** Fait passer une goutte par le col, du premier bloc au second, ou l'inverse. */
-    pass(back = false) {
-      passing = { start: performance.now(), back };
+    /** Fait passer une goutte par le col, du champ à la réponse. */
+    pass() {
+      passing = performance.now();
     },
   };
 }

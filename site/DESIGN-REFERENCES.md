@@ -1,6 +1,16 @@
 # Références consultées
 
-Cinq passes le 24/12/2026, avec des requêtes génériques. Rien n'a été copié : ni code, ni texte, ni image.
+Six passes le 24/12/2026, avec des requêtes génériques. Rien n'a été copié : ni code, ni texte, ni image.
+
+## Sixième passe : « Ce qu'il vous faut » en caractères
+
+| Source   | Référence                                                                                          | Ce qu'on en garde                                                              |
+| -------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Refero   | [Good Glyphs](https://goodglyphs.com/), [Klim, Die Grotesk](https://klim.co.nz/fonts/die-grotesk/) | de très grands signes sombres posés sur un aplat clair, sans cadre             |
+| Subframe | [The Raycast Keyboard](https://www.raycast.com/keyboard)                                           | un objet du métier comme image, très peu de texte                              |
+| Palate   | `vana`, `firecrawl` (aperçu seulement)                                                             | les caractères comme matière ; une seule teinte vive sur un fond presque blanc |
+
+21st n'avait aucun résultat pour cette recherche. Bencho n'a pas été reconsulté. Le dessin est écrit pour cette page.
 
 ## Cinquième passe : les questions et ce qu'il faut
 

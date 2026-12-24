@@ -101,11 +101,11 @@ const order = [0, 6, 8, 11, 5, 3, 7, 9, 4, 12, 10, 13, 2, 14, 15];
   };
   offer();
 
-  const goo = pour(chat, { clear: true, share: 0.16, neck: 26, flare: 62, glow: 1 });
+  const goo = pour(chat);
 
   /** La question glisse de `from` jusqu'à sa bulle, une goutte passe par le col, puis la réponse se verse. */
   const play = (from: DOMRect) => {
-    goo.pass(true);
+    goo.pass();
     if (calm.matches) {
       answer.animate([{ opacity: 0 }, { opacity: 1 }], 200);
       return;
