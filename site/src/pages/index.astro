@@ -1,35 +1,21 @@
 ---
 import Page from "../layouts/Page.astro";
+import Bar from "../components/Bar.astro";
 import Bento from "../components/Bento.astro";
 import Dusk from "../components/Dusk.astro";
+import Guard from "../components/Guard.astro";
 import Logos from "../components/Logos.astro";
-import Thread from "../components/Thread.astro";
+import Needs from "../components/Needs.astro";
+import Questions from "../components/Questions.astro";
 import { site } from "../site.config.ts";
-
-const protections = [
-  ["Connexion par clé seulement", "SSH refuse tous les mots de passe."],
-  ["Pare-feu", "Tous les ports se ferment, sauf SSH et ceux que vous cochez."],
-  ["Bannissement automatique", "Cinq essais ratés en dix minutes, et l’adresse est écartée."],
-  ["Mises à jour de sécurité", "Elles s’installent chaque jour, sans redémarrer le serveur."],
-];
 ---
 
 <Page
   title="Relay, vos agents travaillent même Mac fermé"
   description="Relay est une app Mac qui fait travailler Claude Code, Codex et vos autres outils IA sur votre propre serveur. Vous fermez le Mac, le travail continue."
 >
+  <Bar />
   <Dusk>
-    <header class="wrap bar">
-      <a class="brand" href="/" aria-label="Relay, accueil"><Thread class="logo" />Relay</a>
-      <nav aria-label="Sections">
-        <a href="#fonctions">Fonctions</a>
-        <a href="#ia">Vos IA</a>
-        <a href="#serveur">Protection</a>
-        <a href="#installer">Installation</a>
-      </nav>
-      {site.code && <a href={site.code}>Code source</a>}
-    </header>
-
     <div class="wrap opening" id="contenu">
       <h1>Fermez le Mac<br />Le travail continue</h1>
       <p>
@@ -54,105 +40,37 @@ const protections = [
       <Bento />
     </section>
 
-    <div class="dawn"></div>
+    <div class="dawn"><i data-tone="day"></i></div>
 
-    <div class="day">
+    <div class="day" data-tone="day">
       <section id="ia" class="wrap brands">
         <h2>Vos IA, toutes sur le même serveur</h2>
         <Logos />
       </section>
 
       <section id="serveur" class="wrap guard">
-        <div class="guard-text">
-          <h2>Un serveur protégé avant la première nuit</h2>
-          <p>
-            Quatre réglages pour Debian et Ubuntu, à cocher un par un. Le script se lit avant d’être lancé.
-          </p>
-          <p>
-            Après chaque réglage de SSH ou du pare-feu, Relay ouvre une nouvelle connexion pour vérifier que
-            vous entrez encore. Si elle n’aboutit pas en trois minutes, le serveur reprend ses réglages
-            d’avant.
-          </p>
-          <p>
-            Votre mot de passe n’est jamais enregistré. La clé SSH et le jeton restent dans le Trousseau du
-            Mac.
-          </p>
-        </div>
-        <dl class="thread">
-          {
-            protections.map(([name, detail]) => (
-              <div>
-                <dt>{name}</dt>
-                <dd>{detail}</dd>
-              </div>
-            ))
-          }
-        </dl>
+        <h2>Un serveur protégé avant la première nuit</h2>
+        <Guard />
+        <p>
+          Pour Debian et Ubuntu. Vous choisissez les réglages un par un et vous lisez le script avant de le
+          lancer.
+        </p>
       </section>
 
       <section id="installer" class="wrap install">
         <h2>Ce qu’il vous faut</h2>
-        <dl>
-          <div>
-            <dt>Un Mac</dt>
-            <dd>macOS 13 ou plus récent, puce Apple ou Intel.</dd>
-          </div>
-          <div>
-            <dt>Un serveur Linux</dt>
-            <dd>
-              Loué ou chez vous, accessible en SSH. Si vous n’en avez pas, Relay estime la taille qu’il vous
-              faut et compare des offres.
-            </dd>
-          </div>
-          <div>
-            <dt>Un compte chez l’éditeur de l’outil</dt>
-            <dd>Relay ne vend ni abonnement ni crédits.</dd>
-          </div>
-        </dl>
+        <Needs />
+      </section>
 
-        <div class="questions">
-          <details name="questions">
-            <summary>Relay est-il gratuit ?</summary>
-            <p>
-              {
-                site.code
-                  ? "Oui. C’est un logiciel libre, sous licence Apache 2.0."
-                  : "Oui. Le code sera ouvert en même temps que le téléchargement, sous licence Apache 2.0."
-              }{" "}
-              Vous payez seulement votre serveur et vos abonnements IA.
-            </p>
-          </details>
-          <details name="questions">
-            <summary>Par où passe mon code ?</summary>
-            <p>
-              De votre serveur à l’outil IA que vous avez choisi, comme sans Relay. L’app parle directement à
-              votre serveur, par SSH ou Tailscale, et n’envoie aucune statistique d’usage.
-            </p>
-          </details>
-          <details name="questions">
-            <summary>Pourquoi macOS bloque la première ouverture ?</summary>
-            <p>
-              Relay n’a pas encore de certificat Apple. Dans les Réglages Système, « Confidentialité et
-              sécurité », choisissez « Ouvrir quand même ».
-            </p>
-          </details>
-          <details name="questions">
-            <summary>Qu’est-ce qui reste à vérifier ?</summary>
-            <p>
-              Relay est une version à essayer. Elle est testée sous Linux et a été compilée puis lancée sur un MacBook
-              Air M1, jusqu’à la configuration d’un serveur Debian. Restent à vérifier sur un vrai Mac le
-              chat de bout en bout, les autres outils, l’icône de la barre de menus et la mise à jour de
-              l’app. La protection du serveur a été essayée sur des machines de test Debian et Ubuntu, pas
-              encore chez un hébergeur. Les serveurs ARM et le passage entre deux vrais abonnements n’ont pas
-              encore été essayés.
-            </p>
-          </details>
-        </div>
+      <section id="questions" class="wrap asked">
+        <h2>Vos questions</h2>
+        <Questions />
       </section>
     </div>
   </main>
 
   <footer class="dusk-again">
+    <i data-tone="day"></i>
     <div class="wrap">
       <h2>Ce soir, fermez le Mac</h2>
       {
@@ -192,47 +110,11 @@ const protections = [
 </Page>
 
 <style>
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-    padding-top: max(18px, env(safe-area-inset-top));
-  }
-
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    margin-right: auto;
-    font-size: 1.5rem;
-    font-weight: 620;
-    letter-spacing: -0.03em;
-    text-decoration: none;
-  }
-
-  .brand :global(.logo) {
-    width: 30px;
-  }
-
-  .bar nav {
-    display: flex;
-    gap: 28px;
-  }
-
-  .bar nav a {
-    padding-block: 10px;
-    text-decoration: none;
-  }
-
-  .bar a:not(.brand):hover {
-    text-decoration: underline;
-  }
-
   .opening {
     display: grid;
     justify-items: center;
-    padding-block: clamp(34px, 6vh, 84px) clamp(38px, 5.4vh, 64px);
+    /* La barre flotte au-dessus : 60 px de haut, plus son écart au bord. */
+    padding-block: calc(max(14px, env(safe-area-inset-top)) + 60px + clamp(34px, 6vh, 84px)) clamp(38px, 5.4vh, 64px);
     text-align: center;
   }
 
@@ -250,12 +132,43 @@ const protections = [
     line-height: 1.4;
   }
 
+  /* Une ancre pose le haut du contenu juste sous la barre flottante. */
+  .functions,
+  .brands,
+  .guard,
+  .install,
+  .asked {
+    --top: 0px;
+    padding-top: var(--top);
+    scroll-margin-top: calc(106px - var(--top));
+  }
+
   .functions {
-    padding-block: clamp(8px, 2vw, 30px) clamp(40px, 5vw, 80px);
+    --top: clamp(8px, 2vw, 30px);
+    padding-bottom: clamp(40px, 5vw, 80px);
+    scroll-margin-top: calc(88px - var(--top));
+  }
+
+  /* La part claire de l'aube et du couchant : la barre flottante y passe au verre clair. */
+  i[data-tone] {
+    position: absolute;
+    left: 0;
+    width: 1px;
+  }
+
+  .dawn i {
+    top: 58%;
+    bottom: 0;
+  }
+
+  .dusk-again i {
+    top: 0;
+    height: calc(var(--sunset) * 0.66);
   }
 
   /* Le jour se lève : le couchant du bas de page, à l'envers. */
   .dawn {
+    position: relative;
     height: clamp(260px, 29vw, 430px);
     background: linear-gradient(var(--night), #1d4454 26%, #4f7d8d 48%, #c99b78 70%, var(--peach) 85%, var(--day));
   }
@@ -279,144 +192,33 @@ const protections = [
 
   .guard {
     display: grid;
-    grid-template-columns: 6fr 5fr;
-    gap: 48px clamp(48px, 9vw, 150px);
-    padding-block: clamp(96px, 13vw, 210px);
+    gap: clamp(28px, 3.4vw, 52px);
+    --top: clamp(88px, 11vw, 170px);
   }
 
-  .guard-text {
+  /* Une ligne dès que la place le permet : le titre fait 16,8 fois son corps. */
+  .guard h2 {
+    font-size: clamp(2.5rem, (min(100vw, 1480px) - 2 * var(--gutter)) / 17.4, 5rem);
+  }
+
+  .guard > p {
+    padding-left: clamp(0px, 3.2vw, 48px);
+  }
+
+  .install,
+  .asked {
+    --top: clamp(84px, 9vw, 140px);
     display: grid;
-    align-content: start;
-    gap: 20px;
+    gap: clamp(32px, 4vw, 60px);
   }
 
-  .guard-text h2 {
-    margin-bottom: 12px;
-  }
-
-  .guard-text p {
-    max-width: 31em;
-  }
-
-  .thread {
-    align-self: center;
-  }
-
-  .thread > div {
-    position: relative;
-    padding: 0 0 44px 58px;
-  }
-
-  .thread > div:last-child {
-    padding-bottom: 0;
-  }
-
-  .thread > div::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 3px;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--slate);
-  }
-
-  .thread > div:last-child::before {
-    background: radial-gradient(circle, var(--day) 6px, var(--slate) 7px);
-  }
-
-  .thread > div:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    left: 10px;
-    top: 16px;
-    bottom: -16px;
-    width: 6px;
-    background: var(--slate);
-  }
-
-  .thread dt,
-  .install dt {
-    font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.85rem);
-    font-weight: 600;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-  }
-
-  .thread dd,
-  .install dd {
-    margin-top: 8px;
-  }
-
-  .install {
-    display: grid;
-    gap: clamp(44px, 6vw, 84px);
-    padding-block: clamp(96px, 12vw, 190px) clamp(72px, 9vw, 140px);
-  }
-
-  .install > dl {
-    display: grid;
-    grid-template-columns: 1fr 1.25fr 1.1fr;
-    gap: 40px clamp(32px, 5vw, 80px);
-  }
-
-  .questions {
-    display: grid;
-    gap: 8px;
-  }
-
-  details {
-    border-radius: 26px;
-    background: var(--mist);
-  }
-
-  summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    min-height: 68px;
-    padding: 14px 28px;
-    border-radius: 26px;
-    font-size: 1.25rem;
-    font-weight: 580;
-    letter-spacing: -0.015em;
-    cursor: pointer;
-    list-style: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  summary:focus-visible {
-    outline-offset: -3px;
-    border-radius: 26px;
-  }
-
-  summary::-webkit-details-marker {
-    display: none;
-  }
-
-  /* Un point plein quand la réponse est ouverte, creux sinon : les deux bouts du fil. */
-  summary::after {
-    content: "";
-    flex: none;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--mist) 4.5px, var(--slate) 5.5px);
-  }
-
-  details[open] summary::after {
-    background: var(--slate);
-  }
-
-  details p {
-    max-width: 42em;
-    padding: 0 28px 26px;
+  .asked {
+    padding-bottom: clamp(56px, 7vw, 110px);
   }
 
   /* Le soir revient */
   .dusk-again {
+    position: relative;
     /* Le couchant tient dans l'espace au-dessus du titre : le texte est toujours sur le bleu. */
     --sunset: clamp(230px, 24vw, 370px);
     padding-block: var(--sunset) max(36px, env(safe-area-inset-bottom));
@@ -453,23 +255,5 @@ const protections = [
     margin-top: clamp(72px, 10vw, 150px);
     font-size: 1rem;
     color: #c3d0d8;
-  }
-
-  @media (max-width: 960px) {
-    .guard,
-    .install > dl {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  @media (max-width: 720px) {
-    .bar nav {
-      display: none;
-    }
-
-    summary,
-    details p {
-      padding-inline: 22px;
-    }
   }
 </style>

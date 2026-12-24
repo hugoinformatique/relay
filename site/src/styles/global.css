@@ -115,12 +115,6 @@ a {
   border-radius: 6px;
 }
 
-section,
-header,
-footer {
-  scroll-margin-top: 24px;
-}
-
 .wrap {
   width: min(100%, 1480px);
   margin-inline: auto;

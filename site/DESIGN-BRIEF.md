@@ -19,7 +19,7 @@ Tout vient de `README.md`, `docs/fr/app.md` et du code de l'app. Aucun chiffre d
 1. Soir : l'accroche au centre, puis l'app en grand et de face. La nuit tombe quand on défile.
 2. Nuit : un bento de huit cases qui tient dans un écran d'ordinateur et commence par celle du serveur.
 3. Lever du jour, puis le mur des 55 logos et l'IA locale, annoncée comme prévue.
-4. Protection du serveur, prérequis, questions.
+4. Protection du serveur, en une scène à manipuler, puis ce qu'il faut pour commencer, puis seize questions.
 5. Retour du soir.
 
 ## 4. Direction : un couchant liquide
@@ -31,24 +31,27 @@ Deuxième version. La première (un portable dessiné qui se fermait) a été re
 - **Images** : l'app dans une vraie capture. Les petites vues du bento reprennent son contenu, simplifié et réécrit en HTML pour rester net à toutes les tailles.
 
 - **Bento** : huit cases en largeur, sur trois colonnes dont les coupes ne tombent pas en face. Il fait 678 px de haut à 1512 px de large, contre environ 1 400 pour la version à cinq rangées, jugée trop grosse. Chaque titre tient sur une ligne, à toutes les tailles, avec une phrase courte au plus sous la plupart. Deux paires sont reliées en diagonale, dans deux sens opposés : le serveur descend vers la question qui attend, le redémarrage remonte vers la session. Les autres cases sont seules. Sur téléphone, les deux paires restent reliées par un passage sur le côté. Le mot de passe, déjà traité dans la partie sur la protection, n'a plus sa case. Un essai de capsules sur une seule ligne, une ouverte à la fois, a été rejeté.
+- **Barre** : une bulle de verre qui flotte, comme les commandes de l'app. Verre sombre sur le soir, clair sur le jour. Une goutte y suit la partie qu'on lit et s'étire vers le lien survolé. Sur téléphone, les quatre mots principaux restent visibles, sans menu à ouvrir.
+- **Ce qu'il vous faut** : le Mac et le serveur, écrans allumés, sont reliés par le fil. Windows, iPhone et Apple Watch attendent, écrans éteints, annoncés « plus tard » sans date.
 
 ## 5. Animations signature
 
 1. **La nuit tombe** : au défilement, l'horizon descend et s'éteint pendant qu'un bord de nuit, courbe et net, traverse la fenêtre du clair au sombre. La session, elle, est toujours là. Aucun défilement détourné.
 2. **Le relais** : dans le bento, une seule petite vue joue à la fois, puis passe la main à la suivante (`src/scripts/relay.ts`), dans l'ordre de lecture et parmi celles qu'on voit. Chacune montre sa fonction : une goutte passe de la session à ses sous-agents par un col, la conversation repasse le sien après l'arrêt, les commits s'allument de gauche à droite, le chat devient terminal. Le pointeur lance la case qu'il survole ; dès qu'on répond à la question ou qu'on choisit une vue, la case ne bouge plus toute seule. La lumière coule par le col quand une paire joue.
 3. **Le mur respire** : les ronds flottent, la nappe se creuse autour d'eux avec un écart constant et le couchant coule dedans. Tout ballotte un peu au défilement, et la matière s'écarte sous le doigt ou le pointeur. Les logos suivent leur case, de quelques pixels seulement : ils restent lisibles.
+4. **La peau** : des robots essaient des mots de passe et des ports autour du serveur. Chaque réglage change la scène : la porte se resserre autour du fil, une peau se referme et les renvoie, le cinquième essai écarte l'adresse, une vague part du serveur. La scène arrive nue et pose les quatre réglages une seule fois ; le premier geste l'arrête. « Simuler la coupure » joue en accéléré les trois minutes avant le retour aux réglages d'avant. Chaud pour ce qui est à vous, froid pour le reste ; ni cadenas, ni bouclier, ni rouge.
 
-Le ciel et le bento sont dessinés par un petit shader WebGL sans bibliothèque (`src/scripts/sky.ts`), à demi-définition, 30 images par seconde au plus, arrêté hors de l'écran. Le mur emploie le même moteur en WebGL 2, à pleine définition et 60 images par seconde au plus ; son mouvement est calculé à part (`src/scripts/pool.ts`). Le mur en SVG reste dessous : même forme au repos, il prend le relais sans WebGL 2 ou sans JavaScript.
+Le ciel et le bento sont dessinés par un petit shader WebGL sans bibliothèque (`src/scripts/sky.ts`), à demi-définition, 30 images par seconde au plus, arrêté hors de l'écran. Le mur emploie le même moteur en WebGL 2, à pleine définition et 60 images par seconde au plus ; son mouvement est calculé à part (`src/scripts/pool.ts`). Le mur en SVG reste dessous : même forme au repos, il prend le relais sans WebGL 2 ou sans JavaScript. La protection suit la même règle : mouvement dans `src/scripts/guard.ts`, testé à part, et un dessin fixe en secours.
 
-`prefers-reduced-motion` : lumière et mur immobiles, la fenêtre change par simple fondu. Sans WebGL : dégradés CSS. Sans JavaScript : ciel fixe, cases séparées, tout le texte reste lisible.
+`prefers-reduced-motion` : lumière, mur et protection immobiles (les réglages redessinent une image fixe), la fenêtre change par simple fondu. Sans WebGL : dégradés CSS. Sans JavaScript : ciel fixe, cases séparées, tout le texte reste lisible.
 
 ## 6. Écart avec les sites récents
 
-|            | Cinq dernières entrées du carnet                            | Ici                                                                     |
-| ---------- | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Titrage    | Outfit, Dela Gothic One, Big Shoulders, Sofia Sans, Archivo | Familjen Grotesk                                                        |
-| Palette    | fond clair ou noir et un accent                             | un ciel qui change, du pétrole à la pêche                               |
-| Animations | nom, toit jouable, croquis, pièce 3D, cotes                 | nuit qui tombe, lumière qui passe d'une case à l'autre, mur qui respire |
+|            | Cinq dernières entrées du carnet                            | Ici                                                                                                  |
+| ---------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Titrage    | Outfit, Dela Gothic One, Big Shoulders, Sofia Sans, Archivo | Familjen Grotesk                                                                                     |
+| Palette    | fond clair ou noir et un accent                             | un ciel qui change, du pétrole à la pêche                                                            |
+| Animations | nom, toit jouable, croquis, pièce 3D, cotes                 | nuit qui tombe, lumière qui passe d'une case à l'autre, mur qui respire, peau qui renvoie les robots |
 
 Le bleu ardoise revient souvent dans le carnet. Il reste ici parce que c'est la couleur de l'app.
 
@@ -62,10 +65,12 @@ Vérifié le 24/12/2026, dans Chromium sous Linux :
 - mouvement réduit, page sans JavaScript, page sans WebGL ;
 - le bento : titres sur une ligne et aucun texte qui déborde ou se croise à 23 largeurs, une vue à la fois, arrêt au premier geste, rien hors de l'écran, hauteur stable, mouvements des sous-agents, des branches, du redémarrage et de l'adresse décomposés image par image ;
 - le mur : mouvement, arrêt hors de l'écran, retour au SVG si le contexte graphique est perdu, passage du téléphone à l'ordinateur ;
+- la barre : largeur de 320 à 2560 px, ancres, partie lue, teinte du verre et du texte toujours ensemble ;
+- la protection : aucun robot n'atteint le serveur quand tout est posé, chaque réglage renvoie les siens, jamais plus de cinq essais, rien hors du cadre, coupure et retour, réglages au clavier, arrêt hors de l'écran ;
 - contraste des textes sur les pixels réellement affichés à 1440, 820 et 390 px ;
-- relecture visuelle par un relecteur distinct, avant l'animation du mur et la nouvelle grille du bento.
+- relecture visuelle par un relecteur distinct, avant l'animation du mur, la nouvelle grille du bento, la protection et la barre.
 
-Sur un vrai iPhone, le mur s'affichait correctement avant son animation. Pas vérifié : l'animation du mur sur un vrai téléphone, Safari sur ordinateur, Firefox, et la fluidité des shaders sur une vraie carte graphique.
+Sur un vrai iPhone, le mur s'affichait correctement avant son animation. Pas vérifié : l'animation du mur, la protection et le verre de la barre sur un vrai téléphone, Safari sur ordinateur, Firefox, et la fluidité des shaders sur une vraie carte graphique.
 
 ## 8. Avant la mise en ligne
 

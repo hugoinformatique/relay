@@ -1,0 +1,462 @@
+---
+import { ROBOTS } from "../scripts/guard.ts";
+
+const rules = [
+  ["key", "Connexion par clé seulement", "SSH refuse tous les mots de passe."],
+  ["wall", "Pare-feu", "Tous les ports se ferment, sauf SSH et ceux que vous cochez."],
+  ["ban", "Bannissement automatique", "Cinq essais ratés en dix minutes, et l’adresse est écartée."],
+  ["fresh", "Mises à jour de sécurité", "Elles s’installent chaque jour, sans redémarrer le serveur."],
+];
+---
+
+{/* Quatre réglages, et ce que chacun change autour du serveur. Tout est déjà coché sans JavaScript. */}
+<div class="panel" data-guard data-tone="night">
+  <div class="side">
+    <ul class="rules">
+      {
+        rules.map(([rule, name, detail]) => (
+          <li>
+            <label>
+              <span>
+                <b>{name}</b>
+                <small>{detail}</small>
+              </span>
+              <input type="checkbox" role="switch" name={rule} checked disabled />
+            </label>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="lock">
+      <p>
+        Un réglage vous coupe l’accès&nbsp;? Après trois minutes sans nouvelle connexion, le serveur revient aux
+        réglages d’avant.
+      </p>
+      <button type="button" class="button quiet" data-lock hidden>Simuler la coupure</button>
+    </div>
+  </div>
+
+  <div
+    class="scene"
+    role="img"
+    aria-label="Votre Mac est relié au serveur par un fil. Autour, des robots essaient des mots de passe et des ports, et une peau les renvoie."
+  >
+    <svg viewBox="-400 -270 800 540" aria-hidden="true">
+      <radialGradient id="guard-heart">
+        <stop offset="0" stop-color="#f6e9dc"></stop>
+        <stop offset="0.6" stop-color="#f0d3ba"></stop>
+        <stop offset="1" stop-color="#d8a878"></stop>
+      </radialGradient>
+      <path d="M-149 -13A150 150 0 1 1 -149 13" fill="none" stroke="#6f909f" stroke-width="11" stroke-linecap="round"
+      ></path>
+      <path d="M-292 131V40A40 40 0 0 1 -252 0H0" fill="none" stroke="#f0d3ba" stroke-width="7.2"></path>
+      <circle cx="-292" cy="142" r="11" fill="none" stroke="#f0d3ba" stroke-width="7.6"></circle>
+      <circle r="69" fill="url(#guard-heart)"></circle>
+    </svg>
+    <canvas></canvas>
+    <span class="name server" aria-hidden="true">Votre<br />serveur</span>
+    <span class="name mac" aria-hidden="true">Votre Mac<em data-left></em></span>
+    {
+      ROBOTS.map(({ word }) => (
+        <b class="word" aria-hidden="true">
+          {word}
+          <i />
+        </b>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { guard, guardShader, type Rules } from "../scripts/guard.ts";
+  import { sky } from "../scripts/sky.ts";
+
+  const panel = document.querySelector<HTMLElement>("[data-guard]")!;
+  const scene = panel.querySelector<HTMLElement>(".scene")!;
+  const canvas = scene.querySelector("canvas")!;
+  const inputs = [...panel.querySelectorAll<HTMLInputElement>("input")];
+  const button = panel.querySelector<HTMLButtonElement>("[data-lock]")!;
+  const left = scene.querySelector<HTMLElement>("[data-left]")!;
+  const mac = scene.querySelector<HTMLElement>(".mac")!;
+  const words = [...scene.querySelectorAll<HTMLElement>(".word")];
+  const tallies = words.map((word) => word.querySelector("i")!);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  // Sur un téléphone, cinq robots suffisent : au-delà, leurs mots se gênent.
+  const count = innerWidth < 760 ? 5 : words.length;
+  const life = guard(count);
+  words.slice(count).forEach((word) => word.remove());
+
+  let last = 0;
+  let stale = true;
+
+  const fit = () => {
+    life.fit(
+      scene.clientWidth / 2,
+      scene.clientHeight / 2,
+      words.slice(0, count).map((word) => Math.max(8, word.offsetWidth / 2 - 6)),
+    );
+    stale = true;
+  };
+
+  /** Les mots suivent leur goutte. */
+  const label = () => {
+    const [x, y] = [scene.clientWidth / 2, scene.clientHeight / 2];
+    life.robots.forEach((robot, index) => {
+      const word = words[index];
+      word.style.transform = `translate3d(${(x + robot.x).toFixed(1)}px, ${(y + robot.y).toFixed(1)}px, 0) translate(-50%, -50%) scale(${robot.size.toFixed(3)})`;
+      word.style.opacity = Math.max(0, robot.size * 1.6 - 0.6).toFixed(2);
+      const tally = robot.tries && life.rules.ban ? `×${robot.tries}` : "";
+      if (tallies[index].textContent !== tally) tallies[index].textContent = tally;
+    });
+    mac.style.transform = `translate3d(${(x + life.mac.x).toFixed(1)}px, ${(y + life.mac.y + 24).toFixed(1)}px, 0) translateX(-50%)`;
+    const wait = life.left();
+    const text = wait === undefined ? "" : `${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, "0")}`;
+    if (left.textContent !== text) {
+      left.textContent = text;
+      button.disabled = wait !== undefined;
+    }
+  };
+
+  const drawing = sky(
+    canvas,
+    guardShader(count),
+    (still) => {
+      const now = performance.now() / 1000;
+      if (!still) life.flow(now - last);
+      else if (stale) {
+        // Une seule image, prise au même instant à chaque fois.
+        life.rest();
+        for (let step = 0; step < 90; step++) life.flow(1 / 30);
+      }
+      stale = still ? false : stale;
+      last = now;
+      label();
+      const zoom = canvas.width / Math.max(1, canvas.clientWidth);
+      return {
+        zoom,
+        centre: [canvas.clientWidth / 2, canvas.clientHeight / 2],
+        ...life.look(),
+        robots: life.positions,
+        looks: life.looks,
+        dents: life.dents,
+        beads: life.beads,
+      };
+    },
+    {
+      scale: () => Math.min(devicePixelRatio, 2, Math.sqrt(1.6e6 / Math.max(1, canvas.clientWidth * canvas.clientHeight))),
+      alpha: true,
+      wait: 15,
+    },
+  );
+
+  if (drawing) {
+    const set = (rule: string, on: boolean) => {
+      life.rules[rule as keyof Rules] = on;
+      const input = inputs.find(({ name }) => name === rule);
+      if (input) input.checked = on;
+    };
+    let story: number[] = [];
+    const stop = () => {
+      story.forEach(clearTimeout);
+      story = [];
+    };
+
+    for (const input of inputs) {
+      input.disabled = false;
+      input.addEventListener("change", () => {
+        stop();
+        life.rules[input.name as keyof Rules] = input.checked;
+        stale = true;
+        if (calm.matches) drawing.draw();
+      });
+    }
+    button.hidden = calm.matches;
+    button.addEventListener("click", () => {
+      stop();
+      inputs.forEach(({ name }) => set(name, true));
+      life.lock();
+    });
+
+    // Le serveur arrive nu, puis chaque réglage se pose. Une seule fois, et le premier geste arrête tout.
+    if (!calm.matches) {
+      inputs.forEach(({ name }) => set(name, false));
+      life.rest();
+      const start = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          start.disconnect();
+          if (story.length || inputs.some(({ checked }) => checked)) return;
+          story = inputs.map(({ name }, index) => window.setTimeout(() => set(name, true), 3000 + index * 2100));
+        },
+        { threshold: 0.55 },
+      );
+      start.observe(scene);
+    }
+
+    fit();
+    new ResizeObserver(fit).observe(scene);
+    document.fonts.ready.then(fit);
+  }
+</script>
+
+<style>
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    border-radius: clamp(30px, 3vw, 44px);
+    overflow: clip;
+    background:
+      radial-gradient(56% 88% at 69% 50%, #1d4454, rgb(29 68 84 / 0) 100%),
+      var(--night);
+    color: var(--moon);
+    --focus: var(--glow);
+  }
+
+  .side {
+    display: grid;
+    align-content: center;
+    gap: clamp(22px, 2.2vw, 32px);
+    padding: clamp(28px, 3.2vw, 48px) 0 clamp(28px, 3.2vw, 48px) clamp(22px, 3.2vw, 48px);
+  }
+
+  .rules {
+    display: grid;
+    gap: 4px;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-block: 11px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  label b {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    line-height: 1.25;
+  }
+
+  label small {
+    display: block;
+    margin-top: 2px;
+    color: var(--moon-soft);
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  /* L'interrupteur : une goutte qui passe d'un bord à l'autre et s'allume. */
+  input {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 54px;
+    height: 32px;
+    margin: 0;
+    border-radius: 999px;
+    background: rgb(166 195 222 / 0.24);
+    cursor: inherit;
+    transition: background-color 220ms ease;
+  }
+
+  input::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--moon);
+    transition:
+      transform 260ms var(--ease-out),
+      background-color 220ms ease;
+  }
+
+  input:checked {
+    background: var(--peach);
+  }
+
+  input:checked::before {
+    background: var(--petrol);
+    transform: translateX(22px);
+  }
+
+  label:active input::before {
+    transform: scaleX(1.16);
+    transform-origin: left;
+  }
+
+  label:active input:checked::before {
+    transform: translateX(22px) scaleX(1.16);
+    transform-origin: right;
+  }
+
+  input:focus-visible {
+    border-radius: 999px;
+  }
+
+  .lock {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+  }
+
+  .lock p {
+    max-width: 25em;
+    color: var(--moon-soft);
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  .lock .button {
+    min-height: 46px;
+    padding-inline: 22px;
+    border: 0;
+    background: rgb(166 195 222 / 0.18);
+    font: inherit;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .lock .button[hidden] {
+    display: none;
+  }
+
+  .lock .button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .scene {
+    position: relative;
+    min-height: clamp(480px, 38vw, 560px);
+    overflow: clip;
+    contain: layout paint;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .scene > * {
+    position: absolute;
+  }
+
+  svg,
+  canvas {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  canvas {
+    visibility: hidden;
+  }
+
+  canvas[data-on] {
+    visibility: visible;
+  }
+
+  .scene:has(canvas[data-on]) svg {
+    visibility: hidden;
+  }
+
+  .name,
+  .word {
+    font-size: 0.9375rem;
+    font-weight: 560;
+    letter-spacing: -0.005em;
+    line-height: 1.12;
+    white-space: nowrap;
+  }
+
+  .server {
+    top: 50%;
+    left: 50%;
+    color: var(--ink);
+    font-size: 1.0625rem;
+    font-weight: 620;
+    text-align: center;
+    transform: translate(-50%, -50%);
+  }
+
+  .mac {
+    top: 0;
+    left: 0;
+    display: grid;
+    justify-items: center;
+    visibility: hidden;
+  }
+
+  .mac em {
+    color: var(--peach);
+    font-size: 1.375rem;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .word {
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    will-change: transform;
+  }
+
+  canvas[data-on] ~ :is(.mac, .word) {
+    visibility: visible;
+  }
+
+  .word i {
+    margin-left: 3px;
+    color: var(--peach);
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .word i:empty {
+    display: none;
+  }
+
+  @media (max-width: 960px) {
+    .panel {
+      grid-template-columns: minmax(0, 1fr);
+      background:
+        radial-gradient(90% 420px at 50% 200px, #1d4454, rgb(29 68 84 / 0) 100%),
+        var(--night);
+    }
+
+    .scene {
+      order: -1;
+      min-height: 400px;
+    }
+
+    .side {
+      padding: 0 clamp(20px, 5vw, 48px) clamp(24px, 5vw, 48px);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .scene {
+      min-height: 350px;
+    }
+
+    .server,
+    .name,
+    .word {
+      font-size: 0.875rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    input::before {
+      transition: background-color 220ms ease;
+    }
+  }
+</style>

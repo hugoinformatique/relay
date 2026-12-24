@@ -1,0 +1,179 @@
+---
+import { site } from "../site.config.ts";
+
+/** Chaque réponse vient de la documentation de l'app. À relire quand elle change. */
+const questions = [
+  [
+    "Relay est-il gratuit ?",
+    `Oui. ${
+      site.code
+        ? "C’est un logiciel libre, sous licence Apache 2.0."
+        : "Le code sera ouvert en même temps que le téléchargement, sous licence Apache 2.0."
+    } Vous payez seulement votre serveur et vos abonnements IA.`,
+  ],
+  [
+    "Que se passe-t-il quand je ferme le Mac ?",
+    "Rien ne s’arrête. Vos sessions tournent sur le serveur : ni la veille ni une coupure de réseau ne les interrompent. À la réouverture, vous retrouvez l’écran là où il en est.",
+  ],
+  [
+    "Et si le serveur redémarre ?",
+    "Les programmes en cours s’arrêtent, comme sur n’importe quelle machine. Relay sait ensuite rouvrir votre conversation Claude Code ou Codex.",
+  ],
+  [
+    "Quel serveur choisir ?",
+    "Une machine Linux accessible en SSH, avec au moins 4 Go de mémoire pour Claude Code et plutôt 8 Go pour Codex. Décrivez vos projets : Relay estime la taille et compare des offres. Il n’y a aucun lien rémunéré aujourd’hui.",
+  ],
+  [
+    "Un Mac mini peut-il servir de serveur ?",
+    "Pas encore. Le serveur doit tourner sous Linux, qu’il soit loué ou posé chez vous.",
+  ],
+  [
+    "Quels outils IA fonctionnent ?",
+    "Claude Code et Codex ont leur chat et leur suivi de consommation. Les autres, comme Gemini CLI, Mistral Vibe ou OpenCode, s’ouvrent dans un terminal.",
+  ],
+  [
+    "Que faire quand un compte atteint sa limite ?",
+    "Vous continuez la même conversation avec un autre de vos comptes Claude Code ou Codex. Rien ne bascule tout seul. Vérifiez que les conditions de l’éditeur permettent votre usage.",
+  ],
+  [
+    "Quand arrivent Windows et l’iPhone ?",
+    "Plus tard, comme l’Apple Watch. Relay commence par le Mac et aucune date n’est fixée.",
+  ],
+  [
+    "Par où passe mon code ?",
+    "De votre serveur à l’outil IA que vous avez choisi, comme sans Relay. L’app parle directement à votre serveur, par SSH ou Tailscale, et n’envoie aucune statistique d’usage.",
+  ],
+  [
+    "Mon mot de passe est-il enregistré ?",
+    "Jamais. Relay s’en sert une fois, pour déposer sa propre clé SSH. Cette clé et le jeton de l’agent restent dans le Trousseau du Mac.",
+  ],
+  [
+    "Faut-il installer Tailscale ?",
+    "Non. Relay l’utilise s’il est présent sur le Mac et sur le serveur. Sinon, il passe par un tunnel SSH.",
+  ],
+  [
+    "Et si je perds mon Mac ?",
+    "Vos projets restent sur le serveur. Pour y entrer, il faut une autre clé ajoutée à l’avance ou la console de votre hébergeur. Gardez toujours ce second accès.",
+  ],
+  [
+    "Le pare-feu protège-t-il aussi Docker ?",
+    "Non. Docker passe à côté : un port publié par un conteneur reste visible de tous. Publiez-le sur 127.0.0.1 pour le garder privé.",
+  ],
+  [
+    "Comment retirer Relay d’un serveur ?",
+    "« Retirer ce serveur », dans les réglages, ferme les sessions, désinstalle l’agent et retire la clé SSH. Vos projets restent en place.",
+  ],
+  [
+    "Pourquoi macOS bloque la première ouverture ?",
+    "Relay n’a pas encore de certificat Apple. Dans les Réglages Système, « Confidentialité et sécurité », choisissez « Ouvrir quand même ».",
+  ],
+  [
+    "Qu’est-ce qui reste à vérifier ?",
+    "Relay est une version à essayer. Elle est testée sous Linux et a été compilée puis lancée sur un MacBook Air M1, jusqu’à la configuration d’un serveur Debian. Restent à vérifier sur un vrai Mac le chat de bout en bout, les autres outils, l’icône de la barre de menus et la mise à jour de l’app. La protection du serveur a été essayée sur des machines de test Debian et Ubuntu, pas encore chez un hébergeur. Les serveurs ARM et le passage entre deux vrais abonnements n’ont pas encore été essayés.",
+  ],
+].map(([question, answer]) => [
+  question.replace(/ ([?:»])/g, "\u00a0$1"),
+  answer.replace(/ ([?:»])/g, "\u00a0$1").replace(/« /g, "«\u00a0"),
+]);
+const half = Math.ceil(questions.length / 2);
+---
+
+<div class="questions">
+  {
+    [questions.slice(0, half), questions.slice(half)].map((column) => (
+      <div>
+        {column.map(([question, answer]) => (
+          <details>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .questions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: start;
+  }
+
+  .questions > div {
+    display: grid;
+    gap: 8px;
+  }
+
+  details {
+    border-radius: 26px;
+    background: var(--mist);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 62px;
+    padding: 12px 24px;
+    border-radius: 26px;
+    font-size: 1.1875rem;
+    font-weight: 580;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    cursor: pointer;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  summary:focus-visible {
+    outline-offset: -3px;
+    border-radius: 26px;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Un point plein quand la réponse est ouverte, creux sinon : les deux bouts du fil. */
+  summary::after {
+    content: "";
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--mist) 4.5px, var(--slate) 5.5px);
+  }
+
+  details[open] summary::after {
+    background: var(--slate);
+  }
+
+  details p {
+    max-width: 40em;
+    padding: 0 24px 24px;
+    color: var(--ink-soft);
+    font-size: 1.125rem;
+  }
+
+  @media (max-width: 960px) {
+    .questions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] p {
+      animation: answer 220ms var(--ease-out);
+    }
+  }
+
+  @keyframes answer {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+</style>

@@ -2,7 +2,7 @@
  * La lumière de Relay : un couchant liquide dessiné par un shader, sans bibliothèque.
  * Le dégradé est celui du bas de page ; sans WebGL, un dégradé CSS reste affiché à sa place.
  */
-const COMMON = `
+export const COMMON = `
 precision highp float;
 uniform vec2 size;
 uniform float time;

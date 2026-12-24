@@ -1,0 +1,355 @@
+---
+import { site } from "../site.config.ts";
+import Thread from "./Thread.astro";
+---
+
+{/* Une bulle de verre qui flotte. Une goutte y suit la partie qu'on lit, et le verre s'éclaircit au-dessus du jour. */}
+<header class="bar" data-bar>
+  <div class="bubble">
+    <span class="drop" aria-hidden="true"></span>
+    <a class="brand" href="#top" aria-label="Relay, haut de la page"><Thread class="logo" /><span>Relay</span></a>
+    <nav aria-label="Sections">
+      <a href="#fonctions">Fonctions</a>
+      <a href="#ia"><span class="more">Vos </span>IA</a>
+      <a href="#serveur">Protection</a>
+      <a href="#installer">Installer</a>
+      <a class="last" href="#questions">Questions</a>
+    </nav>
+    {
+      site.download ? (
+        <a class="get" href={site.download}>
+          Télécharger
+        </a>
+      ) : (
+        site.code && (
+          <a class="get" href={site.code}>
+            Code source
+          </a>
+        )
+      )
+    }
+  </div>
+</header>
+
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-bar]")!;
+  const bubble = bar.querySelector<HTMLElement>(".bubble")!;
+  const drop = bar.querySelector<HTMLElement>(".drop")!;
+  const links = [...bar.querySelectorAll<HTMLAnchorElement>(".brand, nav a")];
+  const spots = links.map((link) => document.getElementById(link.hash.slice(1)));
+  const tones = [...document.querySelectorAll<HTMLElement>("[data-tone]")];
+  let hover: HTMLAnchorElement | undefined;
+  let chosen: HTMLAnchorElement | undefined;
+  let release = 0;
+  let from = -1;
+  let frame = 0;
+
+  /** La dernière partie dont le haut a passé le premier tiers de l'écran. */
+  const reading = () => {
+    let current = links[0];
+    spots.forEach((spot, index) => {
+      if (index && spot && spot.getBoundingClientRect().top < innerHeight * 0.36) current = links[index];
+    });
+    return current;
+  };
+
+  /** La goutte s'étire vers le lien : le bord qui mène part vite, l'autre le rattrape. */
+  const pour = (link: HTMLAnchorElement) => {
+    // Sur un téléphone, « Questions » n'est pas dans la barre : la goutte reste sur la partie d'avant.
+    const seat = link.offsetWidth ? link : links[links.indexOf(link) - 1];
+    const outer = bubble.getBoundingClientRect();
+    const inner = seat.getBoundingClientRect();
+    const start = inner.left - outer.left - bubble.clientLeft;
+    if (Math.abs(start - from) > 1) drop.dataset.way = start > from ? "right" : "left";
+    from = start;
+    drop.style.left = `${start}px`;
+    drop.style.right = `${outer.right - inner.right}px`;
+  };
+
+  const look = () => {
+    frame = 0;
+    const box = bubble.getBoundingClientRect();
+    const middle = box.top + box.height / 2;
+    const under = tones.findLast((zone) => {
+      const { top, bottom } = zone.getBoundingClientRect();
+      return top <= middle && bottom >= middle;
+    });
+    bar.dataset.over = under?.dataset.tone ?? "night";
+    const current = chosen ?? reading();
+    for (const link of links) {
+      if (link === current) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+    pour(hover ?? current);
+  };
+  const wake = () => (frame ||= requestAnimationFrame(look));
+
+  for (const link of links) {
+    link.addEventListener("pointerenter", ({ pointerType }) => {
+      if (pointerType !== "mouse") return;
+      hover = link;
+      wake();
+    });
+    // La page défile jusqu'au bout avant que la goutte ne suive de nouveau la lecture.
+    link.addEventListener("click", () => {
+      chosen = link;
+      clearTimeout(release);
+      release = window.setTimeout(free, 1400);
+      wake();
+    });
+  }
+  const free = () => {
+    chosen = undefined;
+    wake();
+  };
+  addEventListener("scrollend", free);
+  bubble.addEventListener("pointerleave", () => {
+    hover = undefined;
+    wake();
+  });
+  // Un reflet suit le pointeur dans le verre.
+  bubble.addEventListener("pointermove", ({ clientX, pointerType }) => {
+    if (pointerType === "mouse") bubble.style.setProperty("--shine", `${clientX - bubble.getBoundingClientRect().left}px`);
+  });
+  addEventListener("scroll", wake, { passive: true });
+  new ResizeObserver(wake).observe(bubble);
+  addEventListener("resize", wake);
+  look();
+  document.fonts.ready.then(() => {
+    look();
+    // Posée d'abord, animée ensuite.
+    requestAnimationFrame(() => (drop.dataset.on = ""));
+  });
+</script>
+
+<style>
+  .bar {
+    position: fixed;
+    z-index: 5;
+    top: max(14px, env(safe-area-inset-top));
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+    pointer-events: none;
+
+    --glass: rgb(20 42 54 / 0.5);
+    --drop: rgb(255 255 255 / 0.14);
+    --rim: rgb(255 255 255 / 0.34);
+    --deep: rgb(7 16 21 / 0.5);
+    --text: var(--moon);
+    --dim: 0.62;
+  }
+
+  /* Le verre prend la couleur de l'heure : sombre sur le soir, clair sur le jour. */
+  .bar[data-over="day"] {
+    --glass: rgb(243 248 251 / 0.46);
+    --drop: rgb(255 255 255 / 0.86);
+    --rim: rgb(255 255 255 / 0.95);
+    --deep: rgb(47 80 112 / 0.34);
+    --text: var(--ink);
+    --focus: var(--slate);
+    --dim: 1.04;
+  }
+
+  .bubble {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 6px;
+    border-radius: 999px;
+    background: var(--glass);
+    color: var(--text);
+    font-size: 1.0625rem;
+    font-weight: 540;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    pointer-events: auto;
+    -webkit-backdrop-filter: blur(14px) saturate(1.8) brightness(var(--dim));
+    backdrop-filter: blur(14px) saturate(1.8) brightness(var(--dim));
+    /* L'épaisseur du verre : une arête éclairée en haut, son rappel en bas, et une ombre large. */
+    box-shadow:
+      inset 0 1px 1px -0.5px var(--rim),
+      inset 0 12px 18px -14px var(--rim),
+      inset 0 -1px 1px -0.5px var(--rim),
+      inset 0 -14px 20px -16px var(--deep),
+      0 14px 40px -12px rgb(7 16 21 / 0.42),
+      0 3px 10px -4px rgb(7 16 21 / 0.22);
+    transition:
+      background-color 320ms ease,
+      color 320ms ease;
+  }
+
+  .bubble::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(90px 60px at var(--shine, 50%) 0, var(--rim), transparent);
+    opacity: 0;
+    transition: opacity 260ms ease;
+  }
+
+  .drop {
+    position: absolute;
+    z-index: -1;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    right: 60%;
+    border-radius: 999px;
+    background: var(--drop);
+    box-shadow:
+      inset 0 1px 1px -0.5px var(--rim),
+      inset 0 -9px 12px -11px var(--deep),
+      0 4px 14px -6px rgb(7 16 21 / 0.35);
+    visibility: hidden;
+  }
+
+  .drop[data-on] {
+    visibility: visible;
+    transition:
+      left var(--left, 240ms) var(--ease-out),
+      right var(--right, 240ms) var(--ease-out),
+      background-color 320ms ease;
+  }
+
+  .drop[data-way="right"] {
+    --left: 440ms;
+  }
+
+  .drop[data-way="left"] {
+    --right: 440ms;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 48px;
+    padding-inline: 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    white-space: pre;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  a:focus-visible {
+    outline-offset: -3px;
+    border-radius: 999px;
+  }
+
+  .brand {
+    gap: 9px;
+    padding-inline: 14px 18px;
+    font-size: 1.3125rem;
+    font-weight: 620;
+    letter-spacing: -0.03em;
+  }
+
+  .brand :global(.logo) {
+    width: 26px;
+  }
+
+  nav {
+    display: flex;
+    gap: 2px;
+  }
+
+  .get {
+    margin-left: 6px;
+    background: var(--text);
+    color: var(--ink);
+  }
+
+  .bar[data-over="day"] .get {
+    color: var(--moon);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bubble:hover::after {
+      opacity: 0.5;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .bubble {
+      font-size: 1rem;
+    }
+
+    .brand > span,
+    .more,
+    .last {
+      display: none;
+    }
+
+    .brand {
+      padding-inline: 11px;
+    }
+
+    nav a {
+      padding-inline: clamp(8px, 2.9vw, 16px);
+    }
+  }
+
+  /* Les plus petits téléphones : les quatre mots tiennent encore, serrés. */
+  @media (max-width: 379px) {
+    .bubble {
+      font-size: 0.9375rem;
+    }
+
+    .brand,
+    nav a {
+      padding-inline: 8px;
+    }
+  }
+
+  @media (max-width: 345px) {
+    .bubble {
+      padding-inline: 4px;
+      font-size: 0.875rem;
+    }
+
+    .drop {
+      left: 4px;
+    }
+
+    nav {
+      gap: 0;
+    }
+
+    .brand,
+    nav a {
+      padding-inline: 6px;
+    }
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .bar {
+      --glass: #1b3542;
+    }
+    .bar[data-over="day"] {
+      --glass: #f3f8fb;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .bar {
+      --glass: #1b3542;
+    }
+    .bar[data-over="day"] {
+      --glass: #f3f8fb;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drop[data-on] {
+      transition: background-color 320ms ease;
+    }
+  }
+</style>

@@ -1,6 +1,17 @@
 # Références consultées
 
-Trois passes le 24/12/2026, avec des requêtes génériques. Rien n'a été copié : ni code, ni texte, ni image.
+Quatre passes le 24/12/2026, avec des requêtes génériques. Rien n'a été copié : ni code, ni texte, ni image.
+
+## Quatrième passe : la protection et la barre
+
+| Source   | Référence                                                                                                                                                             | Ce qu'on en garde                                                     |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| 21st     | [Floating Glassmorphic Navbar](https://21st.dev/@themeocean/components/floating-glassmorphic-navbar-with-morphing-pill-indicator)                                     | l'indicateur suit la partie lue et glisse vers le lien survolé        |
+| 21st     | [Liquid Glass Contour Navigation](https://21st.dev/@automateflows/components/liquid-glass-contour-navigation)                                                         | un verre qui se déforme autour du lien, plutôt qu'une pastille rigide |
+| Subframe | [Midnight](https://www.askmidnight.com/)                                                                                                                              | des questions en lignes calmes, sans décor                            |
+| Refero   | [Step](https://step.com/security), [Sigma](https://www.sigmabrowser.com/), [Dashlane](https://www.dashlane.com/omnix), [CodeSandbox](https://codesandbox.io/features) | l'inverse : cadenas, bouclier et main levée, à éviter                 |
+
+La scène de protection n'a pas de modèle : elle vient des quatre réglages de l'app. Le verre de la barre reprend celui de l'app. Palate n'a rien donné d'utile. Bencho a été consulté (`dock`, `glass-bubble`), sans rien retenir.
 
 ## Troisième passe : un bento plus petit
 
