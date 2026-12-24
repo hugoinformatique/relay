@@ -1,0 +1,484 @@
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+.quiet {
+  color: var(--ink-2);
+}
+
+/* Liste groupée : un seul bloc arrondi, des filets entre les lignes seulement. */
+.rows {
+  container-type: inline-size;
+  padding: 2px 18px;
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+}
+
+.rows > li {
+  padding: 18px 0;
+}
+
+.account,
+.session {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  gap: var(--space-3) var(--space-5);
+  align-items: start;
+}
+
+.who {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.who button {
+  margin: -2px -5px;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .who button:hover {
+    background: var(--hover);
+  }
+}
+
+.who p,
+.window p,
+.missing p {
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.windows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-4) var(--space-5);
+}
+
+.window {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.window h4 {
+  margin: 0;
+  font-size: var(--text-s);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.window .value {
+  font-size: var(--text-m);
+}
+
+.value strong,
+.window .absent {
+  font-size: var(--text-xl);
+  font-weight: 620;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.window .absent {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.window .alert,
+.alert {
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+
+[data-level="near"] .alert {
+  color: var(--warn);
+}
+
+[data-level="critical"] .alert,
+[data-level="reached"] .alert {
+  color: var(--danger);
+}
+
+.meter {
+  height: 6px;
+  margin: 3px 0;
+  border-radius: 3px;
+  background: var(--fill);
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.meter[data-level="near"] span {
+  background: var(--warn);
+}
+
+.meter[data-level="critical"] span,
+.meter[data-level="reached"] span {
+  background: var(--danger);
+}
+
+.session dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.session dt {
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+/* --- Graphique */
+.total {
+  font-variant-numeric: tabular-nums;
+}
+
+.chart {
+  display: flex;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+.scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  min-width: 3rem;
+  height: calc(160px + 1.2em);
+  margin-top: -0.6em;
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--ink-3);
+}
+
+.plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.bars {
+  display: flex;
+  height: 160px;
+  border-radius: 0 0 6px 6px;
+  background:
+    linear-gradient(var(--line), var(--line)) top / 100% 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+}
+
+.slot {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 1px;
+  border: 0;
+  background: none;
+}
+
+.slot span {
+  width: min(100%, 24px);
+  min-height: 2px;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--accent);
+}
+
+.slot:focus-visible {
+  background: var(--hover);
+}
+
+@media (hover: hover) {
+  .slot:hover {
+    background: var(--hover);
+  }
+}
+
+.slot:focus-visible {
+  outline-offset: -2px;
+}
+
+.axis {
+  display: flex;
+  height: 1.8em;
+  font-size: var(--text-s);
+  color: var(--ink-3);
+}
+
+.axis span {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.axis em {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  translate: -50% 0;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* La dernière date reste dans le graphique. */
+.axis em[data-last] {
+  right: 0;
+  left: auto;
+  translate: none;
+}
+
+.tip {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% - 8px);
+  min-width: 11rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-m);
+  background: var(--thick);
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.tip p {
+  font-weight: 600;
+}
+
+.tip dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--space-4);
+}
+
+.tip dl > div {
+  display: contents;
+}
+
+.tip dt {
+  color: var(--ink-2);
+}
+
+.tip dd {
+  text-align: right;
+}
+
+/* --- Par projet */
+.levels {
+  display: grid;
+  gap: 6px;
+}
+
+.levels :is(button, div) {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 20px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 25px;
+  background: var(--sunken);
+  text-align: left;
+}
+
+.levels button {
+  cursor: pointer;
+}
+
+.levels i {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  border-radius: 0 25px 25px 0;
+  background: var(--water-deep);
+}
+
+.levels span {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.levels span:last-child {
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.levels small {
+  font-size: var(--text-s);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+@media (hover: hover) {
+  .levels button:hover i {
+    background: var(--water-deep);
+    filter: saturate(1.5);
+  }
+}
+
+/* --- Consommer moins */
+
+/* Un seul bassin : l'eau est ce qui vient du cache. */
+.cache {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 6px 20px;
+  min-height: 84px;
+  padding: 16px 28px;
+  overflow: hidden;
+  border-radius: 42px;
+  background: var(--sunken);
+}
+
+.cache i {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  border-radius: 0 42px 42px 0;
+  background: var(--water-deep);
+}
+
+.cache strong {
+  flex: none;
+  font-size: 2rem;
+  font-weight: 640;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cache[data-low] strong {
+  color: var(--warn);
+}
+
+.cache p {
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+.advice {
+  padding: 4px 24px;
+  border-radius: var(--radius-xl);
+  background: var(--sunken);
+}
+
+.advice > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 16px 0;
+}
+
+.advice > li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.advice h3 {
+  font-size: var(--text-m);
+  font-weight: 600;
+}
+
+.advice p {
+  max-width: 68ch;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.advice button {
+  flex: none;
+}
+
+@media (max-width: 760px) {
+  .cache,
+  .advice > li {
+    flex-wrap: wrap;
+  }
+}
+
+/* --- Répartition */
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+
+.table th,
+.table td {
+  padding: 6px 0 6px var(--space-2);
+  text-align: right;
+}
+
+.table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.table tbody tr:nth-child(odd) > * {
+  background: var(--sunken);
+}
+
+.table tr > :first-child {
+  padding-left: 12px;
+  border-radius: 10px 0 0 10px;
+}
+
+.table tr > :last-child {
+  padding-right: 12px;
+  border-radius: 0 10px 10px 0;
+}
+
+.table thead th {
+  font-size: var(--text-s);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.table tbody th {
+  font-weight: 500;
+}
+
+/* Selon la place du panneau, pas de la fenêtre : la barre latérale en prend une partie. */
+@container (max-width: 34rem) {
+  .account,
+  .session {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

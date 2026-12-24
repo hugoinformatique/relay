@@ -1,0 +1,163 @@
+.all {
+  display: grid;
+  gap: 12px;
+}
+
+/* --- Outils des autres éditeurs */
+.others {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.others > p {
+  color: var(--ink-2);
+}
+
+.others section {
+  display: grid;
+  gap: 8px;
+}
+
+.others h3 {
+  font-weight: 600;
+}
+
+.others .tool {
+  padding: 9px 0;
+}
+
+.list {
+  display: grid;
+  padding: 2px 16px;
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+}
+
+.tool {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 30px;
+}
+
+.head > svg {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.name small {
+  display: block;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.job,
+.accounts {
+  margin-left: 32px;
+}
+
+.job {
+  display: grid;
+  gap: 6px;
+  color: var(--ink-2);
+}
+
+.job pre {
+  max-height: 140px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: var(--radius-m);
+  background: var(--sunken);
+  font-size: var(--text-s);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+
+.account > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.account small {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.account [data-ok] {
+  color: var(--ok);
+}
+
+.login {
+  position: fixed;
+  inset: 48px;
+  max-width: 920px;
+  max-height: 620px;
+  margin: auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--thick);
+  box-shadow: var(--float);
+  -webkit-backdrop-filter: blur(48px) saturate(1.8);
+  backdrop-filter: blur(48px) saturate(1.8);
+}
+
+.login header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 14px 22px;
+}
+
+.login header > div {
+  flex: 1;
+}
+
+.login header p {
+  color: var(--ink-2);
+}
+
+.needs {
+  display: grid;
+  gap: 4px;
+}
+
+.needs > :not(p) {
+  margin-top: 6px;
+}
+
+.needs > div:last-child button {
+  margin: 0;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+}
+
+.add {
+  display: grid;
+  gap: 14px;
+}

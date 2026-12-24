@@ -1,0 +1,713 @@
+/** Textes français. Règles : vouvoiement, verbe et objet sur les boutons, pas de point dans les titres. */
+
+import { assistants } from "./assistants";
+import { chat } from "./chat";
+import { config } from "./config";
+import { library } from "./library";
+import { plural } from "./plural";
+import { shell } from "./shell";
+import { usage } from "./usage";
+
+const failures: Record<string, { what: string; fix: string }> = {
+  unreachable: {
+    what: "Le serveur ne répond pas",
+    fix: "Vérifiez l’adresse, le port et votre connexion Internet, puis réessayez.",
+  },
+  connection_refused: {
+    what: "Le serveur refuse la connexion",
+    fix: "Aucun service SSH n’écoute sur ce port. Vérifiez le port, et que le SSH est activé sur cette machine.",
+  },
+  unknown_host: {
+    what: "Cette adresse est introuvable",
+    fix: "Vérifiez l’adresse, ou utilisez l’adresse IP de la machine.",
+  },
+  ssh_failed: {
+    what: "La connexion SSH a échoué",
+    fix: "Vérifiez que l’adresse et le port sont bien ceux d’un serveur SSH.",
+  },
+  ssh_interrupted: {
+    what: "La connexion SSH s’est coupée",
+    fix: "Vérifiez votre connexion Internet, puis réessayez.",
+  },
+  host_key_changed: {
+    what: "L’identité du serveur a changé",
+    fix: "S’il vient d’être réinstallé, retirez-le de Relay puis ajoutez-le de nouveau. Sinon, ne continuez pas : quelqu’un pourrait se faire passer pour lui.",
+  },
+  password_refused: {
+    what: "Identifiant ou mot de passe refusé",
+    fix: "Vérifiez l’utilisateur et le mot de passe, puis réessayez.",
+  },
+  password_disabled: {
+    what: "Ce serveur n’accepte pas les mots de passe",
+    fix: "Connectez-vous avec une clé SSH.",
+  },
+  second_factor: {
+    what: "Ce serveur demande un second code",
+    fix: "Relay ne le gère pas encore. Connectez-vous avec une clé SSH.",
+  },
+  key_refused: {
+    what: "Le serveur refuse cette clé SSH",
+    fix: "Choisissez une autre clé, ou connectez-vous avec un mot de passe si le serveur l’accepte.",
+  },
+  key_unreadable: {
+    what: "Ce fichier n’est pas une clé SSH privée lisible",
+    fix: "Choisissez le fichier sans extension « .pub », par exemple « id_ed25519 ».",
+  },
+  key_passphrase_needed: {
+    what: "Cette clé est protégée",
+    fix: "Saisissez sa phrase secrète.",
+  },
+  key_passphrase_wrong: {
+    what: "Phrase secrète refusée",
+    fix: "Vérifiez la phrase secrète de la clé, puis réessayez.",
+  },
+  dedicated_key_refused: {
+    what: "Le serveur n’accepte pas la connexion par clé",
+    fix: "Relay en a besoin pour ne pas garder votre mot de passe. Activez « PubkeyAuthentication » sur le serveur, puis réessayez.",
+  },
+  auth_timeout: {
+    what: "Le serveur attend une validation",
+    fix: "Avec Tailscale SSH, ouvrez le lien affiché dans le détail technique, puis réessayez.",
+  },
+  no_shell: {
+    what: "Ce compte ne peut pas exécuter de commandes",
+    fix: "Utilisez un compte doté d’un terminal, celui avec lequel vous administrez vos projets.",
+  },
+  unsupported_system: {
+    what: "Ce serveur n’est pas compatible",
+    fix: "Relay fonctionne sur Linux, avec un processeur x86-64 ou ARM 64 bits.",
+  },
+  agent_not_bundled: {
+    what: "L’agent manque dans cette version de Relay",
+    fix: "Réinstallez l’app, puis reprenez la configuration.",
+  },
+  send_failed: {
+    what: "L’envoi de l’agent a échoué",
+    fix: "Vérifiez l’espace disque du serveur et votre connexion, puis réessayez.",
+  },
+  send_damaged: {
+    what: "Le fichier reçu par le serveur est incomplet",
+    fix: "Relancez l’installation. Rien n’a été démarré.",
+  },
+  install_failed: {
+    what: "L’agent n’a pas pu démarrer",
+    fix: "Consultez le détail technique, corrigez la cause, puis relancez l’installation.",
+  },
+  tunnel_forbidden: {
+    what: "Le serveur interdit les tunnels SSH",
+    fix: "Autorisez « AllowTcpForwarding » dans sa configuration SSH, ou passez par Tailscale.",
+  },
+  agent_unreachable: {
+    what: "L’agent ne répond pas",
+    fix: "Relay réessaie. Si cela dure, vérifiez que le serveur est allumé.",
+  },
+  agent_missing: {
+    what: "L’agent n’est pas installé sur ce serveur",
+    fix: "Reprenez la configuration du serveur.",
+  },
+  known_host_changed: {
+    what: "Ce Mac connaît un autre serveur à cette adresse",
+    fix: "Son identité diffère de celle enregistrée dans ~/.ssh/known_hosts. S’il vient d’être réinstallé, retirez cette adresse du fichier avec « ssh-keygen -R », puis réessayez. Sinon, ne continuez pas.",
+  },
+  response_too_large: {
+    what: "Le serveur a renvoyé une réponse anormalement longue",
+    fix: "Relay l’a refusée. Si cela se répète, vérifiez ce serveur.",
+  },
+  certificate_changed: {
+    what: "L’identité de l’agent a changé",
+    fix: "S’il vient d’être réinstallé, retirez le serveur dans les réglages, puis ajoutez-le de nouveau. Sinon, ne continuez pas.",
+  },
+  unauthorized: {
+    what: "Cet appareil n’est plus autorisé",
+    fix: "Reprenez la configuration du serveur pour l’autoriser de nouveau.",
+  },
+  token_missing: {
+    what: "L’accès au serveur manque dans le Trousseau",
+    fix: "Reprenez la configuration du serveur.",
+  },
+  secrets_failed: {
+    what: "Le Trousseau de votre Mac refuse l’accès",
+    fix: "Déverrouillez-le, autorisez Relay, puis réessayez.",
+  },
+  secrets_damaged: {
+    what: "L’accès enregistré dans le Trousseau est illisible",
+    fix: "Retirez ce serveur de Relay, puis ajoutez-le de nouveau.",
+  },
+  offline: {
+    what: "Le serveur est hors ligne",
+    fix: "L’action sera possible dès le retour de la connexion.",
+  },
+  command_timeout: {
+    what: "Le serveur met trop de temps à répondre",
+    fix: "Réessayez dans un instant.",
+  },
+  verify_timeout: {
+    what: "Le terminal d’essai n’a pas répondu à temps",
+    fix: "Le serveur est peut-être très chargé. Relancez la vérification.",
+  },
+  verify_not_resumed: {
+    what: "Le terminal d’essai n’a pas repris au bon endroit",
+    fix: "Relancez la vérification. Si l’échec se répète, réinstallez l’agent.",
+  },
+  verify_mismatch: {
+    what: "Des lignes manquent après la reprise",
+    fix: "Relancez la vérification. Si l’échec se répète, réinstallez l’agent.",
+  },
+  verify_cut: {
+    what: "Le terminal d’essai s’est fermé trop tôt",
+    fix: "Relancez la vérification.",
+  },
+  uninstall_failed: {
+    what: "L’agent n’a pas pu être retiré",
+    fix: "Consultez le détail technique, puis réessayez.",
+  },
+  tmux_missing: {
+    what: "Le moteur de terminaux est introuvable",
+    fix: "Réinstallez l’agent depuis les réglages.",
+  },
+  curl_missing: {
+    what: "curl n’est pas installé sur le serveur",
+    fix: "Il sert à télécharger vos outils IA. Demandez à l’administrateur du serveur de l’installer.",
+  },
+  tool_not_installed: {
+    what: "Cet outil n’est pas installé sur le serveur",
+    fix: "Installez-le depuis les outils IA.",
+  },
+  tool_updating: {
+    what: "Cet outil est en cours de mise à jour",
+    fix: "Réessayez dans un instant.",
+  },
+  account_not_found: {
+    what: "Ce compte a été retiré de Relay",
+    fix: "Ajoutez-le de nouveau, ou fermez la session qui s’en sert.",
+  },
+  update_elsewhere: {
+    what: "Cette copie n’a pas été installée par Relay",
+    fix: "Mettez-la à jour avec la commande qui a servi à l’installer.",
+  },
+  unknown_assistant: {
+    what: "Cet outil n’est plus proposé par Relay",
+    fix: "Il reste utilisable dans un terminal du serveur.",
+  },
+  mcp_not_found: {
+    what: "Ce serveur MCP n’est plus dans vos réglages",
+    fix: "Vérifiez de nouveau les connexions pour relire la liste.",
+  },
+  session_not_found: {
+    what: "Cette session n’existe plus",
+    fix: "Elle a été terminée, peut-être depuis un autre appareil.",
+  },
+  session_starting: {
+    what: "La session n’est pas encore prête",
+    fix: "Attendez un instant, ou regardez le terminal : l’outil y pose peut-être une question.",
+  },
+  request_closed: {
+    what: "Cette demande a déjà reçu une réponse",
+    fix: "Elle a été réglée dans le terminal ou depuis un autre appareil.",
+  },
+  request_pending: {
+    what: "Une question attend votre réponse",
+    fix: "Répondez-y avant d’envoyer un nouveau message.",
+  },
+  chat_unavailable: {
+    what: "Le chat n’est pas disponible pour cette session",
+    fix: "Continuez dans le terminal : la session y est intacte.",
+  },
+  tool_closed: {
+    what: "L’outil est fermé dans cette session",
+    fix: "Rouvrez-la pour continuer la conversation.",
+  },
+  session_running: {
+    what: "Un programme tourne encore dans ce terminal",
+    fix: "Quittez-le, puis rouvrez la session.",
+  },
+  session_interrupted: {
+    what: "Cette session est interrompue",
+    fix: "Rouvrez-la pour continuer.",
+  },
+  invalid_source: {
+    what: "Cette adresse ne désigne pas un dépôt GitHub",
+    fix: "Collez l’adresse de sa page, par exemple https://github.com/anthropics/skills.",
+  },
+  bank_not_found: {
+    what: "Ce dépôt est introuvable",
+    fix: "Vérifiez l’adresse. Un dépôt privé ne peut pas être lu.",
+  },
+  bank_unreachable: {
+    what: "GitHub ne répond pas",
+    fix: "Votre serveur n’a pas pu le joindre. Réessayez dans un moment.",
+  },
+  bank_slow: {
+    what: "Le téléchargement prend plus de temps que prévu",
+    fix: "Il continue sur votre serveur. Réessayez dans un moment.",
+  },
+  bank_empty: {
+    what: "Ce dépôt ne contient aucune skill",
+    fix: "Une skill est un dossier avec un fichier SKILL.md. Essayez un autre dépôt.",
+  },
+  bank_too_big: {
+    what: "Ce dépôt est trop gros",
+    fix: "Relay s’arrête à 300 Mo, pour ne pas remplir votre serveur.",
+  },
+  git_missing: {
+    what: "Git manque sur votre serveur",
+    fix: "Relay s’en sert pour lire les banques de skills. Installez-le depuis Réglages, dans Outils IA.",
+  },
+  preview_expired: {
+    what: "Cette skill vient de changer",
+    fix: "Fermez cette fenêtre et ouvrez-la de nouveau pour voir la version actuelle.",
+  },
+  invalid_skill: {
+    what: "Cette skill est mal formée",
+    fix: "Son auteur doit la corriger. Rien n’a été installé.",
+  },
+  unsafe_skill: {
+    what: "Relay refuse cette skill",
+    fix: "Elle contient des liens ou des fichiers qui pourraient agir hors de son dossier. Rien n’a été installé.",
+  },
+  skill_too_big: {
+    what: "Cette skill est trop grosse",
+    fix: "Relay s’arrête à 500 fichiers et 25 Mo. Rien n’a été installé.",
+  },
+  skill_exists: {
+    what: "Une autre skill porte déjà ce nom",
+    fix: "Relay ne l’a pas touchée. Renommez ou retirez la vôtre sur le serveur, puis réessayez.",
+  },
+  skill_modified: {
+    what: "Cette skill a été modifiée sur le serveur",
+    fix: "Relay n’y a pas touché. Fermez cette fenêtre et rouvrez-la pour décider.",
+  },
+  no_tool: {
+    what: "Aucun outil choisi",
+    fix: "Choisissez Claude Code ou Codex, puis réessayez.",
+  },
+  outside_home: {
+    what: "Le dossier des skills mène hors de votre dossier personnel",
+    fix: "Relay n’écrit que chez vous. Vérifiez ce lien sur le serveur.",
+  },
+  finding_not_found: {
+    what: "Ce réglage a changé entre-temps",
+    fix: "La liste vient d’être relue. Rien n’a été modifié.",
+  },
+  finding_not_fixable: {
+    what: "Ce réglage se retire à la main",
+    fix: "Ouvrez un terminal et modifiez le fichier indiqué.",
+  },
+  folder_not_found: {
+    what: "Ce dossier n’existe pas sur le serveur",
+    fix: "Vérifiez le chemin, puis réessayez.",
+  },
+  invalid_root: {
+    what: "Ce dossier ne peut pas contenir vos projets",
+    fix: "Choisissez un dossier situé dans votre dossier personnel, par exemple ~/projets.",
+  },
+  invalid_clone_url: {
+    what: "Cette adresse de dépôt n’est pas reconnue",
+    fix: "Utilisez une adresse comme https://github.com/nom/projet ou git@github.com:nom/projet.git.",
+  },
+  invalid_project_name: {
+    what: "Ce nom de dossier n’est pas possible",
+    fix: "Utilisez des lettres, des chiffres, des points et des tirets.",
+  },
+  project_exists: {
+    what: "Un dossier porte déjà ce nom",
+    fix: "Choisissez un autre nom.",
+  },
+  account_exists: {
+    what: "Ce compte est déjà ajouté",
+    fix: "Choisissez un autre dossier de configuration.",
+  },
+  update_running: {
+    what: "Une mise à jour est déjà en cours",
+    fix: "Attendez qu’elle se termine.",
+  },
+  update_timeout: {
+    what: "L’agent n’a pas confirmé sa mise à jour",
+    fix: "Vos sessions continuent. Vérifiez l’état du serveur dans un instant.",
+  },
+  update_check_failed: {
+    what: "Relay n’a pas pu chercher de mise à jour",
+    fix: "Votre version actuelle continue de fonctionner. Vérifiez la connexion du Mac, puis réessayez.",
+  },
+  update_failed: {
+    what: "La mise à jour n’a pas pu être installée",
+    fix: "Votre version actuelle reste en place. Réessayez plus tard.",
+  },
+};
+
+export const fr = {
+  /** Explication d’un échec, d’après son code. */
+  failure: (code: string) =>
+    failures[code] ?? {
+      what: "L’opération a échoué",
+      fix: `Réessayez. Si cela se répète, notez le code « ${code} ».`,
+    },
+
+  common: {
+    app: "Relay",
+    cancel: "Annuler",
+    close: "Fermer",
+    retry: "Réessayer",
+    copy: "Copier",
+    copied: "Copié",
+    copyCommand: "Copier la commande",
+    technicalDetail: "Détail technique",
+    continue: "Continuer",
+    back: "Revenir",
+    later: "Plus tard",
+    loading: "Chargement",
+    unavailable: "indisponible",
+    megabytes: (bytes: number) => `${Math.round(bytes / 1_048_576)} Mo`,
+  },
+
+  setup: {
+    title: "Configuration",
+    thisMac: "Ce Mac",
+    yourServer: "Votre serveur",
+    steps: {
+      place: "Machine",
+      server: "Connexion",
+      network: "Réseau",
+      agent: "Agent",
+      tools: "Outils IA",
+      verify: "Vérification",
+    },
+    stepOf: (step: number, total: number) => `Étape ${step} sur ${total}`,
+
+    place: {
+      title: "Où vivront vos projets ?",
+      intro: "Vos agents y travailleront en continu, même quand ce Mac est fermé.",
+      vps: { title: "Sur un VPS", body: "Vous louez déjà un serveur chez un hébergeur" },
+      own: { title: "Sur une machine à moi", body: "Un ordinateur chez vous ou au bureau" },
+      unsure: { title: "Je ne sais pas", body: "On choisit ensemble un serveur adapté" },
+    },
+
+    machine: {
+      title: "Préparons votre machine",
+      system: "Quel système utilise-t-elle ?",
+      linux: "Linux",
+      mac: "macOS",
+      where: "Où se trouve-t-elle ?",
+      here: "Sur le même réseau que ce Mac",
+      away: "Ailleurs",
+      tailscale: "Tailscale est-il installé ?",
+      tailscaleHint: "Il relie vos appareils par un réseau privé, où que vous soyez.",
+      notYet: "Pas encore",
+      onBoth: "Sur les deux machines",
+      macLater: "Un Mac ne peut pas encore accueillir vos agents",
+      macLaterBody:
+        "Relay sait travailler sur une machine Linux. Un Mac mini demande une version de l’agent qui n’est pas encore prête. En attendant, un VPS ou un PC sous Linux convient.",
+      onThisMac: "Sur ce Mac, installez Tailscale et connectez-vous.",
+      download: "Télécharger Tailscale",
+      onMachine: "Sur la machine, ouvrez un terminal. Pour Ubuntu ou Debian, collez :",
+      installs: (tailscale: boolean) =>
+        `${tailscale ? "Ces commandes installent l’accès à distance et Tailscale" : "Cette commande installe l’accès à distance"}. Le mot de passe de la machine sera demandé, sans s’afficher pendant la saisie.`,
+      readLocal: "Relevez son adresse. Prenez la première affichée.",
+      readTailscale: "Relevez son adresse Tailscale.",
+      localOnly:
+        "Sans Tailscale, Relay ne la joindra que depuis ce réseau. Vous pourrez l’ajouter plus tard.",
+      next: "J’ai son adresse",
+    },
+
+    choose: {
+      title: "Que voulez-vous en faire ?",
+      describe: "Décrivez vos projets en quelques mots",
+      example: "Deux sites pour mon atelier, avec une base de données et des réservations",
+      projects: "Combien de projets avancent en même temps ?",
+      count: { one: "Un seul", few: "Deux ou trois", many: "Quatre ou plus" },
+      needs: "De quoi auront-ils besoin ?",
+      need: {
+        database: "Une base de données ou Docker",
+        browser: "Des essais dans un vrai navigateur",
+      },
+      gpu: "Un VPS courant n’a pas de carte graphique",
+      gpuBody:
+        "Faire tourner un modèle d’IA sur place demande une machine spécialisée, bien plus chère. Claude Code et Codex n’en ont pas besoin.",
+      advise: "Voir le conseil",
+
+      size: (size: number) => `Prenez ${size} Go de mémoire`,
+      because: (
+        cores: number,
+        plan: { projects: "one" | "few" | "many"; database: boolean; browser: boolean },
+      ) => {
+        const count = {
+          one: "un projet",
+          few: "deux ou trois projets",
+          many: "quatre projets ou plus",
+        };
+        const extras = [plan.database && "une base de données", plan.browser && "un navigateur"];
+        const list = extras.filter(Boolean).join(" et ");
+        return `De quoi mener ${count[plan.projects]}${list ? ` avec ${list}` : ""}. Visez ${cores} cœurs.`;
+      },
+      memory: "Mémoire du serveur",
+      gigabytes: (size: number) => `${size} Go`,
+      how: "Comment ce conseil est calculé",
+      howBody:
+        "Claude Code demande au moins 4 Go et Codex en conseille 8. Au-delà, c’est une estimation de Relay : environ 2 Go par projet ouvert, plus la base de données et le navigateur, avec une marge.",
+      reading: "Lecture des prix et des stocks",
+      offers: "Offres qui conviennent",
+      ranking: (count: number) =>
+        `Relay compare ${count} hébergeurs, pas tous. Prix TTC, du moins cher au plus cher hors promotion. Les offres épuisées sont à la fin.`,
+      unpaid: "Aucun de ces liens n’est rémunéré.",
+      paid: "Certains liens nous rémunèrent. Ils sont signalés et ne changent pas l’ordre.",
+      paidLink: "Lien rémunéré",
+      specs: (
+        offer: { vcpus: number; ram_gb: number; disk_gb: number; arm: boolean },
+        advised: number,
+      ) => [
+        `${plural(offer.vcpus, "cœur", "cœurs")}${offer.arm ? " ARM" : ""}${offer.vcpus < advised ? ` (${advised} conseillés)` : ""}`,
+        `${offer.ram_gb} Go de mémoire`,
+        `${offer.disk_gb} Go de disque`,
+      ],
+      stock: {
+        available: "En stock",
+        sold_out: "Épuisé en Europe",
+        unknown: "Stock à vérifier sur le site",
+      },
+      at: (regions: string[]) => ` : ${regions.join(", ")}`,
+      monthly: (price: string) => `${price} par mois`,
+      noPrice: "Prix sur le site",
+      promotion: (price: string, then: string) => `${price} puis ${then} par mois`,
+      commitment: (months: number) => `engagement de ${months} mois`,
+      free: "sans engagement",
+      setup: (price: string) => `${price} de mise en service`,
+      setupUnknown: "mise en service à vérifier",
+      readAt: (date: string) => `prix lu le ${date}`,
+      more: (count: number) => `Voir ${plural(count, "autre offre", "autres offres")}`,
+      fewer: "Voir moins d’offres",
+      order: "Au moment de commander",
+      orderBody:
+        "Choisissez Ubuntu 24.04 ou Debian 13, sans option payante. Gardez l’adresse IP et le mot de passe que l’hébergeur vous enverra : ce sont les deux choses que Relay vous demandera.",
+      bought: "J’ai mon serveur",
+      change: "Modifier mes réponses",
+    },
+
+    server: {
+      title: "Connectez votre serveur",
+      intro: "Vos projets et vos agents y vivront. Vous pourrez fermer ce Mac sans rien arrêter.",
+      host: "Adresse du serveur",
+      hints: {
+        vps: "L’adresse IP ou le nom donné par votre hébergeur",
+        local: "L’adresse affichée par la commande, par exemple 192.168.1.20",
+        tailscale: "L’adresse affichée par Tailscale. Elle commence par 100",
+      },
+      hostMissing: "Saisissez l’adresse, par exemple 203.0.113.10",
+      user: "Utilisateur",
+      userMissing: "Saisissez l’utilisateur, par exemple root ou ubuntu",
+      port: "Port SSH",
+      portInvalid: "Entre 1 et 65535",
+      connect: "Continuer",
+      change: "Modifier l’adresse",
+    },
+
+    login: {
+      title: (host: string) => `Identifiez-vous sur ${host}`,
+      fingerprint: "Empreinte du serveur",
+      knownHost: "Ce Mac connaît déjà ce serveur.",
+      newHost:
+        "Première connexion à ce serveur. Si votre hébergeur affiche une empreinte, comparez-la avant de continuer.",
+      method: "Méthode d’identification",
+      password: "Mot de passe",
+      passwordMissing: "Saisissez le mot de passe",
+      passwordHint:
+        "Il sert une seule fois et n’est jamais enregistré. Relay crée ensuite sa propre clé SSH, gardée dans le Trousseau.",
+      key: "Clé SSH",
+      keyAutomatic:
+        "Relay essaie les clés de ce Mac, celles de l’agent SSH puis du dossier ~/.ssh.",
+      keyFile: "Choisir un fichier de clé",
+      keyFileTitle: "Choisir une clé SSH privée",
+      keyAutomaticAgain: "Utiliser les clés de ce Mac",
+      passphrase: "Phrase secrète de la clé",
+      open: "Tailscale vous a déjà identifié. Aucun mot de passe n’est nécessaire.",
+      whatChanges: "Ce que Relay ajoute sur le serveur",
+      keyLine: "Une ligne à la fin de ~/.ssh/authorized_keys, retirée si vous désinstallez Relay :",
+      submit: "Se connecter",
+    },
+
+    network: {
+      checking: "Vérification du réseau",
+      direct: "Connexion directe et privée",
+      directBody:
+        "Tailscale relie ce Mac et votre serveur. Aucun port n’est ouvert sur Internet, et la reprise est immédiate quand vous changez de réseau.",
+      tunnel: "Relay passera par votre connexion SSH",
+      tunnelBody:
+        "Tout fonctionne ainsi. Avec Tailscale, un réseau privé gratuit pour un usage personnel, la reprise est plus rapide et vous pourrez vous passer du port SSH public.",
+      thisMac: "Ce Mac",
+      server: "Votre serveur",
+      connected: "connecté à Tailscale",
+      stopped: "Tailscale installé, mais déconnecté",
+      missing: "sans Tailscale",
+      apart:
+        "Les deux sont connectés, mais ne se joignent pas. Vérifiez qu’ils utilisent le même compte Tailscale.",
+      installMac: "Télécharger Tailscale",
+      openMac: "Ouvrez Tailscale sur ce Mac et connectez-vous.",
+      serverCommands: "À exécuter sur le serveur, avec un compte administrateur",
+      checkAgain: "Vérifier à nouveau",
+      continueTunnel: "Continuer avec SSH",
+    },
+
+    agent: {
+      title: "Installez l’agent Relay",
+      intro:
+        "Ce programme garde vos sessions ouvertes sur le serveur. Il s’installe dans votre dossier personnel, sans droits administrateur.",
+      steps: {
+        send: "Envoyer l’agent",
+        install: "L’installer et le démarrer",
+        clean: "Effacer le fichier d’envoi",
+        check: "Établir la connexion chiffrée",
+      },
+      size: (size: string) => `${size}, vérifié à l’arrivée`,
+      show: "Voir les commandes exactes",
+      typed: "Commandes exécutées par Relay",
+      then: "Ce que fait l’installateur",
+      submit: "Installer l’agent",
+      again: "Relancer l’installation",
+      undone: "Le serveur a été remis dans son état d’origine.",
+      done: "L’agent est installé",
+      notes: {
+        is_root: {
+          title: "Vous utilisez le compte root",
+          body: "Les agents IA auront tous les droits sur ce serveur, et certains refusent de travailler ainsi. Un compte ordinaire est préférable.",
+        },
+        no_systemd: {
+          title: "L’agent ne se relancera pas seul après une panne",
+          body: "Il manque systemd à ce serveur, le programme qui s’en charge d’habitude.",
+        },
+        git_missing: {
+          title: "Git n’est pas installé",
+          body: "Les branches et les modifications de vos projets ne s’afficheront pas.",
+        },
+        low_memory: {
+          title: "Moins de 4 Go de mémoire",
+          body: "Claude Code peut y manquer de place sur de gros projets.",
+        },
+        low_disk: {
+          title: "Moins de 200 Mo libres sur le disque",
+          body: "Libérez de la place avant d’installer l’agent.",
+        },
+        already_installed: {
+          title: "Un agent est déjà présent",
+          body: "Il sera mis à jour et vos sessions seront conservées.",
+        },
+        no_restart_after_reboot: {
+          title: "L’agent ne repartira pas seul après un redémarrage",
+          body: "Relay vous le signalera si le serveur redémarre.",
+        },
+        tmux_missing: {
+          title: "Le moteur de terminaux est absent",
+          body: "Les sessions ne pourront pas s’ouvrir.",
+        },
+      } as Record<string, { title: string; body: string }>,
+    },
+
+    tools: {
+      title: "Préparez vos outils IA",
+      intro: "Ils s’exécutent sur le serveur, avec vos propres abonnements.",
+      skip: "Passer cette étape",
+    },
+
+    verify: {
+      title: "Vérifiez que rien ne se perd",
+      intro:
+        "Relay ouvre un vrai terminal, le coupe pendant qu’il travaille, puis compare chaque ligne après la reprise.",
+      steps: {
+        open: "Ouvrir un terminal sur le serveur",
+        write: "Lancer un programme qui écrit en continu",
+        cut: "Couper la connexion pendant qu’il travaille",
+        resume: "Reprendre sans ligne manquante",
+      },
+      submit: "Lancer la vérification",
+      done: "Votre serveur est prêt",
+      doneBody: "La session a continué sans ce Mac et a repris à la ligne exacte.",
+      finish: "Ouvrir Relay",
+    },
+  },
+
+  forget: {
+    abandon: "Abandonner la configuration",
+    abandonTitle: "Abandonner la configuration ?",
+    remove: "Retirer ce serveur",
+    removeTitle: (name: string) => `Retirer ${name} ?`,
+    body: "Relay arrête son agent et les sessions ouvertes, puis efface du serveur l’agent et sa clé SSH. Vos projets, Claude Code et Codex restent en place.",
+    confirm: "Tout retirer du serveur",
+    onlyHere: "Oublier sur ce Mac seulement",
+    onlyHereBody:
+      "Le serveur ne répond pas ? Vous pouvez l’oublier sur ce Mac. L’agent et la clé y resteront.",
+  },
+
+  needs: {
+    title: "Une commande reste à lancer sur le serveur",
+    titleByHand: "Il manque un programme sur le serveur",
+    why: {
+      linger: "Sans elle, le serveur arrête vos sessions quand vous vous déconnectez.",
+      git: "Git manque pour suivre vos projets.",
+      curl: "curl manque pour installer Claude Code et Codex.",
+    },
+    ask: "Elle demande les droits administrateur, que votre compte ne semble pas avoir.",
+    run: "Ouvrir un terminal",
+    terminal: "Préparation du serveur",
+    help: "Tapez votre mot de passe du serveur, puis Entrée. Rien ne s’affiche pendant la saisie et Relay ne l’enregistre pas.",
+    done: "Le serveur est complet",
+  },
+
+  tools: {
+    missing: "Non installé",
+    version: (version: string) => `Version ${version}`,
+    versionUnknown: "Installé, version inconnue",
+    newer: (current: string, latest: string) => `${current}, ${latest} disponible`,
+    install: (name: string) => `Installer ${name}`,
+    update: "Mettre à jour",
+    updateTitle: (name: string) => `Mettre à jour ${name}`,
+    inUse: (names: string[]) =>
+      names.length === 1
+        ? `La session « ${names[0]} » s’en sert.`
+        : `${names.length} sessions s’en servent : ${names.map((name) => `« ${name} »`).join(", ")}.`,
+    reopens: (count: number) =>
+      count > 1
+        ? "Relay les rouvre ensuite au même point de la conversation. Une réponse en cours serait interrompue."
+        : "Relay la rouvre ensuite au même point de la conversation. Une réponse en cours serait interrompue.",
+    reopensTool: "Relay relance ensuite l’outil. Une réponse en cours serait interrompue.",
+    closeAndUpdate: (count: number) =>
+      count > 1 ? "Fermer les sessions et mettre à jour" : "Fermer la session et mettre à jour",
+    auto: "Mettre à jour mes outils automatiquement",
+    autoBody:
+      "Le serveur s’en charge, même quand ce Mac est fermé. Il attend toujours qu’aucune session ne s’en serve.",
+    expires: (days: number) =>
+      days === 0 ? "expire aujourd’hui" : `expire dans ${days === 1 ? "un jour" : `${days} jours`}`,
+    running: "Commande en cours :",
+    jobFailed: (name: string) => `L’opération sur ${name} a échoué`,
+    jobFix: "Lisez les dernières lignes ci-dessous, corrigez la cause, puis réessayez.",
+    connected: "connecté",
+    login: { logged_in: "connecté", logged_out: "non connecté", unknown: "état inconnu" },
+    signIn: "Se connecter",
+    signInAgain: "Se connecter de nouveau",
+    addAccount: "Ajouter un compte",
+    addTitle: (name: string) => `Ajouter un compte ${name}`,
+    accountName: "Nom du compte",
+    accountHint: "Pour le reconnaître dans Relay. Chaque compte garde ses propres réglages.",
+    accountMissing: "Donnez un nom, par exemple Travail",
+    accountActions: (label: string) => `Actions du compte ${label}`,
+    removeAccount: "Retirer le compte de Relay",
+    loginTitle: (label: string) => `Connexion du compte ${label}`,
+    loginHelp: "Suivez les instructions du terminal. Les liens s’ouvrent sur ce Mac.",
+    loginDone: "Compte connecté",
+  },
+
+  terminal: {
+    reconnecting: "Reconnexion en cours. Votre session continue.",
+    interrupted: "Session interrompue par un redémarrage du serveur",
+    ended: "Session terminée",
+    reopen: "Rouvrir la session",
+    find: "Rechercher dans la session",
+    findPrevious: "Résultat précédent",
+    findNext: "Résultat suivant",
+  },
+
+  shell,
+  chat,
+  usage,
+  config,
+  assistants,
+  library,
+  plural,
+};

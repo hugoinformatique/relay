@@ -1,0 +1,35 @@
+/*
+ * Mode de développement seulement : un fond d'écran, le matériau que macOS pose sous la page et les
+ * boutons de fenêtre. L'app livrée ne contient rien de tout cela, le système s'en charge.
+ */
+html {
+  --material: rgb(246 248 250 / 34%);
+
+  background:
+    linear-gradient(var(--material), var(--material)),
+    radial-gradient(60% 46% at 12% 96%, #c98f62, transparent),
+    radial-gradient(54% 60% at 78% 104%, #7d5a4a, transparent),
+    radial-gradient(70% 60% at 88% 8%, #a9c4d6, transparent),
+    radial-gradient(60% 70% at 18% 20%, #2f6f86, transparent),
+    linear-gradient(168deg, #3f7f99, #86a9b5 46%, #d8b48c 70%, #6b4b40);
+}
+
+@media (prefers-color-scheme: dark) {
+  html {
+    --material: rgb(18 21 25 / 46%);
+  }
+}
+
+html::after {
+  content: "";
+  position: fixed;
+  top: 19px;
+  left: 18px;
+  width: 60px;
+  height: 14px;
+  background:
+    radial-gradient(circle at 7px 7px, #f5544a 6.5px, transparent 7px),
+    radial-gradient(circle at 30px 7px, #f8b900 6.5px, transparent 7px),
+    radial-gradient(circle at 53px 7px, #1fc41f 6.5px, transparent 7px);
+  pointer-events: none;
+}

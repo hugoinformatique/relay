@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = ["crates/relay-protocol", "crates/relay-agent", "crates/relay-client"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+relay-protocol = { path = "crates/relay-protocol" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["full"] }
+utoipa = "6"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# L'agent calcule l'empreinte de son propre binaire et le reçoit par l'API : en développement aussi,
+# il doit rester petit et le calcul rapide.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.dev.package.sha2]
+debug = false
+opt-level = 3

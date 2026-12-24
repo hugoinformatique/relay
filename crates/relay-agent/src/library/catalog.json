@@ -1,0 +1,29 @@
+{
+  "banks": [
+    { "source": "anthropics/skills", "title": "Anthropic", "summary": "Les skills des créateurs de Claude : interfaces, documents, tests dans un navigateur." },
+    { "source": "vercel-labs/agent-skills", "title": "Vercel", "summary": "Sites et applications web : accessibilité, vitesse, mise en ligne.", "license": "MIT" },
+    { "source": "obra/superpowers", "title": "Superpowers", "summary": "Une méthode de travail complète : réfléchir, planifier, corriger, vérifier." },
+    { "source": "addyosmani/agent-skills", "title": "Addy Osmani", "summary": "Les bonnes pratiques d’un développeur web expérimenté, étape par étape." },
+    { "source": "supabase/agent-skills", "title": "Supabase", "summary": "Base de données et comptes utilisateurs avec Supabase." },
+    { "source": "cloudflare/skills", "title": "Cloudflare", "summary": "Mise en ligne et vitesse des sites avec Cloudflare." },
+    { "source": "expo/skills", "title": "Expo", "summary": "Applications pour iPhone et Android." }
+  ],
+  "picks": [
+    { "source": "anthropics/skills", "path": "skills/frontend-design", "name": "frontend-design", "theme": "interface", "summary": "Des pages au style affirmé, loin du modèle tout fait." },
+    { "source": "vercel-labs/agent-skills", "path": "skills/web-design-guidelines", "name": "web-design-guidelines", "theme": "interface", "summary": "Relit une page et signale ce qui gêne la lecture ou l’accessibilité." },
+    { "source": "addyosmani/agent-skills", "path": "skills/frontend-ui-engineering", "name": "frontend-ui-engineering", "theme": "interface", "summary": "Des écrans qui s’adaptent au téléphone et se parcourent au clavier." },
+    { "source": "anthropics/skills", "path": "skills/theme-factory", "name": "theme-factory", "theme": "interface", "summary": "Applique les mêmes couleurs et polices à tout un projet." },
+    { "source": "obra/superpowers", "path": "skills/brainstorming", "name": "brainstorming", "theme": "method", "summary": "Pose les bonnes questions avant d’écrire la moindre ligne." },
+    { "source": "obra/superpowers", "path": "skills/writing-plans", "name": "writing-plans", "theme": "method", "summary": "Découpe un gros travail en étapes courtes et vérifiables." },
+    { "source": "obra/superpowers", "path": "skills/systematic-debugging", "name": "systematic-debugging", "theme": "method", "summary": "Cherche la cause d’un bug au lieu de tenter des corrections au hasard." },
+    { "source": "obra/superpowers", "path": "skills/verification-before-completion", "name": "verification-before-completion", "theme": "method", "summary": "Vérifie que tout marche avant d’annoncer que c’est fini." },
+    { "source": "anthropics/skills", "path": "skills/webapp-testing", "name": "webapp-testing", "theme": "quality", "summary": "Essaie votre site dans un vrai navigateur, comme un visiteur." },
+    { "source": "addyosmani/agent-skills", "path": "skills/security-and-hardening", "name": "security-and-hardening", "theme": "quality", "summary": "Protège les formulaires, les mots de passe et les accès." },
+    { "source": "addyosmani/agent-skills", "path": "skills/performance-optimization", "name": "performance-optimization", "theme": "quality", "summary": "Mesure ce qui ralentit une page, puis l’accélère." },
+    { "source": "addyosmani/agent-skills", "path": "skills/git-workflow-and-versioning", "name": "git-workflow-and-versioning", "theme": "quality", "summary": "Garde un historique clair, facile à relire et à annuler." },
+    { "source": "anthropics/skills", "path": "skills/pdf", "name": "pdf", "theme": "services", "summary": "Lit, remplit et crée des fichiers PDF." },
+    { "source": "anthropics/skills", "path": "skills/xlsx", "name": "xlsx", "theme": "services", "summary": "Ouvre et prépare des tableaux Excel." },
+    { "source": "supabase/agent-skills", "path": "skills/supabase", "name": "supabase", "theme": "services", "summary": "Ajoute une base de données et la connexion des utilisateurs." },
+    { "source": "vercel-labs/agent-skills", "path": "skills/deploy-to-vercel", "name": "deploy-to-vercel", "theme": "services", "summary": "Met un site en ligne. Votre code est alors envoyé chez Vercel." }
+  ]
+}

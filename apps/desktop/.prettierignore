@@ -1,0 +1,6 @@
+dist
+dist-bridge
+src-tauri
+src/lib/openapi.ts
+package-lock.json
+test-results

@@ -1,0 +1,75 @@
+import { plural } from "./plural";
+
+export const library = {
+  title: "Skills",
+  parts: "Skills à afficher",
+  discover: "À découvrir",
+  installed: "Installées",
+  intro:
+    "Une skill apprend un savoir-faire à vos agents. Une fois installée, ils s’en servent d’eux-mêmes quand la tâche s’y prête.",
+  search: "Chercher une skill, ou coller l’adresse d’un dépôt GitHub",
+  open: (source: string) => `Ouvrir ${source}`,
+  openHint: "Voir les skills de ce dépôt GitHub",
+  themes: {
+    interface: "Pour de belles interfaces",
+    method: "Pour bien mener un projet",
+    quality: "Pour vérifier le travail",
+    services: "Pour vos services et vos documents",
+  },
+  banks: "Banques de skills",
+  has: "Installée",
+  noResult: "Aucune skill conseillée ne correspond",
+  noResultBody: "Ouvrez une banque pour chercher dans toutes ses skills.",
+  clear: "Effacer la recherche",
+  offline: "La bibliothèque s’affichera dès que le serveur répondra de nouveau.",
+  loading: "Lecture de la bibliothèque",
+
+  back: "Toutes les banques",
+  reading: (source: string) => `Lecture de ${source} sur GitHub`,
+  searchBank: "Chercher dans cette banque",
+  noneInBank: "Aucune skill ne correspond",
+  count: (count: number) => plural(count, "skill", "skills"),
+  truncated: "Cette banque est très grande : seules les 400 premières skills sont affichées.",
+  noDescription: "Sans description",
+  onGithub: "Voir sur GitHub",
+
+  license: (name: string) => `Licence ${name}`,
+  noLicense: "Licence non précisée",
+  check: "À savoir avant d’installer",
+  warnings: {
+    programs: "Elle contient des programmes que l’agent pourra lancer.",
+    runs_on_load: "Elle lance des commandes dès que l’agent s’en sert.",
+    skips_permission:
+      "Elle autorise d’avance certaines actions, sans vous demander. Sa ligne « allowed-tools » dit lesquelles.",
+    hooks: "Elle ajoute des commandes qui se lancent toutes seules.",
+  },
+  trust:
+    "L’agent suivra ce que dit cette skill. Installez-la si vous faites confiance à son auteur.",
+  read: "Lire la skill",
+  files: (count: number) => plural(count, "fichier", "fichiers"),
+  program: "programme",
+  cut: "Seul le début est affiché.",
+  tools: "Installer pour",
+  install: "Installer",
+  update: "Mettre à jour",
+  apply: "Enregistrer",
+  replace: "Remplacer",
+  upToDate: "Installée et à jour",
+  edited: "Vous avez modifié cette skill",
+  editedBody: "La remplacer effacera vos changements.",
+  done: (name: string) =>
+    `${name} est installée. Elle servira dès votre prochaine conversation. Pour la demander vous-même, tapez /${name}.`,
+
+  yours: "Installées depuis Relay",
+  others: "Vos autres skills",
+  noneYours: "Aucune skill installée depuis Relay",
+  noneYoursBody: "Choisissez-en une dans « À découvrir ».",
+  from: (source: string, tools: string) => `${source}, pour ${tools}`,
+  both: "Claude Code et Codex",
+  see: "Voir",
+  remove: "Retirer",
+  removed: (name: string) => `${name} est retirée.`,
+  removeEdited: (name: string) => `Retirer ${name} et vos changements`,
+  removeEditedBody:
+    "Vous avez modifié cette skill depuis son installation. Vos changements seront perdus.",
+};

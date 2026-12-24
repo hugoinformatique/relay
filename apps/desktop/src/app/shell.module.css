@@ -1,0 +1,729 @@
+/*
+ * La fenêtre est une plaque de verre posée par le système. Le contenu y est versé, à droite : une
+ * nappe aux coins ronds, dont la rive déborde sous la ligne choisie de la barre latérale.
+ */
+.window {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  background: var(--veil);
+  --around: var(--sheet);
+}
+
+.window[data-solid] {
+  --around: var(--terminal);
+}
+
+.window[data-wide] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* --- Barre latérale */
+.sidebar {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--inset) 0 var(--inset) var(--inset);
+}
+
+.top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: calc(var(--bar) - 2 * var(--inset));
+  padding-right: var(--inset);
+  color: var(--ink-2);
+}
+
+.server {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 11px;
+  width: calc(100% - var(--inset));
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.server strong,
+.server small {
+  display: block;
+}
+
+.server strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.server small {
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 4px 0 0;
+  padding: 10px 0 14px;
+  scroll-padding: 24px;
+  scrollbar-width: none;
+  mask: linear-gradient(transparent, #000 10px calc(100% - 14px), transparent);
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  margin-top: 6px;
+  padding: 0 var(--inset) 0 10px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.group h2 {
+  flex: 1;
+  font-weight: 500;
+}
+
+/* Toute la ligne va jusqu'à la rive : c'est là que le contenu vient la prendre. */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.row > button:first-child,
+.link {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 14px 0 11px;
+  border: 0;
+  border-radius: var(--pill) 0 0 var(--pill);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row svg,
+.link svg {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  flex: none;
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-s);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+[aria-current="page"] > .meta {
+  color: var(--ink-2);
+}
+
+.meta[data-tone="live"] {
+  color: var(--ok);
+}
+
+.meta[data-tone="waiting"] {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.meta[data-tone="warn"] {
+  color: var(--warn);
+}
+
+[aria-current="page"] > svg {
+  color: var(--accent);
+}
+
+.more {
+  position: absolute;
+  right: 6px;
+  opacity: 0;
+}
+
+.row:focus-within .more,
+.row .more[data-popup-open] {
+  opacity: 1;
+}
+
+.row:focus-within .meta,
+.row:has(.more[data-popup-open]) .meta {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .row:not(:has([aria-current="page"])):hover > button:first-child,
+  .link:not([aria-current="page"]):hover {
+    background: linear-gradient(to right, var(--active), transparent);
+  }
+
+  .server:hover {
+    background: var(--hover);
+  }
+
+  .row:hover .more {
+    opacity: 1;
+  }
+
+  .row:hover .meta {
+    opacity: 0;
+  }
+}
+
+/* Les sessions d'un projet se tiennent en retrait, sous lui. */
+.sessions {
+  margin: 0 0 6px 20px;
+}
+
+.foot {
+  flex: none;
+  display: grid;
+  gap: 1px;
+}
+
+/* --- Zone de travail : le contenu va bord à bord et passe sous les commandes flottantes */
+.main {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--bar) auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  background: var(--around);
+}
+
+.window[data-wide] .main {
+  border-radius: 0;
+}
+
+.strip {
+  grid-area: 1 / 1;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 10px;
+}
+
+/* Place des boutons de fenêtre du Mac. */
+.window[data-wide] .strip {
+  padding-left: 92px;
+}
+
+.tools {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--pill);
+}
+
+.tools button {
+  width: 32px;
+  min-height: 30px;
+}
+
+.tools button[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.modes {
+  position: relative;
+  isolation: isolate;
+}
+
+.modes button[aria-checked="true"] {
+  color: var(--accent);
+}
+
+/* Le survol voilerait la goutte : le mode choisi paraîtrait éteint juste après le clic. */
+.modes button[aria-checked="true"]:hover::before {
+  opacity: 0;
+}
+
+.start {
+  margin-left: auto;
+}
+
+/* Une seule barre de verre pour tous les onglets, longue comme son contenu. */
+.tabs {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 3px;
+  overflow: hidden;
+  border-radius: var(--pill);
+}
+
+@property --before {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --after {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.track {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 2px;
+  height: 30px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: var(--pill);
+}
+
+/* Trop d'onglets : ils s'estompent du côté où il en reste. */
+@supports (animation-timeline: scroll(self x)) {
+  .track {
+    mask: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--before) calc(100% - var(--after)),
+      transparent
+    );
+    animation: edges linear both;
+    animation-timeline: scroll(self x);
+  }
+}
+
+@keyframes edges {
+  0% {
+    --before: 0px;
+    --after: 28px;
+  }
+
+  6%,
+  94% {
+    --before: 28px;
+    --after: 28px;
+  }
+
+  100% {
+    --before: 28px;
+    --after: 0px;
+  }
+}
+
+.tab {
+  position: relative;
+  flex: 0 1 auto;
+  max-width: 320px;
+  scroll-margin-inline: 32px;
+  display: flex;
+  align-items: center;
+  min-width: 134px;
+  height: 30px;
+  border-radius: var(--pill);
+  color: var(--ink-2);
+}
+
+.tab > button:first-child {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 28px 0 12px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tab svg {
+  flex: none;
+}
+
+.tab small {
+  margin-left: 6px;
+  font-size: var(--text-s);
+  color: var(--ink-3);
+}
+
+.tab[data-selected] {
+  color: var(--ink);
+}
+
+/* Seul, un onglet n'a pas besoin d'être distingué des autres. */
+.track:has(> .tab:only-of-type) > svg {
+  display: none;
+}
+
+.tab[data-selected] > button:first-child svg {
+  color: var(--accent);
+}
+
+.close {
+  position: absolute;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+  opacity: 0;
+}
+
+/* La zone à viser dépasse la croix dessinée. */
+.close::before {
+  content: "";
+  position: absolute;
+  inset: -5px -4px;
+}
+
+.tab[data-selected] .close,
+.close:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .tab:not([data-selected]):hover {
+    background: var(--hover);
+  }
+
+  .tab:hover .close {
+    opacity: 1;
+  }
+
+  .close:hover {
+    background: var(--active);
+  }
+}
+
+.panel {
+  --head: var(--bar);
+
+  grid-area: 1 / 1 / -1 / 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.banner ~ .panel {
+  --head: 0px;
+
+  grid-row: 3 / -1;
+}
+
+.panel[data-inspected] {
+  grid-template-columns: minmax(0, 1fr) 306px;
+}
+
+.stack {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.layer[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+/* Fenêtre étroite : le terminal garde toute la largeur, les modifications flottent par-dessus. */
+.peek {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--head) + 4px);
+  right: 8px;
+  width: min(300px, calc(100% - 16px));
+  max-height: calc(100% - var(--head) - 12px);
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  background: var(--thick);
+}
+
+.peek > div {
+  max-height: inherit;
+  overflow: auto;
+  padding: 16px 16px 20px;
+}
+
+/* Les modifications sont posées sur la même feuille que le travail : l'espace suffit à les séparer. */
+.inspector {
+  min-height: 0;
+  margin: var(--head) 0 0;
+  overflow: auto;
+}
+
+.inspector > div {
+  padding: 18px 18px 28px;
+}
+
+/* --- Bandeau : une seule information à la fois */
+.banner {
+  grid-area: 2 / 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 10px 8px;
+  padding: 6px 6px 6px 18px;
+  border-radius: var(--pill);
+  background: var(--accent-soft);
+}
+
+.banner[data-tone="warn"] {
+  background: var(--warn-soft);
+}
+
+.banner > p {
+  flex: 1;
+  min-width: 0;
+}
+
+.banner > p strong {
+  display: block;
+}
+
+.banner > p span {
+  color: var(--ink-2);
+}
+
+@media (max-width: 899.98px) {
+  .banner {
+    padding: 10px 10px 10px 18px;
+    border-radius: var(--radius-l);
+  }
+}
+
+/* Un échec sans fenêtre ouverte pour l'afficher. */
+.alert {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 18px;
+  left: 0;
+  width: min(460px, calc(100% - 32px));
+  margin: 0 auto;
+  border-radius: var(--radius-l);
+  background: var(--thick);
+}
+
+.home {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-6);
+  height: 100%;
+  padding: var(--bar) 32px;
+  overflow: auto;
+}
+
+.home > div {
+  width: min(400px, 100%);
+}
+
+.home h3 {
+  font-size: var(--text-xl);
+  font-weight: 620;
+  letter-spacing: -0.012em;
+}
+
+.home > div:last-child {
+  justify-items: center;
+  text-align: center;
+}
+
+/* --- Palette */
+.palette {
+  position: fixed;
+  top: 14vh;
+  left: 50%;
+  translate: -50% 0;
+  width: min(600px, calc(100vw - 48px));
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--thick);
+  box-shadow: var(--float);
+  -webkit-backdrop-filter: blur(48px) saturate(1.8);
+  backdrop-filter: blur(48px) saturate(1.8);
+}
+
+.palette [cmdk-input] {
+  width: 100%;
+  height: 56px;
+  padding: 0 22px;
+  border: 0;
+  background: none;
+  outline: none;
+  font-size: 1.0625rem;
+  user-select: text;
+}
+
+.palette [cmdk-list] {
+  max-height: min(400px, 56vh);
+  overflow: auto;
+  padding: 8px 8px 20px;
+  scroll-padding: 8px 8px 24px;
+  mask: linear-gradient(#000 calc(100% - 24px), transparent);
+}
+
+.palette [cmdk-group-heading] {
+  padding: 8px 14px 4px;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.palette [cmdk-item] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-l);
+  cursor: pointer;
+}
+
+.palette [cmdk-item] svg {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.palette [cmdk-item][data-selected="true"] {
+  background: var(--active);
+}
+
+.palette .meta {
+  max-width: 45%;
+}
+
+.palette [cmdk-empty] {
+  padding: 22px;
+  color: var(--ink-2);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.choices {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 2px;
+  margin: 0 -10px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--pill);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choice > span {
+  flex: 1;
+}
+
+.choice small {
+  color: var(--ink-3);
+}
+
+.choice[aria-checked="true"] > svg {
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .choice:not([aria-checked="true"]):hover {
+    background: var(--hover);
+  }
+}
+
+/* --- Session : son éveil, puis le chat ou le terminal */
+.content {
+  height: 100%;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+}
+
+.view[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+.awaken {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding-top: var(--head);
+  transition:
+    opacity 260ms var(--out),
+    transform 420ms var(--out);
+}
+
+.awaken[data-done] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.awaken[data-done="chat"] {
+  transition-duration: 90ms;
+}
+
+.awaken[data-done="terminal"] {
+  transform: scale(1.6);
+}

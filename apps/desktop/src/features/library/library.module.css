@@ -1,0 +1,190 @@
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.body > [role="radiogroup"] {
+  justify-self: start;
+}
+
+.intro {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+.quiet {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+/* Toujours présent pour être annoncé ; vide, il ne prend pas de place dans la grille. */
+.status:empty {
+  position: absolute;
+}
+
+.status {
+  max-width: 62ch;
+  font-weight: 500;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* --- Listes groupées */
+.list {
+  padding: 6px;
+  border-radius: var(--radius-xl);
+  background: var(--sunken);
+}
+
+.row,
+.owned {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: 11px 18px;
+}
+
+.row {
+  border: 0;
+  border-radius: calc(var(--radius-xl) - 6px);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row > svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.owned {
+  gap: var(--space-2);
+}
+
+.owned button {
+  flex: none;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--hover);
+  }
+}
+
+.main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.main strong {
+  font-weight: 600;
+}
+
+/* Les descriptions des banques s'adressent aux agents : souvent longues, lues en entier à l'ouverture. */
+.main span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--ink-2);
+}
+
+.has {
+  flex: none;
+  font-size: var(--text-s);
+  color: var(--ok);
+}
+
+/* --- Aperçu */
+.origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  color: var(--ink-2);
+}
+
+.warnings {
+  display: grid;
+  gap: 2px;
+}
+
+.files {
+  display: grid;
+  gap: 2px;
+  max-height: 180px;
+  margin-top: 4px;
+  overflow: auto;
+  font-size: var(--text-s);
+}
+
+.files li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.files span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.files span + span {
+  flex: none;
+  color: var(--warn);
+}
+
+.origin button {
+  min-height: 24px;
+  padding: 0;
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.choice label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.choice input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+}
+
+.settled {
+  flex: 1;
+  align-self: center;
+  padding-left: 6px;
+  color: var(--ok);
+}

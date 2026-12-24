@@ -1,0 +1,558 @@
+# Relay : architecture V1
+
+Avancement : [PLAN.md](PLAN.md).
+Les faits marqués **constaté** ont été relevés les 22 et 23/12/2026 sur le serveur de test, une machine
+Debian 13 avec tmux 3.5a et un utilisateur sans root. Ceux marqués
+**à prouver** sont des hypothèses, chacune rattachée au jalon qui doit la confirmer (section 11).
+
+## 1. Vue d'ensemble
+
+```
+Mac                                              VPS (utilisateur standard, sans root)
+┌───────────────────────────────┐                ┌────────────────────────────────────┐
+│ Relay.app                     │                │ relay-agent (service systemd user) │
+│                               │  HTTPS + WSS   │   API /v1                          │
+│ Interface React  ── IPC ──┐   │  Tailscale     │   ├─ sessions ── tmux (à part)     │
+│ xterm.js                  │   │ ─────────────► │   ├─ projets ─── git               │
+│                    relay-client│  ou tunnel SSH │   ├─ outils ──── claude, codex     │
+│                     (Rust) ───┘                │   ├─ conso, MCP, skills, consignes │
+│ Trousseau : clé SSH, jeton    │                │   └─ santé, appareils, mise à jour │
+└───────────────────────────────┘                └────────────────────────────────────┘
+```
+
+Trois principes :
+
+1. **Le travail vit dans tmux, pas dans l'agent.** L'agent peut redémarrer, se mettre à jour ou
+   planter sans fermer une session.
+2. **L'interface web ne voit aucun secret.** Jeton, clé SSH et connexions réseau restent dans le
+   cœur Rust de l'app. L'interface ne reçoit que des données d'affichage.
+3. **Une valeur inconnue s'affiche « indisponible ».** Jamais d'estimation présentée comme un fait.
+
+## 2. Organisation du dépôt
+
+```
+crates/
+  relay-protocol/   types de l'API (serde), génération d'openapi.json
+  relay-agent/      le binaire Linux
+  relay-client/     SSH, onboarding, client API, terminaux ; aucune dépendance à Tauri
+apps/desktop/
+  src/              interface React + TypeScript (Vite)
+  src-tauri/        coque Tauri mince : fenêtres, Trousseau, updater, passage vers relay-client
+scripts/            compilation, versions, signature des mises à jour
+.github/workflows/  contrôles et production du .dmg
+docs/fr  docs/en    documentation utilisateur et développeur
+```
+
+`relay-client` est séparé de Tauri pour une raison concrète : la coque Tauri ne se compile que
+sur Mac. Tout ce qui porte de la logique vit dans des crates testables sous Linux.
+
+`openapi.json` est la source unique du contrat. Les types TypeScript en sont générés en V1, le
+client Swift pourra l'être pour l'iPhone.
+
+## 3. Agent
+
+### 3.1 Choix techniques
+
+- Rust, `axum` et `rustls`, un binaire statique musl pour x86_64 et un pour aarch64. Aucune
+  dépendance à la glibc du VPS.
+- Les deux binaires (11,4 et 9,5 Mo, tmux compris) sont embarqués dans l'app, qui choisit selon
+  `uname -m`. Le VPS n'a donc rien à télécharger pour installer Relay.
+- Pas de base de données : fichiers JSON écrits de façon atomique. Le volume ne justifie pas plus.
+
+### 3.2 Fichiers sur le VPS
+
+```
+~/.local/bin/relay-agent                    lien vers la version active
+~/.local/share/relay/versions/<empreinte>/  binaires (active et précédente)
+~/.local/share/relay/bin/tmux               tmux 3.8a statique, embarqué dans l'agent
+~/.local/state/relay/                       sessions connues, relevés de conso, journaux
+~/.local/state/relay/library/               banques de skills (dépôts Git nus) ; registre library.json à côté
+~/.config/relay/                            réglages, certificat TLS, empreintes des jetons (0600)
+~/.config/systemd/user/relay-*.service      deux unités
+~/.local/share/relay-tools/                 Node et outils npm du catalogue (3.10), seulement si l'on en installe
+```
+
+`relay-agent uninstall` retire ces chemins, les unités et la clé SSH dédiée d'`authorized_keys`.
+Il laisse intacts les projets, Claude Code, Codex, `relay-tools` et les réglages de chaque outil. L'app demande avant de
+fermer des sessions encore ouvertes.
+
+### 3.3 Sessions de terminal
+
+**Isolation.** Relay utilise son propre serveur tmux (socket
+`~/.local/state/relay/tmux.sock`) avec sa propre configuration. Les sessions tmux personnelles et celles d'autres
+outils ne sont ni listées ni touchées.
+
+**Survie.** Le serveur tmux tourne dans sa propre unité `relay-tmux.service`, distincte de
+`relay-agent.service`. Redémarrer l'agent n'atteint donc pas les sessions.
+
+**Reprise exacte.** L'agent se connecte à tmux en *mode contrôle*, le protocole texte prévu pour
+piloter tmux depuis une autre application. Il reçoit la sortie brute de chaque terminal et la
+diffuse aux clients. Ce choix, plutôt qu'un simple `tmux attach` dans un pseudo-terminal, donne
+le défilement et la sélection natifs dans xterm.js et permet plusieurs appareils sur la même session.
+
+- Chaque octet de sortie a un numéro de séquence. L'agent garde les 4 derniers Mio en mémoire.
+- Coupure courte : le client annonce le dernier numéro reçu, l'agent envoie la suite exacte.
+- Reprise longue ou nouvel appareil : l'agent envoie un instantané (historique, écran, curseur,
+  modes du terminal), puis le direct, sans trou ni doublon.
+- L'agent suit lui-même les modes du terminal (écran alternatif, souris, collage encadré) : le
+  tmux 3.5a de Debian 13 n'expose pas le collage encadré dans ses variables (**constaté**).
+- tmux répond déjà aux questions que les programmes posent au terminal. L'agent les retire du flux :
+  sans cela, xterm.js y répondrait une seconde fois et des caractères parasites apparaîtraient.
+- L'agent n'envoie que des séquences complètes, jamais un caractère coupé en deux.
+- Taille : le dernier appareil actif impose la sienne. Débit : chaque client lit à son rythme dans la
+  même mémoire. Trop en retard, il reçoit un nouvel instantané ; la mémoire ne grossit pas.
+
+L'agent utilise le tmux 3.8a statique qu'il embarque, et celui du système (3.2 au minimum) seulement si
+le sien ne peut pas s'exécuter. Le serveur tmux 3.5a de Debian 13 plante parfois quand une session se
+ferme, et emporte toutes les autres : 3 plantages pour 651 sessions ouvertes puis fermées, sans aucun
+code de Relay. Avec 3.8a, aucun pour 1 821 (**constaté** le 22/12/2026).
+
+Un client tmux 3.5a ne sait pas parler à un serveur 3.8a (**constaté**). Quand une mise à jour de
+l'agent apporte un autre tmux, l'ancien reste donc en place tant que des sessions en dépendent. Il est
+remplacé au premier démarrage de l'agent où il n'y en a plus.
+
+Un tmux arrêté pendant que son lecteur ne lit plus ne se termine jamais : il coupe chaque demande et bloque
+toute nouvelle session (**constaté** en 3.4, 3.5a et 3.8a). L'agent le reconnaît à deux refus du même
+processus à une seconde d'écart, puis le tue. Ses sessions étaient déjà fermées.
+
+**Limite réelle.** Un redémarrage du VPS ferme les processus, donc les sessions tmux. L'agent garde
+leur nom, leur dossier et l'identifiant de conversation. L'app les montre « interrompues » et
+propose de les rouvrir avec `claude --resume <id>` ou `codex resume <id>`. L'historique de
+conversation revient, pas un programme en cours d'exécution.
+
+### 3.4 Projets et Git
+
+- L'agent appelle le `git` du système, avec `GIT_OPTIONAL_LOCKS=0` pour ne jamais gêner un agent
+  IA qui travaille dans le même dépôt.
+- Dossiers racines réglables. Par défaut : ceux qui existent parmi `~/projets`,
+  `~/projects`, `~/Projects`, `~/repos`, `~/code`, `~/src`, `~/dev`, `~/workspace`. Un dossier
+  choisi qui n'existe pas est créé, toujours dans le home. Recherche à profondeur limitée. Les worktrees sont rattachés à leur dépôt.
+- Lecture : branche, avance et retard, fichiers modifiés, branches, derniers commits.
+- Graphe des branches (`git::graph`) : la branche du dossier, la principale et les six autres les plus
+  récentes, avec les parents de chaque commit. L'app calcule les couloirs (`projects/lanes.ts`) : le dossier
+  tient le premier, le tronc garde sa couleur, une branche rend son couloir en rejoignant la sienne.
+- Écriture, limitée à deux cas : créer un dossier de projet et cloner un dépôt. Sans cela, un
+  client au VPS vide arriverait sur un dashboard sans rien pouvoir y faire. Pas de commit, de push
+  ni de changement de branche depuis l'app en V1 : le terminal est là pour ça.
+
+### 3.5 Terminaux IA et comptes
+
+| | Claude Code | Codex |
+|---|---|---|
+| Installation sans root | `curl -fsSL https://claude.ai/install.sh \| bash` (**constaté**) | `curl -fsSL https://chatgpt.com/codex/install.sh \| sh` (**constaté**) |
+| Emplacement | `~/.local/bin/claude` | `~/.local/bin/codex` |
+| Connexion à distance | `claude auth login` (**à prouver** depuis l'app) | `codex login --device-auth` : lien et code affichés (**constaté**), connexion menée au bout **à prouver** |
+| Dossier de compte | `CLAUDE_CONFIG_DIR` | `CODEX_HOME` |
+
+Source de l'adresse Codex : le [README officiel d'OpenAI](https://github.com/openai/codex). Elle
+redirige vers `releases.openai.com`. Aucun des deux scripts n'a besoin de Node ni de root.
+
+**Mise à jour : la commande dépend de l'installation.** Essais du 22/12/2026, dans des homes isolés, de
+Claude 2.1.350 vers 2.1.356 et de Codex 0.178.0 vers 0.179.0 :
+
+| Installation trouvée | Claude Code | Codex |
+|---|---|---|
+| Script officiel, dans le home | `claude install` et `claude update` marchent (**constaté**) ; Relay utilise `claude install` | `codex update` (**constaté**) |
+| npm, dossier de l'utilisateur | `claude update`, qui passe par npm (**constaté**) | `codex update`, qui passe par npm (**constaté**) |
+| npm, dossier de root | `claude update` **échoue**, droits insuffisants ; `claude install` pose une version à jour dans le home (**constaté**) | `codex update` **échoue** ; le script officiel pose une version à jour dans le home (**constaté**) |
+
+Un même serveur peut avoir deux Claude Code : un récent dans `~/.local/bin` et un ancien installé par
+root dans `/usr/bin` (**constaté**). Lancé sur ce dernier, `claude update` échoue. Or le `PATH` des
+services systemd de l'utilisateur ne contient pas `~/.local/bin` (**constaté**) : sans précaution,
+l'agent aurait lancé l'ancien. Conséquences pour l'agent :
+
+- il cherche d'abord dans `~/.local/bin`, puis dans les dossiers npm de l'utilisateur, puis dans le système ;
+- il lance toujours la CLI par son chemin complet, et sait si ce chemin est modifiable ;
+- il choisit la commande d'après ce chemin et vérifie la version obtenue : un code de retour nul ne suffit pas ;
+- il signale une seconde copie, sans la supprimer.
+
+`claude install` respecte le canal `stable` choisi par l'utilisateur (**constaté** : 2.1.350 vers 2.1.352,
+alors que `latest` était en 2.1.356). Relay compare donc la version installée à celle du même canal.
+
+**Sessions et mise à jour** (`upkeep.rs`). Remplacer un outil sous une session ouverte peut la casser.
+Sans accord, l'agent refuse donc (`sessions_open`). Avec accord, il arrête les terminaux concernés, met à
+jour, vérifie la version, puis les rouvre par le chemin habituel, conversation reprise, que la mise à jour
+ait réussi ou non.
+
+**Mise à jour automatique**, coupée par défaut. Toutes les 30 minutes, ou dès l'activation, l'agent prend
+les outils un par un : une version plus récente existe, aucune session de Relay ne s'en sert, et aucun
+processus de l'utilisateur ne porte ce nom, même hors de Relay. Une version tentée ne l'est plus pendant
+24 heures. Un outil du catalogue qui n'a ni paquet npm ni commande de mise à jour n'est pas concerné :
+rejouer son installation chaque jour serait du gâchis.
+
+**Fin de connexion.** `claude auth status` annonce `loginExpiresAt` (**constaté**, 2.1.357) : l'app prévient
+dans les trois derniers jours, comme Claude Code lui-même. Codex n'annonce rien, Relay non plus. Pendant
+une reconnexion, l'état du compte est relu toutes les 2 secondes au lieu de 60.
+
+- Claude Code demande 4 Go de RAM selon sa documentation. L'onboarding prévient en dessous.
+- Selon la [documentation d'OpenAI](https://learn.chatgpt.com/docs/auth), la connexion par code doit
+  d'abord être activée dans les réglages de sécurité ChatGPT. Le guide l'explique avant de lancer la
+  commande (**à prouver** sur un compte où elle est désactivée).
+- Un **compte** est un couple outil + dossier de configuration. Plusieurs comptes par outil sont
+  gérés dès la V1. Relay ne lit ni ne copie
+  jamais les fichiers d'identifiants : il demande l'état de connexion aux CLI.
+
+### 3.6 Consommation
+
+| Donnée | Claude Code | Codex |
+|---|---|---|
+| Jetons par conversation | journaux de session, champ `usage` (**constaté**) | journaux de session, `token_count` (**constaté**) |
+| Limites du compte (%) | `rate_limits` transmis à la *statusline*, abonnements Pro, Max et Ultra | `rate_limits` des journaux (**constaté**) |
+| Coût | `cost.total_cost_usd`, estimation au tarif public faite par la CLI | indisponible |
+
+- Pour obtenir les limites Claude, les sessions lancées par Relay reçoivent une statusline via
+  `claude --settings`, sans modifier les réglages de l'utilisateur. Elle enregistre les chiffres,
+  puis affiche la statusline habituelle de l'utilisateur s'il en a une (**constaté**).
+- Chaque chiffre porte sa source et son heure de relevé. L'app écrit « relevé il y a 12 min »,
+  pas « en direct ».
+- Relay lance Claude avec un identifiant de session choisi (`--session-id`), ce qui relie le
+  terminal à sa conso avec certitude. Si l'utilisateur tape `claude` à la main et que le lien est
+  ambigu, la conso compte pour le compte et reste « indisponible » pour le terminal.
+- Ces journaux ne sont pas un format garanti par les éditeurs. Lecture tolérante : un champ absent
+  devient « indisponible », jamais zéro.
+- Lecture incrémentale obligatoire : ces journaux atteignent vite plusieurs gigaoctets (**constaté**).
+
+**Ce qui coûte.** Relevé sur 7 jours d'usage réel : 96 % des tokens relus viennent du cache, et chaque
+réponse en relit 207 000 en moyenne. Le cache marche donc déjà ; la taille des conversations est le vrai
+levier. `usage/habits.rs` compte les tokens relus par réponse, les reprises après expiration du cache et
+les changements de modèle. `advice/` cherche les réglages qui coupent le cache, le raccourcissent, chargent
+tous les outils MCP d'emblée ou coupent le résumé automatique, et les `CLAUDE.md` de plus de 200 lignes. Une correction retire
+une seule clé d'un `settings.json`, sans changer l'ordre ni les droits du fichier.
+
+### 3.7 MCP, skills et consignes
+
+Lecture seule (les skills s'installent par la bibliothèque, 3.9), au niveau utilisateur et projet, pour chaque compte. L'agent lit les fichiers de
+configuration sans démarrer aucun serveur.
+
+**État réel** (`aiconfig/health.rs`), à part : quand l'écran MCP est ouvert, `claude mcp list` et
+`codex mcp list --json` sont lancés pour chaque compte, au plus toutes les 10 minutes ou à la demande.
+Claude Code se connecte vraiment à chaque serveur ; Codex dit seulement si un accès est enregistré, et
+l'app écrit alors « Compte relié », pas « Connecté ». Les adresses et les commandes de ces listes, qui
+peuvent contenir un jeton, ne quittent pas l'agent. Reconnexion par `mcp login --no-browser` dans un
+terminal : on y colle l'adresse de retour, sans ouvrir de port sur le serveur. Seul un nom que l'outil
+vient de donner est accepté.
+
+Les configurations MCP contiennent souvent des clés. Le masquage se fait dans l'agent, avant
+l'envoi : nom, type, commande et hôte sont transmis ; valeurs d'environnement, en-têtes, arguments
+et paramètres d'URL sont remplacés par « masqué ».
+
+### 3.8 Mode chat
+
+Le chat est une lecture de la session du terminal, pas une seconde session. Fermer le chat ne change
+rien, et une demande réglée d'un côté se ferme de l'autre.
+
+**Claude Code.** Trois sources, dans cet ordre de confiance :
+
+- le journal de la conversation, pour les messages, les étapes, les sous-agents ;
+- des hooks passés par `claude --settings`, pour cette seule session et sans toucher aux réglages de
+  l'utilisateur, dont les propres hooks s'exécutent toujours (**constaté**). Ils donnent le texte en
+  train de s'écrire et les demandes ; celui de `PermissionRequest` attend la réponse de l'app pendant
+  que le terminal affiche la même question ;
+- l'écran, pour les dialogues que rien d'autre n'annonce.
+
+Un message part dans le terminal par un collage encadré, puis Entrée. La commande du hook sort toujours
+avec le code 0 : un agent arrêté ou trop ancien ne peut pas bloquer l'outil, la question reste alors au
+terminal.
+
+**Codex.** L'agent se connecte au service local de Codex, celui auquel son propre terminal est relié.
+Rien, chez Codex, ne relie un terminal à une conversation encore vide. Le terminal passe donc par un
+relais, `relay-agent codex-bridge`, lancé dans le panneau tmux : il transmet tout sans rien changer et
+note l'identifiant de la conversation affichée dans `state/codex/<session>.link`. Il vit avec le
+terminal, pas avec l'agent. S'il ne peut pas servir, Codex est lancé seul et le chat attend le premier
+message.
+
+**Outil quitté.** Quitter l'outil laisse un shell dans le terminal, où un message du chat serait exécuté
+comme une commande. L'agent vérifie donc, avant le collage puis avant Entrée, que l'outil tient encore le
+terminal, d'après la commande du processus de départ. Dans le doute, il refuse (`tool_closed`). Entre
+l'outil et le shell, `relay-agent to-shell` jette pendant 250 ms ce qui était destiné à l'outil. Le fil
+passe à l'état `closed` : il se lit, et la session peut être rouverte tant que le shell ne fait rien.
+
+**Côté app.** L'app demande la suite d'un fil avec son `epoch` et son dernier numéro reçu, comme pour le
+terminal. L'agent prévient d'un changement par `/v1/events`, l'app vient lire. Un fil que personne ne lit
+est oublié après dix minutes.
+
+**Consommation par projet.** Les jetons des journaux sont additionnés par dossier de travail, puis
+rattachés au projet qui le contient.
+
+**Dossier à approuver** (`chat/folder.rs`). Claude Code et Codex posent cette question avant tout hook :
+seul l'écran la montre. L'agent le lit toutes les demi-secondes, seulement pour une session qui démarre, et
+présente la question comme une demande ordinaire. Pour répondre, il déplace le choix d'une ligne, relit
+l'écran et n'envoie Entrée que si l'accord est bien choisi. Une formulation inconnue n'est jamais approuvée :
+le chat renvoie alors au terminal. Touches **constatées** sur Claude Code 2.1.357 et Codex 0.180.0.
+
+**Activité.** Une session dit si son outil travaille (`working`), si une demande attend (`waiting`) et quels
+sous-agents l'occupent (`agents`), même sans lecteur. `relay-client/pulse.rs` en tire l'état de l'icône de la
+barre de menus : une question passe avant un travail, un travail avant une fin. Une liaison perdue n'annonce
+jamais une fin.
+
+### 3.9 Bibliothèque de skills
+
+Des dépôts GitHub publics contiennent des skills. L'agent en garde un dépôt nu par source (Git, pas
+l'API REST et sa limite de 60 requêtes par heure), sans identifiants ni configuration Git de
+l'utilisateur. Rien n'est extrait par Git ni exécuté. L'aperçu montre tous les fichiers et les
+avertissements ; l'installation reprend exactement le commit montré.
+
+- Liens, sous-modules et noms sortant du dossier : refusés avant toute écriture. 500 fichiers et
+  25 Mio par skill, 300 Mio par dépôt, 12 dépôts gardés.
+- Relay ne remplace et n'efface que les dossiers de son registre, jamais à travers un lien, et pas un
+  dossier modifié à la main sans accord.
+- Une skill reste un texte qu'un agent suivra : les avertissements ne remplacent pas la lecture.
+
+### 3.10 Outils des autres éditeurs
+
+`assistants/catalog.json` décrit chaque outil : programme, installation officielle, commande de mise à
+jour. Relay l'installe et l'ouvre dans un terminal, rien de plus : ni chat, ni compte, ni consommation, qui
+demanderaient de connaître le format de chacun. Ajouter un outil n'est qu'une entrée de ce fichier, et un
+logo dans l'app.
+
+- Script de l'éditeur : lancé tel quel, sans root, avec `pipefail`.
+- Paquet npm (`install.sh`) : beaucoup de VPS n'ont pas Node, ou un Node trop ancien. Le Node officiel est
+  posé à part, empreinte vérifiée, un préfixe par outil. Celui de l'utilisateur n'est ni remplacé ni placé
+  devant.
+- Une copie npm installée par l'utilisateur est utilisée, jamais mise à jour par Relay.
+- Un outil en cours d'installation ou de mise à jour est réservé (`upkeep::Busy`) : aucune session ne
+  s'ouvre dessus avant la fin (`tool_updating`). Une ancienne version de Node reste tant qu'un outil s'en sert.
+- Si l'agent redémarre pendant une mise à jour, les sessions fermées pour elle restent « interrompues » et
+  se rouvrent à la main.
+
+## 4. API /v1
+
+Règles de stabilité :
+
+- Dans `/v1`, on ajoute des champs et des routes, on n'en retire ni n'en change le sens. Une
+  rupture créerait `/v2`, servie en parallèle.
+- Les clients ignorent les champs inconnus. `capabilities` indique ce que l'agent sait faire, pour
+  qu'une app récente fonctionne avec un agent ancien.
+- Erreurs : `{ "error": { "code": "session_not_found", "message": "…" } }`. Le code est stable ; le
+  texte affiché à l'utilisateur est écrit dans l'app.
+- Les opérations longues renvoient un `job` suivi par événements.
+
+| Méthode et route | Rôle |
+|---|---|
+| `GET /v1/health` | version, uptime, CPU, RAM, disque, `capabilities` |
+| `GET /v1/events` (WS) | changements : sessions, projets, conso, jobs, mise à jour |
+| `GET, POST /v1/sessions` | lister, créer (`shell`, `claude`, `codex`, `assistant` ; dossier ; compte) |
+| `GET, PATCH, DELETE /v1/sessions/{id}` | détail, renommer, fermer |
+| `POST /v1/sessions/{id}/reopen` | rouvrir une session interrompue, ou dont l'outil est quitté et le shell au repos |
+| `GET /v1/sessions/{id}/stream?since=` (WS) | terminal |
+| `GET /v1/sessions/{id}/chat?epoch=&since=&before=` | fil du mode chat, ou seulement sa suite |
+| `GET /v1/sessions/{id}/chat/agents/{agent}` | fil d'un sous-agent |
+| `POST /v1/sessions/{id}/chat/messages`, `/chat/interrupt` | envoyer un message, arrêter |
+| `POST /v1/sessions/{id}/chat/requests/{request}` | répondre à une question, une autorisation, un plan ou un dossier à approuver |
+| `GET, PUT /v1/folders/trust` | approuver sans demander les dossiers ouverts depuis Relay |
+| `GET /v1/sessions/{id}/chat/commands` | commandes « / » de l'outil |
+| `GET, PUT /v1/roots` | dossiers racines |
+| `GET, POST /v1/projects` | lister ; créer ou cloner |
+| `GET /v1/projects/{id}` | statut Git et worktrees |
+| `GET /v1/projects/{id}/branches`, `/commits` | branches, derniers commits |
+| `GET /v1/projects/{id}/graph?limit=` | commits avec leurs parents et leurs branches, pour le dessin |
+| `GET /v1/tools` | CLI détectées, version, version disponible |
+| `POST /v1/tools/{tool}/install`, `/update?close_sessions=` | renvoie un `job` ; `close_sessions` ferme puis rouvre les sessions concernées |
+| `GET, PUT /v1/tools/auto-update` | mise à jour sans intervention |
+| `GET /v1/assistants`, `POST /v1/assistants/{id}/install`, `/update?close_sessions=` | outils des autres éditeurs |
+| `GET, POST /v1/accounts`, `DELETE /v1/accounts/{id}` | comptes ; supprimer oublie le compte sans effacer ses fichiers |
+| `POST /v1/accounts/{id}/login` | ouvre un terminal sur la commande de connexion |
+| `GET /v1/usage?days=` | conso par compte, par terminal et par projet, avec source et heure |
+| `GET /v1/config/mcp`, `/skills`, `/instructions`, `/instructions/{id}` | lecture, filtrable par projet |
+| `GET, POST /v1/config/mcp/health`, `POST /v1/config/mcp/login` | état réel des serveurs MCP, nouvelle vérification ; reconnexion dans un terminal |
+| `GET /v1/library`, `/library/bank`, `/library/skill` | catalogue et skills installées ; contenu d'une banque ; aperçu |
+| `POST /v1/library/install`, `DELETE /v1/library/installed/{id}` | installer ce qui a été montré, retirer |
+| `GET /v1/jobs/{id}` | état et sortie d'une opération |
+| `GET /v1/devices`, `DELETE /v1/devices/{id}` | appareils autorisés, révocation |
+| `POST /v1/pairing`, `POST /v1/pairing/claim` | code à usage unique pour ajouter un appareil |
+| `POST /v1/agent/update`, `GET /v1/agent/update` | envoi d'un binaire, suivi |
+
+**Flux terminal.** Trames binaires pour les données (type, numéro de séquence, octets), trames JSON
+pour le contrôle. Serveur : `hello`, `snapshot`, `resized`, `ended`. Client : `resize`, `theme` ; la
+saisie est une trame binaire brute. Numérotation propre à chaque démarrage de l'agent (`epoch`).
+
+L'appairage n'a pas d'écran en V1. Il figure dans l'API parce que l'iPhone en aura besoin et que
+l'agent ne doit plus changer ensuite.
+
+## 5. Réseau
+
+L'agent écoute sur `127.0.0.1` et, si Tailscale est actif, sur l'IP Tailscale. Port par défaut 7410,
+réglable.
+
+- **Refus codé en dur** : `0.0.0.0`, `::` et toute adresse qui n'est ni locale ni celle de Tailscale
+  empêchent le démarrage. Un test le vérifie.
+- L'adresse vient de `tailscale status`, pas de la seule plage 100.64.0.0/10, que certains
+  hébergeurs utilisent aussi.
+- L'IP peut apparaître après le démarrage du VPS : l'agent la surveille et s'y attache dès qu'elle existe.
+
+L'app essaie Tailscale, puis le tunnel SSH. Le tunnel est un canal `direct-tcpip` ouvert par
+`relay-client` : aucun port n'est ouvert sur le Mac. Écouter aussi en local rend ce repli immédiat
+si Tailscale tombe, sans reconfigurer l'agent.
+
+## 6. Sécurité
+
+Un jeton valide donne un terminal, donc tous les droits de l'utilisateur sur le VPS. Le modèle part de là.
+
+| Risque | Réponse |
+|---|---|
+| Accès depuis Internet | écoute locale et Tailscale uniquement, refus codé en dur |
+| Autre machine du tailnet, autre utilisateur du VPS | jeton de 256 bits obligatoire sur chaque route sauf `pairing/claim` (code à usage unique, 5 min, essais limités) |
+| Faux serveur à la même adresse | TLS avec certificat propre à l'agent, dont l'empreinte est reçue par SSH à l'installation puis exigée |
+| Faux serveur SSH | empreinte affichée à la première connexion, blocage si elle change ou si `known_hosts` en connaît une autre, même d'un autre type |
+| Autre programme du Mac qui modifie `servers.json` | identités du serveur rangées avec les secrets dans le Trousseau ; en cas d'écart, rien n'est envoyé |
+| Serveur hostile qui répond à l'app | réponses et sorties SSH bornées, taille des terminaux plafonnée, seules les adresses de Tailscale sont essayées en direct |
+| Vol du fichier de configuration du VPS | seules les empreintes SHA-256 des jetons y sont stockées |
+| Perte du Mac | un jeton par appareil, révocable : terminaux ouverts, requêtes en cours et codes d'appairage sont coupés aussitôt |
+| Page web malveillante visant l'agent local | toute requête portant un en-tête `Origin` est refusée |
+| Contenu hostile affiché dans un terminal | aucun secret dans l'interface, CSP stricte, liens ouverts après contrôle du schéma, écriture dans le presse-papiers par le terminal désactivée, caractères de contrôle retirés des collages ; l'interface ne peut pas demander de jeton |
+| Texte hostile dans une réponse du chat | Markdown rendu en éléments, jamais en HTML ; liens http et https seulement ; caractères de contrôle retirés des messages envoyés |
+| Autorisation donnée par erreur | la demande affichée porte un identifiant, une réponse arrivée après coup est refusée ; une demande qui vient d'apparaître ignore les touches pendant 450 ms |
+| Injection de commande | programmes lancés avec une liste d'arguments, jamais par une chaîne shell construite |
+| Dépôt cloné hostile (filtres Git, nom de dossier piégé, tube ou périphérique à la place d'un fichier) | filtres et hooks neutralisés, noms jamais interprétés par tmux, lectures limitées aux fichiers ordinaires et bornées |
+| Voisin du tailnet qui sature l'agent sans jeton | 10 s par requête, 64 connexions par adresse, réserve séparée pour le tunnel SSH, essais d'appairage comptés par adresse |
+| Fuite par les journaux | ni jeton, ni mot de passe, ni contenu de terminal dans les journaux |
+
+Le mot de passe SSH ne sert qu'à déposer la clé dédiée. Il n'est ni enregistré ni journalisé ; des copies
+peuvent rester en mémoire jusqu'à leur réutilisation, dans la vue web et la bibliothèque SSH. La clé
+privée (ed25519) et le jeton sont dans le Trousseau, jamais dans un fichier.
+
+Relay ne protège pas contre un VPS déjà compromis ni contre root sur ce VPS.
+
+## 7. Onboarding
+
+| Étape | Ce que fait l'app | En cas de blocage |
+|---|---|---|
+| Avant : la machine | VPS, machine à soi ou « je ne sais pas » ; commandes à coller selon le réseau et Tailscale ; conseil de taille et offres | un Mac comme serveur est refusé, avec la raison |
+| a. Connexion | IP, utilisateur, mot de passe ou clé ; empreinte du serveur, comparée à `known_hosts` ; création et dépôt de la clé dédiée ; reconnexion avec elle | message précis : adresse injoignable, identifiants refusés, mot de passe désactivé par le serveur |
+| b. Réseau | cherche Tailscale des deux côtés et teste une vraie connexion | guide d'installation, ou « Continuer sans Tailscale » (tunnel SSH) |
+| c. Agent | affiche chaque commande, attend l'accord, exécute, montre le résultat | retour arrière de l'étape, relance possible |
+| d. Terminaux IA | installe ceux choisis, puis ouvre un vrai terminal pour la connexion au compte ; le lien s'ouvre sur le Mac | étape à passer et à reprendre depuis le dashboard |
+| e. Vérification | crée une session, écrit, coupe, reprend, compare, supprime | dit quelle étape a échoué et propose de la relancer |
+
+- **Offres de VPS** (`relay-client/src/offers/`) : catalogue livré avec l'app et daté, complété en direct
+  par les API publiques d'OVHcloud (prix, stock) et de Scaleway (stock). Seules des URL fixes sont lues,
+  sans aucune donnée de l'utilisateur. Une source en panne donne « inconnu », jamais une valeur supposée.
+  Classement : prix hors promotion, épuisés à la fin. Le stock confirmé ne départage que deux prix égaux,
+  sinon le plus cher, seul à publier le sien, passerait en tête. La rémunération d'un lien n'y entre pas
+  (testé).
+- Chaque étape est rejouable sans dégât. Fermer l'app au milieu reprend à la bonne étape.
+- Un seul accord pour la liste complète des commandes de l'étape c, pas un clic par commande.
+- **Tailscale SSH** : quand il est actif, le port 22 de l'IP Tailscale est
+  servi par Tailscale, sans mot de passe ni clé (**constaté**). `relay-client` essaie donc d'abord cette
+  authentification et adapte l'écran au lieu de réclamer un mot de passe inutile.
+
+## 8. Fonctionner sans root
+
+Détail dans [ROOT-LIMITS.md](ROOT-LIMITS.md).
+
+| Besoin | Sans root | Si c'est refusé |
+|---|---|---|
+| Service permanent | `systemd --user` | lancement détaché, relancé par l'app et par `crontab @reboot` si disponible |
+| Survie à la déconnexion | `loginctl enable-linger`, refusé (« Access denied ») quand `polkitd` est absent, ce qui est le cas des Debian minimales (**constaté**) | une commande `sudo` unique est montrée, puis lancée par l'utilisateur dans un terminal de l'app (`needs.rs`) |
+| tmux absent ou trop vieux | binaire statique dans le dossier de Relay | aucun |
+| Git absent | aucun contournement prévu en V1 | terminaux disponibles, écran Projets expliqué |
+| Tailscale absent | `tailscaled` en mode *userspace*, dans le home (**à prouver**) | tunnel SSH |
+| Port inférieur à 1024, pare-feu | inutile, Relay n'ouvre rien vers l'extérieur | sans objet |
+
+Appartenir au groupe `docker` équivaut à être root. Relay ne s'en sert pas et les tests non plus, sinon
+ils ne prouveraient rien pour un utilisateur ordinaire.
+
+## 9. Mises à jour
+
+**Agent.** L'app compare sa version embarquée à celle du VPS et propose la mise à jour.
+
+1. Envoi du binaire, contrôle SHA-256, essai à blanc (`relay-agent self-check`).
+2. L'**ancien** binaire lance un superviseur dans une unité systemd temporaire. C'est lui qui
+   bascule le lien et redémarre le service : un nouveau binaire qui plante ne peut pas bloquer le retour.
+3. Il attend une réponse stable, 30 secondes au plus (15 si l'agent reste muet) : bonne version, tmux
+   joignable, sessions toujours là.
+4. En cas d'échec, il remet l'ancien lien, redémarre et enregistre la raison, que l'app affiche.
+
+Mesuré sur le serveur de test : 3 secondes pour une mise à jour, 19 pour le retour arrière d'une version qui
+plante. Les terminaux restent ouverts dans les deux cas (**constaté**).
+
+Pas de signature en plus du SHA-256 : envoyer un binaire exige un jeton, qui donne déjà un terminal.
+
+**App.** Updater Tauri, signature obligatoire. Vérification au démarrage, toutes les demi-heures et au
+retour dans la fenêtre après une veille ; petite fenêtre « Nouvelle mise à jour disponible », installation au
+clic, ou en arrière-plan si l'utilisateur l'a choisi : la nouvelle version attend alors le lancement suivant. Les sessions ne craignent rien :
+elles vivent sur le VPS. La clé privée de signature n'entre jamais dans le dépôt.
+
+L'app lit `releases/latest/download/latest.json` dans les Releases GitHub, sans compte ni jeton : le
+dépôt doit donc être public. GitHub ignore les préversions à cette adresse, c'est pourquoi une 0.x est
+publiée comme une version ordinaire. Une version compilée sans clé publique ne cherche rien.
+
+**Signature Apple.** Les versions publiées n'ont pas encore de certificat Apple. Il suffit d'ajouter les
+secrets, sans toucher au code :
+
+| Secrets présents sur GitHub | Résultat du workflow |
+|---|---|
+| Aucun | .dmg sans certificat Apple (signature locale dite *ad hoc*, sans laquelle une app ne démarre pas sur Apple Silicon) |
+| Tous | signature Developer ID, notarisation par App Store Connect, ticket agrafé, puis contrôle par `spctl` et `stapler` |
+| Une partie seulement | échec avec le nom des secrets manquants, pour ne jamais livrer par erreur une version non signée |
+
+Une étiquette `v…` dépose le .dmg, l'archive de mise à jour et leurs empreintes dans les Releases du
+dépôt. Les secrets sont listés dans `docs/fr/publier.md`. Sans certificat, un .dmg téléchargé est bloqué à
+la première ouverture, il faut l'autoriser dans Réglages Système, et macOS peut redemander l'accès au
+Trousseau après chaque mise à jour. La version compilée sur le Mac n'a pas le premier problème.
+
+## 10. Interface et tests
+
+**Interface.** Références et direction retenue : `DESIGN-REFERENCES.md`. L'interface parle à
+une interface `Transport` à deux implémentations : IPC Tauri dans l'app, et un pont de développement
+local qui permet de l'ouvrir dans un navigateur sous Linux face au vrai agent. Ce pont est exclu
+des versions livrées, et applique la même politique de contenu (CSP) qu'elles.
+
+| Vérifié sous Linux | Vérifié seulement sur un Mac |
+|---|---|
+| agent complet, vrais tmux, git, claude et codex | compilation de la coque Tauri |
+| `relay-client` : SSH, tunnel, onboarding, reprise | Trousseau, fenêtre, menus, raccourcis macOS |
+| interface dans Chromium, captures, clavier | rendu dans WebKit, updater, .dmg |
+
+- La connexion par mot de passe est testée contre un serveur SSH de test écrit en Rust, celle par clé
+  contre un vrai OpenSSH.
+- Tests de rupture : connexion coupée en plein flux, agent tué, mise à jour défectueuse,
+  certificat changé, jeton révoqué, adresse interdite.
+- Contrôles de chaque jalon : `cargo fmt`, `clippy -D warnings`, `cargo test`, ESLint, `tsc`, Vitest, build.
+
+## 11. Hypothèses à prouver
+
+| Hypothèse | Jalon | Si elle est fausse |
+|---|---|---|
+| `tailscaled` en mode userspace, sans root, transmet les connexions entrantes à `127.0.0.1` | premier VPS sans Tailscale | tunnel SSH quand Tailscale manque sur le VPS |
+| Le tunnel fonctionne aussi à travers Tailscale SSH | premier essai du Mac | tunnel par l'adresse d'origine du VPS |
+| `claude auth login` et `codex login --device-auth` aboutissent depuis un terminal de l'app | premier essai du Mac | connexion guidée dans un terminal SSH ordinaire |
+| Agent et tmux aarch64 : compilés, jamais exécutés faute de machine ARM | premier VPS ARM | correctif |
+| La coque Mac se compile, démarre et range ses secrets dans le Trousseau (seul `clippy` est passé) | premier essai du Mac | correctif |
+| Mise à jour réelle de l'app : téléchargement, signature, remplacement | deuxième version publiée, dépôt public | correctif |
+| Signature et notarisation automatiques dès que les secrets existent | premier compte Apple | sans effet sur la version non signée |
+| Connexion réelle à un compte Codex derrière le relais, et compte Codex autre que celui par défaut | premier essai du Mac | Codex lancé seul pour la connexion |
+| Service de Codex quand l'agent tourne sous systemd | premier VPS systemd avec Codex | Codex lancé seul |
+| L'app lit les offres par `/usr/bin/curl` sur macOS | premier essai du Mac | client HTTP intégré |
+| L'API de stock de Scaleway reste lisible sans jeton (sa documentation en demande un) | à chaque version | stock « inconnu » |
+| Reconnexion d'un serveur MCP menée au bout par `mcp login --no-browser` depuis l'app (la commande et son terminal sont testés, pas un vrai compte) | premier essai du Mac | commande tapée dans un terminal |
+| Connexion à un vrai compte pour chaque outil du catalogue (installation et premier écran seulement) | au fil des essais | entrée corrigée ou retirée |
+| Icône de la barre de menus : rendu, animation, menu, fenêtre fermée puis rouverte (dessins contrôlés sur planche, code vérifié par `clippy`) | premier essai du Mac | correctif |
+| Le chat face à un vrai Claude Code et un vrai Codex, depuis l'app et non par l'API | premier essai du Mac | correctif |
+
+Limites connues du chat avec Codex :
+
+- relancé à la main dans le shell, Codex n'est pas suivi : il faut le quitter, puis rouvrir la session ;
+- la commande de reprise que Codex affiche en quittant vise la socket du relais, supprimée avec lui ;
+- vérifié avec Codex 0.180.0 seulement ; un changement de conversation par une voie que Codex n'annonce
+  pas aujourd'hui ne serait pas vu.
+
+Prouvé au jalon 1, le 22/12/2026 :
+
+| Hypothèse | Preuve |
+|---|---|
+| Instantané puis direct sans trou ni doublon | 80 captures en plein flux sur 80 ; écrans de Claude Code et de Codex restitués à l'identique ; tests automatiques avec coupure et plantage |
+| `relay-tmux.service` survit au redémarrage de l'agent | agent tué par `kill -9` : même serveur tmux, vrai Claude Code intact |
+| Statusline passée par `--settings` | limites 5 h et 7 j reçues dès l'ouverture ; statusline personnelle toujours affichée |
+| tmux statique pour x86_64 et aarch64 | compilé avec zig, 1,3 Mo ; exécuté sur x86_64 seulement |
+| Reprise après redémarrage du VPS | simulé en arrêtant les deux services : conversations Claude Code et Codex reprises |
+
+## 12. Après la V1 : ce qui est déjà prêt
+
+- **iPhone et Watch** : même API, contrat OpenAPI, appairage, un jeton par appareil, plusieurs clients par session.
+- **Live Activities** : `/v1/events` émet déjà les changements d'état ; un serveur de push s'y abonnera.
+- **Windows** : `relay-client` ne dépend pas de macOS ; seul le stockage des secrets change.
+- **Plusieurs VPS** : l'app range déjà tout sous un identifiant de serveur, même avec un seul.
+- **Modification des MCP, conseil de compte** : nouvelles routes et `capabilities`, sans rupture.
+
+Rien de cette liste n'est codé en V1, hormis l'appairage côté agent (section 4).

@@ -1,0 +1,82 @@
+name: Contrôles
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  agent:
+    name: Agent et cœur client
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .toolchain
+            target
+          key: rust-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'scripts/toolchain.*') }}
+      - run: sudo apt-get update && sudo apt-get install --yes tmux openssh-server
+      - run: scripts/toolchain.sh
+      - run: . scripts/env.sh && cargo fmt --check
+      - run: . scripts/env.sh && cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: . scripts/env.sh && cargo build --locked -p relay-agent && cargo test --locked --workspace --no-fail-fast -- --test-threads=2
+
+  interface:
+    name: Interface
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .toolchain
+            target
+          key: rust-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'scripts/toolchain.*') }}
+      - run: sudo apt-get update && sudo apt-get install --yes tmux
+      - run: scripts/toolchain.sh
+      - run: npm ci
+        working-directory: apps/desktop
+      - run: scripts/test-release.sh
+      - run: . scripts/env.sh && node scripts/licenses.mjs --check
+      - run: npm run typecheck && npm run lint && npm test && npm run build
+        working-directory: apps/desktop
+      - run: . scripts/env.sh && cargo build --locked -p relay-agent -p relay-client --example bridge --bins
+      - run: npx playwright install --with-deps chromium && npm run test:app
+        working-directory: apps/desktop
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: parcours
+          path: apps/desktop/test-results
+          retention-days: 3
+
+  shell:
+    name: Coque Mac
+    # Une minute de macOS en coûte dix sur un dépôt privé : seulement avant une fusion, ou à la main.
+    if: github.event_name != 'push'
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # La coque embarque les deux agents. Ici, des fichiers vides suffisent pour la vérifier.
+      - run: mkdir -p dist/agent apps/desktop/dist && touch dist/agent/x86_64 dist/agent/aarch64
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: cargo clippy --locked -- -D warnings
+        working-directory: apps/desktop/src-tauri

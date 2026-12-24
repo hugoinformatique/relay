@@ -1,0 +1,22 @@
+[
+ {"id": "antigravity", "name": "Antigravity", "vendor": "Google", "program": "agy", "homepage": "https://antigravity.google", "install": {"script": "curl -fsSL https://antigravity.google/cli/install.sh | bash"}, "update": ["update"]},
+ {"id": "gemini", "name": "Gemini CLI", "vendor": "Google", "program": "gemini", "homepage": "https://github.com/google-gemini/gemini-cli", "install": {"npm": "@google/gemini-cli"}},
+ {"id": "vibe", "name": "Mistral Vibe", "vendor": "Mistral AI", "program": "vibe", "homepage": "https://github.com/mistralai/mistral-vibe", "install": {"script": "curl -LsSf https://mistral.ai/vibe/install.sh | bash"}},
+ {"id": "kimi", "name": "Kimi Code", "vendor": "Moonshot AI", "program": "kimi", "homepage": "https://github.com/MoonshotAI/kimi-code", "install": {"script": "curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash"}, "folders": [".kimi-code/bin"], "update": ["upgrade"]},
+ {"id": "minimax", "name": "MiniMax Code", "vendor": "MiniMax", "program": "mcode", "homepage": "https://platform.minimax.io/docs/token-plan/intro", "install": {"npm": "@minimax-ai/code"}},
+ {"id": "qwen", "name": "Qwen Code", "vendor": "Alibaba", "program": "qwen", "homepage": "https://github.com/QwenLM/qwen-code", "install": {"npm": "@qwen-code/qwen-code"}},
+ {"id": "grok", "name": "Grok Build", "vendor": "xAI", "program": "grok", "homepage": "https://x.ai/cli", "install": {"script": "curl -fsSL https://x.ai/cli/unified/install.sh | bash"}, "folders": [".grok/bin"], "update": ["update"]},
+ {"id": "copilot", "name": "GitHub Copilot", "vendor": "GitHub", "program": "copilot", "homepage": "https://github.com/github/copilot-cli", "install": {"script": "curl -fsSL https://gh.io/copilot-install | bash"}, "update": ["update"]},
+ {"id": "kiro", "name": "Kiro", "vendor": "AWS", "program": "kiro-cli", "homepage": "https://kiro.dev/cli/", "install": {"script": "curl -fsSL https://cli.kiro.dev/install | bash"}, "update": ["update"]},
+ {"id": "junie", "name": "Junie", "vendor": "JetBrains", "program": "junie", "homepage": "https://junie.jetbrains.com", "install": {"script": "curl -fsSL https://junie.jetbrains.com/install.sh | bash"}},
+ {"id": "devin", "name": "Devin", "vendor": "Cognition", "program": "devin", "homepage": "https://devin.ai", "install": {"script": "curl -fsSL https://cli.devin.ai/install.sh | bash || test -x ~/.local/bin/devin"}, "update": ["update"]},
+ {"id": "amp", "name": "Amp", "vendor": "Amp", "program": "amp", "homepage": "https://ampcode.com", "install": {"script": "curl -fsSL https://ampcode.com/install.sh | bash"}, "folders": [".amp/bin"], "update": ["update"]},
+ {"id": "droid", "name": "Droid", "vendor": "Factory", "program": "droid", "homepage": "https://factory.ai", "install": {"script": "curl -fsSL https://app.factory.ai/cli | sh"}, "update": ["update"]},
+ {"id": "auggie", "name": "Auggie", "vendor": "Augment Code", "program": "auggie", "homepage": "https://augmentcode.com", "install": {"npm": "@augmentcode/auggie"}},
+ {"id": "opencode", "name": "OpenCode", "vendor": "Anomaly", "program": "opencode", "open": true, "homepage": "https://opencode.ai", "install": {"script": "curl -fsSL https://opencode.ai/v2/install | bash"}, "folders": [".opencode/bin"], "update": ["upgrade"]},
+ {"id": "goose", "name": "Goose", "vendor": "AAIF", "program": "goose", "open": true, "homepage": "https://github.com/aaif-goose/goose", "install": {"script": "curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | CONFIGURE=false bash"}, "update": ["update"]},
+ {"id": "cline", "name": "Cline", "vendor": "Cline", "program": "cline", "open": true, "homepage": "https://cline.bot", "install": {"npm": "cline"}},
+ {"id": "kilo", "name": "Kilo Code", "vendor": "Kilo", "program": "kilo", "open": true, "homepage": "https://kilo.ai", "install": {"script": "curl -fsSL https://kilo.ai/cli/install | bash"}, "folders": [".kilo/bin"], "update": ["upgrade"]},
+ {"id": "crush", "name": "Crush", "vendor": "Charm", "program": "crush", "open": true, "homepage": "https://github.com/charmbracelet/crush", "install": {"npm": "@charmland/crush"}},
+ {"id": "pi", "name": "Pi", "vendor": "Earendil", "program": "pi", "open": true, "homepage": "https://github.com/earendil-works/pi", "install": {"npm": "@earendil-works/pi-coding-agent"}}
+]

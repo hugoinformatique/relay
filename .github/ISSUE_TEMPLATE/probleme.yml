@@ -1,0 +1,31 @@
+name: Un problème / A problem
+description: Quelque chose ne marche pas comme prévu. Something does not work as expected.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ne collez ni mot de passe, ni jeton, ni adresse de serveur.
+        Do not paste any password, token or server address.
+  - type: textarea
+    id: what
+    attributes:
+      label: Que s'est-il passé ? / What happened?
+      description: Ce que vous avez fait, ce que vous attendiez, ce que Relay a affiché.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version de Relay / Relay version
+      description: Réglages, section Application. Settings, App section.
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac et version de macOS / Mac and macOS version
+  - type: input
+    id: server
+    attributes:
+      label: Système du serveur / Server system
+      placeholder: Ubuntu 24.04, x86_64

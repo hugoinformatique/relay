@@ -1,0 +1,59 @@
+# Relay : plan
+
+Mis à jour le 23/12/2026. Le détail technique est dans [ARCHITECTURE.md](ARCHITECTURE.md), les changements
+dans [CHANGELOG.md](CHANGELOG.md).
+
+Une étape est terminée quand son critère est rempli **et** que `cargo fmt`, `clippy`, les tests, ESLint et
+`tsc` sont au vert, que la documentation est à jour en français et en anglais, avec le CHANGELOG.
+
+L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'essai sur un vrai Mac.
+
+| Étape | État | Terminée quand |
+|---|---|---|
+| 1. Agent complet | terminée le 22/12/2026 | une session survit à la mort et à la mise à jour de l'agent et se reprend à l'octet près, une version cassée revient seule à la précédente, la désinstallation ne laisse aucun fichier |
+| 2. Configuration guidée | codée, menée au bout une fois sur un Mac | l'adresse et l'utilisateur suffisent pour arriver à « Tout est prêt », sans ouvrir un terminal |
+| 3. Terminaux | codée | on ferme le Mac pendant que Claude travaille, on le rouvre, et l'écran est exact |
+| 4. Projets et Git | codée | on part d'un VPS vide et on ouvre Claude dans un dépôt cloné depuis l'app |
+| 5. Consommation, MCP, skills et consignes | codée | chaque chiffre affiché se retrouve à la main dans sa source, et le reste indique « indisponible » |
+| 6. Mises à jour | agent : testé de bout en bout ; app : codée | le Mac passe d'une version à la suivante en un clic, sessions intactes |
+| 7. Publication | version 0.1.0 publiée, sans certificat Apple | le .dmg des Releases s'installe et s'ouvre sur un Mac |
+| 8. Mode chat | codée, face à un faux Claude Code dans l'app | une vraie tâche est menée dans le chat, avec une question et une autorisation, puis retrouvée au terminal |
+| 9. Accompagner un débutant | codée | on installe une skill, on corrige un réglage signalé et on suit le parcours « Je ne sais pas » |
+| 10. Autres outils, comptes et serveurs MCP | codée | on installe un outil du catalogue, on met Claude Code à jour avec une session ouverte et on reconnecte un serveur MCP |
+| 11. Suivre les agents d'un coup d'œil | codée | sur un Mac, l'icône passe de « travaille » à « question » puis « terminé », et une branche avance à l'écran pendant que l'agent travaille |
+| 12. Un Mac comme serveur | non commencée | voir plus bas |
+
+## Comment c'est testé
+
+- **Agent** : vrais tmux, Git, Claude Code et Codex, dans des dossiers personnels jetables. Coupures en
+  plein flux, agent tué, mise à jour défectueuse, adresses interdites, jeton révoqué, dépôt hostile.
+- **Connexion** : par clé face à un vrai OpenSSH, par mot de passe et par question PAM face à un serveur de
+  test, refus, retours arrière et reprise après abandon.
+- **Interface** : dans Chromium face au vrai agent, sous la politique de contenu (CSP) de l'app livrée, et
+  mise en page dans WebKit sous Linux.
+- **Mises à jour de l'app** : archive modifiée, signée par une autre clé ou pour une autre version refusée
+  par le script de publication.
+- **App livrée** : sur un Mac de GitHub, elle démarre et reste ouverte 15 secondes.
+
+## Pas encore testé
+
+- Sur un Mac : ouverture du .dmg téléchargé, veille et réveil, raccourcis avec ⌘, fluidité, thème de la
+  fenêtre, lecture des offres par le `curl` de macOS.
+- Icône de la barre de menus sur un vrai Mac : rendu, animation, fenêtre fermée puis rouverte.
+- Mise à jour réelle de l'app : téléchargement, refus d'une mauvaise signature, remplacement, redémarrage.
+- Le chat de l'app face à un vrai Claude Code ou Codex, de bout en bout.
+- Connexion à un vrai compte pour chaque outil du catalogue, et reconnexion MCP menée au bout.
+- Binaires ARM64, compilés seulement. Signature Apple.
+- VPS sans systemd autre que simulé, vrai redémarrage de la machine, vraie commande `sudo` de l'app.
+
+Les hypothèses et ce qui se passe si elles sont fausses : `ARCHITECTURE.md`, section 11.
+
+## Un Mac comme serveur
+
+L'accueil propose « Sur une machine à moi » mais refuse un Mac : l'agent est écrit pour Linux.
+
+- **Bloquant** : binaire et tmux pour macOS, service par `launchd` au lieu de systemd, chemin du programme
+  sans `/proc`, détection du système avant l'installation.
+- **À adapter** : processus d'une session (nécessaire au chat), mesures du serveur, commandes d'envoi,
+  Homebrew, mise en veille du Mac.
+- **Vérification** : la compilation peut se faire sous Linux ; tout le reste demande un Mac.

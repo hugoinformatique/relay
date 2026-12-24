@@ -1,0 +1,34 @@
+//! Agent Relay : passerelle sans privilège entre un VPS et les applications Relay.
+
+pub mod accounts;
+pub mod advice;
+pub mod aiconfig;
+pub mod app;
+pub mod assistants;
+pub mod auth;
+pub mod chat;
+pub mod config;
+pub mod error;
+pub mod events;
+pub mod git;
+pub mod http;
+pub mod install;
+pub mod jobs;
+pub mod launch;
+pub mod library;
+pub mod needs;
+pub mod net;
+pub mod paths;
+pub mod process;
+pub mod run;
+pub mod serve;
+pub mod service;
+pub mod sessions;
+pub mod system;
+pub mod tls;
+pub mod tmux;
+pub mod tools;
+pub mod update;
+pub mod upkeep;
+pub mod usage;
+pub mod util;

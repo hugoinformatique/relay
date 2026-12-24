@@ -1,0 +1,570 @@
+/*
+ * Pas de feuille opaque ici : toute la fenêtre est en verre. Le trajet flotte à gauche, à la place
+ * de la future barre latérale, et l'étape tient sur une plaque plus épaisse, au centre.
+ */
+.window {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  height: 100%;
+  background: var(--veil);
+}
+
+.rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: var(--inset) 0 var(--inset) var(--inset);
+  padding: 74px 16px 14px 24px;
+  overflow: hidden;
+}
+
+/* Le fil : il part de ce Mac, traverse les étapes et rejoint le serveur. */
+.thread {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 460px;
+  min-height: 0;
+}
+
+.stop {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 14px;
+  color: var(--ink-3);
+}
+
+.stop:last-child {
+  flex: none;
+}
+
+.stop::before,
+.stop::after {
+  content: "";
+  position: absolute;
+  left: 6.5px;
+  top: 18px;
+  bottom: -2px;
+  width: 3px;
+  border-radius: 1.5px;
+}
+
+.stop::before {
+  background: repeating-linear-gradient(to bottom, var(--line-strong) 0 3px, transparent 3px 9px);
+}
+
+.stop::after {
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 520ms var(--out);
+}
+
+.stop:last-child::before,
+.stop:last-child::after {
+  content: none;
+}
+
+.stop[data-state="done"]::before {
+  opacity: 0;
+  transition: opacity 0ms 520ms;
+}
+
+.stop[data-state="done"]::after {
+  transform: none;
+}
+
+/* Une bille de verre par étape. Elle se teinte quand le fil l'atteint. */
+.knot {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  transition: background-color 200ms var(--out) 320ms;
+}
+
+.stop[data-state="done"] .knot {
+  background: var(--accent);
+}
+
+.stop[data-state="current"] .knot {
+  background: var(--accent-ink);
+  box-shadow:
+    inset 0 0 0 5px var(--accent),
+    0 0 0 4px var(--accent-soft);
+}
+
+.stop[data-state="current"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.stop[data-state="done"] {
+  color: var(--ink-2);
+}
+
+.end {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.stop[data-state="next"] .end {
+  color: inherit;
+  font-weight: 400;
+}
+
+.end small {
+  display: block;
+  font-size: var(--text-s);
+  font-weight: 400;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.end > div {
+  min-width: 0;
+}
+
+.leave {
+  flex: none;
+  margin: auto auto 0 -12px;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 44px 32px 32px;
+}
+
+.drag {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40px;
+}
+
+.step {
+  align-self: start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  width: min(580px, 100%);
+  margin: clamp(0px, 9vh - 10px, 120px) auto 0;
+  padding: 36px 40px 34px;
+  border-radius: 38px;
+  background: var(--card);
+  box-shadow: var(--float);
+  -webkit-backdrop-filter: blur(40px) saturate(1.7);
+  backdrop-filter: blur(40px) saturate(1.7);
+}
+
+.head {
+  display: grid;
+  gap: 8px;
+}
+
+.head h1 {
+  font-size: 1.625rem;
+  font-weight: 640;
+  line-height: 1.18;
+  letter-spacing: -0.018em;
+}
+
+.head h1:focus {
+  outline: none;
+}
+
+.head p {
+  font-size: var(--text-l);
+  color: var(--ink-2);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.address {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
+  gap: 12px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.identity {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+}
+
+.identity dt {
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.identity code {
+  overflow-wrap: anywhere;
+}
+
+.identity p {
+  margin-top: 4px;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.note {
+  color: var(--ink-2);
+}
+
+.key {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.key code {
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--ink-2);
+}
+
+.lines {
+  padding: 12px 14px;
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+  font-size: var(--text-s);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* --- Choix de la machine */
+.choices {
+  display: grid;
+  gap: 8px;
+}
+
+.choices button,
+.offers li button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--sunken);
+  text-align: left;
+  cursor: pointer;
+}
+
+.choices span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.choices strong,
+.offers strong {
+  font-weight: 600;
+}
+
+.choices small,
+.offers small {
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.choices svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.choices svg:last-child,
+.offers svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+@media (hover: hover) {
+  .choices button:hover,
+  .offers li button:hover {
+    background: var(--water-deep);
+  }
+}
+
+.questions {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.ask {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.ask p,
+.needs legend,
+.words label {
+  font-weight: 600;
+}
+
+.ask small,
+.todo small {
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.todo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.todo li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 8px;
+}
+
+.todo li > div {
+  justify-self: stretch;
+}
+
+/* Une phrase et son bouton tiennent sur la même ligne. */
+.todo li:has(> button) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.words {
+  display: grid;
+  gap: 6px;
+}
+
+.words textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: var(--field);
+  resize: none;
+  user-select: text;
+}
+
+.words textarea::placeholder {
+  color: var(--ink-3);
+}
+
+.words textarea:focus-visible {
+  border-color: var(--accent);
+  outline-offset: 0;
+}
+
+.needs {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.needs legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.needs label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.needs input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+}
+
+.waiting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+/* --- Offres : ce que l'on achète à gauche, ce que l'on paie à droite */
+.offers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 10px;
+}
+
+.offers h2 {
+  font-size: var(--text-l);
+}
+
+.offers ul {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.offers li button > span {
+  display: grid;
+  flex: 1 1 0;
+  align-self: start;
+  min-width: 0;
+}
+
+.offers li button > span + span {
+  flex-grow: 1.25;
+  text-wrap: balance;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.offers .fact {
+  white-space: nowrap;
+}
+
+.offers [data-stock="available"] {
+  color: var(--ok);
+}
+
+.offers [data-stock="sold_out"] {
+  color: var(--warn);
+}
+
+/* Liste d'étapes avec leur avancement */
+.checks {
+  display: grid;
+  padding: 3px 16px;
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+}
+
+.check {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  color: var(--ink-2);
+}
+
+.check[data-state="running"],
+.check[data-state="done"] {
+  color: var(--ink);
+}
+
+.check[data-state="done"] > svg {
+  color: var(--ok);
+  animation: settle 260ms var(--out);
+}
+
+.check[data-state="failed"] > svg {
+  color: var(--danger);
+}
+
+.check small {
+  font-size: var(--text-s);
+  color: var(--ink-3);
+}
+
+.pendingMark {
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* Dans une fenêtre étroite, le trajet cède de la place à l'étape. */
+@media (max-width: 960px) {
+  .rail {
+    padding: 66px 12px 8px 18px;
+  }
+
+  .leave {
+    padding: 0 8px;
+    margin-left: -8px;
+  }
+
+  .stage {
+    padding: 40px 18px 18px;
+  }
+
+  .step {
+    margin-top: 0;
+    padding: 28px 28px 26px;
+  }
+}
+
+/* Fenêtre basse : l'action reste visible sans défiler. */
+@media (max-height: 640px) {
+  .rail {
+    padding-top: 56px;
+  }
+
+  .thread {
+    margin-bottom: 14px;
+  }
+
+  .stage {
+    padding-block: 14px;
+  }
+
+  .step {
+    gap: var(--space-4);
+    margin-top: 0;
+    padding-block: 22px;
+  }
+
+  .head h1 {
+    font-size: var(--text-xl);
+  }
+
+  .head p {
+    font-size: var(--text-m);
+  }
+
+  .check {
+    min-height: 34px;
+  }
+}

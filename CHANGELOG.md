@@ -1,0 +1,148 @@
+# Changelog
+
+## Unreleased
+
+### Ajouté / Added
+
+- Licence Apache 2.0, licences des composants embarqués dans l'app, `SECURITY.md` et `CONTRIBUTING.md`.
+  / Apache License 2.0, licences of the included components shipped with the app, `SECURITY.md` and
+  `CONTRIBUTING.md`.
+- L'app publiée cherche ses mises à jour dans les Releases GitHub, une fois le dépôt public.
+  / The published app looks for its updates in the GitHub Releases, once the repository is public.
+- Mise à jour de l'app : recherche toutes les demi-heures, petite fenêtre, installation automatique au choix.
+  / App update: check every half hour, small window, optional automatic installation.
+- Icône animée dans la barre de menus : au travail, réponse attendue, terminé, avec le menu des sessions.
+  / Animated menu bar icon: at work, answer needed, finished, with a menu of the sessions.
+- Dossier à approuver depuis le chat, avec un réglage pour toujours accepter.
+  / Folder approval from the chat, with a setting to always accept.
+- Sous-agents affichés sous leur session dans la barre latérale.
+  / Subagents shown under their session in the sidebar.
+- Dessin des branches Git à côté de la session et sur la page du projet.
+  / Drawing of the Git branches next to the session and on the project page.
+
+### Modifié / Changed
+
+- Fermer la fenêtre ne quitte plus l'app : l'icône de la barre de menus reste. ⌘Q quitte.
+  / Closing the window no longer quits the app: the menu bar icon stays. ⌘Q quits.
+
+### Corrigé / Fixed
+
+- Un changement annoncé par le serveur pendant la première lecture d'une liste n'est plus perdu.
+  / A change announced by the server while a list was first being read is no longer lost.
+- Un tmux resté bloqué pendant son arrêt est remplacé, au lieu d'empêcher toute nouvelle session.
+  / A tmux stuck while stopping is replaced, instead of preventing any new session.
+
+## 0.1.0, 23/12/2026
+
+### Ajouté / Added
+
+- Agent complet : terminaux persistants avec reprise exacte, projets Git, Claude Code et Codex, comptes,
+  consommation, lecture des MCP, skills et consignes, appareils, mise à jour avec retour arrière.
+  / Full agent: persistent terminals with exact resume, Git projects, Claude Code and Codex, accounts,
+  usage, read-only MCP, skills and instructions, devices, self-update with rollback.
+- API `/v1` et contrat OpenAPI. / `/v1` API and OpenAPI contract.
+- Agent : bibliothèque de skills depuis des dépôts GitHub publics, avec aperçu avant installation,
+  mise à jour et retrait. / Agent: skill library from public GitHub repositories, with preview before
+  install, update and removal.
+- Installation et désinstallation sans root, avec ou sans systemd. / Install and uninstall without root,
+  with or without systemd.
+- tmux 3.8a statique embarqué. / Embedded static tmux 3.8a.
+- App Mac, configuration guidée : connexion SSH, clé dédiée, Tailscale ou tunnel, installation de l'agent
+  après accord, outils IA, vérification réelle, reprise après abandon.
+  / Mac app, guided setup: SSH login, dedicated key, Tailscale or tunnel, agent installation after
+  consent, AI tools, real check, resume after leaving.
+- Compilation sur le Mac en une commande. / One-command build on the Mac.
+- Apparence au choix : comme le Mac, claire ou sombre. / Appearance setting: same as the Mac, light or dark.
+- Fenêtre principale : onglets, terminaux avec reprise exacte, recherche, palette, raccourcis.
+  / Main window: tabs, terminals with exact resume, search, palette, shortcuts.
+- Projets : état Git, branches, commits, création et clonage.
+  / Projects: Git status, branches, commits, creation and cloning.
+- Consommation par compte et par session, lecture des MCP, skills et consignes.
+  / Usage per account and session, read-only MCP, skills and instructions.
+- Mises à jour signées de l'app et mise à jour de l'agent sans couper les sessions.
+  / Signed app updates, and agent updates that keep sessions open.
+- Workflows GitHub pour les contrôles et le .dmg. / GitHub workflows for checks and the .dmg.
+- Serveur incomplet : l'app montre la commande `sudo` qui garde les sessions à la déconnexion et installe
+  Git ou curl s'ils manquent, puis ouvre un terminal pour la lancer.
+  / Incomplete server: the app shows the `sudo` command that keeps sessions after logout and installs Git
+  or curl when missing, then opens a terminal to run it.
+- Mode chat pour Claude Code et Codex, à côté du terminal et sur la même session : étapes, fichiers
+  modifiés, sous-agents, commandes de l'outil, réponses aux questions, autorisations et plans.
+  / Chat mode for Claude Code and Codex, next to the terminal and on the same session: steps, changed
+  files, subagents, tool commands, answers to questions, approvals and plans.
+- Les sessions qui attendent une réponse sont signalées dans la barre latérale.
+  / Sessions waiting for an answer are flagged in the sidebar.
+- Consommation par projet, dans Consommation, sur la page du projet et à côté de ses sessions.
+  / Usage per project, in Usage, on the project page and next to its sessions.
+
+- Outil quitté : le chat le signale, n'envoie plus rien au shell et propose de rouvrir la conversation.
+  / Tool closed: the chat says so, sends nothing to the shell and offers to reopen the conversation.
+
+- Accueil : VPS, machine à soi ou aide au choix. Le conseil donne une taille, puis des offres réelles
+  avec leur stock quand l'hébergeur le publie. / Setup: VPS, own machine or help choosing. The advice
+  gives a size, then real offers with their stock when the provider publishes it.
+- « Consommer moins » : part relue du cache, réglages coûteux à rétablir d'un clic, habitudes mesurées ;
+  dans une longue conversation, résumer ou repartir à neuf. / "Consommer moins" (use less): share read
+  from the cache, costly settings restored in one click, measured habits; in a long conversation,
+  summarise or start fresh.
+- Écran Skills : skills conseillées, banques GitHub, aperçu avant installation, mise à jour et retrait.
+  / Skills screen: suggested skills, GitHub banks, preview before install, update and removal.
+- Autres outils IA : des outils d'autres éditeurs s'installent depuis les réglages et s'ouvrent dans un
+  terminal, sans chat ni consommation. / Other AI tools: tools from other vendors are installed from the
+  settings and open in a terminal, without chat or usage.
+- Mises à jour des outils à la main ou automatiques (réglage coupé par défaut), sans toucher à un outil
+  dont une session se sert ; à la main, Relay peut fermer les sessions puis les rouvrir.
+  / Tool updates by hand or automatic (off by default), leaving alone a tool a session is using; by hand,
+  Relay can close the sessions and reopen them.
+- Alerte dans les 3 derniers jours avant l'expiration annoncée par Claude Code, avec « Se reconnecter ».
+  / Warning in the last 3 days before the expiry announced by Claude Code, with "Se reconnecter" (sign in
+  again).
+- État réel des serveurs MCP, « Vérifier maintenant » et reconnexion dans un terminal.
+  / Real state of MCP servers, "Vérifier maintenant" (check now) and sign-in from a terminal.
+
+### Changements / Changed
+
+- « MCP et skills » devient « MCP et consignes » : les skills ont leur écran.
+  / "MCP et skills" becomes "MCP et consignes" (MCP and instructions): skills have their own screen.
+- Interface refaite en Liquid Glass : fenêtre en verre natif sur macOS 26 et suivants, translucide avant,
+  barre latérale et commandes flottantes, onboarding sur une plaque de verre. Parcours inchangés.
+  / Interface redone in Liquid Glass: native glass window on macOS 26 and later, translucent before,
+  floating sidebar and controls, setup on a glass sheet. Same steps as before.
+- Matière plus liquide : contours et filets retirés, sélection qui coule d'une ligne à l'autre, session
+  qui s'ouvre en goutte, étapes et sous-agents reliés par un même courant. L'anneau de focus n'apparaît
+  plus qu'au clavier.
+  / More fluid material: outlines and rules removed, a selection that flows from row to row, sessions that
+  open as a drop, steps and subagents linked by a single stream. The focus ring now only shows when using
+  the keyboard.
+
+### Corrections / Fixes
+
+- Le démarrage de tmux est redemandé s'il se perd, par exemple juste après l'arrêt d'un ancien serveur.
+  / Starting tmux is asked again when it gets lost, for example right after an old server stops.
+- La version d'un outil mis à jour s'affiche tout de suite, même si elle était relue au même moment.
+  / An updated tool's version shows at once, even if it was being read at the same moment.
+- Une opération qui dépasse son délai s'arrête avec tous les programmes qu'elle a lancés.
+  / An operation that runs past its time limit is stopped along with every program it started.
+- Le tmux embarqué passe avant celui du système : le serveur tmux 3.5a de Debian 13 plante parfois et
+  ferme toutes les sessions. / The embedded tmux comes before the system one: the tmux 3.5a server of
+  Debian 13 sometimes crashes and closes every session.
+- Une mise à jour de l'agent ne remplace pas le tmux dont des sessions ouvertes dépendent.
+  / An agent update does not replace the tmux that open sessions depend on.
+- Un serveur surchargé ne fait plus passer les sessions pour perdues.
+  / An overloaded server no longer makes sessions look lost.
+- La vérification finale ne signale plus de lignes manquantes à tort.
+  / The final check no longer reports missing lines by mistake.
+- L'état de connexion d'un compte se met à jour en quelques secondes après une reconnexion, au lieu d'une
+  minute. / An account's sign-in state updates within seconds after signing in again, instead of a minute.
+
+### Sécurité / Security
+
+- Le jeton et la clé SSH ne partent que vers le serveur dont l'identité est rangée avec eux dans le
+  Trousseau. / The token and SSH key only go to the server whose identity is stored with them in the
+  Keychain.
+- Un serveur connu de `ssh` qui présente une identité d'un autre type est refusé.
+  / A server known to `ssh` that shows an identity of another type is refused.
+- `authorized_keys` est réécrit d'un bloc, sans perdre les lignes d'un autre encodage.
+  / `authorized_keys` is replaced in one step and keeps lines in other encodings.
+- Un texte collé ne peut plus fermer le collage et lancer une commande.
+  / Pasted text can no longer end the paste and run a command.

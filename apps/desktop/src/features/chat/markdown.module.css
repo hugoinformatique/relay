@@ -1,0 +1,163 @@
+.markdown {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.72em;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.markdown p {
+  white-space: pre-line;
+}
+
+.markdown :is(h3, h4, h5, h6) {
+  margin-top: 0.5em;
+  font-size: 1em;
+  line-height: 1.35;
+}
+
+.markdown h3 {
+  font-size: 1.14em;
+  letter-spacing: -0.006em;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown :is(ul, ol) {
+  display: grid;
+  gap: 0.3em;
+  padding-left: 1.45em;
+}
+
+.markdown ul {
+  list-style: disc;
+}
+
+.markdown ol {
+  list-style: decimal;
+}
+
+.markdown li::marker {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.markdown li > :global(* + *) {
+  margin-top: 0.3em;
+}
+
+.markdown li[data-checked] {
+  list-style: none;
+}
+
+.markdown li[data-checked]::before {
+  content: "";
+  float: left;
+  width: 0.72em;
+  height: 0.72em;
+  margin: 0.44em 0 0 -1.3em;
+  border-radius: 50%;
+  background: var(--water-deep);
+}
+
+.markdown li[data-checked="true"]::before {
+  background: var(--accent);
+}
+
+.markdown blockquote {
+  display: grid;
+  gap: 0.6em;
+  margin: 0;
+  padding: 0.6em 1em;
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+  color: var(--ink-2);
+}
+
+.markdown hr {
+  width: 100%;
+  height: 0;
+  margin: 0.4em 0;
+  border: 0;
+}
+
+.markdown :not(pre) > code {
+  padding: 0.12em 0.42em 0.14em;
+  border-radius: 0.5em;
+  background: var(--fill);
+  font-size: 0.89em;
+}
+
+.code {
+  position: relative;
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+}
+
+.code pre {
+  max-height: 420px;
+  padding: 14px 46px 14px 18px;
+  overflow: auto;
+  border-radius: inherit;
+  font-size: var(--text-s);
+  line-height: 1.6;
+}
+
+.code > button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+.code [data-tone="comment"] {
+  color: var(--ink-3);
+}
+
+.code [data-tone="string"] {
+  color: var(--ok);
+}
+
+.code [data-tone="number"] {
+  color: var(--warn);
+}
+
+.code [data-tone="keyword"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.table {
+  overflow-x: auto;
+}
+
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-m);
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(th, td) {
+  padding: 7px 14px;
+  vertical-align: top;
+}
+
+.table td:first-child {
+  border-radius: 12px 0 0 12px;
+}
+
+.table td:last-child {
+  border-radius: 0 12px 12px 0;
+}
+
+.table th {
+  color: var(--ink-2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.table tbody tr:nth-child(odd) {
+  background: var(--sunken);
+}

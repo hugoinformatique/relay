@@ -1,0 +1,119 @@
+import { ArrowCounterClockwise, PencilSimple, Stop } from "@phosphor-icons/react";
+import { useState, type ReactElement } from "react";
+import type { Session } from "@/lib/api";
+import { api, useAction } from "@/lib/server";
+import { t } from "@/lib/text";
+import { labelOf } from "./layout";
+import { Button, Dialog, FailureNotice, Field, Menu, MenuItem, MenuSeparator } from "@/ui";
+
+const text = t.shell.session;
+
+export function SessionMenu({
+  server,
+  session,
+  trigger,
+  onReopen,
+}: {
+  server: string;
+  session: Session;
+  trigger: ReactElement;
+  onReopen: () => void;
+}) {
+  const [dialog, setDialog] = useState<"rename" | "end">();
+  const close = () => setDialog(undefined);
+  return (
+    <>
+      <Menu align="end" trigger={trigger}>
+        <MenuItem icon={<PencilSimple size={15} />} onSelect={() => setDialog("rename")}>
+          {text.rename}
+        </MenuItem>
+        {session.state === "interrupted" && (
+          <MenuItem icon={<ArrowCounterClockwise size={15} />} onSelect={onReopen}>
+            {text.reopen}
+          </MenuItem>
+        )}
+        <MenuSeparator />
+        <MenuItem icon={<Stop size={15} />} tone="danger" onSelect={() => setDialog("end")}>
+          {text.end}
+        </MenuItem>
+      </Menu>
+      {dialog === "rename" && <Rename server={server} session={session} onClose={close} />}
+      {dialog === "end" && <End server={server} session={session} onClose={close} />}
+    </>
+  );
+}
+
+interface DialogProps {
+  server: string;
+  session: Session;
+  onClose: () => void;
+}
+
+function Rename({ server, session, onClose }: DialogProps) {
+  const [name, setName] = useState(labelOf(session));
+  const rename = useAction((next: string) =>
+    api(server, "PATCH", `/v1/sessions/${session.id}`, { name: next }),
+  );
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={text.renameTitle}
+      footer={
+        <>
+          <Button onClick={onClose}>{t.common.cancel}</Button>
+          <Button variant="primary" type="submit" form="rename-session" busy={rename.isPending}>
+            {text.save}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id="rename-session"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (name.trim() && !rename.isPending) rename.mutate(name.trim(), { onSuccess: onClose });
+        }}
+      >
+        <Field
+          label={text.name}
+          value={name}
+          autoFocus
+          onFocus={(event) => event.target.select()}
+          error={name.trim() ? null : text.nameMissing}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </form>
+      {rename.error && <FailureNotice failure={rename.error} />}
+    </Dialog>
+  );
+}
+
+function End({ server, session, onClose }: DialogProps) {
+  const end = useAction(() => api(server, "DELETE", `/v1/sessions/${session.id}`));
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={text.endTitle(labelOf(session))}
+      footer={
+        <>
+          <Button onClick={onClose} autoFocus>
+            {t.common.cancel}
+          </Button>
+          <Button
+            variant="danger"
+            busy={end.isPending}
+            onClick={() => end.mutate(undefined, { onSuccess: onClose })}
+          >
+            {text.end}
+          </Button>
+        </>
+      }
+    >
+      <p>{text.endBody}</p>
+      <p>{text.endHint}</p>
+      {end.error && <FailureNotice failure={end.error} />}
+    </Dialog>
+  );
+}

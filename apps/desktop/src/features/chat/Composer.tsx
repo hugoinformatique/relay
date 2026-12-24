@@ -1,0 +1,213 @@
+import { ArrowUp, Stop } from "@phosphor-icons/react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import type { ChatCommand } from "@/lib/api";
+import { useAction, useLink } from "@/lib/server";
+import { t } from "@/lib/text";
+import { FailureNotice, IconButton } from "@/ui";
+import { claimFocus } from "@/ui/focus";
+import css from "./chat.module.css";
+import { useCommands } from "./data";
+
+const text = t.chat.composer;
+const TALLEST = 200;
+const LISTED = 60;
+
+/** Brouillons et messages passés, le temps de la fenêtre. */
+const drafts = new Map<string, string>();
+const past = new Map<string, string[]>();
+
+/** Message déjà écrit dans une session qui s'ouvre. Il ne part que si on l'envoie. */
+export const prepare = (session: string, text: string) => drafts.set(session, text);
+
+/** Commandes qui commencent par ce qui est tapé, puis celles qui le contiennent. */
+export function matching(commands: ChatCommand[], typed: string): ChatCommand[] {
+  const wanted = typed.toLowerCase();
+  const starts = commands.filter(({ name }) => name.toLowerCase().startsWith(wanted));
+  const contains = commands.filter(
+    (command) => !starts.includes(command) && command.name.toLowerCase().includes(wanted),
+  );
+  return [...starts, ...contains].slice(0, LISTED);
+}
+
+export function Composer({
+  server,
+  session,
+  tool,
+  active,
+  busy,
+  onSend,
+  onInterrupt,
+  onTerminal,
+}: {
+  server: string;
+  session: string;
+  tool: string;
+  active: boolean;
+  busy: boolean;
+  onSend: (text: string) => Promise<void>;
+  onInterrupt: () => Promise<unknown>;
+  onTerminal: () => void;
+}) {
+  const field = useRef<HTMLTextAreaElement>(null);
+  const [value, setValue] = useState(() => drafts.get(session) ?? "");
+  const [picked, setPicked] = useState(0);
+  const [closed, setClosed] = useState(false);
+  const offline = useLink(server).state !== "online";
+  const typed = /^\/(\S*)$/.exec(value)?.[1];
+  const commands = useCommands(server, session, value.startsWith("/")).data;
+  const found = typed === undefined || closed || !commands ? undefined : matching(commands, typed);
+  const chosen = found?.[Math.min(picked, found.length - 1)];
+  const send = useAction(onSend);
+  const stop = useAction(onInterrupt);
+  const failure = send.error ?? stop.error;
+  const recall = useRef(-1);
+
+  const write = (next: string) => {
+    setValue(next);
+    drafts.set(session, next);
+  };
+  useLayoutEffect(() => {
+    const element = field.current;
+    if (!element) return;
+    element.style.height = "0";
+    element.style.height = `${Math.min(element.scrollHeight, TALLEST)}px`;
+  }, [value]);
+  useEffect(() => {
+    if (active) claimFocus(field.current ?? undefined);
+  }, [active, session]);
+
+  const submit = (message = value) => {
+    const content = message.trim();
+    if (!content || offline) return;
+    const command = commands?.find(({ name }) => content.split(/\s/)[0] === `/${name}`);
+    write("");
+    recall.current = -1;
+    past.set(session, [content, ...(past.get(session) ?? []).filter((old) => old !== content)]);
+    send.mutate(content, {
+      // Un menu du terminal ne se traduit pas : on y va avec la commande.
+      onSuccess: () => command?.terminal && onTerminal(),
+      onError: () => setValue((now) => now || content),
+    });
+  };
+  const complete = (command: ChatCommand) => {
+    if (command.argument_hint) write(`/${command.name} `);
+    else submit(`/${command.name}`);
+    field.current?.focus();
+  };
+
+  const press = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    const plain = !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.altKey;
+    if (found && plain) {
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (step && found.length > 0) {
+        event.preventDefault();
+        setPicked((Math.min(picked, found.length - 1) + step + found.length) % found.length);
+        return;
+      }
+      if ((event.key === "Tab" || event.key === "Enter") && chosen) {
+        event.preventDefault();
+        if (event.key === "Tab") write(`/${chosen.name} `);
+        else complete(chosen);
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setClosed(true);
+        return;
+      }
+    }
+    if (event.key === "Enter" && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      submit();
+    } else if (event.key === "Escape" && busy) {
+      event.preventDefault();
+      stop.mutate(undefined);
+    } else if ((event.key === "ArrowUp" || event.key === "ArrowDown") && plain) {
+      const history = past.get(session) ?? [];
+      const browsing = recall.current >= 0;
+      if (!browsing && (value !== "" || event.key === "ArrowDown")) return;
+      const next = recall.current + (event.key === "ArrowUp" ? 1 : -1);
+      if (next >= history.length) return;
+      event.preventDefault();
+      recall.current = Math.max(-1, next);
+      write(history[next] ?? "");
+    }
+  };
+
+  const list = `commands-${session}`;
+  return (
+    <>
+      {found && (
+        <ul id={list} className={css.commands} role="listbox" aria-label={text.commands}>
+          {found.map((command) => (
+            <li
+              key={command.name}
+              id={`${list}-${command.name}`}
+              role="option"
+              aria-selected={command === chosen}
+              ref={(row) => {
+                if (command === chosen) row?.scrollIntoView({ block: "nearest" });
+              }}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => complete(command)}
+            >
+              <span>
+                /{command.name}
+                {command.argument_hint && <em> {command.argument_hint}</em>}
+              </span>
+              <small>{command.description}</small>
+              {command.terminal && <small>{text.inTerminal}</small>}
+            </li>
+          ))}
+          {found.length === 0 && <li className={css.faint}>{text.noCommand}</li>}
+        </ul>
+      )}
+      {failure && <FailureNotice failure={failure} />}
+      {offline && value && <p className={css.faint}>{text.offline}</p>}
+      <div className={css.write}>
+        <textarea
+          ref={field}
+          rows={1}
+          aria-label={text.label(tool)}
+          placeholder={text.placeholder(tool)}
+          value={value}
+          role={found ? "combobox" : undefined}
+          aria-expanded={found ? true : undefined}
+          aria-controls={found ? list : undefined}
+          aria-activedescendant={found && chosen ? `${list}-${chosen.name}` : undefined}
+          onChange={(event) => {
+            recall.current = -1;
+            setPicked(0);
+            setClosed(false);
+            write(event.target.value);
+          }}
+          onKeyDown={press}
+        />
+        {busy && !value.trim() ? (
+          <IconButton
+            label={text.stop}
+            combo="esc"
+            side="top"
+            variant="primary"
+            busy={stop.isPending}
+            onClick={() => stop.mutate(undefined)}
+          >
+            <Stop size={14} weight="fill" />
+          </IconButton>
+        ) : (
+          <IconButton
+            label={text.send}
+            combo="enter"
+            side="top"
+            variant="primary"
+            disabled={!value.trim() || offline}
+            onClick={() => submit()}
+          >
+            <ArrowUp size={16} weight="bold" />
+          </IconButton>
+        )}
+      </div>
+    </>
+  );
+}

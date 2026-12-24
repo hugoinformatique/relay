@@ -1,0 +1,272 @@
+# L'app Mac
+
+[English](../en/app.md) · [Index](README.md) · [L'agent](agent.md) · [Architecture](../../ARCHITECTURE.md)
+
+**À savoir :** l'app est écrite et testée sous Linux, avec le vrai agent et l'interface dans Chromium. Elle
+a été compilée et lancée sur un MacBook Air M1 le 23/12/2026, jusqu'au bout de la configuration d'un
+serveur Debian 13 neuf. Le reste n'a pas encore été essayé sur un Mac.
+
+L'interface est en verre : celui de macOS 26 et suivants (Liquid Glass), une fenêtre translucide avant.
+Elle redevient opaque si « Réduire la transparence » ou « Augmenter le contraste » est activé.
+
+## Compiler sur un Mac
+
+macOS 13 ou plus récent. Le script vérifie le reste et indique la commande d'installation de ce qui
+manque : outils Apple (`xcode-select --install`), Rust, Node.js 22.
+
+```bash
+./scripts/build-mac.sh --check   # vérifie seulement
+./scripts/build-mac.sh           # compile, puis montre Relay.app dans le Finder
+```
+
+Les deux agents Linux doivent être dans `dist/agent/`. Ils se compilent sous Linux avec
+`scripts/build-agent.sh` et ne sont pas dans Git : copier le dossier du projet avec eux.
+
+Sans certificat Apple, l'app s'ouvre sur le Mac qui l'a compilée. Après une nouvelle compilation, macOS
+peut redemander l'accès au Trousseau.
+
+## Configurer un serveur
+
+La première question est « Où vivront vos projets ? ».
+
+- **Sur un VPS** : vous en avez déjà un, l'app demande son adresse.
+- **Sur une machine à moi** : l'app demande où elle se trouve et si Tailscale est installé, puis donne
+  les commandes à y coller. Elle doit tourner sous Linux. Un Mac ne peut pas encore servir de serveur.
+- **Je ne sais pas** : voir [Choisir un VPS](#choisir-un-vps).
+
+Ensuite :
+
+1. **Connexion** : adresse et utilisateur. Coller la commande `ssh` de l'hébergeur fonctionne aussi. Le mot
+   de passe ne sert qu'une fois, pour déposer une clé SSH propre à Relay.
+2. **Réseau** : Tailscale s'il est présent des deux côtés, sinon un tunnel SSH.
+3. **Agent** : chaque commande est affichée avant l'accord. S'il manque un réglage ou un programme au
+   serveur, l'app montre la commande `sudo` à lancer et ouvre un terminal pour la taper.
+4. **Outils IA** : Claude Code et Codex, installés et connectés dans un vrai terminal. Étape facultative.
+5. **Vérification** : une session est créée, coupée puis reprise.
+
+Fermer l'app en cours de route ne perd rien, elle reprend à la bonne étape.
+
+### Choisir un VPS
+
+Quelques mots sur vos projets, leur nombre et leurs besoins donnent une taille de mémoire. La description
+est lue sur le Mac, par simple recherche de mots : elle n'est envoyée nulle part. La taille est une
+estimation de Relay, à partir de deux repères officiels : 4 Go au minimum pour Claude Code, 8 Go
+conseillés pour Codex.
+
+L'app montre ensuite des offres réelles.
+
+- **Stock** : lu en direct chez OVHcloud et Scaleway, les seuls des hébergeurs comparés à le publier sans
+  compte. Pour les autres, l'app écrit « Stock à vérifier sur le site ».
+- **Prix** : TTC, lu en direct chez OVHcloud. Ailleurs, c'est un relevé daté ; au bout de 90 jours, l'app
+  ne l'affiche plus.
+- **Ordre** : du moins cher au plus cher, hors promotion, les offres épuisées à la fin. Un lien rémunéré
+  serait signalé et ne changerait pas l'ordre. Il n'y en a aucun aujourd'hui.
+
+## Chat ou terminal
+
+Une session Claude Code ou Codex a deux affichages, à choisir au lancement puis à tout moment avec ⌘J.
+C'est la même session : ce qui part d'un côté se voit de l'autre.
+
+- **Terminal** : l'outil tel quel.
+- **Chat** : messages, étapes, fichiers modifiés et sous-agents, dépliables. Les questions à choix, les
+  autorisations et les plans se règlent sous la conversation, à la souris ou avec les touches 1 à 9.
+  « / » propose les commandes de l'outil, ↑ rappelle les messages déjà envoyés.
+
+### Approuver un dossier
+
+Claude Code et Codex demandent une fois par dossier s'ils peuvent y travailler. La question s'affiche dans
+le chat, avec trois réponses : « Approuver ce dossier », « Approuver tous les dossiers » et « Ne pas ouvrir », qui
+ferme l'outil. « Approuver tous les dossiers » vaut pour les dossiers suivants ouverts depuis Relay, avec les deux
+outils. Ce choix se reprend dans les réglages, sous « Outils IA ».
+
+Les fichiers d'un dossier approuvé peuvent lancer du code sans demander. N'activez ce choix que si vous
+connaissez les projets que vous ouvrez.
+
+### Suivre les sous-agents
+
+Les sous-agents de Claude Code et de Codex apparaissent sous leur session, dans la barre latérale : ceux qui
+travaillent, avec leur durée, et ceux qui ont fini depuis moins de dix minutes. Un clic ouvre leur
+conversation. Au-delà de six, une ligne donne le nombre des autres.
+
+### Questions et sessions en attente
+
+Une session qui attend une réponse porte « à répondre » dans la barre latérale. Certaines commandes
+ouvrent un menu propre à l'outil, `/model` par exemple : l'app propose alors de passer au terminal. Une
+session Claude Code ouverte avec une version antérieure de Relay se lit dans le chat, mais ses
+autorisations se règlent au terminal jusqu'à sa réouverture.
+
+Quand Claude Code ou Codex est quitté, le terminal revient à un shell et le chat ne fait plus que se lire :
+aucun message n'y est envoyé. « Rouvrir » relance l'outil sur la même conversation. Si un programme tourne
+encore dans ce terminal, quittez-le d'abord.
+
+## Voir les branches
+
+À droite d'une session, et sur la page du projet, un dessin montre les branches Git : où chacune s'écarte,
+où elle rejoint la sienne, et où en est le dossier. Il se met à jour toutes les cinq secondes.
+
+- Le gros point ouvert est le commit du dossier. Au-dessus, en pointillé, le travail pas encore enregistré.
+- La branche du dossier et la branche principale sont toujours là, avec les six autres les plus récentes. Le
+  nombre des autres est indiqué dessous.
+- Un petit dossier signale une branche ouverte dans un autre dossier (`git worktree`), par exemple par
+  un sous-agent.
+
+Relay lit le dépôt sans rien y changer. Commits, fusions et changements de branche se font au terminal ou en
+le demandant à l'agent.
+
+## Dans la barre de menus
+
+L'icône de Relay dit ce que font les agents, même fenêtre fermée.
+
+| Icône | Sens |
+|---|---|
+| logo | aucun agent au travail |
+| bulle avec trois points animés | un agent travaille |
+| bulle pleine avec « ? » | une question ou une autorisation attend votre réponse |
+| bulle avec une coche | un agent a fini depuis votre dernière visite |
+
+Son menu liste les sessions concernées ; en choisir une l'ouvre. Fermer la fenêtre ne quitte plus Relay : ⌘Q
+ou « Quitter Relay » le font. L'animation s'arrête si « Réduire les animations » est activé sur le Mac.
+L'icône ne suit que Claude Code et Codex.
+
+## Autres outils IA
+
+Dans Réglages, « Outils IA » propose aussi des outils d'autres éditeurs.
+
+- Avec le compte de leur éditeur : Antigravity, Gemini CLI, Mistral Vibe, Kimi Code, MiniMax Code, Qwen Code, Grok Build, GitHub Copilot, Kiro, Junie, Devin, Amp, Droid et Auggie
+- Avec le modèle de votre choix : OpenCode, Goose, Cline, Kilo Code, Crush et Pi
+
+Chacun est installé par la méthode officielle de son éditeur et s'ouvre dans un terminal, où il vous guide pour vous connecter. Le chat et la consommation restent réservés à Claude Code et Codex. Relay ne lit ni leurs conversations ni leurs comptes.
+
+Les outils distribués par npm reçoivent un Node.js à part, dans `~/.local/share/relay-tools`. Votre propre Node.js ne change pas. Ce dossier reste sur le serveur si vous retirez Relay.
+
+Seuls l'installation et le premier écran de ces outils ont été essayés. La connexion à un vrai compte n'est pas encore vérifiée.
+
+## Mettre à jour les outils
+
+À la main, avec « Mettre à jour ». Si des sessions Relay se servent de l'outil, l'app les nomme et demande votre accord. Elle les ferme, met à jour, puis les rouvre : Claude Code et Codex à la même conversation, les autres outils par un nouveau lancement. Une réponse en cours serait interrompue. Pendant l'opération, aucune session ne s'ouvre sur cet outil.
+
+Automatiquement, en cochant « Mettre à jour mes outils automatiquement » dans les réglages. La case est décochée par défaut. L'agent vérifie toutes les 30 minutes, même quand le Mac est fermé. Il ne met un outil à jour que si aucune session ne s'en sert, dans Relay ou ailleurs sous votre utilisateur. Après une tentative, il attend 24 heures avant de rejouer la même.
+
+Certaines copies ne sont pas mises à jour par Relay, par exemple un outil npm que vous avez installé vous-même. Un autre outil sans commande de mise à jour ni paquet npm se met à jour à la main seulement.
+
+## Connexion des comptes
+
+Pendant les 3 derniers jours avant l'expiration annoncée par Claude Code, un bandeau propose « Se reconnecter ». La connexion se fait dans un terminal. Le bandeau apparaît aussi quand un compte dont des sessions se servent est déconnecté.
+
+Codex n'annonce aucune date : il n'y a pas d'alerte à l'avance pour lui.
+
+## Serveurs MCP
+
+L'écran « MCP et consignes » affiche l'état de chaque serveur, demandé à `claude mcp list` et à `codex mcp list`. Le résultat sert pendant 10 minutes. « Vérifier maintenant » relance la vérification, ce qui démarre les serveurs locaux.
+
+Quand un serveur est « À reconnecter », le bouton ouvre la connexion dans un terminal. Vous autorisez l'accès, puis collez dans le terminal l'adresse de la page obtenue. Une reconnexion menée au bout avec un vrai service n'est pas encore vérifiée.
+
+Pour Codex, « Compte relié » dit qu'un compte est enregistré, sans que la connexion soit essayée. Les adresses et les arguments des serveurs ne sortent pas de l'agent pendant cette vérification.
+
+## Consommation par projet
+
+L'écran Consommation répartit les jetons par projet, d'après le dossier où chaque conversation a tourné.
+Ce qui a tourné ailleurs est compté sous « Hors projet ». La page d'un projet montre sa propre part, et le
+panneau à droite d'une session rappelle celle des 7 derniers jours. Ce sont des jetons, pas un
+pourcentage de vos limites : les outils ne donnent pas ce chiffre par projet.
+
+## Consommer moins
+
+À chaque réponse, un agent relit toute la conversation. Le cache rend cette relecture moins chère, sans la
+rendre gratuite. L'écran Consommation montre la part relue du cache et ce qui coûte :
+
+- **Réglages** : cache coupé ou raccourci, outils MCP décrits à chaque message, résumé automatique coupé.
+  « Rétablir » retire ce seul réglage du fichier indiqué. Un réglage placé dans un fichier du shell est
+  signalé, jamais modifié.
+- **Habitudes mesurées** : conversations longues, reprises après une longue pause, changements de modèle.
+- **Consignes de plus de 200 lignes** : l'app prépare une demande à Claude, que vous relisez avant de
+  l'envoyer.
+
+Dans une longue conversation Claude Code, une pastille au-dessus du message propose de repartir à neuf ou
+de résumer. Les seuils (100 000 tokens par réponse en moyenne, 150 000 dans une conversation) sont ceux de
+Relay.
+
+## Skills
+
+Une skill apprend un savoir-faire à un agent. L'écran Skills en conseille quelques-unes, ouvre sept
+banques et accepte l'adresse de tout dépôt GitHub public.
+
+Avant d'installer, l'app montre l'auteur, la licence, les fichiers et des avertissements : programmes
+fournis, commandes lancées d'office, autorisations accordées d'avance. Ils ne remplacent pas la lecture :
+l'agent suivra ce que dit la skill. Un plugin déguisé en skill est refusé.
+
+La skill est copiée pour tous vos comptes Claude Code, pour Codex, ou les deux. Elle se met à jour et se
+retire depuis « Installées ». Relay ne touche jamais à une skill qu'il n'a pas installée.
+
+## Raccourcis
+
+| Action | Mac |
+|---|---|
+| Aller à une session, un projet ou une action | ⌘K |
+| Nouvelle session, nouveau terminal | ⌘N, ⌘T |
+| Fermer l'onglet (la session continue) | ⌘W |
+| Onglet suivant, précédent | Ctrl+Tab, Ctrl+Maj+Tab |
+| Onglet 1 à 9 | ⌘1 à ⌘9 |
+| Rechercher dans la session | ⌘F |
+| Barre latérale, modifications du projet | ⌘B, ⌘I |
+| Passer du chat au terminal | ⌘J |
+| Réglages | ⌘, |
+| Aller à la ligne sans valider, avec Claude Code ou Codex | Maj+Entrée |
+
+## Apparence
+
+Réglages, Apparence : « Comme le Mac », « Clair » ou « Sombre ». Le choix vaut pour toute l'app, terminaux
+et menus compris, et reste en place au prochain lancement.
+
+## Ce que l'app garde sur le Mac
+
+| Donnée | Emplacement |
+|---|---|
+| Clé SSH dédiée, jeton de l'agent, identités attendues du serveur | Trousseau macOS |
+| Adresse, utilisateur, empreintes | `~/Library/Application Support/fr.hugoinformatique.relay/servers.json` |
+| Apparence choisie | `appearance.json`, dans le même dossier |
+| Mises à jour automatiques | `auto-update.json`, dans le même dossier |
+| Mot de passe du serveur | nulle part |
+
+« Retirer ce serveur », dans les réglages, ferme les sessions ouvertes, désinstalle l'agent, retire la
+clé SSH du serveur et efface ces données. Les projets restent sur le serveur.
+
+## Mises à jour de l'app et de l'agent
+
+L'app publiée cherche une nouvelle version dans les Releases GitHub, au démarrage puis toutes les
+demi-heures. Une petite fenêtre propose alors « Mettre à jour » : l'app s'installe et se relance. « Vérifier
+maintenant », dans les réglages, cherche sans attendre.
+
+Avec « Installer les mises à jour automatiquement », décoché par défaut, l'installation se fait en arrière-plan.
+Rien ne se ferme : la nouvelle version s'ouvre au lancement suivant, ou avec « Relancer maintenant ».
+
+Une app compilée sans clé de mise à jour ne contacte personne et le dit dans ses réglages.
+
+Pour signer et publier une mise à jour, voir [publier une version](publier.md#mises-à-jour-de-lapp).
+
+L'agent du serveur se met à jour depuis l'app, avec retour automatique à l'ancienne version en cas
+d'échec. Les sessions restent ouvertes.
+
+## Développer
+
+L'interface s'ouvre dans un navigateur face à un VPS simulé : vrai agent, vrai tmux, home jetable.
+
+```bash
+. scripts/env.sh
+cargo build -p relay-agent -p relay-client --example bridge
+cd apps/desktop && npm ci
+../../target/debug/examples/bridge --demo   # premier terminal
+npm run dev:bridge                          # second terminal, http://127.0.0.1:1420
+npm test && npm run test:app                # tests unitaires, puis parcours dans Chromium
+```
+
+Ce pont n'entre pas dans l'app livrée.
+
+## Dépanner
+
+| Symptôme | À faire |
+|---|---|
+| « L'identité du serveur a changé » | normal après une réinstallation du serveur : le retirer puis l'ajouter. Sinon, ne pas continuer |
+| « Hors ligne » alors que le serveur répond | [dépanner l'agent](agent.md#dépanner) |
+| Tunnel refusé | le serveur interdit `AllowTcpForwarding` : passer par Tailscale |
+| Journal de l'app | lancer `Relay.app/Contents/MacOS/relay-desktop` dans un terminal, avec `RELAY_LOG=debug` |

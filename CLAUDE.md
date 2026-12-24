@@ -1,0 +1,68 @@
+# Relay
+
+App Mac (Tauri 2) et agent Linux (Rust) pour travailler avec des agents IA sur un VPS.
+Architecture et décisions : `ARCHITECTURE.md`. Avancement : `PLAN.md`. Limites : `ROOT-LIMITS.md`.
+
+## Commandes
+
+```bash
+. scripts/env.sh                      # toujours, avant cargo
+cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace                # vrais tmux et git, homes jetables, crontab factice
+scripts/build-tmux.sh && scripts/build-agent.sh
+./target/debug/relay-agent openapi > api/openapi.json   # après tout changement de l'API, puis npm run types
+scripts/test-release.sh               # versions, signature des mises à jour, choix du mode Apple
+node scripts/licenses.mjs             # après tout changement de dépendance, réécrit THIRD-PARTY-LICENSES.txt
+
+cargo build -p relay-agent -p relay-client --example bridge   # avant les parcours
+cd apps/desktop
+npm run typecheck && npm run lint && npm test
+npm run test:app                      # parcours Playwright face au vrai agent
+cargo run -p relay-client --example glyphs > planche.ppm   # dessins de la barre de menus
+README_SHOTS=dossier npx playwright test readme   # refait les images de docs/images (PNG, à passer en WebP)
+cd src-tauri && cargo-zigbuild clippy --target aarch64-apple-darwin -- -D warnings   # coque Mac
+```
+
+`cargo test -p relay-agent --test terminal -- --ignored` compare de vrais Claude Code et Codex.
+
+## Carte
+
+- `crates/relay-protocol` : types de l'API, source du contrat. `/v1` ne fait que s'enrichir.
+- `crates/relay-agent` : `http/` routes, `tmux/` terminaux, `sessions.rs` cycle de vie, `git/`, `usage/`,
+  `aiconfig/`, `tools.rs` et `accounts.rs`, `install.rs`, `service.rs`, `update.rs`. `chat/` : le mode
+  chat, lu dans les journaux et les hooks de Claude Code, et dans le service de Codex ; `folder.rs` lit à
+  l'écran la demande d'approbation d'un dossier. `advice/` :
+  réglages coûteux. `library/` : skills lues dans des dépôts GitHub nus, `catalog.json` les conseille.
+  `assistants/` : outils des autres éditeurs, un `catalog.json` et un logo chacun, terminal seulement.
+  `upkeep.rs` : installation et mise à jour des outils, automatique ou non. `aiconfig/health.rs` : état MCP.
+- `crates/relay-client` : cœur de l'app sans Tauri. `core.rs` commandes, `ssh.rs`, `install.rs`,
+  `link.rs` liaison, `terminal.rs` reprise, `offers/` offres de VPS (catalogue daté),
+  `pulse.rs` et `glyph.rs` icône de la barre de menus. `dev/` et `examples/bridge.rs` : VPS simulé, jamais livré.
+  `dev/claude.js` y joue Claude Code : les messages « question », « autorisation » et « plan » les
+  déclenchent ; `~/.demo/ask-folder` lui fait demander l'approbation du dossier.
+- `apps/desktop/src` : `app/` fenêtre, `features/` écrans, `ui/` composants, `lib/fr/` tous les textes.
+- `apps/desktop/src-tauri` : coque mince (Trousseau, menu, barre de menus, updater). Ne se compile que pour macOS.
+
+## Règles
+
+- Jamais de root, rien hors du home, jamais d'écoute hors `127.0.0.1` et Tailscale (`net::check`).
+- Une valeur inconnue vaut `None`, jamais zéro ni une estimation.
+- Programmes lancés avec une liste d'arguments ; ni secret ni contenu de terminal dans les journaux.
+- Ne jamais ouvrir `auth.json` ni `.credentials.json`.
+- Ce qui n'est pas vérifié est écrit « à prouver ».
+- Les identités du serveur sont rangées avec les secrets (`secrets.rs::check`) : ne jamais envoyer un
+  secret d'après `servers.json` seul.
+- Pas de `freezePrototype` dans `tauri.conf.json` : l'interface ne s'affiche plus.
+- Interface : tokens de `styles/tokens.css`, direction de `DESIGN-REFERENCES.md`, vouvoiement. Verre :
+  classe `glass`, réservée à la navigation et aux commandes. Formes liquides : `ui/liquid.ts`. Ni contour
+  ni filet là où une densité suffit. `styles/desktop.css` ne sert qu'au pont.
+- Chat et terminal montrent la même session : le chat n'écrit rien dans le journal d'un outil, et une
+  demande réglée d'un côté se ferme de l'autre. Rien n'est saisi dans un terminal sans
+  `Sessions::holds_terminal` : si l'outil est parti, le shell exécuterait le message.
+- Jamais deux modules qui ne diffèrent que par la casse (`Eau.tsx`, `eau.ts`) : le Mac les confond et la
+  compilation y échoue, pas ici. `src/names.test.ts` le vérifie.
+- Un outil en cours de mise à jour n'ouvre aucune session : passer par `upkeep::ready`.
+- Une route ajoutée à l'agent s'ouvre à l'interface dans `core.rs::open_to_interface` (un test le rappelle).
+- Contenu d'une skill : lu, jamais exécuté. Prix et stock d'une offre : lus et datés, jamais supposés.
+- Docs en français et en anglais dans le même changement.
+- Dépôt destiné au public : ni prénom, ni nom de machine, ni chemin personnel, y compris dans les commits.

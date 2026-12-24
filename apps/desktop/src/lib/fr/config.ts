@@ -1,0 +1,85 @@
+export const config = {
+  title: "MCP et consignes",
+  project: "Projet affiché",
+  everything: "Tous mes réglages",
+  parts: "Type de réglages",
+  mcp: "MCP",
+  instructions: "Consignes",
+  readOnly: "Ces réglages se lisent ici. Modifiez-les sur le serveur ou demandez-le à l’agent.",
+  loading: "Lecture des réglages",
+  offlineStale: "Ces réglages datent de la dernière connexion au serveur.",
+  offlineEmpty: "Les réglages s’afficheront dès que le serveur répondra de nouveau.",
+  problem: "Un fichier n’a pas pu être lu",
+
+  scope: { user: "Utilisateur", project: "Projet", local: "Local", plugin: "Extension" },
+  transport: {
+    stdio: "Programme local",
+    http: "Adresse web",
+    sse: "Adresse web",
+    unknown: "Transport inconnu",
+  },
+  enabled: "Actif",
+  disabled: "Désactivé",
+  detail: {
+    command: "Commande",
+    address: "Adresse",
+    hidden: "Arguments",
+    env: "Variables d’environnement",
+    headers: "En-têtes",
+    project: "Projet",
+    file: "Fichier",
+    path: "Chemin",
+    scope: "Portée",
+  },
+  hidden: (count: number) =>
+    count < 2 ? `${count} argument masqué` : `${count} arguments masqués`,
+  valuesNeverRead: "Les valeurs ne sont jamais lues.",
+
+  aboutMcp:
+    "Un serveur MCP donne à vos agents un outil de plus, par exemple une base de données ou un agenda.",
+  health: {
+    connected: "Connecté",
+    signed_in: "Compte relié",
+    needs_login: "À reconnecter",
+    failed: "Ne répond pas",
+    pending: "À approuver",
+    disabled: "Désactivé",
+    unknown: "Non vérifié",
+  },
+  checking: "Vérification des connexions",
+  checked: (ago: string) =>
+    ago === "à l’instant" || ago === "hier" ? `Vérifié ${ago}` : `Vérifié il y a ${ago}`,
+  check: "Vérifier maintenant",
+  reconnect: "Se reconnecter",
+  connect: "Se connecter",
+  reconnectNamed: (name: string) => `Se reconnecter à ${name}`,
+  connectNamed: (name: string) => `Se connecter à ${name}`,
+  others: "Fournis par votre compte ou une extension",
+  available: (count: number) =>
+    count > 1 ? `${count} autres serveurs disponibles` : "Un autre serveur disponible",
+  loginTitle: (name: string) => `Connexion à ${name}`,
+  loginHelp:
+    "Ouvrez le lien et autorisez l’accès. Copiez ensuite l’adresse de la page obtenue, même si elle affiche une erreur, et collez-la ici.",
+  noMcp: "Aucun serveur MCP",
+  noMcpBody: "Demandez à l’agent d’en ajouter un, puis revenez ici.",
+  noSkills: "Aucune skill",
+  noSkillsBody: "Les skills de Claude Code et de Codex apparaîtront ici.",
+  noInstructions: "Aucune consigne",
+  noInstructionsBody: "Ajoutez un fichier CLAUDE.md ou AGENTS.md pour guider vos agents.",
+  search: "Rechercher une skill",
+  noResult: "Aucun résultat",
+  noResultBody: (query: string) => `Aucune skill ne correspond à « ${query} ».`,
+  clearSearch: "Effacer la recherche",
+  noDescription: "Sans description",
+
+  files: "Fichiers de consignes",
+  backToList: "Revenir à la liste",
+  modified: (ago: string) => {
+    if (ago === "à l’instant" || ago === "hier") return `Modifié ${ago}`;
+    return /(min|h)$/.test(ago) ? `Modifié il y a ${ago}` : `Modifié le ${ago}`;
+  },
+  truncated: "Fichier tronqué",
+  truncatedBody: "Seul le début est affiché. Lisez le reste sur le serveur.",
+  emptyFile: "Ce fichier est vide.",
+  content: (name: string) => `Contenu de ${name}`,
+};

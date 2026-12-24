@@ -1,0 +1,190 @@
+/* Les branches sont le même courant que les étapes du chat : une eau par branche, un point par commit. */
+.graph {
+  display: grid;
+  min-width: 0;
+}
+
+.graph[data-more] {
+  mask: linear-gradient(#000 calc(100% - 40px), rgb(0 0 0 / 25%));
+}
+
+.graph li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 46px;
+  overflow: clip;
+}
+
+.lanes {
+  position: relative;
+  flex: none;
+  align-self: end;
+  height: 46px;
+}
+
+.lanes svg {
+  display: block;
+  overflow: visible;
+}
+
+.lanes path {
+  fill: none;
+  stroke: var(--tint);
+  stroke-width: 2.5;
+}
+
+.lanes path[data-soft] {
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+
+.lanes circle {
+  fill: var(--tint);
+}
+
+/* Là où en est le dossier : une goutte plus grosse, ouverte. */
+.lanes circle[data-head] {
+  fill: var(--here, var(--terminal));
+  stroke: var(--tint);
+  stroke-width: 3.5;
+}
+
+.work {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  border-radius: 50%;
+  background: var(--here, var(--terminal));
+}
+
+.work > i {
+  background: var(--tint);
+}
+
+.work > i:only-child:not([style]) {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+
+[data-tint="current"] {
+  --tint: var(--accent);
+}
+
+[data-tint="main"] {
+  --tint: var(--trunk);
+}
+
+[data-tint="past"] {
+  --tint: var(--branch-past);
+}
+
+[data-tint="other-1"] {
+  --tint: var(--branch-1);
+}
+
+[data-tint="other-2"] {
+  --tint: var(--branch-2);
+}
+
+[data-tint="other-3"] {
+  --tint: var(--branch-3);
+}
+
+[data-tint="other-4"] {
+  --tint: var(--branch-4);
+}
+
+.told {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.told > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.told small {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* La date reste entière : c'est le nom de la branche qui se raccourcit, l'infobulle le donne. */
+.told small > strong {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--tint);
+}
+
+.told small svg {
+  margin-left: 5px;
+  vertical-align: -2px;
+}
+
+.told small > span {
+  flex: none;
+}
+
+.told small > span:only-child {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quiet {
+  color: var(--ink-2);
+}
+
+/* Un commit de plus : la branche pousse d'un cran, puis le point se pose. */
+@media (prefers-reduced-motion: no-preference) {
+  .graph li[data-new] {
+    animation: grow 420ms var(--out) backwards;
+  }
+
+  .graph li[data-new] .told {
+    animation: tell 240ms var(--out) 180ms backwards;
+  }
+
+  .graph li[data-new] circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: land 380ms var(--out) 160ms backwards;
+  }
+}
+
+@keyframes grow {
+  from {
+    height: 0;
+  }
+}
+
+@keyframes tell {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes land {
+  from {
+    scale: 0;
+  }
+}

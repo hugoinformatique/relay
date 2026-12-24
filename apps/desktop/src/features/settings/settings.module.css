@@ -1,0 +1,102 @@
+.inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.inline > div:first-child {
+  flex: 1;
+  max-width: 360px;
+}
+
+/* Le bouton s'aligne sur le champ, sous l'étiquette. */
+.inline > button {
+  margin-top: 27px;
+}
+
+.quiet {
+  color: var(--ink-2);
+}
+
+.rows {
+  display: grid;
+  padding: 3px 16px;
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+}
+
+.rows:empty {
+  display: none;
+}
+
+.rows > li,
+.rows > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+}
+
+.rows svg {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.rows dt {
+  flex: none;
+  width: 152px;
+  color: var(--ink-2);
+}
+
+.rows dd {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side {
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.line > p {
+  flex: 1;
+  min-width: 220px;
+}
+
+.toggle {
+  display: grid;
+  gap: 2px;
+}
+
+.toggle label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toggle input {
+  accent-color: var(--accent);
+}
+
+.toggle small {
+  padding-left: 24px;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}

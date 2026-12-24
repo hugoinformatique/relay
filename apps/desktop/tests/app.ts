@@ -1,0 +1,123 @@
+import { expect, test as base, type Page } from "@playwright/test";
+import type { Terminal } from "@xterm/xterm";
+import { spawn, type ChildProcess } from "node:child_process";
+import { once } from "node:events";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
+const WEB = process.env.RELAY_WEB ?? `${ROOT}/apps/desktop/dist-bridge`;
+
+export interface Vps {
+  target: { host: string; port: number; user: string };
+  home: string;
+  password: string;
+}
+
+export interface Stage {
+  vps: Vps;
+  url: string;
+  /** Provoque un incident sur le VPS simulé. */
+  incident: (name: string) => Promise<void>;
+}
+
+async function firstLine(child: ChildProcess, pattern: RegExp): Promise<string> {
+  let text = "";
+  for await (const part of child.stdout ?? []) {
+    text += String(part);
+    const line = text.split("\n").find((candidate) => pattern.test(candidate));
+    if (line) return line;
+  }
+  throw new Error(`processus arrêté trop tôt : ${text}`);
+}
+
+/** Vraie interface, vrai cœur Rust, vrai agent, dans un VPS simulé propre à chaque test. */
+export const test = base.extend<{ stage: Stage; demo: boolean; bare: boolean; update: string }>({
+  // Le pont applique la politique de contenu de l'app livrée : aucun écran ne doit s'y heurter.
+  page: async ({ page }, provide) => {
+    const refused: string[] = [];
+    page.on("console", (message) => {
+      if (message.text().includes("Content Security Policy")) refused.push(message.text());
+    });
+    await provide(page);
+    expect(refused).toEqual([]);
+  },
+  demo: [false, { option: true }],
+  bare: [false, { option: true }],
+  update: ["", { option: true }],
+  stage: async ({ demo, bare, update }, provide) => {
+    const core = spawn(
+      `${ROOT}/target/debug/examples/bridge`,
+      ["--port", "0", "--web", WEB, ...(demo ? ["--demo"] : []), ...(bare ? ["--bare"] : [])],
+      {
+        stdio: ["ignore", "pipe", "inherit"],
+        env: { ...process.env, ...(update && { RELAY_DEMO_UPDATE: update }) },
+      },
+    );
+    const { url, ...vps } = JSON.parse(await firstLine(core, /^\{/)) as Vps & { url: string };
+    await provide({
+      vps,
+      url,
+      incident: async (name) => {
+        const response = await fetch(`${url}/demo/${name}`, { method: "POST" });
+        if (!response.ok) throw new Error(`incident inconnu : ${name}`);
+      },
+    });
+    core.kill();
+    await once(core, "exit");
+  },
+});
+
+/** Attend un texte dans le terminal visible. */
+export async function expectScreen(page: Page, text: string, timeout = 15_000): Promise<void> {
+  const read = () =>
+    page.evaluate(() => {
+      const hosts = document.querySelectorAll<HTMLElement & { terminal?: Terminal }>(
+        "[data-shown]",
+      );
+      const host = [...hosts].find((element) => getComputedStyle(element).visibility === "visible");
+      const buffer = host?.terminal?.buffer.active;
+      return Array.from({ length: buffer?.length ?? 0 }, (_, row) =>
+        buffer?.getLine(row)?.translateToString(true),
+      ).join("\n");
+    });
+  await expect.poll(read, { timeout }).toContain(text);
+}
+
+/** Mène la configuration jusqu'à l'étape demandée. */
+export async function setup(
+  page: Page,
+  { url, vps }: Stage,
+  until: "login" | "network" | "agent" | "tools" | "verify" | "done",
+): Promise<void> {
+  await page.goto(url);
+  await page.getByRole("button", { name: /^Sur un VPS/ }).click();
+  await page.getByLabel("Adresse du serveur").fill(vps.target.host);
+  await page.getByLabel("Port SSH").fill(`${vps.target.port}`);
+  await page.getByLabel("Utilisateur").fill(vps.target.user);
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByLabel("Mot de passe", { exact: true }).last().waitFor();
+  if (until === "login") return;
+  await page.locator("input[type=password]").fill(vps.password);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  const network = page.getByRole("button", { name: "Continuer avec SSH" });
+  await network.waitFor();
+  if (until === "network") return;
+  await network.click();
+  const install = page.getByRole("button", { name: "Installer l’agent" });
+  await install.waitFor();
+  if (until === "agent") return;
+  await install.click();
+  await page.getByRole("button", { name: "Continuer", exact: true }).click();
+  // L'étape précédente a elle aussi un bouton « Continuer », encore là pendant la transition.
+  await page.getByRole("heading", { name: "Préparez vos outils IA" }).waitFor();
+  const skip = page.getByRole("button", { name: /^(Passer cette étape|Continuer)$/ });
+  await skip.waitFor();
+  if (until === "tools") return;
+  await skip.click();
+  const verify = page.getByRole("button", { name: "Lancer la vérification" });
+  await verify.waitFor();
+  if (until === "verify") return;
+  await verify.click();
+  await page.getByRole("button", { name: "Ouvrir Relay" }).click();
+  await page.getByRole("navigation", { name: "Navigation" }).waitFor();
+}

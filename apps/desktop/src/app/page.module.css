@@ -1,0 +1,64 @@
+/* Le contenu s'efface en passant sous les commandes flottantes. */
+.page {
+  height: 100%;
+  overflow: auto;
+  mask: linear-gradient(transparent calc(var(--head) * 0.3), #000 calc(var(--head) + 2px));
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-6);
+  width: min(860px, 100%);
+  margin: 0 auto;
+  padding: calc(var(--head) + 14px) 36px 64px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin-bottom: calc(-1 * var(--space-4));
+}
+
+.bar h1 {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.625rem;
+  font-weight: 640;
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar h1:focus {
+  outline: none;
+}
+
+.section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.section > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.section h2 {
+  flex: 1;
+  font-size: var(--text-l);
+}
+
+@media (max-width: 900px) {
+  .inner {
+    padding: calc(var(--head) + 10px) 22px 48px;
+  }
+}

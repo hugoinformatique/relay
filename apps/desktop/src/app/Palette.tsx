@@ -1,0 +1,144 @@
+import { Dialog as Base } from "@base-ui/react/dialog";
+import {
+  ChartBar,
+  Folder,
+  FolderSimplePlus,
+  Gear,
+  GraduationCap,
+  PlugsConnected,
+  Plus,
+} from "@phosphor-icons/react";
+import { Command } from "cmdk";
+import { KindIcon } from "@/features/tools/icons";
+import type { Project, Session } from "@/lib/api";
+import { t } from "@/lib/text";
+import { Popup } from "@/ui";
+import ui from "@/ui/ui.module.css";
+import { labelOf, projectOf, type View } from "./layout";
+import { useChoices, type Launch } from "./NewSession";
+import css from "./shell.module.css";
+
+const text = t.shell;
+
+export function Palette({
+  server,
+  sessions,
+  projects,
+  onShow,
+  onLaunch,
+  onNewSession,
+  onAddProject,
+  onClose,
+}: {
+  server: string;
+  sessions: Session[];
+  projects: Project[];
+  onShow: (view: View) => void;
+  onLaunch: (launch: Launch) => void;
+  onNewSession: () => void;
+  onAddProject: () => void;
+  onClose: () => void;
+}) {
+  const choices = useChoices(server).filter((choice) => choice.ready);
+  const run = (action: () => void) => () => {
+    onClose();
+    action();
+  };
+  return (
+    <Base.Root open onOpenChange={(open) => !open && onClose()}>
+      <Base.Portal>
+        <Base.Backdrop className={ui.backdrop} />
+        <Popup className={`glass ${css.palette}`} aria-label={text.palette.label}>
+          <Command loop label={text.palette.label}>
+            <Command.Input autoFocus placeholder={text.palette.placeholder} />
+            <Command.List>
+              <Command.Empty>{text.palette.empty}</Command.Empty>
+              {sessions.length > 0 && (
+                <Command.Group heading={text.palette.sessions}>
+                  {sessions.map((session) => (
+                    <Command.Item
+                      key={session.id}
+                      value={`session ${session.id}`}
+                      keywords={[
+                        labelOf(session),
+                        session.name,
+                        projectOf(session.cwd, projects)?.name ?? "",
+                      ]}
+                      onSelect={run(() => onShow({ kind: "session", id: session.id }))}
+                    >
+                      <KindIcon of={session} />
+                      <span className={css.name}>{labelOf(session)}</span>
+                      <span className={css.meta}>{projectOf(session.cwd, projects)?.name}</span>
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              )}
+              {projects.length > 0 && (
+                <Command.Group heading={text.palette.projects}>
+                  {projects.map((project) => (
+                    <Command.Item
+                      key={project.id}
+                      value={`projet ${project.id}`}
+                      keywords={[project.name]}
+                      onSelect={run(() => onShow({ kind: "project", id: project.id }))}
+                    >
+                      <Folder size={16} aria-hidden="true" />
+                      <span className={css.name}>{project.name}</span>
+                      <span className={css.meta}>{project.git?.branch}</span>
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              )}
+              <Command.Group heading={text.palette.actions}>
+                <Command.Item onSelect={run(onNewSession)}>
+                  <Plus size={16} aria-hidden="true" />
+                  {text.session.new}
+                </Command.Item>
+                <Command.Item onSelect={run(onAddProject)}>
+                  <FolderSimplePlus size={16} aria-hidden="true" />
+                  {text.nav.addProject}
+                </Command.Item>
+                <Command.Item onSelect={run(() => onShow({ kind: "usage" }))}>
+                  <ChartBar size={16} aria-hidden="true" />
+                  {text.nav.usage}
+                </Command.Item>
+                <Command.Item onSelect={run(() => onShow({ kind: "library" }))}>
+                  <GraduationCap size={16} aria-hidden="true" />
+                  {text.nav.library}
+                </Command.Item>
+                <Command.Item onSelect={run(() => onShow({ kind: "config" }))}>
+                  <PlugsConnected size={16} aria-hidden="true" />
+                  {text.nav.config}
+                </Command.Item>
+                <Command.Item onSelect={run(() => onShow({ kind: "settings" }))}>
+                  <Gear size={16} aria-hidden="true" />
+                  {text.nav.settings}
+                </Command.Item>
+                {projects.flatMap((project) =>
+                  choices.map((choice) => (
+                    <Command.Item
+                      key={`${project.id} ${choice.key}`}
+                      value={`ouvrir ${project.id} ${choice.key}`}
+                      keywords={[choice.name, project.name]}
+                      onSelect={run(() =>
+                        onLaunch({
+                          kind: choice.kind,
+                          assistant: choice.assistant,
+                          cwd: project.path,
+                          account: choice.account,
+                        }),
+                      )}
+                    >
+                      <KindIcon of={choice} />
+                      {text.palette.newIn(choice.name, project.name)}
+                    </Command.Item>
+                  )),
+                )}
+              </Command.Group>
+            </Command.List>
+          </Command>
+        </Popup>
+      </Base.Portal>
+    </Base.Root>
+  );
+}

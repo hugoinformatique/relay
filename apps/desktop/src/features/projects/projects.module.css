@@ -1,0 +1,195 @@
+/* Liste groupée : un seul bloc arrondi, des filets entre les lignes seulement. */
+.rows {
+  display: grid;
+  padding: 3px 16px;
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+}
+
+.rows:empty {
+  display: none;
+}
+
+.rows > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 40px;
+}
+
+.rows > li > svg,
+.rows > li > button > svg {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.rows > li > button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 34px;
+  margin: 3px -10px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .rows > li > button:hover {
+    background: var(--hover);
+  }
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.side code {
+  color: var(--ink-3);
+}
+
+.facts {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  color: var(--ink-2);
+}
+
+.facts > span {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.facts svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.facts code {
+  overflow-wrap: anywhere;
+}
+
+.quiet {
+  color: var(--ink-2);
+}
+
+/* --- Fichiers modifiés */
+.files {
+  display: grid;
+  gap: 2px;
+  padding: 10px 16px;
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+}
+
+.files li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  align-content: center;
+  min-height: 24px;
+  font-family: var(--mono);
+  font-size: var(--text-s);
+}
+
+.path {
+  display: flex;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* Le nom du fichier reste toujours lisible, le dossier s'efface d'abord. */
+.path span {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-3);
+}
+
+.path strong {
+  flex: 0 0 auto;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 450;
+}
+
+.kind {
+  font-weight: 600;
+  text-align: center;
+  color: var(--warn);
+}
+
+.kind[data-kind="added"],
+.kind[data-kind="untracked"] {
+  color: var(--added);
+}
+
+.kind[data-kind="deleted"],
+.kind[data-kind="conflicted"] {
+  color: var(--removed);
+}
+
+.staged {
+  color: var(--ink-2);
+}
+
+/* --- Panneau à côté du terminal */
+.panel {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.panel h2 {
+  font-size: var(--text-m);
+}
+
+/* À côté du terminal, la liste reste nue : la place est comptée. */
+.panel .files {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.panel section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.branch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.branch svg {
+  flex: none;
+  color: var(--ink-2);
+}

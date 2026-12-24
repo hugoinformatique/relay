@@ -1,0 +1,195 @@
+:root {
+  color-scheme: light dark;
+
+  --font: -apple-system, blinkmacsystemfont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", menlo, "DejaVu Sans Mono", monospace;
+
+  --text-s: 0.75rem;
+  --text-m: 0.8125rem;
+  --text-l: 0.9375rem;
+  --text-xl: 1.375rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 36px;
+  --space-7: 56px;
+
+  --inset: 8px;
+  --bar: 52px;
+  --side: 270px;
+  --radius-s: 8px;
+  --radius-m: 13px;
+  --radius-field: 14px;
+  --radius-l: 18px;
+  --radius-xl: 30px;
+  --pill: 999px;
+
+  --out: cubic-bezier(0.2, 0, 0, 1);
+  --in: cubic-bezier(0.4, 0, 1, 1);
+
+  /*
+   * Une seule eau, plus ou moins dense, du fond vers l'avant. Le bureau traverse la fenêtre : voile
+   * (navigation, posée sur le verre du système), feuille (contenu, presque opaque), verre (commandes),
+   * verre épais (menus et fenêtres). Une surface se reconnaît à sa densité et à son ombre, jamais à
+   * un contour. Jamais de verre sur du verre.
+   */
+  --haze: rgb(214 222 230 / 46%);
+  --veil: rgb(246 249 251 / 62%);
+  --sheet: rgb(251 252 253 / 91%);
+  /* Sous une session, la feuille devient opaque : un terminal se lit des heures. */
+  --terminal: #fcfdfe;
+  --glass: rgb(219 229 238 / 72%);
+  --thick: rgb(246 249 252 / 95%);
+  --card: rgb(250 252 254 / 74%);
+  /* La goutte en voyage : même teinte que le verre épais, sans flou derrière elle. */
+  --poured: rgb(240 245 249 / 97%);
+  --water: rgb(74 118 158 / 13%);
+  --water-deep: rgb(74 118 158 / 21%);
+  /* Un trait fin a besoin de plus de densité qu'une surface. */
+  --water-line: rgb(74 118 158 / 38%);
+  --lift: 0 1px 2px rgb(24 44 64 / 4%), 0 10px 30px rgb(24 44 64 / 9%);
+  --float: 0 4px 16px rgb(24 44 64 / 7%), 0 36px 90px rgb(24 44 64 / 26%);
+  --pressed: rgb(255 255 255 / 82%);
+  --shine: inset 0 10px 16px -10px rgb(255 255 255 / 34%);
+
+  /* Creux d'une commande et d'un champ. */
+  --sunken: rgb(74 118 158 / 8%);
+  --fill: rgb(74 118 158 / 13%);
+  --field: rgb(74 118 158 / 11%);
+
+  --ink: #12171c;
+  --ink-2: #434d58;
+  --ink-3: #485260;
+  --line: rgb(22 27 33 / 11%);
+  --line-strong: rgb(22 27 33 / 26%);
+  /* Bord d'un champ : invisible, sauf quand le Mac demande plus de contraste. */
+  --edge: transparent;
+
+  --accent: #2f5070;
+  --accent-ink: #fff;
+  --accent-soft: rgb(47 80 112 / 13%);
+
+  --ok: #135c40;
+  --warn: #7c5000;
+  --warn-soft: rgb(214 150 20 / 17%);
+  --danger: #a42a23;
+  --danger-soft: rgb(196 48 40 / 12%);
+  --added: #135c40;
+  --removed: #a42a23;
+
+  /* Branches Git : le tronc reste neutre, la branche ouverte prend l'accent, les autres se distinguent. */
+  --trunk: #5a6672;
+  --branch-past: #8793a0;
+  --branch-1: #1f7a6b;
+  --branch-2: #9c5d28;
+  --branch-3: #9a4a63;
+  --branch-4: #667526;
+
+  --hover: rgb(74 118 158 / 10%);
+  --active: rgb(74 118 158 / 17%);
+  --scrim: rgb(38 56 74 / 16%);
+}
+
+/* Fenêtre étroite : la navigation cède de la place au travail. */
+@media (max-width: 960px) {
+  :root {
+    --side: 224px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --haze: rgb(9 12 15 / 46%);
+    --veil: rgb(28 34 40 / 56%);
+    --sheet: rgb(20 24 28 / 89%);
+    --terminal: #15191d;
+    --glass: rgb(150 178 204 / 15%);
+    --thick: rgb(35 42 50 / 95%);
+    --card: rgb(33 39 46 / 72%);
+    --poured: rgb(37 45 53 / 97%);
+    --water: rgb(155 188 219 / 12%);
+    --water-deep: rgb(155 188 219 / 21%);
+    --water-line: rgb(155 188 219 / 36%);
+    --lift: 0 1px 2px rgb(0 0 0 / 12%), 0 10px 30px rgb(0 0 0 / 26%);
+    --float: 0 4px 16px rgb(0 0 0 / 20%), 0 36px 90px rgb(0 0 0 / 56%);
+    --pressed: rgb(173 200 226 / 19%);
+    --shine: inset 0 10px 16px -10px rgb(255 255 255 / 62%);
+
+    --sunken: rgb(155 188 219 / 7%);
+    --fill: rgb(155 188 219 / 13%);
+    --field: rgb(155 188 219 / 11%);
+
+    --ink: #eef1f4;
+    --ink-2: #b6bfc9;
+    --ink-3: #a2acb7;
+    --line: rgb(255 255 255 / 10%);
+    --line-strong: rgb(255 255 255 / 30%);
+
+    --accent: #a6c3de;
+    --accent-ink: #0c1318;
+    --accent-soft: rgb(155 184 211 / 17%);
+
+    --ok: #74cca4;
+    --warn: #e2b562;
+    --warn-soft: rgb(220 172 84 / 17%);
+    --danger: #f49a93;
+    --danger-soft: rgb(240 110 100 / 19%);
+    --added: #74cca4;
+    --removed: #f49a93;
+
+    --trunk: #98a4b0;
+    --branch-past: #66727e;
+    --branch-1: #6fc7b6;
+    --branch-2: #dfa679;
+    --branch-3: #d995ab;
+    --branch-4: #b5c271;
+
+    --hover: rgb(155 188 219 / 9%);
+    --active: rgb(155 188 219 / 17%);
+    --scrim: rgb(0 0 0 / 34%);
+  }
+}
+
+/* Réglages d'accessibilité du Mac : plus rien ne transparaît, et les contours reviennent. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --haze: #dfe4e9;
+    --veil: #eef1f4;
+    --sheet: #fcfdfe;
+    --glass: #fff;
+    --thick: #fff;
+    --card: #fff;
+    --field: #fff;
+    --poured: #fff;
+    --pressed: #fff;
+    --water: #dfe7ee;
+    --water-deep: #cbd8e3;
+    --edge: #6b7681;
+    --lift: 0 0 0 1px var(--edge);
+    --float: 0 0 0 1px var(--edge), 0 24px 64px rgb(22 27 33 / 24%);
+    --line: rgb(22 27 33 / 24%);
+    --ink-3: var(--ink-2);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark),
+  (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --haze: #0d1013;
+    --veil: #1c2126;
+    --sheet: #15191d;
+    --glass: #2b3239;
+    --thick: #262c33;
+    --card: #21272d;
+    --field: #15191d;
+    --poured: #262c33;
+    --pressed: #3b444d;
+    --water: #242d35;
+    --water-deep: #33404c;
+    --edge: #8d98a4;
+    --line: rgb(255 255 255 / 24%);
+  }
+}

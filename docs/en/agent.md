@@ -1,0 +1,72 @@
+# The agent
+
+[Français](../fr/agent.md) · [Index](README.md) · [Architecture](../../ARCHITECTURE.md) (French) · [Limits without root](../../ROOT-LIMITS.md#limits-without-root)
+
+A single static Linux binary, tmux included. It runs as the user, without root, and only writes inside
+their home.
+
+## Build
+
+Tooling lives in `.toolchain/`, loaded with `. scripts/env.sh`.
+
+```bash
+scripts/build-tmux.sh      # dist/tmux/{x86_64,aarch64}, only once
+scripts/build-agent.sh     # dist/agent/{x86_64,aarch64}
+```
+
+## Commands
+
+| Command | Effect |
+|---|---|
+| `relay-agent install --plan` | prints what would be done, and does nothing |
+| `relay-agent install --device "My Mac"` | installs, starts and prints a token as JSON |
+| `relay-agent status` | state of the running agent |
+| `relay-agent uninstall` | removes everything, refuses if terminals are open (`--force` closes them); `--keep-keys` leaves Relay's SSH keys in place |
+| `relay-agent openapi` | description of the API |
+
+The token is printed once: only its hash is stored. Running `install` again is safe, terminals stay open
+and one more device is authorized.
+
+## Files
+
+| Path | Content |
+|---|---|
+| `~/.local/bin/relay-agent` | link to the active version |
+| `~/.local/share/relay/` | installed versions, embedded tmux |
+| `~/.local/state/relay/` | sessions, usage readings, sockets |
+| `~/.config/relay/` | `config.json`, certificate, token hashes |
+| `~/.config/systemd/user/relay-{agent,tmux}.service` | the two services |
+
+Settings in `config.json`, all optional: `port` (7410), `tailscale` (`true`), `roots` (project folders,
+also chosen in the app), `accounts`, `auto_update` (`false`), `trust_folders` (`false`, approve
+folders without asking). Restart the agent after editing it by hand.
+
+## Other AI tools
+
+They are installed in the home, without root. Those distributed through npm use their own Node.js, in `~/.local/share/relay-tools`, with a launcher in `~/.local/bin`. `relay-agent uninstall` leaves this folder in place. How updates work is described in [the app](app.md#update-the-tools).
+
+## API
+
+Contract: [`api/openapi.json`](../../api/openapi.json). The terminal stream is described in
+`crates/relay-protocol/src/stream.rs`. On the VPS, the local socket needs no token:
+
+```bash
+curl --unix-socket ~/.local/state/relay/agent.sock http://relay/v1/health
+```
+
+## Skill library
+
+The `/v1/library` API installs skills from public GitHub repositories, after a preview. Git must be
+installed. Skills go to the `skills/` folder of each Claude account and to `~/.agents/skills` for Codex.
+Repository copies live in `~/.local/state/relay/library/`. A development build reads
+`RELAY_SKILLS_BASE` to replace `https://github.com` (demo, tests).
+
+## Troubleshooting
+
+| Symptom | What to do |
+|---|---|
+| The agent does not answer | `systemctl --user status relay-agent`, then `journalctl --user -u relay-agent -n 50` |
+| Log without systemd | `~/.local/state/relay/agent.log` |
+| No Tailscale address in `listening` | `tailscale ip` must answer; the agent checks every 15 s |
+| More details | `systemctl --user edit relay-agent`, then `Environment=RELAY_LOG=debug` |
+| Terminals lost at logout | see lingering in [ROOT-LIMITS.md](../../ROOT-LIMITS.md#limits-without-root) |

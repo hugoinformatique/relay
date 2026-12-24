@@ -1,0 +1,162 @@
+# Relay
+
+Relay est une app Mac qui fait travailler Claude Code, Codex et d'autres outils IA sur votre propre serveur : vous fermez le Mac, le travail continue
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/chat-dark.webp">
+  <img src="docs/images/chat-light.webp" alt="Une conversation dans Relay, avec les étapes de l'agent et les fichiers modifiés">
+</picture>
+
+[English](README.en.md)
+
+« Relay » est un nom provisoire. L'interface de l'app est en français.
+
+## Ce que ça change
+
+Vos sessions tournent sur le serveur. Une coupure de réseau ou un Mac en veille ne les arrête pas, et vous retrouvez l'écran là où il en est. Un redémarrage du serveur arrête les programmes : Relay sait alors rouvrir une conversation Claude Code ou Codex.
+
+### Chat ou terminal, sur la même session
+
+Avec Claude Code et Codex, vous passez de l'un à l'autre à tout moment. Le chat déplie les étapes et les fichiers modifiés, et vous y répondez aux questions, aux autorisations et à l'approbation d'un nouveau dossier.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/terminal-dark.webp">
+  <img src="docs/images/terminal-light.webp" alt="La même session affichée dans un terminal">
+</picture>
+
+### Suivre les agents d'un coup d'œil
+
+Les sous-agents apparaissent sous leur session, et un dessin montre les branches Git qui avancent et se rejoignent. Dans la barre de menus du Mac, l'icône de Relay dit si un agent travaille, attend votre réponse ou a terminé, même fenêtre fermée.
+
+### Voir ce que vous consommez
+
+La consommation est détaillée par compte, par session et par projet. Relay signale aussi les réglages et les habitudes qui coûtent cher.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/consommation-dark.webp">
+  <img src="docs/images/consommation-light.webp" alt="Écran Consommation, avec la répartition des jetons">
+</picture>
+
+### Skills, serveurs MCP et comptes
+
+Vous installez des skills après les avoir examinées. Vous voyez si vos serveurs MCP répondent, et Relay prévient quand la connexion Claude Code arrive à son terme.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/skills-dark.webp">
+  <img src="docs/images/skills-light.webp" alt="Écran Skills, avec les skills conseillées et les banques GitHub">
+</picture>
+
+### D'autres outils IA
+
+Des outils d'autres éditeurs s'installent depuis les réglages et s'ouvrent dans un terminal. Le chat et la consommation restent réservés à Claude Code et Codex.
+
+- Avec le compte de leur éditeur : Antigravity, Gemini CLI, Mistral Vibe, Kimi Code, MiniMax Code, Qwen Code, Grok Build, GitHub Copilot, Kiro, Junie, Devin, Amp, Droid et Auggie
+- Avec le modèle de votre choix : OpenCode, Goose, Cline, Kilo Code, Crush et Pi
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/outils-dark.webp">
+  <img src="docs/images/outils-light.webp" alt="Réglages des outils IA, avec les outils installés et ceux que l'on peut ajouter">
+</picture>
+
+## Télécharger et installer
+
+Il vous faut :
+
+- un Mac sous macOS 13 ou plus récent, Apple Silicon ou Intel
+- un serveur Linux x86_64 ou ARM64 accessible en SSH
+
+Les agents ARM64 sont compilés mais n'ont encore jamais été exécutés.
+
+Le fichier `.dmg` se prend dans l'onglet [Releases](../../releases) du dépôt. Vous pouvez aussi [compiler l'app](#compiler-soi-même).
+
+### Première ouverture
+
+L'app n'a pas de certificat Apple, donc macOS bloque sa première ouverture.
+
+1. Ouvrez le `.dmg` et glissez Relay dans Applications
+2. Ouvrez Relay une fois, puis fermez le message de blocage
+3. Dans Réglages Système, ouvrez « Confidentialité et sécurité »
+4. En bas de la page, cliquez sur « Ouvrir quand même » et confirmez
+
+Cette marche à suivre est celle de macOS. Nous ne l'avons pas encore vérifiée avec un `.dmg` de Relay. macOS peut aussi redemander l'accès au Trousseau après une mise à jour.
+
+Au premier lancement, l'app vous guide : [configurer un serveur](docs/fr/app.md#configurer-un-serveur).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/accueil-dark.webp">
+  <img src="docs/images/accueil-light.webp" alt="Accueil de Relay, qui demande où vivront vos projets">
+</picture>
+
+### Compiler soi-même
+
+Les deux agents se compilent sous Linux x86_64, l'app sur un Mac avec Node.js 22 et Rust.
+
+```bash
+scripts/toolchain.sh        # sous Linux
+scripts/build-agent.sh      # sous Linux, produit dist/agent/
+./scripts/build-mac.sh      # sur le Mac, avec dist/agent/ copié
+```
+
+Détails : [compiler l'app](docs/fr/app.md#compiler-sur-un-mac) et [l'agent](docs/fr/agent.md#compiler).
+
+## Comment ça marche
+
+```mermaid
+flowchart LR
+  Mac["App Relay sur le Mac"] -- "Tailscale ou tunnel SSH" --> Agent["Agent Relay sur le serveur"]
+  Agent --> Tmux["tmux"]
+  Tmux --> Outils["Claude Code, Codex, autres outils"]
+```
+
+La clé SSH et le jeton de l'agent sont rangés dans le Trousseau du Mac. Le mot de passe du serveur ne sert qu'à déposer la clé et n'est jamais enregistré. L'agent tourne sans root et n'écoute qu'en local et sur Tailscale. L'app exige le certificat de l'agent, dont elle a reçu l'empreinte par SSH à l'installation. Un jeton valide donne un terminal sur le serveur, avec vos droits.
+
+Détails : [architecture](ARCHITECTURE.md) et [limites sans root](ROOT-LIMITS.md).
+
+## État réel du projet
+
+Version à essayer.
+
+Nos vérifications se font sous Linux : agent avec de vrais tmux et Git, interface dans Chromium, mise en page dans WebKit. Sur un Mac, l'app a été compilée et lancée sur un MacBook Air M1, jusqu'au bout de la configuration d'un serveur Debian 13 neuf.
+
+Pas encore vérifié :
+
+- le reste de l'app sur un Mac, dont les autres outils IA, les alertes de compte et l'état des serveurs MCP
+- la connexion à un vrai compte pour les autres outils IA, et la reconnexion d'un serveur MCP menée au bout
+- le chat de l'app face à un vrai Claude Code ou Codex, de bout en bout
+- l'ouverture d'un `.dmg` téléchargé
+- la mise à jour de l'app elle-même
+- l'icône de la barre de menus sur un vrai Mac
+- l'agent sur une machine ARM64
+
+## Développer
+
+```bash
+. scripts/env.sh
+cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo build -p relay-agent -p relay-client --example bridge
+cd apps/desktop && npm ci
+npm run typecheck && npm run lint && npm test
+npm run test:app
+```
+
+Pour ouvrir l'interface face à un serveur simulé, voir [développer](docs/fr/app.md#développer).
+
+## Documentation
+
+- [Index](docs/fr/README.md)
+- [L'app](docs/fr/app.md)
+- [L'agent](docs/fr/agent.md)
+- [Publier une version](docs/fr/publier.md)
+- [Architecture](ARCHITECTURE.md)
+- [Plan](PLAN.md)
+- [Limites sans root](ROOT-LIMITS.md)
+- [Changements](CHANGELOG.md)
+- [Contribuer](CONTRIBUTING.md)
+- [Signaler une faille](SECURITY.md)
+
+## Licence
+
+Relay est un logiciel libre, sous [licence Apache 2.0](LICENSE). Les composants qu'il embarque gardent la leur : [liste et textes](THIRD-PARTY-LICENSES.txt).
+
+Les logos des outils appartiennent à leurs éditeurs. Leur origine est notée [avec les fichiers](apps/desktop/src/features/tools/logos/LISEZMOI.md).

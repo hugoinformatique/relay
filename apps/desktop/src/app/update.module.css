@@ -1,0 +1,65 @@
+.card {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--bar) + 4px);
+  right: 12px;
+  display: grid;
+  gap: 4px;
+  width: min(320px, calc(100% - 24px));
+  padding: 14px 14px 12px 18px;
+  border-radius: var(--radius-l);
+  background: var(--thick);
+  box-shadow: var(--lift);
+}
+
+.card > p {
+  color: var(--ink-2);
+}
+
+.card > footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 32px;
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress > span {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--pill);
+  background: var(--water);
+}
+
+.progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left;
+  transition: scale 200ms linear;
+}
+
+/* Elle entre par le bord dont elle est proche, comme une notification. */
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition:
+      opacity 260ms var(--out),
+      translate 260ms var(--out);
+
+    @starting-style {
+      opacity: 0;
+      translate: 24px 0;
+    }
+  }
+}

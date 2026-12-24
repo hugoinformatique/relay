@@ -1,0 +1,977 @@
+.frame {
+  --dock: 60px;
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--terminal);
+}
+
+.scroller {
+  height: 100%;
+  overflow: auto;
+  outline: none;
+  mask: linear-gradient(
+    transparent calc(var(--head) - 8px),
+    #000 calc(var(--head) + 14px) calc(100% - var(--dock) - 18px),
+    transparent calc(100% - var(--dock) * 0.5)
+  );
+}
+
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  gap: 18px;
+  width: min(740px, 100%);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: calc(var(--head) + 20px) 28px calc(var(--dock) + 64px);
+  font-size: 0.875rem;
+}
+
+.column:has(> :global([data-empty])) {
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.column > :global([data-empty]) {
+  justify-items: center;
+}
+
+.earlier {
+  justify-self: center;
+}
+
+/* --- Messages */
+.mine {
+  justify-self: end;
+  max-width: min(560px, 86%);
+  padding: 11px 18px 12px;
+  border-radius: 24px 24px 9px 24px;
+  background: var(--water-deep);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mine small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.mine[data-pending] {
+  background: var(--water);
+  color: var(--ink-2);
+  animation: rise 180ms var(--out);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    transform-origin: right bottom;
+  }
+}
+
+.notice {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: var(--text-m);
+}
+
+.notice svg {
+  flex: none;
+  translate: 0 2px;
+}
+
+.notice pre {
+  min-width: 0;
+  max-height: 320px;
+  overflow: auto;
+  font-size: var(--text-s);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notice[data-kind="error"] {
+  color: var(--danger);
+}
+
+.working {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 24px;
+  padding-left: 2px;
+  color: var(--ink-2);
+}
+
+.aside {
+  flex: none;
+  font-size: var(--text-s);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.aside[data-state="failed"] {
+  color: var(--danger);
+}
+
+.aside[data-state="denied"],
+.aside[data-state="stopped"] {
+  color: var(--warn);
+}
+
+.faint {
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+/* --- Travail : ce que l'agent a fait entre deux paroles, au fil de l'eau */
+.work {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 5px;
+  margin-left: -7px;
+  font-size: var(--text-m);
+}
+
+/* Toutes les gouttes ont le même axe : les petites s'écartent, les grosses occupent la colonne. */
+.bead {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: 0 7px;
+  color: var(--ink-2);
+}
+
+/* L'icône voyage avec sa goutte. */
+.bead > span {
+  display: grid;
+  place-items: center;
+}
+
+.bead[data-large] {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+}
+
+.summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 14px 0 0;
+  border: 0;
+  border-radius: var(--pill);
+  background: none;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.caret {
+  flex: none;
+  color: var(--ink-3);
+  transition: rotate 200ms var(--out);
+}
+
+[aria-expanded="true"] > .caret,
+[aria-expanded="true"] > .bead > .caret {
+  rotate: 90deg;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  width: 100%;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 12px 0 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  text-align: left;
+}
+
+button.step {
+  cursor: pointer;
+}
+
+.what {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subject {
+  flex: 1 1 0;
+  min-width: 40px;
+  margin-left: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-s);
+  color: var(--ink-3);
+}
+
+.step > :is(.aside, .sums) {
+  margin-left: 8px;
+}
+
+:is(.step, .lane) > .caret {
+  width: 11px;
+  margin-left: auto;
+}
+
+.step > .subject ~ .caret {
+  margin-left: 8px;
+}
+
+.sums {
+  flex: none;
+  font: 500 var(--text-s) / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sums ins {
+  color: var(--added);
+  text-decoration: none;
+}
+
+.sums del {
+  color: var(--removed);
+  text-decoration: none;
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 4px 0 12px 45px;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+}
+
+.output {
+  max-height: 260px;
+  overflow: auto;
+  font-size: var(--text-s);
+  line-height: 1.55;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.answer {
+  display: grid;
+  gap: 2px;
+}
+
+.answer span {
+  color: var(--ink-2);
+}
+
+.touched {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding: 0 0 6px 45px;
+}
+
+.touched li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.touched code {
+  font-size: var(--text-s);
+}
+
+.tasks {
+  display: grid;
+  gap: 5px;
+}
+
+.tasks li {
+  display: flex;
+  gap: 8px;
+}
+
+.task {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 1lh;
+  color: var(--accent);
+}
+
+.tasks li[data-state="pending"] i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  opacity: 0.6;
+}
+
+.tasks li[data-state="active"] {
+  font-weight: 550;
+}
+
+.tasks li[data-state="done"] {
+  color: var(--ink-3);
+}
+
+/* --- Modification d'un fichier */
+.diff {
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+}
+
+.diff figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px 5px;
+}
+
+.diff figcaption code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-s);
+}
+
+.diff pre {
+  display: grid;
+  max-height: 340px;
+  padding: 4px 0 10px;
+  overflow: auto;
+  font-size: var(--text-s);
+  line-height: 1.62;
+}
+
+.diff pre > span {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 16px 0 0;
+  white-space: pre;
+}
+
+.diff i {
+  display: inline-block;
+  width: 44px;
+  margin-right: 12px;
+  color: var(--ink-3);
+  font-style: normal;
+  text-align: right;
+  user-select: none;
+}
+
+.diff [data-sign="+"] {
+  background: color-mix(in srgb, var(--added) 13%, transparent);
+}
+
+.diff [data-sign="-"] {
+  background: color-mix(in srgb, var(--removed) 12%, transparent);
+}
+
+.diff [data-sign="@"] {
+  height: 12px;
+}
+
+.diff > p {
+  padding: 0 16px 10px;
+}
+
+/* --- Sous-agents */
+.lanes {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+
+.lane {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 12px 4px 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.told {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+  padding-left: 4px;
+}
+
+.told > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lane strong {
+  font-weight: 550;
+}
+
+.told > span {
+  color: var(--ink-2);
+}
+
+.lane > .caret {
+  margin-left: 8px;
+}
+
+.lane small {
+  flex: none;
+  font-size: var(--text-s);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.inside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.inside > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inside h2 {
+  font-size: 1.0625rem;
+}
+
+.return {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 22px 7px 7px;
+}
+
+/* --- La base : on y écrit, ou on y répond */
+.dock {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  left: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: min(740px, 100% - 28px);
+  margin: 0 auto;
+  pointer-events: none;
+}
+
+.dock > * {
+  pointer-events: auto;
+}
+
+/* Au-dessus de l'ombre du panneau : la pastille et lui sont une même eau. */
+.above {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  min-height: 0;
+  padding: 0 6px;
+  pointer-events: none;
+}
+
+.above > * {
+  pointer-events: auto;
+}
+
+.pill {
+  background: var(--thick);
+}
+
+.weight {
+  display: grid;
+  gap: 2px;
+  max-width: 300px;
+}
+
+.weight p {
+  padding: 8px 12px;
+  text-wrap: pretty;
+}
+
+.weight button {
+  display: grid;
+  gap: 1px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.weight button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.weight strong {
+  font-weight: 600;
+}
+
+.weight small {
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+@media (hover: hover) {
+  .weight button:enabled:hover {
+    background: var(--hover);
+  }
+}
+
+/* Tant qu'un sous-agent travaille, sa goutte tient encore à la base : elles n'ont qu'une ombre. */
+.pill[data-held] {
+  box-shadow: none;
+}
+
+.neck {
+  position: absolute;
+  z-index: 1;
+  bottom: var(--dock);
+  left: 44px;
+  width: 48px;
+  height: 8px;
+}
+
+.neck path {
+  fill: var(--thick);
+}
+
+.down {
+  width: 34px;
+  min-height: 34px;
+  margin-left: auto;
+  background: var(--thick);
+  animation: settle 200ms var(--out);
+}
+
+/* Le panneau est déjà le cadre de ce qu'il annonce. */
+.base [data-notice] {
+  padding: 16px 18px;
+  background: none;
+}
+
+.base {
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--thick);
+  box-shadow: var(--float);
+  transition: opacity 180ms var(--out);
+}
+
+/* La goutte de lancement arrive : elle devient la base. */
+.base[data-poured="coming"] {
+  opacity: 0;
+  transition: none;
+}
+
+.base > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.base > div > :global([role="status"]),
+.base > div > :global([role="alert"]) {
+  margin: 8px 8px 0;
+}
+
+.base > div > :global([role="status"]:only-child),
+.base > div > :global([role="alert"]:only-child) {
+  margin: 8px;
+}
+
+.base > div > .faint {
+  padding: 10px 22px 0;
+}
+
+.write {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  padding: 7px 7px 7px 22px;
+}
+
+.write textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  outline: none;
+  resize: none;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  user-select: text;
+  cursor: text;
+}
+
+.write textarea::placeholder {
+  color: var(--ink-3);
+}
+
+.write button {
+  width: 36px;
+  min-height: 36px;
+  color: var(--accent-ink);
+}
+
+.commands {
+  max-height: 260px;
+  padding: 8px 8px 0;
+  overflow: auto;
+  scroll-padding: 8px;
+}
+
+.commands li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 32px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.commands li > span {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.commands em {
+  color: var(--ink-3);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.commands small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.commands small:nth-of-type(1) {
+  flex: 1;
+}
+
+.commands li[aria-selected="true"],
+.commands li[role="option"]:hover {
+  background: var(--active);
+}
+
+/* --- Demande : autorisation, questions ou plan */
+.request {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 20px 16px 14px;
+}
+
+.request header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.request h3 {
+  flex: 1;
+  font-size: var(--text-l);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.request header > span {
+  flex: none;
+  color: var(--ink-3);
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+}
+
+.request :is(header, p) {
+  margin: 0 10px;
+}
+
+.request .plan p {
+  margin: 0;
+}
+
+.request p {
+  color: var(--ink-2);
+}
+
+.choices:focus,
+.questions:focus,
+.options:focus {
+  outline: none;
+}
+
+.choices,
+.questions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.asked {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  max-height: min(46vh, 420px);
+  overflow: auto;
+}
+
+.asked[data-preview] {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 14px;
+}
+
+.plan {
+  padding: 4px 10px;
+  outline: none;
+}
+
+.preview {
+  align-self: start;
+  max-height: 320px;
+  padding: 14px 18px;
+  overflow: auto;
+  border-radius: var(--radius-l);
+  background: var(--sunken);
+}
+
+.preview pre {
+  padding: 0;
+  overflow: visible;
+}
+
+.preview div {
+  background: none;
+}
+
+.request footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.request footer > div {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Le rang d'une réponse n'apparaît que si l'on se sert du clavier. */
+.key {
+  display: none;
+  opacity: 0.62;
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+}
+
+.choices[data-keys] .key {
+  display: inline;
+}
+
+.refusal {
+  display: flex;
+  gap: 8px;
+  padding: 4px 4px 4px 18px;
+  border-radius: var(--pill);
+  background: var(--sunken);
+  animation: settle 200ms var(--out);
+}
+
+.refusal input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  user-select: text;
+}
+
+.options {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  outline: none;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 14px 10px 10px;
+  border: 0;
+  border-radius: 21px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms var(--out);
+}
+
+.option > span:last-child {
+  padding-top: 1px;
+}
+
+.option small {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--text-m);
+}
+
+/* Un seul choix possible : il coule d'une réponse à l'autre. Plusieurs : chacune garde sa densité. */
+.options[role="radiogroup"] {
+  --drop: var(--water-deep);
+
+  position: relative;
+  isolation: isolate;
+}
+
+.options[role="group"] .option[aria-checked="true"] {
+  background: var(--water-deep);
+}
+
+/* Le repère du clavier entoure la marque, pas toute la ligne. */
+.option:focus-visible {
+  outline: none;
+}
+
+.option:focus-visible .mark {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--water-deep);
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 160ms var(--out);
+}
+
+.options[role="group"] .mark {
+  border-radius: 8px;
+}
+
+.option[aria-checked="true"] .mark {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.option input::placeholder {
+  color: var(--ink-3);
+}
+
+.option input {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  border: 0;
+  background: none;
+  outline: none;
+  user-select: text;
+}
+
+.option[data-free]:focus-within {
+  background: var(--sunken);
+}
+
+@media (hover: hover) {
+  .summary:hover,
+  button.step:hover {
+    background: var(--hover);
+  }
+
+  .lane:hover {
+    background: var(--hover);
+  }
+
+  .option:not([aria-checked="true"]):hover {
+    background: var(--hover);
+  }
+}
+
+@media (max-width: 780px) {
+  .asked[data-preview] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

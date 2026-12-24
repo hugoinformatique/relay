@@ -1,0 +1,64 @@
+# Publier une version
+
+[English](../en/publishing.md) · [Index](README.md) · [L'app](app.md)
+
+Le workflow `release.yml` produit un `.dmg` pour Apple Silicon et Intel. Une étiquette `v…` le dépose dans l'onglet Releases avec un fichier `SHA256SUMS`, et avec la mise à jour que lisent les apps installées si la clé existe. Lancé à la main, il garde seulement un artefact.
+
+```bash
+scripts/version.sh 0.2.0        # change la version partout
+# compléter CHANGELOG.md, relire .github/release-notes.md, puis commit
+git tag v0.2.0 && git push origin main v0.2.0
+```
+
+## Signature Apple (facultative)
+
+Sans les secrets ci-dessous, le workflow produit un .dmg sans certificat Apple : c'est le cas de la 0.1.0,
+publiée le 23/12/2026. La signature n'a pas encore été essayée. Dès qu'ils seront **tous** présents, il signera et
+notariera sans autre changement. S'il en manque une partie, il s'arrêtera en les nommant.
+
+À créer dans GitHub, *Settings → Secrets and variables → Actions*. Aucune valeur ne doit entrer dans
+le dépôt.
+
+| Secret | Contenu | Où l'obtenir |
+|---|---|---|
+| `APPLE_CERTIFICATE` | certificat *Developer ID Application* exporté en .p12, encodé en base64 | Trousseau d'accès du Mac |
+| `APPLE_CERTIFICATE_PASSWORD` | mot de passe choisi à l'export du .p12 | choisi par vous |
+| `APPLE_SIGNING_IDENTITY` | nom complet du certificat, `Developer ID Application: … (…)` | `security find-identity -v -p codesigning` |
+| `APPLE_API_ISSUER` | identifiant de l'émetteur (*Issuer ID*) | App Store Connect, *Users and Access → Integrations* |
+| `APPLE_API_KEY` | identifiant de la clé (*Key ID*) | même page |
+| `APPLE_API_PRIVATE_KEY` | contenu du fichier .p8 de la clé | même page, téléchargeable une seule fois |
+
+Le workflow écrira la clé .p8 dans un fichier temporaire du runner et passera son chemin à Tauri
+(`APPLE_API_KEY_PATH`).
+
+## Mises à jour de l'app
+
+L'app installée lit `https://github.com/<compte>/<dépôt>/releases/latest/download/latest.json`, sans compte
+ni jeton. **Le dépôt doit être public** : sur un dépôt privé, GitHub répond que le fichier n'existe pas et
+l'app dit qu'elle n'a pas pu chercher de mise à jour.
+
+L'updater de Tauri n'accepte qu'une archive signée. Cette clé est indépendante d'Apple.
+
+| Réglage GitHub | Type | Contenu |
+|---|---|---|
+| `TAURI_SIGNING_PRIVATE_KEY` | secret | clé privée créée par `npx tauri signer generate -w relay.key` |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | secret | son mot de passe |
+| `RELAY_UPDATE_PUBKEY` | variable | contenu du fichier `.pub` créé avec la clé |
+
+Gardez une copie de la clé privée et de son mot de passe hors de GitHub. Sans elle, les apps déjà installées
+ne peuvent plus être mises à jour ; avec elle, n'importe qui peut signer une version qu'elles accepteront.
+
+Sans ces réglages, le `.dmg` est produit quand même et l'app ne cherche aucune mise à jour. Une version
+publiée sans la clé, comme la 0.1.0, doit être remplacée une fois à la main.
+
+Le workflow vérifie la signature avant d'écrire `latest.json`. Le remplacement réel d'une version par la
+suivante n'a pas encore été essayé.
+
+## Avant de rendre le dépôt public
+
+1. Lancer `gitleaks git` ou un outil équivalent : tout l'historique devient lisible, pas seulement les
+   fichiers actuels. Les journaux des workflows aussi.
+2. Rendre le dépôt public, puis activer *Settings → Advanced Security → Private vulnerability reporting*,
+   sur lequel compte `SECURITY.md`.
+3. Protéger la branche `main` et les étiquettes `v*`, puisqu'une étiquette publie une version.
+4. Télécharger le `.dmg` depuis un navigateur sans compte GitHub et l'ouvrir sur un Mac.

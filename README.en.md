@@ -1,0 +1,162 @@
+# Relay
+
+Relay is a Mac app that runs Claude Code, Codex and other AI tools on your own server: close the Mac and the work goes on
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/chat-dark.webp">
+  <img src="docs/images/chat-light.webp" alt="A conversation in Relay, showing the agent's steps and changed files">
+</picture>
+
+[Français](README.md)
+
+"Relay" is a working name. The app's interface is in French only.
+
+## What it changes
+
+Your sessions run on the server. A dropped network or a sleeping Mac does not stop them, and you find the screen where it now is. Restarting the server stops the programs: Relay can then reopen a Claude Code or Codex conversation.
+
+### Chat or terminal, on the same session
+
+With Claude Code and Codex, you switch between the two at any time. The chat unfolds steps and changed files, and there you answer questions, approvals and the check on a new folder.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/terminal-dark.webp">
+  <img src="docs/images/terminal-light.webp" alt="The same session shown in a terminal">
+</picture>
+
+### Follow the agents at a glance
+
+Subagents show under their session, and a drawing shows the Git branches moving forward and joining. In the Mac's menu bar, Relay's icon tells whether an agent is working, waiting for your answer or done, even with the window closed.
+
+### See what you use
+
+Usage is broken down by account, session and project. Relay also points out costly settings and habits.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/consommation-dark.webp">
+  <img src="docs/images/consommation-light.webp" alt="Usage screen with the token breakdown">
+</picture>
+
+### Skills, MCP servers and accounts
+
+You install skills after reviewing them. You see whether your MCP servers respond, and Relay warns you when the Claude Code sign-in is about to end.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/skills-dark.webp">
+  <img src="docs/images/skills-light.webp" alt="Skills screen with suggested skills and GitHub banks">
+</picture>
+
+### Other AI tools
+
+Tools from other vendors are installed from the settings and open in a terminal. Chat and usage are only for Claude Code and Codex.
+
+- With their vendor's account: Antigravity, Gemini CLI, Mistral Vibe, Kimi Code, MiniMax Code, Qwen Code, Grok Build, GitHub Copilot, Kiro, Junie, Devin, Amp, Droid and Auggie
+- With the model of your choice: OpenCode, Goose, Cline, Kilo Code, Crush and Pi
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/outils-dark.webp">
+  <img src="docs/images/outils-light.webp" alt="AI tool settings, with installed tools and those you can add">
+</picture>
+
+## Download and install
+
+You need:
+
+- a Mac running macOS 13 or later, Apple Silicon or Intel
+- a Linux x86_64 or ARM64 server reachable over SSH
+
+The ARM64 agents are built but have never been run.
+
+Get the `.dmg` file from the repository's [Releases](../../releases) tab. You can also [build the app](#build-it-yourself).
+
+### First launch
+
+The app has no Apple certificate, so macOS blocks its first launch.
+
+1. Open the `.dmg` and drag Relay into Applications
+2. Open Relay once, then close the blocking message
+3. In System Settings, open "Privacy & Security"
+4. At the bottom of the page, click "Open Anyway" and confirm
+
+These are the standard macOS steps. We have not checked them with a Relay `.dmg` yet. macOS may also ask for Keychain access again after an update.
+
+At first launch the app guides you: [set up a server](docs/en/app.md#set-up-a-server).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/accueil-dark.webp">
+  <img src="docs/images/accueil-light.webp" alt="Relay setup screen asking where your projects will live">
+</picture>
+
+### Build it yourself
+
+Both agents are built on Linux x86_64, the app on a Mac with Node.js 22 and Rust.
+
+```bash
+scripts/toolchain.sh        # on Linux
+scripts/build-agent.sh      # on Linux, produces dist/agent/
+./scripts/build-mac.sh      # on the Mac, with dist/agent/ copied over
+```
+
+Details: [build the app](docs/en/app.md#build-on-a-mac) and [the agent](docs/en/agent.md#build).
+
+## How it works
+
+```mermaid
+flowchart LR
+  Mac["Relay app on the Mac"] -- "Tailscale or SSH tunnel" --> Agent["Relay agent on the server"]
+  Agent --> Tmux["tmux"]
+  Tmux --> Tools["Claude Code, Codex, other tools"]
+```
+
+The SSH key and the agent token are stored in the Mac's Keychain. The server password is only used to add the key and is never saved. The agent runs without root and only listens locally and on Tailscale. The app requires the agent's certificate, whose fingerprint it received over SSH at install time. A valid token gives a terminal on the server, with your permissions.
+
+Details: [architecture (French)](ARCHITECTURE.md) and [limits without root](ROOT-LIMITS.md#limits-without-root).
+
+## Where the project stands
+
+Ready to try.
+
+Our checks run on Linux: the agent with real tmux and Git, the interface in Chromium, the layout in WebKit. On a Mac, the app was built and launched on a MacBook Air M1, through the whole setup of a new Debian 13 server.
+
+Not checked yet:
+
+- the rest of the app on a Mac, including the other AI tools, account alerts and MCP server status
+- signing in to a real account with the other AI tools, and a full MCP server sign-in
+- the app's chat against a real Claude Code or Codex, end to end
+- opening a downloaded `.dmg`
+- updating the app itself
+- the menu bar icon on a real Mac
+- the agent on an ARM64 machine
+
+## Develop
+
+```bash
+. scripts/env.sh
+cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo build -p relay-agent -p relay-client --example bridge
+cd apps/desktop && npm ci
+npm run typecheck && npm run lint && npm test
+npm run test:app
+```
+
+To open the interface against a simulated server, see [develop](docs/en/app.md#develop).
+
+## Documentation
+
+- [Index](docs/en/README.md)
+- [The app](docs/en/app.md)
+- [The agent](docs/en/agent.md)
+- [Publish a version](docs/en/publishing.md)
+- [Architecture (French)](ARCHITECTURE.md)
+- [Plan (French)](PLAN.md)
+- [Limits without root](ROOT-LIMITS.md#limits-without-root)
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md#contributing)
+- [Report a vulnerability](SECURITY.md#security)
+
+## Licence
+
+Relay is free software, under the [Apache License 2.0](LICENSE). The components it includes keep their own: [list and texts](THIRD-PARTY-LICENSES.txt).
+
+Tool logos belong to their vendors. Their origin is noted [next to the files](apps/desktop/src/features/tools/logos/LISEZMOI.md).

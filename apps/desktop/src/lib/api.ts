@@ -1,0 +1,131 @@
+import type { components } from "./openapi";
+import type { SetupState, Via } from "./transport";
+
+export type Schemas = components["schemas"];
+export type Session = Schemas["Session"];
+export type SessionKind = Schemas["SessionKind"];
+export type Project = Schemas["Project"];
+export type ProjectDetail = Schemas["ProjectDetail"];
+export type Tool = Schemas["Tool"];
+export type ToolId = Schemas["ToolId"];
+export type Account = Schemas["Account"];
+export type Job = Schemas["Job"];
+export type Chat = Schemas["Chat"];
+export type ChatItem = Schemas["ChatItem"];
+export type ChatTool = Schemas["ChatTool"];
+export type ChatAgent = Schemas["ChatAgent"];
+export type ChatRequest = Schemas["ChatRequest"];
+export type ChatReply = Schemas["ChatReply"];
+export type ChatCommand = Schemas["ChatCommand"];
+export type Need = Schemas["Need"];
+export type Needs = Schemas["Needs"];
+
+export interface Target {
+  host: string;
+  port: number;
+  user: string;
+}
+
+export type SetupStep = "network" | "agent" | "tools" | "verify" | "done";
+
+export interface Server {
+  id: string;
+  name: string;
+  target: Target;
+  host_fingerprint: string;
+  accepted: "open" | "password" | "key";
+  step: SetupStep;
+  tailscale: string[];
+  agent: { port: number; fingerprint: string; device_id: string } | null;
+}
+
+/** Apparence de l'app : celle du Mac, ou une imposée. */
+export type Appearance = "system" | "light" | "dark";
+
+export interface AppState {
+  servers: Server[];
+  version: string;
+  device: string;
+  appearance: Appearance;
+  /** Installer les nouvelles versions de l'app sans demander. */
+  auto_update: boolean;
+}
+
+/** Offre d'un hébergeur. Un prix `null` est inconnu, ou lu il y a trop longtemps. */
+export interface Offer {
+  provider: string;
+  plan: string;
+  vcpus: number;
+  ram_gb: number;
+  disk_gb: number;
+  arm: boolean;
+  /** Prix mensuel payé au début, TTC. */
+  monthly_cents: number | null;
+  /** Prix mensuel ensuite, s'il change. */
+  renewal_cents: number | null;
+  commitment_months: number;
+  setup_cents: number | null;
+  price_read_at_ms: number | null;
+  stock: "available" | "sold_out" | "unknown";
+  regions: string[];
+  url: string;
+  paid_link: boolean;
+}
+
+export interface Offers {
+  checked_at_ms: number;
+  offers: Offer[];
+}
+
+export interface Probe {
+  fingerprint: string;
+  algorithm: string;
+  known: boolean;
+  password: boolean;
+  key: boolean;
+  open: boolean;
+}
+
+export type Credential =
+  | { kind: "automatic" }
+  | { kind: "password"; password: string }
+  | { kind: "key_file"; path: string; passphrase: string | null };
+
+export interface Facts {
+  arch: string;
+  host: string;
+  user: string;
+  root: boolean;
+  home: string;
+  distro: string | null;
+  memory_mb: number | null;
+  disk_free_mb: number | null;
+  systemd: boolean;
+  sudo: boolean;
+  tailscale: boolean;
+  tailscale_ips: string[];
+  agent: boolean;
+}
+
+export interface Network {
+  local_installed: boolean;
+  local_running: boolean;
+  remote_installed: boolean;
+  remote_running: boolean;
+  reachable: boolean;
+}
+
+export interface InstallPlan {
+  steps: { id: "send" | "install" | "clean"; commands: string[]; details: string[] }[];
+  size: number;
+  notes: string[];
+}
+
+export interface AgentVersion {
+  installed: string;
+  bundled: string;
+  update_available: boolean;
+}
+
+export type Progress = Record<string, SetupState>;
+export type { Via };

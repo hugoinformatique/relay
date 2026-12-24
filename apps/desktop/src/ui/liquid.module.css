@@ -1,0 +1,143 @@
+/* La goutte du choix courant : une densité, jamais un contour. */
+.drop {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.drop path {
+  fill: var(--drop, var(--pressed));
+}
+
+/* Le courant relie ce que l'agent a fait : une seule eau, des gouttes à la place des cadres. */
+.stream {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.stream path {
+  fill: var(--water-deep);
+}
+
+.shore {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.shore path {
+  fill: var(--around);
+}
+
+.pour {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pour path {
+  fill: var(--poured);
+  transition: fill 320ms var(--out);
+}
+
+.pair {
+  grid-area: 1 / 1 / 2 / -1;
+  width: 100%;
+  height: 76px;
+  overflow: visible;
+}
+
+.pair path {
+  fill: var(--water);
+  transition: fill 400ms var(--out);
+}
+
+.pair[data-joined] path {
+  fill: var(--water-deep);
+}
+
+/* --- Éveil d'une session */
+.waking {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  color: var(--ink-2);
+}
+
+.waking > div {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 180px;
+  height: 180px;
+  color: var(--accent);
+}
+
+/* La goutte arrive d'abord : la session prend sa place quand elle touche. */
+.waking {
+  animation: arrive 240ms var(--out) 260ms backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+.waking svg:first-child {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.halo {
+  fill: var(--water);
+}
+
+.body {
+  fill: var(--water-deep);
+}
+
+.pulse {
+  flex: none;
+  border-radius: 64% 36% 47% 53% / 43% 61% 39% 57%;
+  background: var(--accent);
+  scale: 0.72;
+  animation:
+    roll 3.8s linear infinite,
+    breathe 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes roll {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes breathe {
+  to {
+    scale: 0.92;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none !important;
+  }
+}

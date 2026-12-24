@@ -1,0 +1,109 @@
+{
+  "providers": [
+    {
+      "name": "Hetzner",
+      "checked_on": "2026-12-23",
+      "url": "https://www.hetzner.com/cloud/cost-optimized",
+      "regions": ["Falkenstein", "Nuremberg", "Helsinki"],
+      "note": "Prix HT, IPv4 comprise (« Price incl. IPv4 » sur la page).",
+      "plans": [
+        { "plan": "CX23", "vcpus": 2, "ram_gb": 4, "disk_gb": 40, "monthly": 5.99 },
+        { "plan": "CX33", "vcpus": 4, "ram_gb": 8, "disk_gb": 80, "monthly": 8.99 },
+        { "plan": "CX43", "vcpus": 8, "ram_gb": 16, "disk_gb": 160, "monthly": 16.49 },
+        { "plan": "CX53", "vcpus": 16, "ram_gb": 32, "disk_gb": 320, "monthly": 29.99 }
+      ]
+    },
+    {
+      "name": "Hostinger",
+      "checked_on": "2026-12-23",
+      "url": "https://www.hostinger.com/fr/vps",
+      "regions": ["France", "Allemagne", "Lituanie"],
+      "note": "Prix HT, 24 mois payés d'avance, puis le renouvellement.",
+      "plans": [
+        { "plan": "KVM 1", "vcpus": 1, "ram_gb": 4, "disk_gb": 50, "monthly": 5.49, "renewal": 11.99, "commitment_months": 24 },
+        { "plan": "KVM 2", "vcpus": 2, "ram_gb": 8, "disk_gb": 100, "monthly": 7.99, "renewal": 14.99, "commitment_months": 24 },
+        { "plan": "KVM 4", "vcpus": 4, "ram_gb": 16, "disk_gb": 200, "monthly": 10.99, "renewal": 27.99, "commitment_months": 24 },
+        { "plan": "KVM 8", "vcpus": 8, "ram_gb": 32, "disk_gb": 400, "monthly": 21.99, "renewal": 49.99, "commitment_months": 24 }
+      ]
+    },
+    {
+      "name": "IONOS",
+      "checked_on": "2026-12-23",
+      "url": "https://www.ionos.fr/serveurs/vps",
+      "regions": ["Allemagne", "Espagne"],
+      "note": "Prix mensuels HT. La mise en service (10 €) est affichée sans préciser HT ou TTC : laissée inconnue.",
+      "plans": [
+        { "plan": "VPS M+", "vcpus": 2, "ram_gb": 4, "disk_gb": 120, "monthly": 12 },
+        { "plan": "VPS L+", "vcpus": 4, "ram_gb": 8, "disk_gb": 240, "monthly": 22 },
+        { "plan": "VPS XL+", "vcpus": 8, "ram_gb": 16, "disk_gb": 480, "monthly": 41 }
+      ]
+    },
+    {
+      "name": "netcup",
+      "checked_on": "2026-12-23",
+      "url": "https://www.netcup.com/en/server/vps",
+      "regions": ["Nuremberg", "Vienne", "Amsterdam"],
+      "vat_in_prices": 19,
+      "note": "Prix affichés « incl. 19% VAT » (Allemagne), à partir de, engagement de 12 mois.",
+      "plans": [
+        { "plan": "VPS 500", "vcpus": 2, "ram_gb": 4, "disk_gb": 64, "monthly": 8.26, "commitment_months": 12 },
+        { "plan": "VPS 1000", "vcpus": 4, "ram_gb": 8, "disk_gb": 128, "monthly": 14.50, "commitment_months": 12 },
+        { "plan": "VPS 2000", "vcpus": 8, "ram_gb": 16, "disk_gb": 256, "monthly": 26.92, "commitment_months": 12 },
+        { "plan": "VPS 4000", "vcpus": 12, "ram_gb": 32, "disk_gb": 512, "monthly": 45.36, "commitment_months": 12 }
+      ]
+    },
+    {
+      "name": "Contabo",
+      "checked_on": "2026-12-23",
+      "url": "https://contabo.com/en/vps/",
+      "regions": ["Union européenne"],
+      "note": "Prix HT (le code de la page ajoute la TVA à ces montants), au mois, sans engagement.",
+      "plans": [
+        { "plan": "Cloud VPS 4", "vcpus": 4, "ram_gb": 8, "disk_gb": 100, "monthly": 6.40, "setup": 2 },
+        { "plan": "Cloud VPS 6", "vcpus": 6, "ram_gb": 12, "disk_gb": 200, "monthly": 8.30, "setup": 0 },
+        { "plan": "Cloud VPS 8", "vcpus": 8, "ram_gb": 24, "disk_gb": 300, "monthly": 15.50, "setup": 0 },
+        { "plan": "Cloud VPS 12", "vcpus": 12, "ram_gb": 48, "disk_gb": 400, "monthly": 27 }
+      ]
+    },
+    {
+      "name": "Infomaniak",
+      "checked_on": "2026-12-23",
+      "url": "https://www.infomaniak.com/fr/hebergement/vps-lite",
+      "regions": ["Suisse"],
+      "note": "Facturé en francs suisses : pas de prix en euros.",
+      "plans": [
+        { "plan": "VPS Lite 4 Go", "vcpus": 2, "ram_gb": 4, "disk_gb": 60 },
+        { "plan": "VPS Lite 8 Go", "vcpus": 4, "ram_gb": 8, "disk_gb": 160 }
+      ]
+    },
+    {
+      "name": "OVHcloud",
+      "checked_on": "2026-12-23",
+      "url": "https://www.ovhcloud.com/fr/vps/",
+      "regions": ["Gravelines", "Roubaix", "Strasbourg", "Limbourg", "Varsovie", "Milan"],
+      "live": "ovhcloud",
+      "note": "Prix HT sans engagement, sauvegarde obligatoire la moins chère comprise.",
+      "plans": [
+        { "plan": "VPS-1", "code": "vps-2027-model1", "vcpus": 2, "ram_gb": 4, "disk_gb": 40, "monthly": 4.84, "setup": 0 },
+        { "plan": "VPS-2", "code": "vps-2027-model2", "vcpus": 4, "ram_gb": 8, "disk_gb": 75, "monthly": 8.99, "setup": 0 },
+        { "plan": "VPS-3", "code": "vps-2027-model3", "vcpus": 6, "ram_gb": 12, "disk_gb": 100, "monthly": 12.84, "setup": 0 },
+        { "plan": "VPS-4", "code": "vps-2027-model4", "vcpus": 8, "ram_gb": 24, "disk_gb": 200, "monthly": 24.49, "setup": 0 }
+      ]
+    },
+    {
+      "name": "Scaleway",
+      "checked_on": "2026-12-23",
+      "url": "https://www.scaleway.com/en/pricing/virtual-instances/",
+      "regions": ["Paris", "Amsterdam", "Varsovie"],
+      "live": "scaleway",
+      "note": "Prix HT sur 730 h : instance, IPv4 (0,005 €/h) et disque local (0,000049 €/Go/h) de la taille indiquée.",
+      "plans": [
+        { "plan": "DEV1-M", "code": "DEV1-M", "vcpus": 3, "ram_gb": 4, "disk_gb": 40, "monthly": 19.82, "setup": 0 },
+        { "plan": "DEV1-L", "code": "DEV1-L", "vcpus": 4, "ram_gb": 8, "disk_gb": 80, "monthly": 37.78, "setup": 0 },
+        { "plan": "DEV1-XL", "code": "DEV1-XL", "vcpus": 4, "ram_gb": 12, "disk_gb": 120, "monthly": 55.45, "setup": 0 },
+        { "plan": "GP1-XS", "code": "GP1-XS", "vcpus": 4, "ram_gb": 16, "disk_gb": 80, "monthly": 74.27, "setup": 0 },
+        { "plan": "GP1-S", "code": "GP1-S", "vcpus": 8, "ram_gb": 32, "disk_gb": 80, "monthly": 145.75, "setup": 0 }
+      ]
+    }
+  ]
+}
