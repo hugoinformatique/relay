@@ -125,6 +125,26 @@ import { site } from "../site.config.ts";
     line-height: 0.92;
   }
 
+  /* Les dernières couleurs du jour traversent le titre. Les marges évitent de rogner les lettres. */
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    h1 {
+      width: fit-content;
+      padding: 0 0.08em 0.08em;
+      margin: 0 -0.08em -0.08em;
+      background: linear-gradient(102deg, #fff 8%, #fbeee2 31%, #f4d1b1 57%, #eab183 82%, #e39f69);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+
+  @media (forced-colors: active) {
+    h1 {
+      background: none;
+      color: CanvasText;
+    }
+  }
+
   .opening p {
     max-width: 27em;
     margin: clamp(22px, 3vh, 34px) 0 clamp(24px, 3.4vh, 36px);

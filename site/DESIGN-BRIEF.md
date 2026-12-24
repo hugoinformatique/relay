@@ -26,7 +26,7 @@ Tout vient de `README.md`, `docs/fr/app.md` et du code de l'app. Aucun chiffre d
 
 Deuxième version. La première (un portable dessiné qui se fermait) a été rejetée ; le dégradé du bas de page a plu et porte maintenant toute la page : jour, pêche, ambre `#c99b78`, bleu `#4f7d8d`, pétrole `#1d4454`, nuit `#0f1d25`.
 
-- **Titrage et texte** : Familjen Grotesk, une seule famille.
+- **Titrage et texte** : Familjen Grotesk, une seule famille. Seul le titre du haut de page porte un dégradé, du blanc au cuivre du couchant.
 - **Matière** : aucun contour. Des cases qui se fondent par un col, avec un écart constant. La même géométrie (`src/scripts/liquid.ts`) dessine le bento et le mur de logos.
 - **Images** : l'app dans une vraie capture. Les petites vues du bento reprennent son contenu, simplifié et réécrit en HTML pour rester net à toutes les tailles.
 
