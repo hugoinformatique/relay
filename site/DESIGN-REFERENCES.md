@@ -1,6 +1,17 @@
 # Références consultées
 
-Quatre passes le 24/12/2026, avec des requêtes génériques. Rien n'a été copié : ni code, ni texte, ni image.
+Cinq passes le 24/12/2026, avec des requêtes génériques. Rien n'a été copié : ni code, ni texte, ni image.
+
+## Cinquième passe : les questions et ce qu'il faut
+
+| Source   | Référence                                                                                                                                                     | Ce qu'on en garde                                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| 21st     | [Answer Router FAQ](https://21st.dev/@ziegfiroyt/components/faq92), [Prompt Input](https://21st.dev/@aadixc0de/components/prompt-input)                       | des questions en conversation : bulle à droite, réponse en texte à gauche         |
+| 21st     | [Ai chat input](https://21st.dev/@jahed/components/ai-chat-input)                                                                                             | un champ en pilule posé sur une lumière du soir                                   |
+| Refero   | [Chaos Labs](https://chaoslabs.xyz/), [ClickUp](https://clickup.com/brain/artifacts), [Titan](https://www.titan.com/), [Sigma](https://www.sigmabrowser.com/) | l'inverse : le même accordéon partout, à éviter                                   |
+| Subframe | [Resurf](https://resurf.so/), [Dabbit](https://dabbit.app/)                                                                                                   | le logo Apple pour dire « Mac », une seule ligne de texte pour la version requise |
+
+Palate n'a rien donné d'utile. Bencho a été consulté (`label-input`, `seek`), sans rien retenir.
 
 ## Quatrième passe : la protection et la barre
 

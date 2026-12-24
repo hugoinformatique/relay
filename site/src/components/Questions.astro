@@ -1,179 +1,474 @@
 ---
-import { site } from "../site.config.ts";
+import { questions } from "../questions.ts";
 
-/** Chaque réponse vient de la documentation de l'app. À relire quand elle change. */
-const questions = [
-  [
-    "Relay est-il gratuit ?",
-    `Oui. ${
-      site.code
-        ? "C’est un logiciel libre, sous licence Apache 2.0."
-        : "Le code sera ouvert en même temps que le téléchargement, sous licence Apache 2.0."
-    } Vous payez seulement votre serveur et vos abonnements IA.`,
-  ],
-  [
-    "Que se passe-t-il quand je ferme le Mac ?",
-    "Rien ne s’arrête. Vos sessions tournent sur le serveur : ni la veille ni une coupure de réseau ne les interrompent. À la réouverture, vous retrouvez l’écran là où il en est.",
-  ],
-  [
-    "Et si le serveur redémarre ?",
-    "Les programmes en cours s’arrêtent, comme sur n’importe quelle machine. Relay sait ensuite rouvrir votre conversation Claude Code ou Codex.",
-  ],
-  [
-    "Quel serveur choisir ?",
-    "Une machine Linux accessible en SSH, avec au moins 4 Go de mémoire pour Claude Code et plutôt 8 Go pour Codex. Décrivez vos projets : Relay estime la taille et compare des offres. Il n’y a aucun lien rémunéré aujourd’hui.",
-  ],
-  [
-    "Un Mac mini peut-il servir de serveur ?",
-    "Pas encore. Le serveur doit tourner sous Linux, qu’il soit loué ou posé chez vous.",
-  ],
-  [
-    "Quels outils IA fonctionnent ?",
-    "Claude Code et Codex ont leur chat et leur suivi de consommation. Les autres, comme Gemini CLI, Mistral Vibe ou OpenCode, s’ouvrent dans un terminal.",
-  ],
-  [
-    "Que faire quand un compte atteint sa limite ?",
-    "Vous continuez la même conversation avec un autre de vos comptes Claude Code ou Codex. Rien ne bascule tout seul. Vérifiez que les conditions de l’éditeur permettent votre usage.",
-  ],
-  [
-    "Quand arrivent Windows et l’iPhone ?",
-    "Plus tard, comme l’Apple Watch. Relay commence par le Mac et aucune date n’est fixée.",
-  ],
-  [
-    "Par où passe mon code ?",
-    "De votre serveur à l’outil IA que vous avez choisi, comme sans Relay. L’app parle directement à votre serveur, par SSH ou Tailscale, et n’envoie aucune statistique d’usage.",
-  ],
-  [
-    "Mon mot de passe est-il enregistré ?",
-    "Jamais. Relay s’en sert une fois, pour déposer sa propre clé SSH. Cette clé et le jeton de l’agent restent dans le Trousseau du Mac.",
-  ],
-  [
-    "Faut-il installer Tailscale ?",
-    "Non. Relay l’utilise s’il est présent sur le Mac et sur le serveur. Sinon, il passe par un tunnel SSH.",
-  ],
-  [
-    "Et si je perds mon Mac ?",
-    "Vos projets restent sur le serveur. Pour y entrer, il faut une autre clé ajoutée à l’avance ou la console de votre hébergeur. Gardez toujours ce second accès.",
-  ],
-  [
-    "Le pare-feu protège-t-il aussi Docker ?",
-    "Non. Docker passe à côté : un port publié par un conteneur reste visible de tous. Publiez-le sur 127.0.0.1 pour le garder privé.",
-  ],
-  [
-    "Comment retirer Relay d’un serveur ?",
-    "« Retirer ce serveur », dans les réglages, ferme les sessions, désinstalle l’agent et retire la clé SSH. Vos projets restent en place.",
-  ],
-  [
-    "Pourquoi macOS bloque la première ouverture ?",
-    "Relay n’a pas encore de certificat Apple. Dans les Réglages Système, « Confidentialité et sécurité », choisissez « Ouvrir quand même ».",
-  ],
-  [
-    "Qu’est-ce qui reste à vérifier ?",
-    "Relay est une version à essayer. Elle est testée sous Linux et a été compilée puis lancée sur un MacBook Air M1, jusqu’à la configuration d’un serveur Debian. Restent à vérifier sur un vrai Mac le chat de bout en bout, les autres outils, l’icône de la barre de menus et la mise à jour de l’app. La protection du serveur a été essayée sur des machines de test Debian et Ubuntu, pas encore chez un hébergeur. Les serveurs ARM et le passage entre deux vrais abonnements n’ont pas encore été essayés.",
-  ],
-].map(([question, answer]) => [
-  question.replace(/ ([?:»])/g, "\u00a0$1"),
-  answer.replace(/ ([?:»])/g, "\u00a0$1").replace(/« /g, "«\u00a0"),
-]);
-const half = Math.ceil(questions.length / 2);
+/** Celle qui s'affiche d'abord, puis l'ordre dans lequel les autres sont proposées. */
+const first = 1;
+const order = [0, 6, 8, 11, 5, 3, 7, 9, 4, 12, 10, 13, 2, 14, 15];
 ---
 
-<div class="questions">
-  {
-    [questions.slice(0, half), questions.slice(half)].map((column) => (
-      <div>
-        {column.map(([question, answer]) => (
-          <details>
-            <summary>{question}</summary>
-            <p>{answer}</p>
-          </details>
-        ))}
-      </div>
-    ))
-  }
+{/* La question part du champ, passe par le col et la réponse arrive au-dessus, comme dans le chat de l'app. */}
+<div class="chat" data-chat>
+  <canvas aria-hidden="true"></canvas>
+  <div class="talk" data-body aria-live="polite">
+    <p class="said">{questions[first].question}</p>
+    <div class="answer">
+      <h3 hidden></h3>
+      <p>{questions[first].answer}</p>
+    </div>
+  </div>
+  <form class="field" data-body>
+    <i class="near" data-lamp></i>
+    <input
+      type="text"
+      name="question"
+      aria-label="Votre question"
+      placeholder="Posez votre question"
+      autocomplete="off"
+      enterkeyhint="send"
+      maxlength="160"
+    />
+    <button aria-label="Envoyer" data-lamp>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"></path></svg>
+    </button>
+  </form>
+  <ul class="drops">
+    {
+      order.map((index) => (
+        <li>
+          <button type="button" data-index={index}>
+            {questions[index].question}
+          </button>
+        </li>
+      ))
+    }
+    <li>
+      <button type="button" class="more" aria-expanded="false">
+        Toutes les questions
+      </button>
+    </li>
+  </ul>
+  <p class="note">Réponses écrites d’avance. Rien de ce que vous tapez n’est envoyé.</p>
 </div>
 
+{/* Sans JavaScript, le champ disparaît et toutes les réponses se lisent ici. */}
+<dl class="all" data-all>
+  {
+    questions.map(({ question, answer }, index) =>
+      index === first ? null : (
+        <div>
+          <dt>{question}</dt>
+          <dd>{answer}</dd>
+        </div>
+      ),
+    )
+  }
+</dl>
+
+<script>
+  import { questions } from "../questions.ts";
+  import { finder } from "../scripts/ask.ts";
+  import { pour } from "../scripts/goo.ts";
+
+  const chat = document.querySelector<HTMLElement>("[data-chat]")!;
+  const talk = chat.querySelector<HTMLElement>(".talk")!;
+  const said = chat.querySelector<HTMLElement>(".said")!;
+  const answer = chat.querySelector<HTMLElement>(".answer")!;
+  const title = answer.querySelector("h3")!;
+  const text = answer.querySelector("p")!;
+  const form = chat.querySelector("form")!;
+  const input = chat.querySelector("input")!;
+  const more = chat.querySelector<HTMLButtonElement>(".more")!;
+  const drops = [...chat.querySelectorAll<HTMLButtonElement>("[data-index]")];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const find = finder(questions);
+  const SHOWN = 4;
+
+  chat.dataset.live = "";
+  document.querySelector<HTMLElement>("[data-all]")!.hidden = true;
+
+  /** Les gouttes à côté du champ : ce qui ressemble à la frappe, sinon les questions pas encore lues. */
+  const read = new Set([1]);
+  let open = false;
+  const offer = (matches: number[] = []) => {
+    const list = chat.querySelector(".drops")!;
+    const waiting = drops.map(({ dataset }) => Number(dataset.index)).filter((index) => !read.has(index));
+    const picked = matches.length ? matches.slice(0, SHOWN) : open ? drops.map(({ dataset }) => Number(dataset.index)) : waiting.slice(0, SHOWN);
+    for (const drop of drops) drop.parentElement!.hidden = !picked.includes(Number(drop.dataset.index));
+    // L'ordre du document suit l'ordre affiché : la tabulation aussi.
+    for (const index of picked) list.append(drops.find((drop) => Number(drop.dataset.index) === index)!.parentElement!);
+    list.append(more.parentElement!);
+    more.parentElement!.hidden = matches.length > 0;
+  };
+  offer();
+
+  const goo = pour(chat, { clear: true, share: 0.16, neck: 26, flare: 62, glow: 1 });
+
+  /** La question glisse de `from` jusqu'à sa bulle, une goutte passe par le col, puis la réponse se verse. */
+  const play = (from: DOMRect) => {
+    goo.pass(true);
+    if (calm.matches) {
+      answer.animate([{ opacity: 0 }, { opacity: 1 }], 200);
+      return;
+    }
+    const to = said.getBoundingClientRect();
+    said.animate(
+      [
+        { transform: `translate(${from.left - to.left}px, ${from.top + from.height / 2 - to.top - to.height / 2}px)`, opacity: 0.4 },
+        { opacity: 1, offset: 0.35 },
+        { transform: "none" },
+      ],
+      { duration: 460, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+    );
+    answer.animate(
+      [
+        { maskPosition: "0 100%", opacity: 0 },
+        { opacity: 1, offset: 0.3 },
+        { maskPosition: "0 0" },
+      ],
+      { duration: 620, delay: 200, fill: "backwards", easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+    );
+  };
+
+  const say = (question: string, index: number | undefined, from: DOMRect) => {
+    const entry = index === undefined ? undefined : questions[index];
+    const same = entry?.question === question;
+    said.textContent = question;
+    title.hidden = !entry || same;
+    title.textContent = entry && !same ? entry.question : "";
+    text.textContent =
+      entry?.answer ?? "Je n’ai pas de réponse écrite à cette question. Essayez avec d’autres mots, ou choisissez-en une ci-dessous.";
+    talk.toggleAttribute("data-long", text.textContent.length > 420);
+    if (index !== undefined) read.add(index);
+    // Au téléphone, la réponse arrive au-dessus du champ : on la ramène à l'écran si elle en est sortie.
+    if (talk.getBoundingClientRect().top < 90) talk.scrollIntoView({ block: "start" });
+    play(from);
+  };
+
+  for (const drop of drops) {
+    drop.addEventListener("click", () => {
+      const from = drop.getBoundingClientRect();
+      const index = Number(drop.dataset.index);
+      const focused = document.activeElement === drop;
+      input.value = "";
+      say(questions[index].question, index, from);
+      offer();
+      if (focused && drop.parentElement!.hidden && !matchMedia("(pointer: coarse)").matches) input.focus({ preventScroll: true });
+    });
+  }
+
+  more.addEventListener("click", () => {
+    open = !open;
+    more.setAttribute("aria-expanded", String(open));
+    more.textContent = open ? "Moins de questions" : "Toutes les questions";
+    offer();
+  });
+
+  input.addEventListener("input", () => offer(find(input.value).map(({ index }) => index)));
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question) return input.focus();
+    const from = input.getBoundingClientRect();
+    say(question, find(question)[0]?.index, from);
+    input.value = "";
+    offer();
+    // Le clavier du téléphone se replie pour laisser voir la réponse.
+    if (matchMedia("(pointer: coarse)").matches) input.blur();
+  });
+</script>
+
 <style>
-  .questions {
+  .chat {
+    position: relative;
+    isolation: isolate;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    grid-template: auto auto 1fr / minmax(0, 620px) minmax(0, 1fr);
+    gap: 34px 30px;
     align-items: start;
   }
 
-  .questions > div {
+  canvas {
+    position: absolute;
+    z-index: -1;
+    --side: min(60px, var(--gutter));
+    inset: -60px calc(-1 * var(--side));
+    width: calc(100% + 2 * var(--side));
+    height: calc(100% + 120px);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  canvas[data-on] {
+    opacity: 1;
+  }
+
+  .talk {
+    grid-column: 1 / -1;
     display: grid;
-    gap: 8px;
+    align-content: start;
+    gap: 26px;
+    min-height: 312px;
+    padding: clamp(24px, 3vw, 44px);
+    border-radius: 64px;
+    background: #fbfcfd;
+    scroll-margin-top: 92px;
   }
 
-  details {
-    border-radius: 26px;
-    background: var(--mist);
+  .said {
+    justify-self: end;
+    max-width: min(100%, 34em);
+    padding: 13px 24px 14px;
+    border-radius: 28px;
+    background: linear-gradient(100deg, #16323f, #2c5a6d);
+    color: var(--moon);
+    font-weight: 560;
+    letter-spacing: -0.012em;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
   }
 
-  summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    min-height: 62px;
-    padding: 12px 24px;
-    border-radius: 26px;
+  .answer {
+    max-width: 58rem;
+    padding-inline: clamp(0px, 1vw, 16px);
+    color: var(--ink);
+    -webkit-mask: linear-gradient(#000 45%, transparent 55%) 0 0 / 100% 240%;
+    mask: linear-gradient(#000 45%, transparent 55%) 0 0 / 100% 240%;
+  }
+
+  .answer h3 {
+    margin-bottom: 12px;
     font-size: 1.1875rem;
-    font-weight: 580;
     letter-spacing: -0.015em;
-    line-height: 1.25;
+    line-height: 1.3;
+  }
+
+  .answer p {
+    color: var(--ink);
+    font-size: clamp(1.25rem, 1.05rem + 0.75vw, 1.75rem);
+    letter-spacing: -0.018em;
+    line-height: 1.34;
+    text-wrap: balance;
+  }
+
+  [data-long] .answer p {
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+    letter-spacing: -0.008em;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .field {
+    position: relative;
+    display: none;
+    align-items: center;
+    height: 80px;
+    margin-left: clamp(0px, 3.4vw, 52px);
+    padding: 0 12px 0 32px;
+    border-radius: 40px;
+    background: linear-gradient(90deg, #f8efe7, var(--peach));
+  }
+
+  [data-live] .field {
+    display: flex;
+  }
+
+  .near {
+    position: absolute;
+    left: 40px;
+    top: 20px;
+    width: 130px;
+    height: 40px;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.5rem);
+    letter-spacing: -0.015em;
+  }
+
+  input::placeholder {
+    color: #5a5148;
+    opacity: 1;
+  }
+
+  .field:has(input:focus-visible) {
+    outline: 2px solid var(--slate);
+    outline-offset: 6px;
+  }
+
+  .field button {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--night);
+    color: var(--moon);
     cursor: pointer;
-    list-style: none;
-    -webkit-tap-highlight-color: transparent;
+    transition: transform 140ms var(--ease-out);
   }
 
-  summary:focus-visible {
-    outline-offset: -3px;
-    border-radius: 26px;
+  .field button:active {
+    transform: scale(0.94);
   }
 
-  summary::-webkit-details-marker {
+  .field svg {
+    width: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .drops {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-content: center;
+    grid-row: 2 / span 2;
+    grid-column: 2;
+    min-height: 80px;
+  }
+
+  [data-live] .drops {
+    display: flex;
+  }
+
+  .drops button {
+    min-height: 44px;
+    padding: 8px 18px 9px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--mist);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.0625rem;
+    font-weight: 540;
+    letter-spacing: -0.012em;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      transform 140ms var(--ease-out);
+  }
+
+  .drops button:active {
+    transform: scale(0.97);
+  }
+
+  .drops .more {
+    background: none;
+    color: var(--slate);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .note {
+    display: none;
+    margin: -14px 0 0 clamp(0px, 5.4vw, 84px);
+    color: var(--ink-soft);
+    font-size: 1rem;
+  }
+
+  [data-live] .note {
+    display: block;
+  }
+
+  .all {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 30px 48px;
+  }
+
+  .all[hidden] {
     display: none;
   }
 
-  /* Un point plein quand la réponse est ouverte, creux sinon : les deux bouts du fil. */
-  summary::after {
-    content: "";
-    flex: none;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--mist) 4.5px, var(--slate) 5.5px);
+  dt {
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
-  details[open] summary::after {
-    background: var(--slate);
-  }
-
-  details p {
-    max-width: 40em;
-    padding: 0 24px 24px;
+  dd {
     color: var(--ink-soft);
+    margin-top: 6px;
     font-size: 1.125rem;
   }
 
-  @media (max-width: 960px) {
-    .questions {
-      grid-template-columns: minmax(0, 1fr);
+  canvas[data-on] ~ [data-body] {
+    background: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .drops button:not(.more):hover {
+      background: #c7d6df;
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    details[open] p {
-      animation: answer 220ms var(--ease-out);
+  @media (max-width: 1100px) {
+    .chat {
+      grid-template: none / minmax(0, 1fr);
+      gap: 30px 0;
+    }
+
+    .field {
+      max-width: 620px;
+    }
+
+    .drops {
+      grid-row: auto;
+      grid-column: 1;
+      min-height: 0;
+      margin-top: -8px;
+    }
+
+    .note {
+      margin: -10px 0 0;
     }
   }
 
-  @keyframes answer {
-    from {
-      opacity: 0;
-      transform: translateY(-6px);
+  @media (max-width: 760px) {
+    .talk {
+      gap: 20px;
+      min-height: 372px;
+      padding: 22px 20px 26px;
+      border-radius: 40px;
+    }
+
+    .said {
+      padding: 11px 19px 12px;
+      border-radius: 24px;
+    }
+
+    .field {
+      height: 68px;
+      margin-left: 0;
+      padding: 0 9px 0 24px;
+    }
+
+    .field button {
+      width: 50px;
+      height: 50px;
+    }
+
+    .near {
+      top: 14px;
+      left: 24px;
     }
   }
 </style>
