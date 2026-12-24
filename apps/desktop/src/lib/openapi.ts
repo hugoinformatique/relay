@@ -487,6 +487,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ce que font les agents, en bref */
+        get: operations["get_live"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/needs": {
         parameters: {
             query?: never;
@@ -718,6 +735,93 @@ export interface paths {
         get: operations["get_pulls"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/push": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** État des notifications de cet appareil */
+        get: operations["get_push"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/push/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Annoncer l'activité en direct affichée par cet appareil */
+        put: operations["put_push_activity"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/push/device": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Inscrire cet appareil */
+        put: operations["put_push_device"];
+        post?: never;
+        /** Ne plus rien envoyer à cet appareil */
+        delete: operations["delete_push_device"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/push/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Enregistrer la clé APNs du compte développeur */
+        put: operations["put_push_key"];
+        post?: never;
+        /** Oublier la clé APNs */
+        delete: operations["delete_push_key"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/push/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Envoyer une notification d'essai à cet appareil */
+        post: operations["post_push_test"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1679,6 +1783,123 @@ export interface components {
             installed: components["schemas"]["InstalledSkill"][];
             picks: components["schemas"]["Pick"][];
         };
+        Live: {
+            ask?: components["schemas"]["LiveAsk"] | null;
+            /** Format: int64 */
+            at_ms: number;
+            /** @description Les plus pressantes d'abord. Les sessions au repos n'y figurent pas. */
+            lines: components["schemas"]["LiveLine"][];
+            /**
+             * Format: int32
+             * @description Sessions actives qui n'ont pas tenu dans `lines`.
+             */
+            more: number;
+            /** @description Nom du serveur, tel qu'il se nomme lui-même. */
+            server: string;
+            /** Format: int32 */
+            waiting: number;
+            /** Format: int32 */
+            working: number;
+        };
+        LiveAsk: {
+            /** Format: int64 */
+            at_ms: number;
+            content: components["schemas"]["LiveAskContent"];
+            /**
+             * Format: int32
+             * @description Autres demandes en attente, toutes sessions confondues.
+             */
+            others: number;
+            /** @description À renvoyer à `POST /v1/sessions/{session}/chat/requests/{request}`. */
+            request: string;
+            session: string;
+        };
+        /** @description Une demande raccourcie. `partial` : le texte a été coupé, ou la réponse demande l'app. */
+        LiveAskContent: {
+            action: components["schemas"]["ToolAction"];
+            /**
+             * Format: int32
+             * @description Lignes ajoutées et retirées, quand la demande porte sur des fichiers.
+             */
+            added?: number | null;
+            choices: components["schemas"]["ApprovalChoice"][];
+            partial: boolean;
+            /** Format: int32 */
+            removed?: number | null;
+            /** @description Commande, fichier ou adresse. */
+            subject?: string | null;
+            title?: string | null;
+            /** @description Nom donné par l'outil : `Bash`, `Edit`… */
+            tool: string;
+            /** @enum {string} */
+            type: "approval";
+        } | {
+            /** @description Identifiant de la question, clé de la réponse. */
+            id: string;
+            options: string[];
+            /** @description Plusieurs questions, plusieurs réponses ou réponse secrète : à régler dans l'app. */
+            partial: boolean;
+            text: string;
+            /** @enum {string} */
+            type: "question";
+        } | {
+            choices: components["schemas"]["ApprovalChoice"][];
+            path: string;
+            /** @enum {string} */
+            type: "folder";
+        } | {
+            choices: components["schemas"]["ApprovalChoice"][];
+            excerpt: string;
+            partial: boolean;
+            /** @enum {string} */
+            type: "plan";
+        };
+        LiveLine: {
+            /**
+             * Format: int32
+             * @description Sous-agents au travail.
+             */
+            agents: number;
+            assistant?: string | null;
+            /** @description Nom du dossier de travail. */
+            folder?: string | null;
+            kind: components["schemas"]["SessionKind"];
+            mood: components["schemas"]["LiveMood"];
+            name: string;
+            session: string;
+            /**
+             * Format: int64
+             * @description Depuis quand elle est dans cet état.
+             */
+            since_ms: number;
+            step?: components["schemas"]["LiveStep"] | null;
+            tasks?: components["schemas"]["LiveTasks"] | null;
+            /**
+             * Format: int64
+             * @description Durée du travail qui vient de finir.
+             */
+            worked_ms?: number | null;
+        };
+        /**
+         * @description Du moins pressant au plus pressant.
+         * @enum {string}
+         */
+        LiveMood: "done" | "limited" | "working" | "asking";
+        /** @description Dernière action de l'outil. */
+        LiveStep: {
+            action: components["schemas"]["ToolAction"];
+            /** @description Phrase du modèle, sinon ce sur quoi porte l'action. Coupé. */
+            text?: string | null;
+        };
+        /** @description Avancement annoncé par l'outil dans sa propre liste de tâches. Jamais estimé. */
+        LiveTasks: {
+            /** @description Tâche en cours. */
+            current?: string | null;
+            /** Format: int32 */
+            done: number;
+            /** Format: int32 */
+            total: number;
+        };
         /** @enum {string} */
         LoginState: "logged_in" | "logged_out" | "unknown";
         McpCheck: {
@@ -1991,6 +2212,86 @@ export interface components {
             /** Format: int64 */
             read_at_ms: number;
             repositories: components["schemas"]["PullRepository"][];
+        };
+        /** @description Activité affichée par l'appareil : `PUT /v1/push/activity`. Sans jeton : elle est terminée. */
+        PushActivity: {
+            /**
+             * Format: int64
+             * @description Début de l'activité : iOS les arrête toutes après huit heures.
+             */
+            started_at_ms: number;
+            token?: string | null;
+        };
+        /** @description Inscription de l'appareil qui appelle : `PUT /v1/push/device`. Remplace la précédente. */
+        PushDevice: {
+            /** @description Jeton des notifications ordinaires. Absent si l'utilisateur les a refusées. */
+            alert_token?: string | null;
+            /** @description Identifiant de l'app. */
+            bundle: string;
+            environment: components["schemas"]["PushEnvironment"];
+            preferences?: components["schemas"]["PushPreferences"];
+            /** @description Clé AES de 256 bits créée par l'appareil, en base64. */
+            seal_key: string;
+            /** @description Jeton qui permet de lancer une activité app fermée. */
+            start_token?: string | null;
+        };
+        /**
+         * @description Serveur d'Apple qui connaît le jeton : une app lancée par Xcode n'a pas le même que celle de
+         *     TestFlight ou de l'App Store.
+         * @enum {string}
+         */
+        PushEnvironment: "sandbox" | "production";
+        /** @description Clé APNs du compte développeur : `PUT /v1/push/key`. Jamais rendue ensuite. */
+        PushKey: {
+            /** @description Dix caractères, affichés par Apple à côté de la clé. */
+            key_id: string;
+            /** @description Contenu du fichier `.p8`. */
+            pem: string;
+            /** @description Identifiant de l'équipe, dix caractères. */
+            team_id: string;
+        };
+        PushKeyInfo: {
+            key_id: string;
+            team_id: string;
+        };
+        /** @description Dernier envoi pour cet appareil. */
+        PushOutcome: {
+            accepted: boolean;
+            /** Format: int64 */
+            at_ms: number;
+            /** @description Raison donnée par Apple (`BadDeviceToken`…), ou `unreachable`. */
+            reason?: string | null;
+        };
+        /** @description Ce que l'utilisateur veut recevoir. */
+        PushPreferences: {
+            /**
+             * @description Activité en direct : Dynamic Island et écran verrouillé.
+             * @default true
+             */
+            activity: boolean;
+            /**
+             * @description Questions et autorisations.
+             * @default true
+             */
+            asks: boolean;
+            /**
+             * @description Un agent a fini.
+             * @default true
+             */
+            done: boolean;
+            /**
+             * @description Un compte a atteint sa limite.
+             * @default true
+             */
+            limits: boolean;
+        };
+        PushStatus: {
+            /** @description L'agent connaît le jeton d'une activité affichée par cet appareil. */
+            activity: boolean;
+            key?: components["schemas"]["PushKeyInfo"] | null;
+            last?: components["schemas"]["PushOutcome"] | null;
+            /** @description Cet appareil est inscrit. */
+            registered: boolean;
         };
         QuestionOption: {
             description?: string | null;
@@ -3039,6 +3340,25 @@ export interface operations {
             };
         };
     };
+    get_live: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Live"];
+                };
+            };
+        };
+    };
     get_needs: {
         parameters: {
             query?: never;
@@ -3368,6 +3688,141 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Pulls"];
+                };
+            };
+        };
+    };
+    get_push: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushStatus"];
+                };
+            };
+        };
+    };
+    put_push_activity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushActivity"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    put_push_device: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushDevice"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_push_device: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    put_push_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushKey"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_push_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_push_test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushOutcome"];
                 };
             };
         };

@@ -23,8 +23,10 @@ use crate::config::Config;
 use crate::error::{ApiError, ApiResult};
 use crate::events::Events;
 use crate::jobs::Jobs;
+use crate::live::Board;
 use crate::paths::Paths;
 use crate::ports::Ports;
+use crate::push::{self, Push};
 use crate::service::{self, Service};
 use crate::sessions::Sessions;
 use crate::system::{self, Cpu};
@@ -37,7 +39,7 @@ use crate::util::{now_ms, path_id, sha256_hex};
 use crate::{aiconfig, git, github, handover, library, needs};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-const CAPABILITIES: [&str; 24] = [
+const CAPABILITIES: [&str; 26] = [
     "sessions",
     "sessions.reopen",
     "sessions.account",
@@ -61,6 +63,8 @@ const CAPABILITIES: [&str; 24] = [
     "config.instructions",
     "library",
     "devices.pairing",
+    "live",
+    "push",
     "agent.update",
 ];
 const USAGE_MAX_AGE_MS: i64 = 10_000;
@@ -85,6 +89,8 @@ pub struct App {
     pub library: library::Store,
     pub updates: Updates,
     pub ports: Ports,
+    pub live: Board,
+    pub push: Push,
     pub pulls: github::Store,
     pub service: Service,
     pub build_id: String,
@@ -128,6 +134,8 @@ impl App {
             library: library::Store::new(&paths),
             updates: Updates::new(&paths),
             ports: Ports::default(),
+            live: Board::default(),
+            push: Push::load(&paths)?,
             pulls: github::Store::default(),
             build_id: build_id()?,
             listening: Mutex::default(),
@@ -146,6 +154,7 @@ impl App {
         tokio::spawn(Self::watch_usage(Arc::downgrade(&app)));
         tokio::spawn(Self::watch_projects(Arc::downgrade(&app)));
         tokio::spawn(upkeep::watch(Arc::downgrade(&app)));
+        push::start(&app);
         Ok(app)
     }
 

@@ -4,6 +4,7 @@ mod assistants;
 mod chat;
 mod config;
 mod library;
+mod live;
 mod projects;
 mod pulls;
 mod sessions;
@@ -84,6 +85,12 @@ fn routes() -> OpenApiRouter<Arc<App>> {
         .routes(routes!(system::revoke_device))
         .routes(routes!(system::open_pairing))
         .routes(routes!(system::update_status, system::update))
+        .routes(routes!(live::live))
+        .routes(routes!(live::status))
+        .routes(routes!(live::set_key, live::remove_key))
+        .routes(routes!(live::register, live::unregister))
+        .routes(routes!(live::activity))
+        .routes(routes!(live::test))
         .routes(routes!(sessions::list, sessions::create))
         .routes(routes!(sessions::get, sessions::rename, sessions::close))
         .routes(routes!(sessions::reopen))

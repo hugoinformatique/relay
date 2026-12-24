@@ -153,6 +153,7 @@ pub async fn revoke_device(State(app): Shared, Path(id): Path<String>) -> ApiRes
     if !removed {
         return Err(ApiError::not_found("device_not_found", "unknown device"));
     }
+    app.push.forget(&id)?;
     app.events.changed(Topic::Devices, Some(id));
     Ok(StatusCode::NO_CONTENT)
 }

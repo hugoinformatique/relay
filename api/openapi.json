@@ -920,6 +920,28 @@
         ]
       }
     },
+    "/v1/live": {
+      "get": {
+        "summary": "Ce que font les agents, en bref",
+        "operationId": "get_live",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Live"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
     "/v1/needs": {
       "get": {
         "summary": "Ce qui manque au serveur et demande un administrateur, avec la commande qui le règle.",
@@ -1415,6 +1437,146 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Pulls"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/push": {
+      "get": {
+        "summary": "État des notifications de cet appareil",
+        "operationId": "get_push",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/push/activity": {
+      "put": {
+        "summary": "Annoncer l'activité en direct affichée par cet appareil",
+        "operationId": "put_push_activity",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushActivity"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {}
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/push/device": {
+      "put": {
+        "summary": "Inscrire cet appareil",
+        "operationId": "put_push_device",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushDevice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {}
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Ne plus rien envoyer à cet appareil",
+        "operationId": "delete_push_device",
+        "responses": {
+          "204": {}
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/push/key": {
+      "put": {
+        "summary": "Enregistrer la clé APNs du compte développeur",
+        "operationId": "put_push_key",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushKey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {}
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Oublier la clé APNs",
+        "operationId": "delete_push_key",
+        "responses": {
+          "204": {}
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/push/test": {
+      "post": {
+        "summary": "Envoyer une notification d'essai à cet appareil",
+        "operationId": "post_push_test",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushOutcome"
                 }
               }
             }
@@ -4481,6 +4643,384 @@
           }
         }
       },
+      "Live": {
+        "type": "object",
+        "required": [
+          "at_ms",
+          "server",
+          "working",
+          "waiting",
+          "lines",
+          "more"
+        ],
+        "properties": {
+          "ask": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LiveAsk",
+                "description": "La plus ancienne demande sans réponse."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at_ms": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LiveLine"
+            },
+            "description": "Les plus pressantes d'abord. Les sessions au repos n'y figurent pas."
+          },
+          "more": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Sessions actives qui n'ont pas tenu dans `lines`.",
+            "minimum": 0
+          },
+          "server": {
+            "type": "string",
+            "description": "Nom du serveur, tel qu'il se nomme lui-même."
+          },
+          "waiting": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "working": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "LiveAsk": {
+        "type": "object",
+        "required": [
+          "session",
+          "request",
+          "at_ms",
+          "content",
+          "others"
+        ],
+        "properties": {
+          "at_ms": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "content": {
+            "$ref": "#/components/schemas/LiveAskContent"
+          },
+          "others": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Autres demandes en attente, toutes sessions confondues.",
+            "minimum": 0
+          },
+          "request": {
+            "type": "string",
+            "description": "À renvoyer à `POST /v1/sessions/{session}/chat/requests/{request}`."
+          },
+          "session": {
+            "type": "string"
+          }
+        }
+      },
+      "LiveAskContent": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "action",
+              "tool",
+              "choices",
+              "partial",
+              "type"
+            ],
+            "properties": {
+              "action": {
+                "$ref": "#/components/schemas/ToolAction"
+              },
+              "added": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int32",
+                "description": "Lignes ajoutées et retirées, quand la demande porte sur des fichiers.",
+                "minimum": 0
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ApprovalChoice"
+                }
+              },
+              "partial": {
+                "type": "boolean"
+              },
+              "removed": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int32",
+                "minimum": 0
+              },
+              "subject": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Commande, fichier ou adresse."
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tool": {
+                "type": "string",
+                "description": "Nom donné par l'outil : `Bash`, `Edit`…"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "approval"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "text",
+              "options",
+              "partial",
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Identifiant de la question, clé de la réponse."
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "partial": {
+                "type": "boolean",
+                "description": "Plusieurs questions, plusieurs réponses ou réponse secrète : à régler dans l'app."
+              },
+              "text": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "question"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "path",
+              "choices",
+              "type"
+            ],
+            "properties": {
+              "choices": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ApprovalChoice"
+                }
+              },
+              "path": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "folder"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "excerpt",
+              "choices",
+              "partial",
+              "type"
+            ],
+            "properties": {
+              "choices": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ApprovalChoice"
+                }
+              },
+              "excerpt": {
+                "type": "string"
+              },
+              "partial": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "plan"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "Une demande raccourcie. `partial` : le texte a été coupé, ou la réponse demande l'app."
+      },
+      "LiveLine": {
+        "type": "object",
+        "required": [
+          "session",
+          "name",
+          "kind",
+          "mood",
+          "since_ms",
+          "agents"
+        ],
+        "properties": {
+          "agents": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Sous-agents au travail.",
+            "minimum": 0
+          },
+          "assistant": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "folder": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Nom du dossier de travail."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SessionKind"
+          },
+          "mood": {
+            "$ref": "#/components/schemas/LiveMood"
+          },
+          "name": {
+            "type": "string"
+          },
+          "session": {
+            "type": "string"
+          },
+          "since_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Depuis quand elle est dans cet état."
+          },
+          "step": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LiveStep"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tasks": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LiveTasks"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "worked_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Durée du travail qui vient de finir."
+          }
+        }
+      },
+      "LiveMood": {
+        "type": "string",
+        "description": "Du moins pressant au plus pressant.",
+        "enum": [
+          "done",
+          "limited",
+          "working",
+          "asking"
+        ]
+      },
+      "LiveStep": {
+        "type": "object",
+        "description": "Dernière action de l'outil.",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/ToolAction"
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Phrase du modèle, sinon ce sur quoi porte l'action. Coupé."
+          }
+        }
+      },
+      "LiveTasks": {
+        "type": "object",
+        "description": "Avancement annoncé par l'outil dans sa propre liste de tâches. Jamais estimé.",
+        "required": [
+          "done",
+          "total"
+        ],
+        "properties": {
+          "current": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Tâche en cours."
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
       "LoginState": {
         "type": "string",
         "enum": [
@@ -5533,6 +6073,199 @@
             "items": {
               "$ref": "#/components/schemas/PullRepository"
             }
+          }
+        }
+      },
+      "PushActivity": {
+        "type": "object",
+        "description": "Activité affichée par l'appareil : `PUT /v1/push/activity`. Sans jeton : elle est terminée.",
+        "required": [
+          "started_at_ms"
+        ],
+        "properties": {
+          "started_at_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Début de l'activité : iOS les arrête toutes après huit heures."
+          },
+          "token": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PushDevice": {
+        "type": "object",
+        "description": "Inscription de l'appareil qui appelle : `PUT /v1/push/device`. Remplace la précédente.",
+        "required": [
+          "environment",
+          "bundle",
+          "seal_key"
+        ],
+        "properties": {
+          "alert_token": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Jeton des notifications ordinaires. Absent si l'utilisateur les a refusées."
+          },
+          "bundle": {
+            "type": "string",
+            "description": "Identifiant de l'app."
+          },
+          "environment": {
+            "$ref": "#/components/schemas/PushEnvironment"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/PushPreferences"
+          },
+          "seal_key": {
+            "type": "string",
+            "description": "Clé AES de 256 bits créée par l'appareil, en base64."
+          },
+          "start_token": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Jeton qui permet de lancer une activité app fermée."
+          }
+        }
+      },
+      "PushEnvironment": {
+        "type": "string",
+        "description": "Serveur d'Apple qui connaît le jeton : une app lancée par Xcode n'a pas le même que celle de\nTestFlight ou de l'App Store.",
+        "enum": [
+          "sandbox",
+          "production"
+        ]
+      },
+      "PushKey": {
+        "type": "object",
+        "description": "Clé APNs du compte développeur : `PUT /v1/push/key`. Jamais rendue ensuite.",
+        "required": [
+          "key_id",
+          "team_id",
+          "pem"
+        ],
+        "properties": {
+          "key_id": {
+            "type": "string",
+            "description": "Dix caractères, affichés par Apple à côté de la clé."
+          },
+          "pem": {
+            "type": "string",
+            "description": "Contenu du fichier `.p8`."
+          },
+          "team_id": {
+            "type": "string",
+            "description": "Identifiant de l'équipe, dix caractères."
+          }
+        }
+      },
+      "PushKeyInfo": {
+        "type": "object",
+        "required": [
+          "key_id",
+          "team_id"
+        ],
+        "properties": {
+          "key_id": {
+            "type": "string"
+          },
+          "team_id": {
+            "type": "string"
+          }
+        }
+      },
+      "PushOutcome": {
+        "type": "object",
+        "description": "Dernier envoi pour cet appareil.",
+        "required": [
+          "at_ms",
+          "accepted"
+        ],
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          },
+          "at_ms": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Raison donnée par Apple (`BadDeviceToken`…), ou `unreachable`."
+          }
+        }
+      },
+      "PushPreferences": {
+        "type": "object",
+        "description": "Ce que l'utilisateur veut recevoir.",
+        "properties": {
+          "activity": {
+            "type": "boolean",
+            "description": "Activité en direct : Dynamic Island et écran verrouillé.",
+            "default": true
+          },
+          "asks": {
+            "type": "boolean",
+            "description": "Questions et autorisations.",
+            "default": true
+          },
+          "done": {
+            "type": "boolean",
+            "description": "Un agent a fini.",
+            "default": true
+          },
+          "limits": {
+            "type": "boolean",
+            "description": "Un compte a atteint sa limite.",
+            "default": true
+          }
+        }
+      },
+      "PushStatus": {
+        "type": "object",
+        "required": [
+          "registered",
+          "activity"
+        ],
+        "properties": {
+          "activity": {
+            "type": "boolean",
+            "description": "L'agent connaît le jeton d'une activité affichée par cet appareil."
+          },
+          "key": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PushKeyInfo",
+                "description": "Clé enregistrée, sans son contenu."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PushOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "registered": {
+            "type": "boolean",
+            "description": "Cet appareil est inscrit."
           }
         }
       },
