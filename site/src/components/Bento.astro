@@ -1,0 +1,1196 @@
+---
+const words = (text: string) => text.split(" ");
+/** L'échange des deux vues : demande, réponse. `at` décale l'arrivée des mots. */
+const talk = [
+  { ask: "Ajoute les créneaux du samedi au formulaire", answer: "Les créneaux apparaissent dans le formulaire. Les 12 tests passent.", at: 0 },
+  { ask: "Et le dimanche\u00a0?", answer: "Je l’ajoute, puis je relance les tests.", at: 20 },
+];
+---
+
+{
+  /*
+   * Huit cases, deux paires. Dans chaque paire, la lumière passe d'une case à l'autre par un col en diagonale.
+   * `data-play` : la durée du petit mouvement de la case, jouée à tour de rôle par le script.
+   */
+}
+<div class="bento" data-bento>
+  <div class="stream" aria-hidden="true"><canvas></canvas></div>
+
+  <div class="cell flow heart" data-flow="heart">
+    <h2>Le serveur prend le relais</h2>
+    <p>
+      Vos sessions vivent sur le serveur. Couvercle fermé, <span>Wi-Fi</span> coupé, batterie vide&nbsp;: elles continuent.
+    </p>
+  </div>
+
+  <div class="cell flow question" data-flow="question" data-play="1900">
+    <div class="glass ask" role="radiogroup" aria-labelledby="creneau">
+      <p id="creneau">Quels créneaux proposer le samedi&nbsp;?</p>
+      <div class="choices">
+        <i class="pick" aria-hidden="true"></i>
+        <label>
+          <input type="radio" name="creneau" value="9-12" />
+          <span>9h à 12h<small>Comme avant</small></span>
+        </label>
+        <label>
+          <input type="radio" name="creneau" value="9-13" />
+          <span>9h à 13h<small>1 h de plus</small></span>
+        </label>
+      </div>
+    </div>
+    <div class="text">
+      <h3>Une question peut attendre</h3>
+      <p>Vous répondez le matin, d’une touche.</p>
+    </div>
+  </div>
+
+  <div class="cell petal limits" data-play="2200">
+    <h3>Vous savez ce qu’il vous reste</h3>
+    <dl>
+      <div style="--used: 42%"><dt>5 heures</dt><dd>42 % utilisés</dd><i><s></s></i></div>
+      <div style="--used: 83%" class="near"><dt>7 jours</dt><dd>83 % utilisés</dd><i><s></s></i></div>
+    </dl>
+  </div>
+
+  <div class="cell petal agents" data-play="2400">
+    <h3>Les sous-agents restent visibles</h3>
+    <div class="crew">
+      <p><b>Créneaux<span class="more"> du samedi</span></b><em>actif</em></p>
+      <svg viewBox="-8 0 32 94" aria-hidden="true">
+        <path d="M-6.4 6.4C1.6 14.4 12.4 14.4 20.4 6.4V37.6C12 29.2 0 31 0 42H-6.4Z"></path>
+        <path d="M-6.4 87.6C1.6 79.6 12.4 79.6 20.4 87.6V56.4C12 64.8 0 63 0 52H-6.4Z"></path>
+        <circle cy="22" r="6"></circle>
+        <circle cy="72" r="6"></circle>
+      </svg>
+      <ul>
+        <li><b><span>Relire les </span>horaires</b><em>12 s</em></li>
+        <li class="busy"><b><span>Relire les </span>tarifs</b><em data-clock="277">4 min 37</em></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cell flow restart" data-flow="restart" data-play="3400">
+    <svg class="sign" viewBox="0 0 172 40" aria-hidden="true">
+      <path d="M20 0H62C78 0 78 15 92 15H98C112 15 112 0 128 0H152a20 20 0 0 1 0 40H128C112 40 112 25 98 25H92C78 25 78 40 62 40H20a20 20 0 0 1 0-40Z"></path>
+      <circle cx="152" cy="20" r="9"></circle>
+    </svg>
+    <div class="text">
+      <h3>La conversation se rouvre</h3>
+      <p>Au redémarrage du serveur, les programmes s’arrêtent. Relay reprend là où elle en était.</p>
+    </div>
+  </div>
+
+  <div class="cell flow modes" data-flow="modes" data-play="3400">
+    <div class="text">
+      <h3>Chat ou terminal, au choix</h3>
+      <p>C’est la même session, rien n’est relancé.</p>
+    </div>
+    <div class="glass talk">
+      <fieldset>
+        <legend class="hidden">Affichage de la session</legend>
+        <label><input type="radio" name="mode" value="chat" checked /><span>Chat</span></label>
+        <label><input type="radio" name="mode" value="terminal" /><span>Terminal</span></label>
+      </fieldset>
+      <div class="views">
+        <div class="chat">
+          {
+            talk.map(({ ask, answer, at }) => (
+              <>
+                <p class="mine" style={`--i: ${at}`}>{ask}</p>
+                <p>{words(answer).map((word, index) => <><span style={`--i: ${at + index}`}>{word}</span>{" "}</>)}</p>
+              </>
+            ))
+          }
+        </div>
+        <div class="terminal">
+          {
+            talk.map(({ ask, answer, at }) => (
+              <>
+                <p class="mine" style={`--i: ${at}`}><i>&gt;</i> {ask}</p>
+                <p><i>●</i> {words(answer).map((word, index) => <><span style={`--i: ${at + index}`}>{word}</span>{" "}</>)}</p>
+              </>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cell petal branches" data-play="2800">
+    <div class="text">
+      <h3>Vos branches Git sont dessinées</h3>
+      <p>Commits et fusions se lisent à côté du chat.</p>
+    </div>
+    <ol class="graph">
+      <li><i></i><b>Tarifs</b><em>main</em></li>
+      <li class="side"><i></i><b>Rappel d’hiver</b><em>entretien-hiver</em></li>
+      <li class="hollow"><i></i><b><span class="more">Choix du </span>vélo</b><em>réservation</em></li>
+      <li class="now"><i></i><b>Travail en cours</b><em>3 fichiers<span class="more"> modifiés</span></em></li>
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 39C18 39 14 1 32 1H52" vector-effect="non-scaling-stroke"></path>
+      </svg>
+      <s aria-hidden="true"></s>
+    </ol>
+  </div>
+
+  <div class="cell petal open" data-play="2000">
+    <div class="address" aria-hidden="true">localhost:4321</div>
+    <div class="text">
+      <h3>Voyez le résultat</h3>
+      <p>Un clic l’ouvre dans votre navigateur, par SSH, sans rien exposer sur Internet.</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bento {
+    --gap: 14px;
+    --round: 36px;
+    --joint: 84px;
+    --petrol: #17343f;
+    --pane: #22333d;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    /* Les coupes de la première colonne ne tombent pas en face des autres. */
+    grid-template:
+      "heart limits modes" minmax(208px, auto)
+      "agents question modes" minmax(188px, auto)
+      "branches question modes" minmax(30px, auto)
+      "branches restart open" minmax(200px, auto) / minmax(0, 41fr) minmax(0, 33fr) minmax(0, 27fr);
+    gap: var(--gap);
+  }
+
+  .stream {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    visibility: hidden;
+    background: radial-gradient(
+      46% 40% at 20% 14%,
+      #f6e9dc,
+      #f0d3ba 30%,
+      #c99b78 52%,
+      #4f7d8d 76%,
+      #1d4454 100%
+    );
+  }
+
+  .bento[data-liquid] .stream {
+    visibility: visible;
+  }
+
+  .bento[data-liquid] .flow {
+    background: none;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 600ms ease;
+  }
+
+  canvas[data-on] {
+    opacity: 1;
+  }
+
+  .cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    min-width: 0;
+    padding: clamp(24px, 1.95vw, 28px) clamp(22px, 2vw, 30px);
+    border-radius: var(--round);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  /* Un titre, une ligne. */
+  h2,
+  h3 {
+    white-space: nowrap;
+  }
+
+  h3 {
+    font-size: clamp(1.25rem, 1.55vw, 1.4375rem);
+  }
+
+  .text > p {
+    margin-top: 7px;
+    color: #bccbd3;
+  }
+
+  .flow {
+    background: var(--petrol);
+  }
+
+  .flow .text > p {
+    color: #d5e0e6;
+  }
+
+  .petal {
+    background: #16262f;
+  }
+
+  .heart {
+    grid-area: heart;
+    container-type: inline-size;
+    justify-content: end;
+    gap: 14px;
+    color: var(--ink);
+    background: var(--peach);
+  }
+
+  .heart h2 {
+    font-size: min(3.25rem, 9.7cqi);
+  }
+
+  .heart p {
+    max-width: 29em;
+    font-size: 1.0625rem;
+    color: #2b2a28;
+  }
+
+  .heart span {
+    white-space: nowrap;
+  }
+
+  .question {
+    grid-area: question;
+  }
+  .limits {
+    grid-area: limits;
+  }
+  .agents {
+    grid-area: agents;
+  }
+  .restart {
+    grid-area: restart;
+  }
+  .modes {
+    grid-area: modes;
+  }
+  .branches {
+    grid-area: branches;
+  }
+  .open {
+    grid-area: open;
+  }
+
+  /* Deux croisements seulement ont un col : les cases qui le bordent s'arrondissent pour le laisser passer. */
+  .limits {
+    border-bottom-left-radius: var(--joint);
+  }
+
+  .agents {
+    border-top-right-radius: var(--joint);
+  }
+
+  .question {
+    border-bottom-right-radius: var(--joint);
+  }
+
+  .open {
+    border-top-left-radius: var(--joint);
+  }
+
+  .glass {
+    border-radius: 22px;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+
+  /* La lumière du serveur arrive par ce coin : la petite vue passe devant, le texte reste dans l'ombre. */
+  .ask {
+    padding: 12px;
+    background: rgb(8 18 24 / 0.74);
+  }
+
+  .ask > p {
+    padding: 2px 6px 10px;
+    font-weight: 620;
+  }
+
+  .choices {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+    gap: 6px;
+  }
+
+  /* L'hésitation : une goutte passe d'une réponse à l'autre, et se pose sur celle qu'on choisit. */
+  .pick {
+    position: absolute;
+    inset: 0 auto auto 0;
+    border-radius: 16px;
+    background: rgb(166 195 222 / 0.15);
+    opacity: 0;
+    transition: background-color 220ms ease;
+  }
+
+  .ask[data-live] .pick {
+    opacity: 1;
+  }
+
+  .ask:has(:checked) .pick {
+    background: rgb(166 195 222 / 0.36);
+  }
+
+  .ask label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 6px 12px;
+    border-radius: 16px;
+    background: rgb(255 255 255 / 0.06);
+    cursor: pointer;
+    transition: background-color 160ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ask input {
+    appearance: none;
+    flex: none;
+    display: grid;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 5px rgb(255 255 255 / 0.3);
+    outline-offset: 5px;
+  }
+
+  .ask input::before {
+    content: "";
+    border-radius: 50%;
+    background: var(--moon);
+    opacity: 0;
+    transform: scale(0.5);
+    transition:
+      transform 220ms var(--ease-out),
+      opacity 120ms ease;
+  }
+
+  .ask input:checked::before {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ask:not([data-live]) label:has(:checked) {
+    background: rgb(166 195 222 / 0.32);
+  }
+
+  small {
+    display: block;
+    font-size: 0.875rem;
+    color: #bccbd3;
+  }
+
+  b {
+    font-weight: 560;
+  }
+
+  em {
+    font-style: normal;
+    font-size: 0.875rem;
+    color: #bccbd3;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Une seule matière : la session se prolonge par un col dans chacun de ses sous-agents. */
+  .crew {
+    position: relative;
+    display: grid;
+    --root: max(94px, 37%);
+    grid-template-columns: var(--root) minmax(0, 1fr);
+    gap: 14px;
+    height: 94px;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+  }
+
+  .crew p,
+  .crew li {
+    background: var(--pane);
+    border-radius: 22px;
+  }
+
+  .crew p {
+    display: grid;
+    align-content: center;
+    gap: 4px;
+    padding: 0 12px 0 16px;
+  }
+
+  .crew p em {
+    color: #8fd6b4;
+  }
+
+  .crew ul {
+    display: grid;
+    gap: 6px;
+  }
+
+  .crew li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 16px 0 14px;
+    white-space: nowrap;
+  }
+
+  .crew li::before {
+    content: "";
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--glow);
+  }
+
+  .crew li b {
+    margin-right: auto;
+  }
+
+  .crew .busy::before {
+    background: var(--amber);
+    animation: breathe 2.4s var(--ease-in-out) infinite alternate;
+  }
+
+  .crew svg {
+    position: absolute;
+    left: calc(var(--root) - 8px);
+    width: 32px;
+    height: 94px;
+    overflow: visible;
+    fill: var(--pane);
+  }
+
+  .crew circle {
+    fill: var(--moon);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .agents[data-playing] circle {
+    animation: seep 820ms linear 120ms both;
+  }
+
+  .agents[data-playing] circle + circle {
+    animation-delay: 820ms;
+  }
+
+  @keyframes seep {
+    0% {
+      opacity: 0;
+      transform: translateX(-12px) scale(0.4);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    30% {
+      opacity: 1;
+      transform: translateX(-7px);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    60% {
+      opacity: 1;
+      transform: translateX(8px) scale(1.7, 0.62);
+      animation-timing-function: var(--ease-out);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(34px) scale(1.05);
+    }
+  }
+
+  @keyframes breathe {
+    from {
+      transform: scale(0.72);
+    }
+    to {
+      transform: scale(1.12);
+    }
+  }
+
+  /* Les branches, de gauche à droite. */
+  .graph {
+    --done: 32%;
+    position: relative;
+    height: 108px;
+    margin-right: 8px;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .graph li {
+    --at: 0%;
+    position: absolute;
+    left: var(--at);
+    top: 72px;
+    display: grid;
+  }
+
+  .graph li i {
+    position: absolute;
+    left: 0;
+    top: -24px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--glow);
+  }
+
+  .graph .hollow {
+    --at: var(--done);
+  }
+
+  .graph .hollow i {
+    border: 3px solid var(--glow);
+    background: #16262f;
+  }
+
+  .graph .now {
+    left: auto;
+    right: -8px;
+    text-align: right;
+  }
+
+  .graph .now i {
+    left: auto;
+    right: 0;
+  }
+
+  .graph .side {
+    --at: 52%;
+    top: 0;
+    padding-left: 24px;
+  }
+
+  .graph .side i {
+    top: 2px;
+    background: #8fd6b4;
+  }
+
+  .graph .side em {
+    color: #8fd6b4;
+  }
+
+  .graph svg {
+    position: absolute;
+    z-index: -1;
+    left: 7px;
+    top: 8px;
+    width: 100%;
+    height: 48px;
+    fill: none;
+    stroke: #8fd6b4;
+    stroke-width: 3;
+  }
+
+  /* Le tronc : plein jusqu'au dernier commit, en pointillé pour ce qui n'est pas encore commité. */
+  .graph s,
+  .graph::before {
+    position: absolute;
+    z-index: -1;
+    top: 53px;
+    height: 4px;
+    border-radius: 2px;
+  }
+
+  .graph {
+    isolation: isolate;
+  }
+
+  .graph::before {
+    content: "";
+    inset-inline: calc(var(--done) + 7px) 0;
+    background: radial-gradient(circle, var(--glow) 1.5px, transparent 2px) 0 50% / 9px 4px;
+  }
+
+  .graph s {
+    left: 7px;
+    width: var(--done);
+    overflow: hidden;
+    background: var(--glow);
+  }
+
+  /* Un reflet court sur le tronc, puis le travail en cours arrive. */
+  .graph s::after {
+    background: linear-gradient(90deg, transparent, #fff 60%, transparent);
+  }
+
+  .branches[data-playing] .graph s::after {
+    animation: gleam 900ms var(--ease-in-out) 120ms both;
+  }
+
+  .branches[data-playing] .graph i {
+    animation: land 620ms var(--ease-out) 80ms;
+  }
+
+  .branches[data-playing] .side i {
+    animation-delay: 760ms;
+  }
+
+  .branches[data-playing] .hollow i {
+    animation-delay: 900ms;
+  }
+
+  .branches[data-playing] .now i {
+    animation-delay: 1400ms;
+  }
+
+  @keyframes land {
+    35% {
+      transform: scale(1.5);
+    }
+  }
+
+  /* Chat ou terminal */
+  .talk {
+    display: grid;
+    flex: 1;
+    grid-template-rows: auto 1fr;
+    padding: 12px;
+    background: rgb(8 18 24 / 0.6);
+  }
+
+  .talk fieldset {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .talk fieldset::before {
+    content: "";
+    position: absolute;
+    inset: 0 50% 0 0;
+    border-radius: 999px;
+    background: var(--moon);
+    transition: transform 260ms var(--ease-out);
+  }
+
+  .talk:has([value="terminal"]:checked) fieldset::before {
+    transform: translateX(100%);
+  }
+
+  .talk label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border-radius: 999px;
+    font-weight: 580;
+    cursor: pointer;
+    /* Le nom change de couleur avec la pastille qui glisse dessous. */
+    transition: color 260ms var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .talk input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .talk label:has(:checked) {
+    color: var(--ink);
+  }
+
+  .talk label:has(:focus-visible) {
+    outline: 3px solid var(--glow);
+    outline-offset: 3px;
+  }
+
+  /* Les deux vues occupent la même place : la case ne change pas de hauteur. */
+  .views,
+  .chat,
+  .terminal {
+    display: grid;
+  }
+
+  .views > * {
+    grid-area: 1 / 1;
+  }
+
+  .chat,
+  .terminal {
+    align-content: center;
+    gap: 12px;
+    padding: 18px 8px 10px;
+  }
+
+  .terminal .mine {
+    transform-origin: 0 100%;
+  }
+
+  .chat .mine {
+    justify-self: end;
+    max-width: 88%;
+    padding: 9px 15px;
+    border-radius: 18px 18px 6px;
+    background: rgb(166 195 222 / 0.24);
+  }
+
+  .talk:has([value="terminal"]:checked) .chat,
+  .talk:has([value="chat"]:checked) .terminal {
+    visibility: hidden;
+  }
+
+  .terminal {
+    font: 0.8438rem / 1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  .terminal i {
+    font-style: normal;
+    color: var(--amber);
+  }
+
+  /* À chaque passage, la demande arrive d'un bloc et la réponse mot à mot. */
+  .talk:has([value="chat"]:checked) .chat .mine,
+  .talk:has([value="terminal"]:checked) .terminal .mine {
+    transform-origin: 100% 100%;
+    animation: ask 320ms var(--ease-out) calc(var(--i) * 45ms) both;
+  }
+
+  .talk:has([value="chat"]:checked) .chat span,
+  .talk:has([value="terminal"]:checked) .terminal span {
+    display: inline-block;
+    animation: word 260ms var(--ease-out) calc(180ms + var(--i) * 45ms) both;
+  }
+
+  @keyframes ask {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.94);
+    }
+  }
+
+  @keyframes word {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  .hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sign {
+    flex: none;
+    width: 190px;
+    height: 44px;
+    overflow: visible;
+    fill: var(--glow);
+  }
+
+  .sign circle {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .sign path {
+    opacity: 0.3;
+  }
+
+  /* La conversation se retire pendant l'arrêt, puis repasse le col et se rouvre. */
+  .restart[data-playing] .sign circle {
+    animation: reopen 3200ms linear both;
+  }
+
+  @keyframes reopen {
+    0% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    13% {
+      transform: translateX(-57px) scale(1.7, 0.45);
+      animation-timing-function: var(--ease-out);
+    }
+    30% {
+      opacity: 1;
+      transform: translateX(-132px);
+      animation-timing-function: ease;
+    }
+    42%,
+    52% {
+      opacity: 0.35;
+      transform: translateX(-132px) scale(0.8);
+      animation-timing-function: ease;
+    }
+    62% {
+      opacity: 1;
+      transform: translateX(-132px);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    74% {
+      transform: translateX(-57px) scale(1.7, 0.45);
+      animation-timing-function: var(--ease-out);
+    }
+    90% {
+      transform: translateX(3px) scale(1.12, 0.94);
+      animation-timing-function: ease;
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  .address {
+    position: relative;
+    align-self: flex-end;
+    padding: 0 20px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(166 195 222 / 0.16);
+    color: var(--glow);
+    font: 0.9375rem / 44px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  /* Le clic : la pastille s'enfonce, puis la page arrive par le tunnel. */
+  .open[data-playing] .address {
+    animation: press 420ms var(--ease-out);
+  }
+
+  .address::after,
+  .limits s::after,
+  .graph s::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 20%, rgb(255 255 255 / 0.5), transparent 80%);
+    transform: translateX(-101%);
+  }
+
+  .open[data-playing] .address::after {
+    animation: gleam 1300ms var(--ease-in-out) 240ms both;
+  }
+
+  @keyframes press {
+    40% {
+      transform: scale(0.95);
+    }
+  }
+
+  @keyframes gleam {
+    from {
+      transform: translateX(-101%);
+    }
+    to {
+      transform: translateX(101%);
+    }
+  }
+
+  .limits dl {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .limits dl div {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .limits dt {
+    color: #bccbd3;
+  }
+
+  .limits i {
+    flex-basis: 100%;
+    height: 12px;
+    margin-top: 8px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 0.09);
+  }
+
+  .limits s {
+    position: relative;
+    display: block;
+    width: var(--used);
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    background: var(--tint, var(--glow));
+    transform-origin: 0 50%;
+    transition: transform 1100ms var(--ease-out) 150ms;
+  }
+
+  /* Remplie à la première apparition, puis elle clapote. */
+  .bento[data-live] .limits:not([data-seen]) s {
+    transform: translateX(-101%);
+  }
+
+  .limits[data-playing] s::after {
+    animation: gleam 1500ms var(--ease-in-out) 200ms both;
+  }
+
+  .limits[data-playing] .near s::after {
+    animation-delay: 420ms;
+  }
+
+  .limits .near {
+    --tint: var(--amber);
+  }
+
+  @media (max-width: 1179px) {
+    .bento {
+      grid-template:
+        "heart limits" minmax(208px, auto)
+        "agents question" auto
+        "branches modes" auto
+        "restart open" minmax(200px, auto) / minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .question {
+      border-bottom-right-radius: var(--round);
+    }
+
+    .branches {
+      padding-bottom: 40px;
+      border-bottom-right-radius: var(--joint);
+    }
+
+    /* La colonne n'est plus si haute : un seul échange suffit. */
+    .views p:nth-child(n + 3) {
+      display: none;
+    }
+  }
+
+  /* Les noms se raccourcissent plutôt que de passer à la ligne. */
+  @media (max-width: 899px) {
+    .crew li span {
+      display: none;
+    }
+
+    .crew b::first-letter,
+    .graph b::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  @media (max-width: 759px) {
+    .bento {
+      --round: 32px;
+      --joint: 32px;
+      grid-template: none / minmax(0, 1fr);
+    }
+
+    .cell {
+      grid-area: auto;
+      gap: 20px;
+      padding: 26px 24px;
+    }
+
+    .heart {
+      min-height: 200px;
+    }
+
+    .crew li {
+      padding-inline: 12px 14px;
+    }
+
+    .graph {
+      font-size: 0.875rem;
+    }
+
+    h3 {
+      font-size: clamp(1.0625rem, 5.5vw, 1.4375rem);
+    }
+  }
+
+  @media (max-width: 379px) {
+    .cell {
+      padding-inline: 20px;
+    }
+
+    .more {
+      display: none;
+    }
+
+    .crew li {
+      gap: 8px;
+      padding-inline: 11px 12px;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ask label:hover {
+      background: rgb(255 255 255 / 0.12);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bento :global(*),
+    .bento :global(*)::before,
+    .bento :global(*)::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  import { body, neck, passage, type Box } from "../scripts/liquid.ts";
+  import { relay } from "../scripts/relay.ts";
+  import { RELAY, sky } from "../scripts/sky.ts";
+
+  const bento = document.querySelector<HTMLElement>("[data-bento]");
+  const stream = bento?.querySelector<HTMLElement>(".stream");
+  const canvas = bento?.querySelector("canvas");
+
+  if (bento && stream && canvas) {
+    const find = <T extends Element = HTMLElement>(selector: string) => bento.querySelector(selector) as unknown as T;
+    const box = (name: string): Box => {
+      const { offsetLeft: x, offsetTop: y, offsetWidth: width, offsetHeight: height } = find(`[data-flow=${name}]`);
+      return { x, y, width, height };
+    };
+    const gap = () => Number.parseFloat(getComputedStyle(bento).columnGap);
+    const pairs = [
+      ["heart", "question"],
+      ["restart", "modes"],
+    ] as const;
+
+    /** Les arrondis de la feuille de style, sauf aux coins que le col ou le passage recouvre. */
+    const round = (name: string, ...open: number[]) => {
+      const style = getComputedStyle(find(`[data-flow=${name}]`));
+      return [
+        style.borderTopLeftRadius,
+        style.borderTopRightRadius,
+        style.borderBottomRightRadius,
+        style.borderBottomLeftRadius,
+      ].map((value, corner) => (open.includes(corner) ? 0 : Number.parseFloat(value))) as [number, number, number, number];
+    };
+    const stacked = (one: Box, two: Box) => one.x < two.x + two.width && two.x < one.x + one.width;
+
+    /** Deux paires de cases : en diagonale par un col, ou l'une sous l'autre par un passage sur le côté. */
+    const shape = () => {
+      const space = gap();
+      const joint = Number.parseFloat(getComputedStyle(find(".agents")).borderTopRightRadius);
+      return pairs
+        .map(([from, to], index) => {
+          const [one, two] = [box(from), box(to)];
+          if (stacked(one, two)) {
+            const onLeft = index % 2 === 1;
+            return (
+              body(one, round(from, onLeft ? 3 : 2)) +
+              body(two, round(to, onLeft ? 0 : 1)) +
+              passage(one, two, 0.42, onLeft)
+            );
+          }
+          // La seconde case est à droite de la première, plus bas ou plus haut.
+          const falling = two.y > one.y;
+          const x = one.x + one.width + space / 2;
+          const y = (falling ? two.y : one.y) - space / 2;
+          return (
+            body(one, round(from, falling ? 2 : 1)) + body(two, round(to, falling ? 0 : 3)) + neck(x, y, space, joint, falling)
+          );
+        })
+        .join("");
+    };
+
+    const watch = new ResizeObserver(() => {
+      stream.style.clipPath = `path("${shape()}")`;
+      bento.dataset.liquid = "";
+    });
+    for (const cell of [bento, ...bento.querySelectorAll(".cell")]) watch.observe(cell);
+
+    // La question : une goutte hésite entre les deux réponses, puis se pose sur celle qu'on choisit.
+    const ask = find(".ask");
+    const pick = find(".pick");
+    const labels = [...ask.querySelectorAll("label")];
+    let leaning = 0;
+    const lean = (index: number, moving = true) => {
+      const [from, to] = [labels[leaning], labels[index]].map(({ offsetLeft: x, offsetTop: y }) => ({ x, y }));
+      const { offsetWidth: wide, offsetHeight: tall } = labels[index];
+      leaning = index;
+      pick.style.width = `${wide}px`;
+      pick.style.height = `${tall}px`;
+      pick.style.transform = `translate(${to.x}px, ${to.y}px)`;
+      const [dx, dy] = [Math.abs(to.x - from.x), Math.abs(to.y - from.y)];
+      if (!moving || !(dx + dy)) return;
+      // Elle s'étire en route, dans le sens du trajet.
+      const stretch = dx > dy ? `${1 + (dx / wide) * 0.5}, 0.86` : `0.96, ${1 + (dy / tall) * 0.72}`;
+      pick.animate(
+        [
+          { transform: `translate(${from.x}px, ${from.y}px) scale(1)`, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)" },
+          {
+            transform: `translate(${(from.x + to.x) / 2}px, ${(from.y + to.y) / 2}px) scale(${stretch})`,
+            easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+          },
+          { transform: `translate(${to.x}px, ${to.y}px) scale(1)` },
+        ],
+        { duration: 620 },
+      );
+    };
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    ask.dataset.live = "";
+    ask.addEventListener("change", () => {
+      lean(labels.findIndex((label) => label.querySelector("input")?.checked), !calm.matches);
+      show.leave("question");
+    });
+    new ResizeObserver(() => lean(leaning, false)).observe(ask);
+
+    // Le chat devient terminal, et l'inverse, jusqu'à ce qu'on y touche.
+    const talk = find(".talk");
+    const modes = [...talk.querySelectorAll("input")];
+    for (const event of ["pointerdown", "focusin"]) talk.addEventListener(event, () => show.leave("modes"));
+
+    // Le sous-agent travaille : son temps passe pour de vrai.
+    const clock = find("[data-clock]");
+    let seconds = Number(clock.dataset.clock);
+    const tick = () => {
+      seconds += 1;
+      clock.textContent = `${Math.floor(seconds / 60)} min ${String(seconds % 60).padStart(2, "0")}`;
+    };
+
+    const show = relay(bento, {
+      question: () => lean(1 - leaning),
+      modes: () => modes.forEach((mode) => (mode.checked = !mode.checked)),
+      tick,
+    });
+
+    // La lumière du serveur s'avance vers la question ; l'autre lueur va du redémarrage à la conversation.
+    const pull = [0, 0, 0, 0];
+    let ember = 0;
+    let warm = 0;
+    sky(canvas, RELAY, (still) => {
+      const scale = canvas.height / Math.max(1, canvas.clientHeight);
+      const { x, y, width, height } = box("heart");
+      const [one, two] = [box("restart"), box("modes")];
+      const pile = stacked(one, two);
+      const now = still ? "" : show.current();
+      pull[3] += ((now === "question" && !pile ? 1 : 0) - pull[3]) * (still ? 1 : 0.045);
+      const lit = now === "restart" || now === "modes";
+      warm += ((lit ? 1 : 0) - warm) * (still ? 1 : 0.05);
+      if (lit) ember += ((now === "modes" ? 1 : 0) - ember) * 0.04;
+      // Elle monte par le col, ou descend par le passage du téléphone.
+      const slide = (ember * 2 - 1) * (pile ? 34 : 64);
+      const at = pile
+        ? [one.x + one.width * 0.21, two.y + slide]
+        : [one.x + one.width + slide, one.y - slide];
+      return {
+        heart: [x + width / 2, y + height / 2, width / 2, height / 2].map((part) => part * scale),
+        pull,
+        ember: [...at, 170, 0].map((part) => part * scale),
+        warm: 0.18 + warm * 0.24,
+      };
+    });
+  }
+</script>

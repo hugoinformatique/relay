@@ -1,5 +1,5 @@
 /**
- * La matière commune de la ligne des fonctions et du mur de logos : des cases arrondies qui se fondent par un col.
+ * La matière commune du bento et du mur de logos : des cases arrondies qui se fondent en diagonale.
  * Tous les tracés tournent dans le même sens, pour s'unir sans trou quand ils se recouvrent.
  */
 export interface Box {
@@ -46,20 +46,21 @@ export const thickness = (gap: number, round: number) =>
   Math.SQRT2 * (gap + 2 * round) - 2 * (round + gap);
 
 /**
- * Le col entre deux cases voisines, `one` puis `two`, côte à côte ou empilées (`stacked`).
- * `at` : son centre le long du bord commun ; `thick` : son épaisseur au plus mince. Il naît d'un filet.
+ * Entre deux cases empilées, un passage contre le bord gauche ou droit : la fente qui reste a un bout rond.
+ * En changeant de bord à chaque case, la pile devient un serpentin.
  */
-export function bridge(one: Box, two: Box, at: number, thick: number, stacked: boolean) {
-  if (thick < 1) return "";
-  const from = stacked ? one.y + one.height : one.x + one.width;
-  const to = stacked ? two.y : two.x;
-  const round = (to - from) / 2;
-  const [low, high] = [at - thick / 2 - round, at + thick / 2 + round];
+export function passage(above: Box, below: Box, share: number, onLeft: boolean) {
+  const top = above.y + above.height;
+  const bottom = below.y;
+  const round = (bottom - top) / 2;
+  const right = above.x + above.width;
   const arc = `A${n(round)} ${n(round)} 0 0 0 `;
-  // Un pixel de recouvrement de chaque côté : aucun joint visible.
-  return stacked
-    ? `M${n(low)} ${n(from - 1)}H${n(high)}V${n(from)}${arc}${n(high)} ${n(to)}V${n(to + 1)}H${n(low)}V${n(to)}${arc}${n(low)} ${n(from)}Z`
-    : `M${n(from - 1)} ${n(low)}H${n(from)}${arc}${n(to)} ${n(low)}H${n(to + 1)}V${n(high)}H${n(to)}${arc}${n(from)} ${n(high)}H${n(from - 1)}Z`;
+  if (onLeft) {
+    const end = above.x + above.width * share;
+    return `M${n(above.x)} ${n(top - 1)}H${n(end)}V${n(top)}${arc}${n(end)} ${n(bottom)}V${n(bottom + 1)}H${n(above.x)}Z`;
+  }
+  const end = right - above.width * share;
+  return `M${n(end)} ${n(top - 1)}H${n(right)}V${n(bottom + 1)}H${n(end)}V${n(bottom)}${arc}${n(end)} ${n(top)}Z`;
 }
 
 /** Le mur : une case sur deux appartient à la nappe, les autres sont des ronds posés dans ses creux. */
