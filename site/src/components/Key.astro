@@ -1,0 +1,134 @@
+---
+import lying from "../images/cle-couchee.webp";
+import standing from "../images/cle-dressee.webp";
+
+const cuts = [
+  ["Connexion par clé seulement", "SSH refuse tous les mots de passe."],
+  ["Pare-feu", "Tous les ports se ferment, sauf SSH et ceux que vous cochez."],
+  ["Bannissement automatique", "Cinq essais ratés en dix minutes, et l’adresse est écartée."],
+  ["Mises à jour de sécurité", "Elles s’installent chaque jour, sans redémarrer le serveur."],
+  ["Retour automatique", "Plus d’accès\u00a0? Après trois minutes sans nouvelle connexion, le serveur reprend ses réglages d’avant."],
+];
+---
+
+{/* Une clé de métal, une entaille par protection. Couchée au-dessus du texte, ou dressée à sa gauche sur téléphone. */}
+<div class="key" data-key>
+  {/* La même clé en image, tant que le shader ne la dessine pas. */}
+  <picture>
+    <source media="(max-width: 960px)" srcset={standing.src} />
+    <img src={lying.src} width={lying.width} height={lying.height} alt="" loading="lazy" decoding="async" />
+  </picture>
+  <canvas aria-hidden="true"></canvas>
+  <ul>
+    {
+      cuts.map(([name, detail]) => (
+        <li>
+          <h3>{name}</h3>
+          <p>{detail}</p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  import { carve } from "../scripts/key.ts";
+
+  carve(document.querySelector<HTMLElement>("[data-key]")!);
+</script>
+
+<style>
+  .key {
+    position: relative;
+  }
+
+  canvas,
+  img {
+    display: block;
+    width: calc(100% + 2 * var(--gutter));
+    max-width: none;
+    height: min(21vw, 310px);
+    margin-inline: calc(-1 * var(--gutter));
+  }
+
+  canvas {
+    opacity: 0;
+    transition: opacity 0.7s var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  [data-carving] picture,
+  .key:not([data-carving]) canvas {
+    display: none;
+  }
+
+  canvas[data-on] {
+    opacity: 1;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding-right: clamp(18px, 2vw, 34px);
+    transition: opacity 0.6s var(--ease-out);
+  }
+
+  /* Un réglage s'éclaire quand son éclat de métal l'atteint. */
+  [data-carving] li:not([data-cut]) {
+    opacity: 0.3;
+  }
+
+  h3 {
+    font-size: clamp(1.25rem, 1.05rem + 0.55vw, 1.625rem);
+    line-height: 1.12;
+    letter-spacing: -0.026em;
+    text-wrap: balance;
+  }
+
+  p {
+    margin-top: 10px;
+    font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+    line-height: 1.42;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 960px) {
+    canvas,
+    img {
+      position: absolute;
+      inset: -20px auto -32px 0;
+      width: 132px;
+      height: calc(100% + 52px);
+      margin: 0 0 0 -14px;
+    }
+
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: 1fr;
+      padding-left: 134px;
+    }
+
+    li {
+      display: grid;
+      align-content: center;
+      padding: 12px 0;
+    }
+
+    p {
+      margin-top: 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    canvas,
+    li {
+      transition: none;
+    }
+  }
+</style>

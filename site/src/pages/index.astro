@@ -3,7 +3,7 @@ import Page from "../layouts/Page.astro";
 import Bar from "../components/Bar.astro";
 import Bento from "../components/Bento.astro";
 import Dusk from "../components/Dusk.astro";
-import Guard from "../components/Guard.astro";
+import Key from "../components/Key.astro";
 import Logos from "../components/Logos.astro";
 import Needs from "../components/Needs.astro";
 import Questions from "../components/Questions.astro";
@@ -50,7 +50,7 @@ import { site } from "../site.config.ts";
 
       <section id="serveur" class="wrap guard">
         <h2>Un serveur protégé avant la première nuit</h2>
-        <Guard />
+        <Key />
         <p>
           Pour Debian et Ubuntu. Vous choisissez les réglages un par un et vous lisez le script avant de le
           lancer.
@@ -199,10 +199,6 @@ import { site } from "../site.config.ts";
   /* Une ligne dès que la place le permet : le titre fait 16,8 fois son corps. */
   .guard h2 {
     font-size: clamp(2.5rem, (min(100vw, 1480px) - 2 * var(--gutter)) / 17.4, 5rem);
-  }
-
-  .guard > p {
-    padding-left: clamp(0px, 3.2vw, 48px);
   }
 
   .install,

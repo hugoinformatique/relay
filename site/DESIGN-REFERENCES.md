@@ -1,6 +1,17 @@
 # Références consultées
 
-Six passes le 24/12/2026, avec des requêtes génériques. Rien n'a été copié : ni code, ni texte, ni image.
+Sept passes le 24/12/2026, avec des requêtes génériques. Rien n'a été copié : ni code, ni texte, ni image.
+
+## Septième passe : la clé du serveur
+
+| Source   | Référence                                                                                                                                                      | Ce qu'on en garde                                                           |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Subframe | [The Raycast Keyboard](https://www.raycast.com/keyboard)                                                                                                       | un seul objet du métier, très grand, dont les parties portent l'explication |
+| Subframe | [Offsuit](https://offsuit.app/)                                                                                                                                | des volumes simples et doux, reconnaissables d'un coup d'œil                |
+| Refero   | [Zoah](https://zoah.com/), [Ghost](https://ghost.ai/), [Arctic](https://surface.arcticdesignrange.com/about)                                                   | un métal poli qui tient par ses reflets, un horizon net, très peu de texte  |
+| 21st     | [Pipedream](https://21st.dev/community/sites?site=pipedream.com&section=09-section), [Deno](https://21st.dev/community/sites?site=deno.com&section=07-section) | l'inverse : sceaux de conformité et faux terminal, à éviter                 |
+
+Palate n'a rien donné d'utile. Le registre de Bencho a été consulté, sans rien d'approchant. La forme, la matière et l'animation sont écrites pour cette page.
 
 ## Sixième passe : « Ce qu'il vous faut » en caractères
 
@@ -32,7 +43,7 @@ Palate n'a rien donné d'utile. Bencho a été consulté (`label-input`, `seek`)
 | Subframe | [Midnight](https://www.askmidnight.com/)                                                                                                                              | des questions en lignes calmes, sans décor                            |
 | Refero   | [Step](https://step.com/security), [Sigma](https://www.sigmabrowser.com/), [Dashlane](https://www.dashlane.com/omnix), [CodeSandbox](https://codesandbox.io/features) | l'inverse : cadenas, bouclier et main levée, à éviter                 |
 
-La scène de protection n'a pas de modèle : elle vient des quatre réglages de l'app. Le verre de la barre reprend celui de l'app. Palate n'a rien donné d'utile. Bencho a été consulté (`dock`, `glass-bubble`), sans rien retenir.
+La scène de protection de cette passe a été rejetée puis remplacée par la clé (septième passe). Le verre de la barre reprend celui de l'app. Palate n'a rien donné d'utile. Bencho a été consulté (`dock`, `glass-bubble`), sans rien retenir.
 
 ## Troisième passe : un bento plus petit
 

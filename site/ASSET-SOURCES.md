@@ -3,6 +3,7 @@
 | Fichier                                     | Origine                                                                                                                            | Droits                               |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | `src/images/*.png`                          | captures de l'app Relay, faites par `apps/desktop/tests/site.spec.ts` puis `scripts/images.mjs`. Serveur, projets et noms fictifs. | Apache 2.0, comme le dépôt           |
+| `src/images/cle-*.webp`                     | la clé du serveur, capturée depuis son propre shader (`src/scripts/key.ts`)                                                        | Apache 2.0, comme le dépôt           |
 | Police des captures                         | Inter et Geist Mono, à la place de San Francisco qui n'existe pas sous Linux. Présentes seulement dans les images.                 | SIL OFL 1.1                          |
 | Familjen Grotesk                            | paquet `@fontsource-variable/familjen-grotesk`                                                                                     | SIL OFL 1.1                          |
 | `public/favicon.svg`                        | icône de l'app, `apps/desktop/src-tauri/icons/icon.svg`                                                                            | Apache 2.0                           |
