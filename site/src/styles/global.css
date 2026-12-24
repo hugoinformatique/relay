@@ -1,0 +1,189 @@
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  /* La nuit est le fond exact de l'app en sombre : ses captures s'y posent sans cadre. */
+  --night: #15191d;
+  --deep: #0c1013;
+  --slab: #1c242b;
+  --moon: #eef3f6;
+  --moon-soft: #aebbc4;
+  --glow: #a6c3de;
+
+  --day: #e8eff3;
+  --ink: #12171c;
+  --ink-soft: #46535e;
+  --slate: #2f5070;
+  --mist: #d6e1e8;
+
+  --petrol: #16323f;
+  --amber: #d8a878;
+  --peach: #f0d3ba;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --round: 30px;
+  --gutter: clamp(20px, 5vw, 64px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--petrol);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--moon);
+  font: 400 clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem) / 1.5 "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(2.5rem, 1.6rem + 3.9vw, 5rem);
+}
+
+h3 {
+  font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem);
+  letter-spacing: -0.028em;
+  line-height: 1.08;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus, var(--glow));
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+section,
+header,
+footer {
+  scroll-margin-top: 24px;
+}
+
+.wrap {
+  width: min(100%, 1320px);
+  margin-inline: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+}
+
+.soft {
+  color: var(--moon-soft);
+}
+
+.skip {
+  position: absolute;
+  z-index: 10;
+  top: 12px;
+  left: 12px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--moon);
+  color: var(--ink);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--moon);
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: transform 140ms var(--ease-out);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button.quiet {
+  background: rgb(12 16 19 / 0.42);
+  color: var(--moon);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button {
+    transition:
+      transform 140ms var(--ease-out),
+      background-color 160ms ease;
+  }
+  .button:hover {
+    background: #fff;
+  }
+  .button.quiet:hover {
+    background: rgb(12 16 19 / 0.62);
+  }
+}

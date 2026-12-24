@@ -1,0 +1,18 @@
+---
+/** Le fil : deux points reliés, le logo de Relay. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 44 44" fill="none" aria-hidden="true">
+  <path
+    d="M9 35V30a7 7 0 0 1 7-7h12a7 7 0 0 0 7-7V9"
+    stroke="currentColor"
+    stroke-width="3.6"
+    stroke-linecap="round"></path>
+  <circle cx="9" cy="35" r="6.4" fill="currentColor"></circle>
+  <circle cx="35" cy="9" r="4.7" stroke="currentColor" stroke-width="3.6" fill="var(--hollow, transparent)"
+  ></circle>
+</svg>

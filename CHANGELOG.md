@@ -4,6 +4,8 @@
 
 ### Ajouté / Added
 
+- Page de présentation dans `site/`, avec une démonstration à faire défiler. Pas encore en ligne.
+  / Landing page in `site/`, with a demonstration to scrub through. Not online yet.
 - Licence Apache 2.0, licences des composants embarqués dans l'app, `SECURITY.md` et `CONTRIBUTING.md`.
   / Apache License 2.0, licences of the included components shipped with the app, `SECURITY.md` and
   `CONTRIBUTING.md`.

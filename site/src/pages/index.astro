@@ -1,0 +1,904 @@
+---
+import { Image } from "astro:assets";
+import Page from "../layouts/Page.astro";
+import Demo from "../components/Demo.astro";
+import Thread from "../components/Thread.astro";
+import { site } from "../site.config.ts";
+import question from "../images/question.png";
+import questionSmall from "../images/question-mobile.png";
+import agents from "../images/sous-agents.png";
+import branches from "../images/branches.png";
+import chat from "../images/matin.png";
+import chatSmall from "../images/chat-mobile.png";
+import terminal from "../images/terminal.png";
+import terminalSmall from "../images/terminal-mobile.png";
+import limits from "../images/limites.png";
+import limitsSmall from "../images/limites-mobile.png";
+
+const protections = [
+  ["Connexion par clé seulement", "SSH refuse tous les mots de passe."],
+  ["Pare-feu", "Tous les ports se ferment, sauf SSH et ceux que vous cochez."],
+  ["Bannissement automatique", "Cinq essais ratés en dix minutes, et l’adresse est écartée."],
+  ["Mises à jour de sécurité", "Elles s’installent chaque jour, sans redémarrer le serveur."],
+];
+
+const tools =
+  "Gemini CLI, GitHub Copilot, Mistral Vibe, OpenCode, Kimi Code, Qwen Code, Grok Build, Antigravity, Goose, Cline, Kilo Code, Crush, Pi, Amp, Droid, Auggie, Junie, Kiro, Devin, MiniMax Code".split(
+    ", ",
+  );
+---
+
+<Page
+  title="Relay, vos agents travaillent même Mac fermé"
+  description="Relay est une app Mac qui fait travailler Claude Code, Codex et vingt autres outils IA sur votre propre serveur. Vous fermez le Mac, le travail continue."
+>
+  <Demo>
+    <header class="wrap bar">
+      <a class="brand" href="/" aria-label="Relay, accueil"><Thread class="logo" />Relay</a>
+      <nav aria-label="Sections">
+        <a href="#nuit">La nuit</a>
+        <a href="#matin">Le matin</a>
+        <a href="#serveur">Le serveur</a>
+        <a href="#installer">Installation</a>
+      </nav>
+      {site.code && <a href={site.code}>Code source</a>}
+    </header>
+
+    <div class="wrap opening" id="contenu">
+      <h1>Fermez le Mac<br />Le travail continue</h1>
+      <div class="pitch">
+        <p>
+          Relay est une app Mac qui fait travailler Claude Code, Codex et d’autres outils IA sur votre
+          propre serveur.
+        </p>
+        {
+          site.download ? (
+            <a class="button" href={site.download}>
+              Télécharger pour Mac
+            </a>
+          ) : (
+            <a class="button" href="#demonstration" data-replay>
+              Faire passer la nuit
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </Demo>
+
+  <main>
+    <section id="nuit" class="wrap night">
+      <div class="lead">
+        <h2>Le serveur prend le relais</h2>
+        <div>
+          <p>
+            Vos sessions vivent sur le serveur. Couvercle fermé, Wi-Fi coupé, batterie vide : elles
+            continuent. Vous rouvrez le Mac et vous retrouvez la même conversation.
+          </p>
+          <p class="soft">
+            Si le serveur redémarre, les programmes s’arrêtent. Relay rouvre alors la conversation là où
+            elle en était.
+          </p>
+        </div>
+      </div>
+
+      <div class="waiting">
+        <Image
+          class="narrow"
+          src={questionSmall}
+          alt="Une question de Claude Code dans Relay : quels créneaux proposer le samedi, avec deux réponses proposées et une réponse libre."
+          widths={[398, 760, 1194]}
+          sizes="92vw"
+          format="webp"
+          quality={85}
+        />
+        <Image
+          class="wide"
+          src={question}
+          alt="Une question de Claude Code dans Relay : quels créneaux proposer le samedi, avec deux réponses proposées et une réponse libre."
+          widths={[576, 860, 1152, 1728]}
+          sizes="(max-width: 960px) 92vw, 720px"
+          format="webp"
+          quality={85}
+        />
+        <div>
+          <h3>Une question peut attendre le matin</h3>
+          <p class="soft">
+            Quand un agent demande un choix ou une autorisation, sa session passe « à répondre ». Vous
+            répondez dans le chat, d’une touche.
+          </p>
+        </div>
+      </div>
+
+      <div class="pair">
+        <div class="agents">
+          <h3>Les sous-agents restent sous leur session</h3>
+          <p class="soft">Chacun montre ce qu’il fait et depuis combien de temps.</p>
+          <Image
+            src={agents}
+            alt="Sous la session « Créneaux du samedi », deux sous-agents : l’un a fini en 12 secondes, l’autre travaille encore."
+            widths={[405, 540, 810, 1080]}
+            sizes="(max-width: 960px) 86vw, 440px"
+            format="webp"
+            quality={85}
+          />
+        </div>
+        <div class="branches">
+          <h3>Vos branches Git sont dessinées</h3>
+          <p class="soft">Fichiers modifiés, commits et fusions se lisent à côté de la conversation.</p>
+          <Image
+            src={branches}
+            alt="Le dessin des branches d’un projet : le travail en cours, trois branches et leurs fusions."
+            widths={[444, 592, 888, 1184]}
+            sizes="(max-width: 960px) 86vw, 440px"
+            format="webp"
+            quality={85}
+          />
+        </div>
+      </div>
+    </section>
+
+    <section id="matin" class="sunrise">
+      <div class="wrap">
+        <h2>Au matin, tout est là</h2>
+        <fieldset class="switch">
+          <legend class="hidden">Affichage de la session</legend>
+          <label><input type="radio" name="mode" value="chat" checked /><span>Chat</span></label>
+          <label><input type="radio" name="mode" value="terminal" id="mode-terminal" /><span>Terminal</span></label>
+        </fieldset>
+        <div class="window">
+          <picture>
+            <Image
+              class="wide"
+              src={chat}
+              alt="La session du matin en mode chat, avec ses sous-agents, ses fichiers modifiés et ses branches."
+              widths={[760, 1180, 1770, 2360]}
+              sizes="(max-width: 1320px) 92vw, 1190px"
+              format="webp"
+              quality={85}
+            />
+            <Image
+              class="narrow"
+              src={chatSmall}
+              alt="La session du matin en mode chat."
+              widths={[420, 840, 1260]}
+              sizes="92vw"
+              format="webp"
+              quality={85}
+            />
+          </picture>
+          <picture class="terminal">
+            <Image
+              class="wide"
+              src={terminal}
+              alt="La même session en mode terminal."
+              widths={[760, 1180, 1770, 2360]}
+              sizes="(max-width: 1320px) 92vw, 1190px"
+              format="webp"
+              quality={85}
+            />
+            <Image
+              class="narrow"
+              src={terminalSmall}
+              alt="La même session en mode terminal."
+              widths={[420, 840, 1260]}
+              sizes="92vw"
+              format="webp"
+              quality={85}
+            />
+          </picture>
+        </div>
+        <p class="caption">
+          Une session se lit en chat ou en terminal. Vous passez de l’un à l’autre sans rien relancer.
+        </p>
+      </div>
+    </section>
+
+    <div class="day">
+      <section class="wrap port">
+        <h2>Voyez le résultat dans votre navigateur</h2>
+        <p>
+          Quand un projet tourne sur le serveur, son port s’affiche sous son nom. Un clic l’ouvre sur votre
+          Mac, à travers SSH. Rien n’est exposé sur Internet.
+        </p>
+      </section>
+
+      <section class="wrap limits">
+        <div>
+          <h3>Vous savez ce qu’il vous reste</h3>
+          <p>
+            Les limites de 5 heures et de 7 jours s’affichent sous chaque session. Si vous avez plusieurs
+            comptes, Relay conseille lequel prendre et peut y poursuivre une conversation. Vérifiez que les
+            conditions de votre abonnement le permettent.
+          </p>
+        </div>
+        <Image
+          class="narrow"
+          src={limitsSmall}
+          alt="Les limites de Claude Code : 42 % utilisés sur 5 heures, 83 % sur 7 jours, proche de la limite."
+          widths={[382, 760, 1146]}
+          sizes="92vw"
+          format="webp"
+          quality={88}
+        />
+        <Image
+          class="wide"
+          src={limits}
+          alt="Les limites de deux abonnements : Claude Code à 42 % sur 5 heures et 83 % sur 7 jours, Codex à 96 % et 34 %."
+          widths={[600, 787, 1200, 1574]}
+          sizes="(max-width: 960px) 92vw, 760px"
+          format="webp"
+          quality={88}
+        />
+      </section>
+
+      <section id="serveur" class="wrap guard">
+        <div class="guard-text">
+          <h2>Un serveur protégé avant la première nuit</h2>
+          <p>
+            Quatre réglages pour Debian et Ubuntu, à cocher un par un. Le script se lit avant d’être lancé.
+          </p>
+          <p>
+            Après chaque réglage de SSH ou du pare-feu, Relay ouvre une nouvelle connexion pour vérifier que
+            vous entrez encore. Si elle n’aboutit pas en trois minutes, le serveur reprend ses réglages
+            d’avant.
+          </p>
+          <p>
+            Votre mot de passe n’est jamais enregistré. La clé SSH et le jeton restent dans le Trousseau du
+            Mac.
+          </p>
+        </div>
+        <dl class="thread">
+          {
+            protections.map(([name, detail]) => (
+              <div>
+                <dt>{name}</dt>
+                <dd>{detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="wrap tools">
+        <h2>Claude Code et Codex d’abord, vingt autres dans le terminal</h2>
+        <ul>
+          {tools.map((tool) => <li>{tool}</li>)}
+        </ul>
+        <p>Le chat et le suivi de consommation sont réservés à Claude Code et Codex.</p>
+      </section>
+
+      <section id="installer" class="wrap install">
+        <h2>Ce qu’il vous faut</h2>
+        <dl>
+          <div>
+            <dt>Un Mac</dt>
+            <dd>macOS 13 ou plus récent, puce Apple ou Intel.</dd>
+          </div>
+          <div>
+            <dt>Un serveur Linux</dt>
+            <dd>
+              Loué ou chez vous, accessible en SSH. Si vous n’en avez pas, Relay estime la taille qu’il vous
+              faut et compare des offres.
+            </dd>
+          </div>
+          <div>
+            <dt>Un compte chez l’éditeur de l’outil</dt>
+            <dd>Relay ne vend ni abonnement ni crédits.</dd>
+          </div>
+        </dl>
+
+        <div class="questions">
+          <details name="questions">
+            <summary>Relay est-il gratuit ?</summary>
+            <p>
+              {
+                site.code
+                  ? "Oui. C’est un logiciel libre, sous licence Apache 2.0."
+                  : "Oui. Le code sera ouvert en même temps que le téléchargement, sous licence Apache 2.0."
+              }{" "}
+              Vous payez seulement votre serveur et vos abonnements IA.
+            </p>
+          </details>
+          <details name="questions">
+            <summary>Par où passe mon code ?</summary>
+            <p>
+              De votre serveur à l’outil IA que vous avez choisi, comme sans Relay. L’app parle directement à
+              votre serveur, par SSH ou Tailscale, et n’envoie aucune statistique d’usage.
+            </p>
+          </details>
+          <details name="questions">
+            <summary>Pourquoi macOS bloque la première ouverture ?</summary>
+            <p>
+              Relay n’a pas encore de certificat Apple. Dans les Réglages Système, « Confidentialité et
+              sécurité », choisissez « Ouvrir quand même ».
+            </p>
+          </details>
+          <details name="questions">
+            <summary>Qu’est-ce qui reste à vérifier ?</summary>
+            <p>
+              Relay est une version à essayer. Elle est testée sous Linux et a été compilée puis lancée sur un MacBook
+              Air M1, jusqu’à la configuration d’un serveur Debian. Restent à vérifier sur un vrai Mac le
+              chat de bout en bout, les autres outils, l’icône de la barre de menus et la mise à jour de
+              l’app. La protection du serveur a été essayée sur des machines de test Debian et Ubuntu, pas
+              encore chez un hébergeur. Les serveurs ARM et le passage entre deux vrais abonnements n’ont pas
+              encore été essayés.
+            </p>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="dusk-again">
+    <div class="wrap">
+      <h2>Ce soir, fermez le Mac</h2>
+      {
+        !site.download && (
+          <p>Le téléchargement n’est pas encore ouvert. Il arrivera en même temps que le code source, sur GitHub.</p>
+        )
+      }
+      <div class="actions">
+        {
+          site.download && (
+            <a class="button" href={site.download}>
+              Télécharger pour Mac
+            </a>
+          )
+        }
+        {
+          site.x && (
+            <a class="button" href={site.x}>
+              Suivre le projet sur X
+            </a>
+          )
+        }
+        {
+          site.code && (
+            <a class="button quiet" href={site.code}>
+              Voir le code source
+            </a>
+          )
+        }
+        {
+          !site.download && (
+            <a class:list={["button", { quiet: site.x }]} href="#demonstration" data-replay>
+              Rejouer la nuit
+            </a>
+          )
+        }
+      </div>
+      <p class="legal">
+        Relay n’a aucun lien avec Anthropic, OpenAI ni les autres éditeurs cités. Leurs noms leur
+        appartiennent. Les captures montrent des données fictives.
+      </p>
+    </div>
+  </footer>
+</Page>
+
+<style>
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    padding-top: max(18px, env(safe-area-inset-top));
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-right: auto;
+    font-size: 1.5rem;
+    font-weight: 620;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+
+  .brand :global(.logo) {
+    width: 30px;
+  }
+
+  .bar nav {
+    display: flex;
+    gap: 28px;
+  }
+
+  .bar nav a {
+    padding-block: 10px;
+    text-decoration: none;
+  }
+
+  .bar a:not(.brand):hover {
+    text-decoration: underline;
+  }
+
+  .opening {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 356px);
+    align-items: end;
+    gap: 24px 48px;
+    padding-block: clamp(40px, 6.5vh, 84px) clamp(32px, 5vh, 56px);
+  }
+
+  /* Deux lignes à toutes les tailles : la seconde fait 7,4 fois le corps du texte. */
+  h1 {
+    font-size: clamp(2.3rem, (100vw - 2 * var(--gutter) - 404px) / 7.5, 6.6rem);
+    letter-spacing: -0.045em;
+    line-height: 0.94;
+  }
+
+  .pitch {
+    display: grid;
+    justify-items: start;
+    gap: 22px;
+  }
+
+  /* La nuit */
+  .night {
+    padding-block: clamp(72px, 11vw, 168px) clamp(64px, 9vw, 130px);
+  }
+
+  .lead {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+    gap: 28px 64px;
+  }
+
+  .lead > div {
+    display: grid;
+    gap: 18px;
+  }
+
+  .waiting {
+    display: grid;
+    grid-template-columns: 7fr 4fr;
+    align-items: center;
+    gap: 36px clamp(40px, 7vw, 110px);
+    margin-top: clamp(80px, 11vw, 170px);
+  }
+
+  .waiting img {
+    border-radius: clamp(18px, 3.2vw, 38px);
+    box-shadow: 0 40px 90px -20px rgb(0 0 0 / 0.6);
+  }
+
+  .waiting .narrow {
+    width: 100%;
+    border-radius: 24px;
+  }
+
+  h3 + p {
+    margin-top: 14px;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 5fr 5fr;
+    justify-content: space-between;
+    gap: 72px clamp(48px, 12vw, 190px);
+    margin-top: clamp(88px, 12vw, 190px);
+  }
+
+  .agents img {
+    width: 100%;
+    margin-top: 32px;
+    border-radius: var(--round);
+  }
+
+  .branches img {
+    width: 100%;
+    margin-top: 32px;
+    mask-image: linear-gradient(#000 82%, transparent);
+  }
+
+  /* L'aube : la fenêtre se lève sur l'horizon. */
+  .sunrise {
+    padding-block: clamp(72px, 10vw, 150px) clamp(72px, 9vw, 130px);
+    background: linear-gradient(
+      var(--night),
+      #17313d 16%,
+      #2f5f73 34%,
+      #7fa3b0 52%,
+      #e3c5aa 70%,
+      var(--peach) 78%,
+      var(--day)
+    );
+  }
+
+  .sunrise .wrap {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: clamp(28px, 4vw, 52px) 32px;
+  }
+
+  .window,
+  .caption {
+    grid-column: 1 / -1;
+  }
+
+  .hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .switch {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--deep);
+  }
+
+  .switch::before {
+    content: "";
+    position: absolute;
+    inset: 5px 50% 5px 5px;
+    border-radius: 999px;
+    background: var(--moon);
+    transition: transform 260ms var(--ease-out);
+  }
+
+  .switch:has(#mode-terminal:checked)::before {
+    transform: translateX(100%);
+  }
+
+  .switch label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 46px;
+    padding: 0 26px;
+    border-radius: 999px;
+    font-weight: 560;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .switch input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .switch span {
+    transition: color 200ms ease;
+  }
+
+  .switch label:has(:checked) span {
+    color: var(--ink);
+  }
+
+  .switch label:has(:focus-visible) {
+    outline: 3px solid var(--glow);
+    outline-offset: 6px;
+  }
+
+  .window {
+    position: relative;
+    border-radius: clamp(14px, 1.8vw, 24px);
+    overflow: hidden;
+    box-shadow: 0 60px 120px -30px rgb(20 40 52 / 0.55);
+  }
+
+  .window img {
+    width: 100%;
+  }
+
+  .narrow {
+    display: none;
+  }
+
+  .terminal {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 200ms var(--ease-out),
+      visibility 0s 200ms;
+  }
+
+  .sunrise:has(#mode-terminal:checked) .terminal {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .caption {
+    max-width: 34em;
+    color: var(--ink);
+  }
+
+  /* Le jour */
+  .day {
+    --focus: var(--slate);
+    background: var(--day);
+    color: var(--ink);
+  }
+
+  .day p,
+  .day dd {
+    color: var(--ink-soft);
+  }
+
+  .port {
+    display: grid;
+    grid-template-columns: 7fr 4fr;
+    align-items: end;
+    gap: 24px 64px;
+    padding-block: clamp(48px, 6vw, 90px) clamp(72px, 9vw, 140px);
+  }
+
+  .limits {
+    display: grid;
+    grid-template-columns: 4fr 8fr;
+    align-items: center;
+    gap: 36px clamp(40px, 6vw, 96px);
+  }
+
+  .limits img {
+    width: 100%;
+    border-radius: var(--round);
+  }
+
+  .guard {
+    display: grid;
+    grid-template-columns: 6fr 5fr;
+    gap: 48px clamp(48px, 9vw, 150px);
+    padding-block: clamp(96px, 13vw, 210px);
+  }
+
+  .guard-text {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+  }
+
+  .guard-text h2 {
+    margin-bottom: 12px;
+  }
+
+  .guard-text p {
+    max-width: 31em;
+  }
+
+  .thread {
+    align-self: center;
+  }
+
+  .thread > div {
+    position: relative;
+    padding: 0 0 44px 58px;
+  }
+
+  .thread > div:last-child {
+    padding-bottom: 0;
+  }
+
+  .thread > div::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 3px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--slate);
+  }
+
+  .thread > div:last-child::before {
+    background: radial-gradient(circle, var(--day) 6px, var(--slate) 7px);
+  }
+
+  .thread > div:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 16px;
+    bottom: -16px;
+    width: 6px;
+    background: var(--slate);
+  }
+
+  .thread dt,
+  .install dt {
+    font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.85rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .thread dd,
+  .install dd {
+    margin-top: 8px;
+  }
+
+  .tools {
+    display: grid;
+    gap: 40px;
+  }
+
+  .tools h2 {
+    max-width: 15em;
+  }
+
+  .tools ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1em 0.75em;
+    font-size: clamp(1.5rem, 1.1rem + 2vw, 2.9rem);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    line-height: 1.22;
+    color: var(--slate);
+  }
+
+  .install {
+    display: grid;
+    gap: clamp(44px, 6vw, 84px);
+    padding-block: clamp(96px, 12vw, 190px) clamp(72px, 9vw, 140px);
+  }
+
+  .install > dl {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 1.1fr;
+    gap: 40px clamp(32px, 5vw, 80px);
+  }
+
+  .questions {
+    display: grid;
+    gap: 8px;
+  }
+
+  details {
+    border-radius: 26px;
+    background: var(--mist);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 68px;
+    padding: 14px 28px;
+    border-radius: 26px;
+    font-size: 1.25rem;
+    font-weight: 580;
+    letter-spacing: -0.015em;
+    cursor: pointer;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  summary:focus-visible {
+    outline-offset: -3px;
+    border-radius: 26px;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Un point plein quand la réponse est ouverte, creux sinon : les deux bouts du fil. */
+  summary::after {
+    content: "";
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--mist) 4.5px, var(--slate) 5.5px);
+  }
+
+  details[open] summary::after {
+    background: var(--slate);
+  }
+
+  details p {
+    max-width: 42em;
+    padding: 0 28px 26px;
+  }
+
+  /* Le soir revient */
+  .dusk-again {
+    /* Le couchant tient dans l'espace au-dessus du titre : le texte est toujours sur le bleu. */
+    --sunset: clamp(230px, 24vw, 370px);
+    padding-block: var(--sunset) max(36px, env(safe-area-inset-bottom));
+    background: linear-gradient(
+      var(--day),
+      var(--peach) calc(var(--sunset) * 0.36),
+      #c99b78 calc(var(--sunset) * 0.62),
+      #4f7d8d calc(var(--sunset) * 0.94),
+      #1d4454 calc(var(--sunset) + 150px),
+      #0f2029
+    );
+  }
+
+  .dusk-again h2 {
+    font-size: clamp(2.9rem, 1rem + 7vw, 7.25rem);
+    letter-spacing: -0.045em;
+    line-height: 0.94;
+  }
+
+  .dusk-again h2 + p {
+    max-width: 30em;
+    margin-top: 28px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+  }
+
+  .legal {
+    max-width: 52em;
+    margin-top: clamp(72px, 10vw, 150px);
+    font-size: 1rem;
+    color: #c3d0d8;
+  }
+
+  @media (max-width: 960px) {
+    .opening,
+    .lead,
+    .waiting,
+    .pair,
+    .port,
+    .limits,
+    .guard,
+    .install > dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    h1 {
+      font-size: clamp(2.3rem, (100vw - 2 * var(--gutter)) / 7.6, 5.5rem);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .bar nav {
+      display: none;
+    }
+
+    .sunrise .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .switch {
+      justify-self: start;
+    }
+
+    .wide {
+      display: none;
+    }
+
+    .narrow {
+      display: block;
+    }
+
+    summary {
+      padding-inline: 22px;
+    }
+
+    details p {
+      padding-inline: 22px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .switch::before {
+      transition: none;
+    }
+  }
+</style>
