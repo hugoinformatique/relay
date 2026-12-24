@@ -51,19 +51,24 @@ void main() {
   gl_FragColor = shade(level, at);
 }`;
 
-/** Le bento : la lumière part de la case centrale et coule vers un coin par son col. */
+/** Le bento : la lumière part de la case du serveur et coule vers un coin par son col. `ember` : une lueur plus petite, ailleurs. */
 export const RELAY = `${COMMON}
 uniform vec4 heart;
 uniform vec4 pull;
+uniform vec4 ember;
+uniform float warm;
 void main() {
   vec2 at = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
   vec2 q = (at - heart.xy) / heart.zw;
-  float wave = silk(at / max(heart.z, heart.w) * 0.5);
+  float wave = silk(at / max(heart.z, heart.w) * 0.8);
   vec2 s = smoothstep(-0.35, 0.35, q);
   float toward = mix(mix(pull.x, pull.y, s.x), mix(pull.z, pull.w, s.x), s.y);
+  // Entre l'ellipse et le rectangle : la lumière remplit la case sans en dessiner les bords.
   vec2 q2 = q * q;
-  float m = pow(dot(q2, q2), 0.25) / (1.0 + 0.5 * toward + 0.3 * q2.x * q2.y / (0.6 + q2.x * q2.y)) + wave * 0.12;
-  float level = 1.0 - smoothstep(0.45, 1.0, m) * 0.2 - smoothstep(0.92, 1.55, m) * 0.42 - smoothstep(1.4, 3.0, m) * 0.17;
+  float m = pow(dot(q2, abs(q)), 0.3333) * 0.94 / (1.0 + 0.5 * toward + 0.3 * q2.x * q2.y / (0.6 + q2.x * q2.y)) + wave * 0.24;
+  float level = 1.0 - smoothstep(0.3, 1.0, m) * 0.2 - smoothstep(0.92, 1.55, m) * 0.42 - smoothstep(1.4, 3.0, m) * 0.17;
+  vec2 far = (at - ember.xy) / ember.z;
+  level += warm * exp(-dot(far, far) * (1.0 - wave * 0.6));
   gl_FragColor = shade(level, at);
 }`;
 
