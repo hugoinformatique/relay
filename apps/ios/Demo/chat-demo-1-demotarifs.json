@@ -1,0 +1,43 @@
+{
+ "state": "ready",
+ "epoch": "f62df5353a47ff8a",
+ "revision": 6,
+ "full": true,
+ "has_earlier": false,
+ "items": [
+  {
+   "id": "fdda7010-a826-4bfd-95ea-fa9cd955c4e3",
+   "order": 1,
+   "at_ms": 1798155794584,
+   "content": {
+    "type": "user",
+    "text": "Relire la grille des tarifs dans src/pages/tarifs.astro.",
+    "images": 0
+   }
+  },
+  {
+   "id": "toolu_demotarifs",
+   "order": 2,
+   "at_ms": 1798155798584,
+   "content": {
+    "type": "tool",
+    "name": "Read",
+    "action": "read",
+    "state": "done",
+    "title": null,
+    "subject": "src/pages/tarifs.astro",
+    "output": "lu",
+    "output_truncated": false,
+    "duration_ms": 4000,
+    "files": [],
+    "agent_id": null,
+    "tasks": [],
+    "answers": []
+   }
+  }
+ ],
+ "removed": [],
+ "busy": true,
+ "requests": [],
+ "agents": []
+}

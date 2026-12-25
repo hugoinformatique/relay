@@ -1,0 +1,38 @@
+[
+ {
+  "name": "compact",
+  "description": "Résumer la conversation",
+  "argument_hint": "[consigne]",
+  "terminal": false
+ },
+ {
+  "name": "clear",
+  "description": "Repartir d'une conversation vide",
+  "argument_hint": null,
+  "terminal": false
+ },
+ {
+  "name": "context",
+  "description": "Voir ce qui occupe le contexte",
+  "argument_hint": null,
+  "terminal": false
+ },
+ {
+  "name": "init",
+  "description": "Écrire un fichier CLAUDE.md",
+  "argument_hint": null,
+  "terminal": false
+ },
+ {
+  "name": "model",
+  "description": "Choisir le modèle",
+  "argument_hint": "[modèle]",
+  "terminal": true
+ },
+ {
+  "name": "deploiement",
+  "description": "Vérifier le site avant de le publier",
+  "argument_hint": null,
+  "terminal": false
+ }
+]

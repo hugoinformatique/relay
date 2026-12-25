@@ -1,0 +1,40 @@
+{
+ "id": "projet-notes",
+ "name": "notes",
+ "path": "/home/demo/projets/notes",
+ "git": {
+  "branch": "main",
+  "head": "300e9cf",
+  "upstream": null,
+  "ahead": null,
+  "behind": null,
+  "staged": 0,
+  "modified": 0,
+  "untracked": 1,
+  "conflicted": 0,
+  "last_commit": {
+   "hash": "300e9cf85a64e83cb00d58a36f4e0742f4dbbe01",
+   "short_hash": "300e9cf",
+   "subject": "Premières notes",
+   "author": "Camille",
+   "committed_at_ms": 1794263861000
+  }
+ },
+ "remote_url": null,
+ "files": [
+  {
+   "path": "CLAUDE.md",
+   "change": "untracked",
+   "staged": false
+  }
+ ],
+ "files_truncated": false,
+ "worktrees": [
+  {
+   "path": "/home/demo/projets/notes",
+   "branch": "main",
+   "head": "300e9cf",
+   "main": true
+  }
+ ]
+}

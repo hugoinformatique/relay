@@ -1,0 +1,47 @@
+[
+ {
+  "name": "reservation-en-ligne",
+  "current": true,
+  "remote": false,
+  "upstream": null,
+  "ahead": null,
+  "behind": null,
+  "last_commit": {
+   "hash": "a22638d7be4674ae34357934d428037e27fa308e",
+   "short_hash": "a22638d",
+   "subject": "Choix du vélo à réviser",
+   "author": "Camille",
+   "committed_at_ms": 1798130261000
+  }
+ },
+ {
+  "name": "entretien-hiver",
+  "current": false,
+  "remote": false,
+  "upstream": null,
+  "ahead": null,
+  "behind": null,
+  "last_commit": {
+   "hash": "ed2a27d5780c279a52a8383d72b70177f94934cb",
+   "short_hash": "ed2a27d",
+   "subject": "Rappel avant les premières gelées",
+   "author": "Camille",
+   "committed_at_ms": 1798144661000
+  }
+ },
+ {
+  "name": "main",
+  "current": false,
+  "remote": false,
+  "upstream": null,
+  "ahead": null,
+  "behind": null,
+  "last_commit": {
+   "hash": "6585bed50e42e62f9177e48d3e6db0a330619489",
+   "short_hash": "6585bed",
+   "subject": "Page des tarifs",
+   "author": "Camille",
+   "committed_at_ms": 1798065461000
+  }
+ }
+]

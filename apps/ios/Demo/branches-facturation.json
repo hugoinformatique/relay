@@ -1,0 +1,17 @@
+[
+ {
+  "name": "main",
+  "current": true,
+  "remote": false,
+  "upstream": null,
+  "ahead": null,
+  "behind": null,
+  "last_commit": {
+   "hash": "c5064c9e9a2b27ab4bd92edb681f0aef9042916f",
+   "short_hash": "c5064c9",
+   "subject": "Calculer le total d'une facture",
+   "author": "Camille",
+   "committed_at_ms": 1797115061000
+  }
+ }
+]

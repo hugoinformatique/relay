@@ -1,0 +1,72 @@
+{
+ "number": 15,
+ "title": "Alléger les photos de l'atelier",
+ "url": "https://github.com/exemple/atelier-velo/pull/15",
+ "state": "open",
+ "author": "sacha",
+ "mine": false,
+ "asked": false,
+ "reviewed": false,
+ "draft": false,
+ "branch": "photos-legeres",
+ "base": "main",
+ "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa15",
+ "added": 0,
+ "removed": 0,
+ "changed_files": 1,
+ "comments": 0,
+ "created_at_ms": 1797990468449,
+ "updated_at_ms": 1798084068449,
+ "checks": "passed",
+ "decision": "approved",
+ "conflict": false,
+ "repository": "exemple/atelier-velo",
+ "body": "Les photos passent en AVIF, avec les mêmes dimensions.",
+ "commits": 1,
+ "checks_list": [
+  {
+   "name": "Tests",
+   "state": "passed",
+   "required": true,
+   "url": "https://github.com/exemple/atelier-velo/actions"
+  },
+  {
+   "name": "Types",
+   "state": "passed",
+   "required": true,
+   "url": "https://github.com/exemple/atelier-velo/actions"
+  }
+ ],
+ "checks_total": 2,
+ "waiting_for": [],
+ "opinions": [
+  {
+   "author": "noa",
+   "verdict": "approve",
+   "body": "",
+   "at_ms": 1798091268448,
+   "outdated": false
+  }
+ ],
+ "reviews": [],
+ "comments_list": [],
+ "threads": [],
+ "discussion_truncated": false,
+ "files": [
+  {
+   "path": "src/assets/atelier.avif",
+   "added": 0,
+   "removed": 0,
+   "patch": "",
+   "truncated": false
+  }
+ ],
+ "files_truncated": false,
+ "merge": "ready",
+ "methods": [
+  "squash",
+  "merge"
+ ],
+ "can_merge": true,
+ "merge_pending": false
+}

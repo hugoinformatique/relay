@@ -1,0 +1,33 @@
+{
+ "state": "ready",
+ "epoch": "20b6f6fd6e443091",
+ "revision": 11,
+ "full": true,
+ "has_earlier": false,
+ "items": [
+  {
+   "id": "f192348d-561d-48f4-8e95-00f3a2bf1714",
+   "order": 1,
+   "at_ms": 1798156066776,
+   "content": {
+    "type": "user",
+    "text": "Vérifie les arrondis de la TVA",
+    "images": 0
+   }
+  },
+  {
+   "id": "live:65f30c48-ffc3-49fe-9dd8-6cd3ffbaa1cf",
+   "order": 2,
+   "at_ms": 1798156067034,
+   "content": {
+    "type": "assistant",
+    "text": "Reçu : Vérifie les arrondis de la TVA\n\nJe regarde cela dans le projet, sans rien modifier pour l'instant.",
+    "streaming": false
+   }
+  }
+ ],
+ "removed": [],
+ "busy": false,
+ "requests": [],
+ "agents": []
+}

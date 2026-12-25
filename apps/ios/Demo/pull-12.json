@@ -1,0 +1,86 @@
+{
+ "number": 12,
+ "title": "Choisir le vélo à réviser dans le formulaire",
+ "url": "https://github.com/exemple/atelier-velo/pull/12",
+ "state": "open",
+ "author": "camille",
+ "mine": true,
+ "asked": false,
+ "reviewed": false,
+ "draft": false,
+ "branch": "reservation-en-ligne",
+ "base": "main",
+ "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa12",
+ "added": 1,
+ "removed": 0,
+ "changed_files": 1,
+ "comments": 0,
+ "created_at_ms": 1798040868391,
+ "updated_at_ms": 1798134468391,
+ "checks": "failed",
+ "decision": "changes_requested",
+ "conflict": false,
+ "repository": "exemple/atelier-velo",
+ "body": "Le client indique son vélo avant de choisir un créneau.",
+ "commits": 4,
+ "checks_list": [
+  {
+   "name": "Tests",
+   "state": "failed",
+   "required": true,
+   "url": "https://github.com/exemple/atelier-velo/actions"
+  },
+  {
+   "name": "Types",
+   "state": "passed",
+   "required": true,
+   "url": "https://github.com/exemple/atelier-velo/actions"
+  },
+  {
+   "name": "Aperçu du site",
+   "state": "running",
+   "required": false,
+   "url": "https://github.com/exemple/atelier-velo/actions"
+  }
+ ],
+ "checks_total": 3,
+ "waiting_for": [],
+ "opinions": [
+  {
+   "author": "sacha",
+   "verdict": "request_changes",
+   "body": "La liste est vide quand le client n'a pas encore de vélo enregistré.",
+   "at_ms": 1798141668391,
+   "outdated": false
+  }
+ ],
+ "reviews": [
+  {
+   "author": "sacha",
+   "verdict": "request_changes",
+   "body": "La liste est vide quand le client n'a pas encore de vélo enregistré.",
+   "at_ms": 1798141668391,
+   "outdated": false
+  }
+ ],
+ "comments_list": [],
+ "threads": [],
+ "discussion_truncated": false,
+ "files": [
+  {
+   "path": "src/components/Velo.astro",
+   "added": 1,
+   "removed": 0,
+   "patch": "@@ -0,0 +1 @@\n+<select></select>",
+   "truncated": false
+  }
+ ],
+ "files_truncated": false,
+ "merge": "blocked",
+ "methods": [
+  "squash",
+  "merge"
+ ],
+ "can_merge": true,
+ "merge_pending": false
+}

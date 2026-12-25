@@ -1,0 +1,90 @@
+{
+ "at_ms": 1798156068077,
+ "server": "atelier",
+ "working": 0,
+ "waiting": 3,
+ "lines": [
+  {
+   "session": "demo-3",
+   "name": "Refonte des tarifs",
+   "folder": "atelier-velo",
+   "kind": "claude",
+   "assistant": null,
+   "mood": "asking",
+   "since_ms": 1798156066265,
+   "step": {
+    "action": "plan",
+    "text": null
+   },
+   "tasks": null,
+   "agents": 1,
+   "worked_ms": null
+  },
+  {
+   "session": "demo-2",
+   "name": "Entretien d’hiver",
+   "folder": "entretien-hiver",
+   "kind": "claude",
+   "assistant": null,
+   "mood": "asking",
+   "since_ms": 1798156065112,
+   "step": {
+    "action": "question",
+    "text": null
+   },
+   "tasks": null,
+   "agents": 0,
+   "worked_ms": null
+  },
+  {
+   "session": "demo-1",
+   "name": "Réservation du samedi",
+   "folder": "atelier-velo",
+   "kind": "claude",
+   "assistant": null,
+   "mood": "asking",
+   "since_ms": 1798156063683,
+   "step": {
+    "action": "edit",
+    "text": "src/components/Reservation.astro"
+   },
+   "tasks": null,
+   "agents": 1,
+   "worked_ms": null
+  }
+ ],
+ "more": 0,
+ "ask": {
+  "session": "demo-1",
+  "request": "82e049dcee9948da",
+  "at_ms": 1798156063556,
+  "content": {
+   "type": "approval",
+   "action": "edit",
+   "tool": "Edit",
+   "title": null,
+   "subject": "src/components/Reservation.astro",
+   "added": 4,
+   "removed": 1,
+   "choices": [
+    {
+     "id": "allow",
+     "effect": "allow_once",
+     "scope": null
+    },
+    {
+     "id": "s0",
+     "effect": "accept_edits",
+     "scope": null
+    },
+    {
+     "id": "deny",
+     "effect": "deny",
+     "scope": null
+    }
+   ],
+   "partial": false
+  },
+  "others": 2
+ }
+}

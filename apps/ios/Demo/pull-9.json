@@ -1,0 +1,51 @@
+{
+ "number": 9,
+ "title": "Refonte de la page des tarifs",
+ "url": "https://github.com/exemple/atelier-velo/pull/9",
+ "state": "open",
+ "author": "noa",
+ "mine": false,
+ "asked": false,
+ "reviewed": false,
+ "draft": true,
+ "branch": "tarifs-2027",
+ "base": "main",
+ "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa9",
+ "added": 41,
+ "removed": 18,
+ "changed_files": 1,
+ "comments": 0,
+ "created_at_ms": 1797810468513,
+ "updated_at_ms": 1797904068513,
+ "checks": null,
+ "decision": null,
+ "conflict": false,
+ "repository": "exemple/atelier-velo",
+ "body": "",
+ "commits": 7,
+ "checks_list": [],
+ "checks_total": 0,
+ "waiting_for": [],
+ "opinions": [],
+ "reviews": [],
+ "comments_list": [],
+ "threads": [],
+ "discussion_truncated": false,
+ "files": [
+  {
+   "path": "src/pages/tarifs.astro",
+   "added": 41,
+   "removed": 18,
+   "patch": "@@ -1 +1 @@\n-<h1>Tarifs</h1>\n+<h1>Combien coûte une révision</h1>",
+   "truncated": false
+  }
+ ],
+ "files_truncated": false,
+ "merge": "draft",
+ "methods": [
+  "squash",
+  "merge"
+ ],
+ "can_merge": true,
+ "merge_pending": false
+}

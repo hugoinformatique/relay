@@ -1,0 +1,30 @@
+[
+ {
+  "id": "claude",
+  "name": "Claude Code",
+  "installed": true,
+  "version": "2.1.352",
+  "path": "/home/demo/.local/bin/claude",
+  "method": "other",
+  "other_paths": [
+   "/usr/bin/claude"
+  ],
+  "latest_version": null,
+  "update_available": null,
+  "install_command": "curl -fsSL https://claude.ai/install.sh | bash",
+  "update_command": "claude install"
+ },
+ {
+  "id": "codex",
+  "name": "Codex",
+  "installed": true,
+  "version": "0.150.0",
+  "path": "/home/demo/.local/bin/codex",
+  "method": "other",
+  "other_paths": [],
+  "latest_version": null,
+  "update_available": null,
+  "install_command": "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+  "update_command": "codex update"
+ }
+]

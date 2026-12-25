@@ -1,0 +1,56 @@
+{
+ "id": "projet-atelier-velo",
+ "name": "atelier-velo",
+ "path": "/home/demo/projets/atelier-velo",
+ "git": {
+  "branch": "reservation-en-ligne",
+  "head": "a22638d",
+  "upstream": null,
+  "ahead": null,
+  "behind": null,
+  "staged": 1,
+  "modified": 1,
+  "untracked": 1,
+  "conflicted": 0,
+  "last_commit": {
+   "hash": "a22638d7be4674ae34357934d428037e27fa308e",
+   "short_hash": "a22638d",
+   "subject": "Choix du vélo à réviser",
+   "author": "Camille",
+   "committed_at_ms": 1798130261000
+  }
+ },
+ "remote_url": "https://github.com/exemple/atelier-velo.git",
+ "files": [
+  {
+   "path": "src/components/Reservation.astro",
+   "change": "modified",
+   "staged": false
+  },
+  {
+   "path": "src/horaires.ts",
+   "change": "modified",
+   "staged": true
+  },
+  {
+   "path": "src/creneaux.ts",
+   "change": "untracked",
+   "staged": false
+  }
+ ],
+ "files_truncated": false,
+ "worktrees": [
+  {
+   "path": "/home/demo/projets/atelier-velo",
+   "branch": "reservation-en-ligne",
+   "head": "a22638d",
+   "main": true
+  },
+  {
+   "path": "/home/demo/copies/entretien-hiver",
+   "branch": "entretien-hiver",
+   "head": "ed2a27d",
+   "main": false
+  }
+ ]
+}

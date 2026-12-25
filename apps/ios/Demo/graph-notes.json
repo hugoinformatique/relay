@@ -1,0 +1,25 @@
+{
+ "commits": [
+  {
+   "commit": {
+    "hash": "300e9cf85a64e83cb00d58a36f4e0742f4dbbe01",
+    "short_hash": "300e9cf",
+    "subject": "Premières notes",
+    "author": "Camille",
+    "committed_at_ms": 1794263861000
+   },
+   "parents": [],
+   "refs": [
+    {
+     "name": "main",
+     "remote": false,
+     "current": true,
+     "main": true,
+     "worktree": false
+    }
+   ]
+  }
+ ],
+ "head": "300e9cf85a64e83cb00d58a36f4e0742f4dbbe01",
+ "others": 0
+}

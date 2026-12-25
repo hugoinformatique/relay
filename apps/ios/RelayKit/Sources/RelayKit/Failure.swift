@@ -1,0 +1,68 @@
+import Foundation
+
+/// Ce qui n'a pas marché, avec les mots pour le dire. `code` est celui de l'agent, ou un code de l'app.
+public struct Failure: Error, Hashable, Sendable {
+  public var code: String
+  /// Message technique, montré seulement sur demande.
+  public var detail: String?
+
+  public init(_ code: String, detail: String? = nil) {
+    self.code = code
+    self.detail = detail
+  }
+
+  public static let offline = Failure("offline")
+  public static let cancelled = Failure("cancelled")
+
+  /// Le serveur est injoignable : l'app réessaie d'elle-même.
+  public var isOffline: Bool { code == "offline" }
+  /// L'appareil a été révoqué, ou le certificat a changé : réessayer ne servirait à rien.
+  public var isFinal: Bool { code == "unauthorized" || code == "certificate_changed" }
+
+  public var what: String { Self.words[code]?.0 ?? "Le serveur a refusé cette action" }
+  public var fix: String { Self.words[code]?.1 ?? "Réessayez. Si cela se répète, regardez depuis l’app Mac." }
+
+  static let words: [String: (String, String)] = [
+    "offline": ("Le serveur ne répond pas", "Vérifiez que Tailscale est connecté sur cet iPhone et que le serveur est allumé."),
+    "timeout": ("Le serveur met trop de temps à répondre", "Réessayez dans un instant."),
+    "invalid_response": ("La réponse du serveur est illisible", "Mettez à jour Relay sur l’iPhone et sur le serveur."),
+    "certificate_changed": ("L’identité du serveur a changé", "S’il vient d’être réinstallé, retirez-le dans les réglages puis reliez-le de nouveau. Sinon, ne continuez pas."),
+    "unauthorized": ("Cet iPhone n’est plus autorisé", "Reliez-le de nouveau depuis l’app Mac, dans Réglages, Appareils autorisés."),
+    "pairing_refused": ("Ce code n’est plus valable", "Il sert une seule fois et expire en cinq minutes. Demandez-en un nouveau sur le Mac."),
+    "not_relay": ("Ce code ne vient pas de Relay", "Affichez-le depuis l’app Mac : Réglages, Appareils autorisés, Ajouter un iPhone."),
+    "link_newer": ("Ce code demande une version plus récente", "Mettez à jour Relay sur cet iPhone, puis réessayez."),
+    "link_damaged": ("Ce lien est incomplet", "Copiez-le de nouveau depuis l’app Mac."),
+    "vault_failed": ("Le Trousseau de l’iPhone refuse l’accès", "Déverrouillez l’iPhone, puis réessayez."),
+    "session_not_found": ("Cette session n’existe plus", "Elle a été terminée, peut-être depuis un autre appareil."),
+    "session_starting": ("La session n’est pas encore prête", "Attendez un instant, ou regardez le terminal : l’outil y pose peut-être une question."),
+    "session_running": ("Un programme tourne encore dans ce terminal", "Quittez-le, puis rouvrez la session."),
+    "session_busy": ("La session travaille encore", "Attendez qu’elle ait fini, ou répondez à sa question, puis réessayez."),
+    "session_interrupted": ("Cette session est interrompue", "Rouvrez-la pour continuer."),
+    "request_closed": ("Cette demande a déjà reçu une réponse", "Elle a été réglée dans le terminal ou depuis un autre appareil."),
+    "request_pending": ("Une question attend votre réponse", "Répondez-y avant d’envoyer un nouveau message."),
+    "chat_unavailable": ("Le chat n’est pas disponible pour cette session", "Continuez dans le terminal : la session y est intacte."),
+    "tool_closed": ("L’outil est fermé dans cette session", "Rouvrez-la pour continuer la conversation."),
+    "tool_not_installed": ("Cet outil n’est pas installé sur le serveur", "Installez-le depuis l’app Mac, dans Outils IA."),
+    "tool_updating": ("Cet outil est en cours de mise à jour", "Réessayez dans un instant."),
+    "tmux_missing": ("Le moteur de terminaux est introuvable", "Réinstallez l’agent depuis l’app Mac."),
+    "account_not_found": ("Ce compte a été retiré de Relay", "Choisissez un autre compte, ou ajoutez-le de nouveau depuis le Mac."),
+    "account_logged_out": ("Ce compte est déconnecté", "Reconnectez-le depuis l’app Mac, dans Outils IA."),
+    "same_account": ("La session utilise déjà ce compte", "Choisissez un autre compte."),
+    "wrong_account": ("Ce compte ne convient pas à cette session", "Choisissez un compte du même outil."),
+    "conversation_diverged": ("La conversation a continué séparément sous l’autre compte", "Relay ne l’écrase pas. La session garde son compte actuel."),
+    "project_not_found": ("Ce projet est introuvable", "Son dossier a été déplacé ou supprimé sur le serveur."),
+    "pull_changed": ("Cette pull request a changé entre-temps", "Relisez les nouveaux commits avant de décider."),
+    "github_refused": ("GitHub a refusé cette action", "Regardez les règles du dépôt et vos droits, puis réessayez."),
+    "github_tool_missing": ("L’outil de GitHub manque sur le serveur", "Installez-le depuis l’app Mac, dans Pull requests."),
+    "not_on_github": ("Ce projet n’est pas relié à GitHub", "Son dépôt distant n’est pas sur github.com."),
+    "pull_not_found": ("Cette pull request est introuvable", "Elle a été retirée, ou votre compte ne peut plus la lire."),
+    "tool_refused": ("L’outil a refusé cette action", "Réessayez, ou regardez dans le terminal."),
+    "sessions_open": ("Des sessions utilisent encore cet outil", "Terminez-les, puis relancez la mise à jour."),
+    "already_running": ("Cette action est déjà en cours", "Attendez qu’elle se termine."),
+    "chat_not_ready": ("La conversation n’est pas encore prête", "Réessayez dans un instant."),
+    "too_slow": ("Le serveur met trop de temps à répondre", "Réessayez dans un instant."),
+    "bad_push_key": ("Cette clé n’est pas une clé d’envoi Apple", "Choisissez le fichier AuthKey_….p8 téléchargé depuis votre compte développeur."),
+    "push_not_registered": ("Cet iPhone n’est pas encore inscrit", "Autorisez les notifications, puis réessayez."),
+    "seal_failed": ("Le contenu n’a pas pu être déchiffré", "Reliez de nouveau cet iPhone au serveur."),
+  ]
+}

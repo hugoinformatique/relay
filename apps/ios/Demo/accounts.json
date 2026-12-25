@@ -1,0 +1,27 @@
+{
+ "accounts": [
+  {
+   "id": "claude",
+   "tool": "claude",
+   "label": "Claude Code",
+   "config_dir": "/home/demo/.claude",
+   "default": true,
+   "login": "logged_in",
+   "identity": "camille@example.com",
+   "plan": "max",
+   "login_expires_at_ms": null
+  },
+  {
+   "id": "codex",
+   "tool": "codex",
+   "label": "Codex",
+   "config_dir": "/home/demo/.codex",
+   "default": true,
+   "login": "logged_out",
+   "identity": null,
+   "plan": null,
+   "login_expires_at_ms": null
+  }
+ ],
+ "detected": []
+}

@@ -1,0 +1,70 @@
+{
+ "version": "0.1.0",
+ "build_id": "fcba51c4330f",
+ "api": "v1",
+ "capabilities": [
+  "sessions",
+  "sessions.reopen",
+  "sessions.account",
+  "ports",
+  "security",
+  "sessions.chat",
+  "sessions.trust",
+  "projects",
+  "projects.graph",
+  "projects.create",
+  "pulls",
+  "tools",
+  "assistants",
+  "auto_update",
+  "mcp_health",
+  "accounts",
+  "usage",
+  "usage.projects",
+  "config.mcp",
+  "config.skills",
+  "config.instructions",
+  "library",
+  "devices.pairing",
+  "live",
+  "push",
+  "agent.update"
+ ],
+ "started_at_ms": 1798156062219,
+ "uptime_s": 860000,
+ "host": {
+  "hostname": "atelier",
+  "os": "Debian GNU/Linux 13",
+  "kernel": "6.12.0",
+  "arch": "x86_64",
+  "cpus": 4,
+  "uptime_s": 2160000
+ },
+ "cpu_percent": 18.0,
+ "load_average": [
+  0.62,
+  0.48,
+  0.4
+ ],
+ "memory": {
+  "total_bytes": 8321499136,
+  "available_bytes": 5141231616
+ },
+ "disk": {
+  "total_bytes": 84825604096,
+  "available_bytes": 51002867712
+ },
+ "tmux": {
+  "version": "3.5a",
+  "bundled": false,
+  "running": false
+ },
+ "service": {
+  "mode": "detached",
+  "linger": null
+ },
+ "listening": [
+  "127.0.0.1:7410",
+  "100.64.0.9:7410"
+ ]
+}

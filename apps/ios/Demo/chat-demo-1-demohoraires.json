@@ -1,0 +1,53 @@
+{
+ "state": "ready",
+ "epoch": "6d76fc37fde5226d",
+ "revision": 6,
+ "full": true,
+ "has_earlier": false,
+ "items": [
+  {
+   "id": "b4a96bb9-a3d3-4e4a-b391-6b37feee5364",
+   "order": 1,
+   "at_ms": 1798155770584,
+   "content": {
+    "type": "user",
+    "text": "Relire les horaires dans src/horaires.ts.",
+    "images": 0
+   }
+  },
+  {
+   "id": "toolu_demohoraires",
+   "order": 2,
+   "at_ms": 1798155774584,
+   "content": {
+    "type": "tool",
+    "name": "Read",
+    "action": "read",
+    "state": "done",
+    "title": null,
+    "subject": "src/horaires.ts",
+    "output": "lu",
+    "output_truncated": false,
+    "duration_ms": 4000,
+    "files": [],
+    "agent_id": null,
+    "tasks": [],
+    "answers": []
+   }
+  },
+  {
+   "id": "fc453a2b-524d-4cbc-8455-ce76323e0fbf:0",
+   "order": 3,
+   "at_ms": 1798155782584,
+   "content": {
+    "type": "assistant",
+    "text": "Les horaires affichés correspondent au fichier.",
+    "streaming": false
+   }
+  }
+ ],
+ "removed": [],
+ "busy": false,
+ "requests": [],
+ "agents": []
+}

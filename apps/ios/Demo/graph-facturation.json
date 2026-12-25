@@ -1,0 +1,38 @@
+{
+ "commits": [
+  {
+   "commit": {
+    "hash": "c5064c9e9a2b27ab4bd92edb681f0aef9042916f",
+    "short_hash": "c5064c9",
+    "subject": "Calculer le total d'une facture",
+    "author": "Camille",
+    "committed_at_ms": 1797115061000
+   },
+   "parents": [
+    "f9984098c3c3b2738632376d99adb58c59073f74"
+   ],
+   "refs": [
+    {
+     "name": "main",
+     "remote": false,
+     "current": true,
+     "main": true,
+     "worktree": false
+    }
+   ]
+  },
+  {
+   "commit": {
+    "hash": "f9984098c3c3b2738632376d99adb58c59073f74",
+    "short_hash": "f998409",
+    "subject": "Squelette du service",
+    "author": "Camille",
+    "committed_at_ms": 1796423861000
+   },
+   "parents": [],
+   "refs": []
+  }
+ ],
+ "head": "c5064c9e9a2b27ab4bd92edb681f0aef9042916f",
+ "others": 0
+}

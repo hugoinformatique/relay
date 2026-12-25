@@ -1,0 +1,146 @@
+{
+ "commits": [
+  {
+   "commit": {
+    "hash": "ed2a27d5780c279a52a8383d72b70177f94934cb",
+    "short_hash": "ed2a27d",
+    "subject": "Rappel avant les premières gelées",
+    "author": "Camille",
+    "committed_at_ms": 1798144661000
+   },
+   "parents": [
+    "dc5526738fbec59888670456b0e369ce325a1045"
+   ],
+   "refs": [
+    {
+     "name": "entretien-hiver",
+     "remote": false,
+     "current": false,
+     "main": false,
+     "worktree": true
+    }
+   ]
+  },
+  {
+   "commit": {
+    "hash": "a22638d7be4674ae34357934d428037e27fa308e",
+    "short_hash": "a22638d",
+    "subject": "Choix du vélo à réviser",
+    "author": "Camille",
+    "committed_at_ms": 1798130261000
+   },
+   "parents": [
+    "6585bed50e42e62f9177e48d3e6db0a330619489"
+   ],
+   "refs": [
+    {
+     "name": "reservation-en-ligne",
+     "remote": false,
+     "current": true,
+     "main": false,
+     "worktree": false
+    }
+   ]
+  },
+  {
+   "commit": {
+    "hash": "6585bed50e42e62f9177e48d3e6db0a330619489",
+    "short_hash": "6585bed",
+    "subject": "Page des tarifs",
+    "author": "Camille",
+    "committed_at_ms": 1798065461000
+   },
+   "parents": [
+    "a2b2e27ca13e5cffecfa200b21718787473ad63a"
+   ],
+   "refs": [
+    {
+     "name": "main",
+     "remote": false,
+     "current": false,
+     "main": true,
+     "worktree": false
+    }
+   ]
+  },
+  {
+   "commit": {
+    "hash": "dc5526738fbec59888670456b0e369ce325a1045",
+    "short_hash": "dc55267",
+    "subject": "Page de l'entretien d'hiver",
+    "author": "Camille",
+    "committed_at_ms": 1798043861000
+   },
+   "parents": [
+    "a2b2e27ca13e5cffecfa200b21718787473ad63a"
+   ],
+   "refs": []
+  },
+  {
+   "commit": {
+    "hash": "a2b2e27ca13e5cffecfa200b21718787473ad63a",
+    "short_hash": "a2b2e27",
+    "subject": "Fusion des photos de l'atelier",
+    "author": "Camille",
+    "committed_at_ms": 1797863861000
+   },
+   "parents": [
+    "310bd6a7a26e874a52040ce9d7d76204d6292c61",
+    "5492a1d53caa2874c349cc0707ea540b30bc6ac6"
+   ],
+   "refs": []
+  },
+  {
+   "commit": {
+    "hash": "310bd6a7a26e874a52040ce9d7d76204d6292c61",
+    "short_hash": "310bd6a",
+    "subject": "Formulaire de réservation d'une révision",
+    "author": "Camille",
+    "committed_at_ms": 1797806261000
+   },
+   "parents": [
+    "edbd9bb36954bf3f91f454a625f27a25633b95a1"
+   ],
+   "refs": []
+  },
+  {
+   "commit": {
+    "hash": "5492a1d53caa2874c349cc0707ea540b30bc6ac6",
+    "short_hash": "5492a1d",
+    "subject": "Photos de l'atelier",
+    "author": "Camille",
+    "committed_at_ms": 1797719861000
+   },
+   "parents": [
+    "edbd9bb36954bf3f91f454a625f27a25633b95a1"
+   ],
+   "refs": []
+  },
+  {
+   "commit": {
+    "hash": "edbd9bb36954bf3f91f454a625f27a25633b95a1",
+    "short_hash": "edbd9bb",
+    "subject": "Ajouter les horaires d'ouverture",
+    "author": "Camille",
+    "committed_at_ms": 1797633461000
+   },
+   "parents": [
+    "768affd5a517ec39629dd366ec73a893584ab6a3"
+   ],
+   "refs": []
+  },
+  {
+   "commit": {
+    "hash": "768affd5a517ec39629dd366ec73a893584ab6a3",
+    "short_hash": "768affd",
+    "subject": "Premier commit",
+    "author": "Camille",
+    "committed_at_ms": 1797374261000
+   },
+   "parents": [],
+   "refs": []
+  }
+ ],
+ "head": "a22638d7be4674ae34357934d428037e27fa308e",
+ "others": 0
+}

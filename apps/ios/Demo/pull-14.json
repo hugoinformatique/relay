@@ -1,0 +1,117 @@
+{
+ "number": 14,
+ "title": "Prévenir par SMS la veille du rendez-vous",
+ "url": "https://github.com/exemple/atelier-velo/pull/14",
+ "state": "open",
+ "author": "noa",
+ "mine": false,
+ "asked": true,
+ "reviewed": false,
+ "draft": false,
+ "branch": "rappel-sms",
+ "base": "main",
+ "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa14",
+ "added": 14,
+ "removed": 1,
+ "changed_files": 2,
+ "comments": 1,
+ "created_at_ms": 1798051668330,
+ "updated_at_ms": 1798145268330,
+ "checks": "passed",
+ "decision": "required",
+ "conflict": false,
+ "repository": "exemple/atelier-velo",
+ "body": "<!-- Merci de décrire votre changement -->\nUn message part la veille à 18 h, seulement si le client a laissé son numéro.\n\n- le texte tient en un seul SMS\n- un rendez-vous déplacé annule l'ancien rappel\n- `RAPPEL_SMS=non` coupe tous les envois\n\nReste à décider : faut-il aussi prévenir le matin même ?",
+ "commits": 3,
+ "checks_list": [
+  {
+   "name": "Tests",
+   "state": "passed",
+   "required": true,
+   "url": "https://github.com/exemple/atelier-velo/actions"
+  },
+  {
+   "name": "Types",
+   "state": "passed",
+   "required": true,
+   "url": "https://github.com/exemple/atelier-velo/actions"
+  },
+  {
+   "name": "Aperçu du site",
+   "state": "passed",
+   "required": false,
+   "url": "https://github.com/exemple/atelier-velo/actions"
+  }
+ ],
+ "checks_total": 3,
+ "waiting_for": [
+  "camille"
+ ],
+ "opinions": [],
+ "reviews": [],
+ "comments_list": [
+  {
+   "author": "noa",
+   "body": "Testé avec trois numéros de l'atelier, tout est arrivé.",
+   "at_ms": 1798148868329
+  }
+ ],
+ "threads": [
+  {
+   "path": "src/dates.ts",
+   "line": 4,
+   "resolved": false,
+   "outdated": false,
+   "comments": [
+    {
+     "author": "sacha",
+     "body": "Et si le rendez-vous est un lundi ? Le rappel partirait un dimanche soir.",
+     "at_ms": 1798148868329
+    },
+    {
+     "author": "noa",
+     "body": "Bien vu. Je propose le samedi à 11 h dans ce cas.",
+     "at_ms": 1798152468329
+    }
+   ]
+  },
+  {
+   "path": "src/rappel.ts",
+   "line": null,
+   "resolved": true,
+   "outdated": true,
+   "comments": [
+    {
+     "author": "sacha",
+     "body": "Il manque la virgule dans le message.",
+     "at_ms": 1798138068329
+    }
+   ]
+  }
+ ],
+ "discussion_truncated": false,
+ "files": [
+  {
+   "path": "src/rappel.ts",
+   "added": 9,
+   "removed": 1,
+   "patch": "@@ -1,4 +1,12 @@\n import { envoyer } from \"./sms\";\n+import { veille } from \"./dates\";\n \n-export const rappel = 14;\n+export async function rappeler(rdv: RendezVous) {\n+  if (!rdv.telephone || process.env.RAPPEL_SMS === \"non\") return;\n+  await envoyer({\n+    a: rdv.telephone,\n+    le: veille(rdv.date, 18),\n+    texte: `Votre vélo est attendu demain à ${rdv.heure}.`,\n+  });\n+}",
+   "truncated": false
+  },
+  {
+   "path": "src/dates.ts",
+   "added": 5,
+   "removed": 0,
+   "patch": "@@ -0,0 +1,5 @@\n+export function veille(date: Date, heure: number) {\n+  const jour = new Date(date);\n+  jour.setDate(jour.getDate() - 1);\n+  return jour.setHours(heure, 0, 0, 0);\n+}",
+   "truncated": false
+  }
+ ],
+ "files_truncated": false,
+ "merge": "blocked",
+ "methods": [
+  "squash",
+  "merge"
+ ],
+ "can_merge": true,
+ "merge_pending": false
+}

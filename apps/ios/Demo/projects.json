@@ -1,0 +1,71 @@
+[
+ {
+  "id": "projet-atelier-velo",
+  "name": "atelier-velo",
+  "path": "/home/demo/projets/atelier-velo",
+  "git": {
+   "branch": "reservation-en-ligne",
+   "head": "a22638d",
+   "upstream": null,
+   "ahead": null,
+   "behind": null,
+   "staged": 1,
+   "modified": 1,
+   "untracked": 1,
+   "conflicted": 0,
+   "last_commit": {
+    "hash": "a22638d7be4674ae34357934d428037e27fa308e",
+    "short_hash": "a22638d",
+    "subject": "Choix du vélo à réviser",
+    "author": "Camille",
+    "committed_at_ms": 1798130261000
+   }
+  }
+ },
+ {
+  "id": "projet-facturation",
+  "name": "facturation",
+  "path": "/home/demo/projets/facturation",
+  "git": {
+   "branch": "main",
+   "head": "c5064c9",
+   "upstream": null,
+   "ahead": null,
+   "behind": null,
+   "staged": 0,
+   "modified": 0,
+   "untracked": 0,
+   "conflicted": 0,
+   "last_commit": {
+    "hash": "c5064c9e9a2b27ab4bd92edb681f0aef9042916f",
+    "short_hash": "c5064c9",
+    "subject": "Calculer le total d'une facture",
+    "author": "Camille",
+    "committed_at_ms": 1797115061000
+   }
+  }
+ },
+ {
+  "id": "projet-notes",
+  "name": "notes",
+  "path": "/home/demo/projets/notes",
+  "git": {
+   "branch": "main",
+   "head": "300e9cf",
+   "upstream": null,
+   "ahead": null,
+   "behind": null,
+   "staged": 0,
+   "modified": 0,
+   "untracked": 1,
+   "conflicted": 0,
+   "last_commit": {
+    "hash": "300e9cf85a64e83cb00d58a36f4e0742f4dbbe01",
+    "short_hash": "300e9cf",
+    "subject": "Premières notes",
+    "author": "Camille",
+    "committed_at_ms": 1794263861000
+   }
+  }
+ }
+]

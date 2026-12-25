@@ -1,0 +1,34 @@
+{
+ "id": "projet-facturation",
+ "name": "facturation",
+ "path": "/home/demo/projets/facturation",
+ "git": {
+  "branch": "main",
+  "head": "c5064c9",
+  "upstream": null,
+  "ahead": null,
+  "behind": null,
+  "staged": 0,
+  "modified": 0,
+  "untracked": 0,
+  "conflicted": 0,
+  "last_commit": {
+   "hash": "c5064c9e9a2b27ab4bd92edb681f0aef9042916f",
+   "short_hash": "c5064c9",
+   "subject": "Calculer le total d'une facture",
+   "author": "Camille",
+   "committed_at_ms": 1797115061000
+  }
+ },
+ "remote_url": null,
+ "files": [],
+ "files_truncated": false,
+ "worktrees": [
+  {
+   "path": "/home/demo/projets/facturation",
+   "branch": "main",
+   "head": "c5064c9",
+   "main": true
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "state": "ready",
+ "epoch": "79403d9f64ce9f0b",
+ "revision": 9,
+ "full": true,
+ "has_earlier": false,
+ "items": [
+  {
+   "id": "6cdeb567-8405-416f-98d4-3b66f7f7540b",
+   "order": 1,
+   "at_ms": 1798156064197,
+   "content": {
+    "type": "user",
+    "text": "question",
+    "images": 0
+   }
+  },
+  {
+   "id": "live:9b04d3ce-740f-4658-bf8b-1c9a8542b32c",
+   "order": 2,
+   "at_ms": 1798156064445,
+   "content": {
+    "type": "assistant",
+    "text": "J'ai besoin de deux précisions avant de continuer.",
+    "streaming": false
+   }
+  },
+  {
+   "id": "toolu_demo_5dbc2acf-650",
+   "order": 3,
+   "at_ms": 1798156064816,
+   "content": {
+    "type": "tool",
+    "name": "AskUserQuestion",
+    "action": "question",
+    "state": "running",
+    "title": null,
+    "subject": null,
+    "output": null,
+    "output_truncated": false,
+    "duration_ms": null,
+    "files": [],
+    "agent_id": null,
+    "tasks": [],
+    "answers": []
+   }
+  }
+ ],
+ "removed": [],
+ "busy": true,
+ "requests": [
+  {
+   "id": "39011d1e4ece8bfc",
+   "at_ms": 1798156064819,
+   "agent_id": null,
+   "content": {
+    "type": "questions",
+    "questions": [
+     {
+      "id": "q0",
+      "header": "Créneaux",
+      "question": "Quels créneaux proposer le samedi ?",
+      "options": [
+       {
+        "label": "9h à 12h",
+        "description": "Les horaires actuels du samedi",
+        "preview": null
+       },
+       {
+        "label": "9h à 13h",
+        "description": "Une heure de plus",
+        "preview": null
+       }
+      ],
+      "multiple": false,
+      "free_text": true,
+      "secret": false
+     },
+     {
+      "id": "q1",
+      "header": "Prestations",
+      "question": "Quelles prestations réserver en ligne ?",
+      "options": [
+       {
+        "label": "Révision",
+        "description": "Une heure à l'atelier",
+        "preview": null
+       },
+       {
+        "label": "Crevaison",
+        "description": "Sans rendez-vous aujourd'hui",
+        "preview": null
+       },
+       {
+        "label": "Freins",
+        "description": "Contrôle et réglage",
+        "preview": null
+       }
+      ],
+      "multiple": true,
+      "free_text": true,
+      "secret": false
+     }
+    ]
+   }
+  }
+ ],
+ "agents": []
+}
