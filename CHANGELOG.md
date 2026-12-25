@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.2.0, 25/12/2026
+
+Première version à télécharger dans les Releases. / First version to download from the Releases.
+
 ### Ajouté / Added
 
 - Licence Apache 2.0, licences des composants embarqués dans l'app, `SECURITY.md` et `CONTRIBUTING.md`.

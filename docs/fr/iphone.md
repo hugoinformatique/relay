@@ -171,7 +171,7 @@ bash apps/ios/scripts/try.sh light        # essais et captures dans un simulateu
 ```
 
 Sans Mac, poussez une branche `ci/ios…` : `ios.yml` compile, essaie en clair et en sombre, et garde les captures
-cinq jours. Une minute de Mac chez GitHub compte dix fois plus qu'une minute de Linux : une ligne
+cinq jours. Sur un dépôt privé, une minute de Mac chez GitHub compte dix fois plus qu'une minute de Linux : une ligne
 `Essais : test4Ile` dans le message du commit ne lance que cet essai.
 
 ## Dépanner

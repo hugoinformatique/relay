@@ -32,7 +32,7 @@ When an app runs in development, a button with its port opens it in your browser
 
 ### Answer from the iPhone
 
-The iPhone app shows who is working and what is waiting. A permission is given with a slide, or from the Dynamic Island without opening the app. You also find the conversation, the terminal, projects, pull requests and usage. It is in internal testing through TestFlight, not open to the public yet: you can build it yourself with Xcode. [What it does and what remains to be proven](docs/en/iphone.md).
+The iPhone app shows who is working and what is waiting. A permission is given with a slide, or from the Dynamic Island without opening the app. You also find the conversation, the terminal, projects, pull requests and usage. It is in internal testing through TestFlight, not open to the public yet: you can build it yourself with Xcode, or ask to join the beta in an [issue](../../issues), without writing your email address there. [What it does and what remains to be proven](docs/en/iphone.md).
 
 ### Know where an outage comes from
 

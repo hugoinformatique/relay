@@ -25,7 +25,7 @@ cd src-tauri && cargo-zigbuild clippy --target aarch64-apple-darwin -- -D warnin
 
 ```bash
 apps/ios/scripts/test-kit.sh                 # cœur Swift sous Linux (Docker) ; types.mjs après un changement de l'API
-git push origin HEAD:refs/heads/ci/ios       # compile et essaie l'app iPhone sur un Mac de GitHub (ios.yml), minutes comptées dix fois
+git push origin HEAD:refs/heads/ci/ios       # compile et essaie l'app iPhone sur un Mac de GitHub (ios.yml)
 ```
 
 `cargo test -p relay-agent --test terminal -- --ignored` compare de vrais Claude Code et Codex.
@@ -53,6 +53,11 @@ une machine partagée. Les autres tests lisent un faux système par `RELAY_SYSTE
   `Island` activité en direct et widgets, `Notice` déchiffre les notifications, `Demo` réponses enregistrées par
   `scripts/record.py`, `scripts/fake-agent.mjs` faux agent des essais. Agent : `live.rs` et `push/`.
 - `apps/desktop/src-tauri` : coque mince (Trousseau, menu, barre de menus, updater). Ne se compile que pour macOS.
+
+## Branches
+
+`main` publiée, `agent/linux`, `mac/app`, `ios/app`, `site/landing` : voir `CONTRIBUTING.md`. Tout envoi sur `ios/app` lance Xcode Cloud,
+compté sur 25 heures par mois. Une étiquette `v…` publie une version.
 
 ## Règles
 

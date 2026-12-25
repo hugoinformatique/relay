@@ -7,7 +7,7 @@ DEVELOPMENT_TEAM =
 RELAY_BUNDLE_ID = fr.hugoinformatique.relay.ios
 RELAY_GROUP = group.$(RELAY_BUNDLE_ID)
 RELAY_APP_ENTITLEMENTS = Config/App.entitlements
-MARKETING_VERSION = 0.1.0
+MARKETING_VERSION = 0.2.0
 CURRENT_PROJECT_VERSION = 1
 
 #include? "Local.xcconfig"

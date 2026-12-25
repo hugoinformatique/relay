@@ -13,6 +13,19 @@ signale en privé, voir [SECURITY.md](SECURITY.md).
 5. Lancez les contrôles du [README](README.md#développer). Après un changement de dépendance, lancez aussi
    `node scripts/licenses.mjs`.
 
+## Branches
+
+| Branche | Contenu |
+|---|---|
+| `main` | version publiée, avec tout le code ; les étiquettes `v…` en partent |
+| `agent/linux` | travail en cours sur l'agent du serveur |
+| `mac/app` | travail en cours sur l'app Mac |
+| `ios/app` | travail en cours sur l'app iPhone |
+| `site/landing` | page de présentation, jamais fusionnée dans `main` |
+
+Chaque branche de travail part de `main` et y revient par une pull request. Un changement de l'API touche l'agent et
+les apps : faites-le dans une seule branche.
+
 Les textes de l'app sont en français, dans `apps/desktop/src/lib/fr/`.
 
 En proposant une modification, vous acceptez qu'elle soit publiée sous la [licence du projet](LICENSE).
@@ -31,6 +44,19 @@ vulnerability in private, see [SECURITY.md](SECURITY.md#security).
 4. Update the documentation in French and English, and `CHANGELOG.md`.
 5. Run the checks from the [README](README.en.md#develop). After changing a dependency, also run
    `node scripts/licenses.mjs`.
+
+## Branches in this repository
+
+| Branch | Content |
+|---|---|
+| `main` | published version, with all the code; `v…` tags start from it |
+| `agent/linux` | work in progress on the server agent |
+| `mac/app` | work in progress on the Mac app |
+| `ios/app` | work in progress on the iPhone app |
+| `site/landing` | presentation page, never merged into `main` |
+
+Each working branch starts from `main` and comes back through a pull request. An API change touches the agent and the
+apps: make it in a single branch.
 
 The app's texts are in French, in `apps/desktop/src/lib/fr/`.
 

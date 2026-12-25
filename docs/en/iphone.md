@@ -167,8 +167,8 @@ bash apps/ios/scripts/try.sh light        # tests and screenshots in a simulator
 ```
 
 Without a Mac, push a `ci/ios…` branch: `ios.yml` builds, tries in light and dark, and keeps the screenshots for
-five days. One Mac minute at GitHub counts ten times as much as one Linux minute: a line `Essais : test4Ile` in the
-commit message only runs that test.
+five days. On a private repository, one Mac minute at GitHub counts ten times as much as one Linux minute: a line
+`Essais : test4Ile` in the commit message only runs that test.
 
 ## Troubleshoot
 
