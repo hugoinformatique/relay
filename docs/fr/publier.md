@@ -12,8 +12,8 @@ git tag v0.2.0 && git push origin main v0.2.0
 
 ## Signature Apple (facultative)
 
-Sans les secrets ci-dessous, le workflow produit un .dmg sans certificat Apple : c'est le cas de la 0.1.0,
-publiée le 23/12/2026. La signature n'a pas encore été essayée. Dès qu'ils seront **tous** présents, il signera et
+Sans les secrets ci-dessous, le workflow produit un .dmg sans certificat Apple : c'est le cas
+aujourd'hui. La signature n'a pas encore été essayée. Dès qu'ils seront **tous** présents, il signera et
 notariera sans autre changement. S'il en manque une partie, il s'arrêtera en les nommant.
 
 À créer dans GitHub, *Settings → Secrets and variables → Actions*. Aucune valeur ne doit entrer dans
@@ -49,7 +49,7 @@ Gardez une copie de la clé privée et de son mot de passe hors de GitHub. Sans 
 ne peuvent plus être mises à jour ; avec elle, n'importe qui peut signer une version qu'elles accepteront.
 
 Sans ces réglages, le `.dmg` est produit quand même et l'app ne cherche aucune mise à jour. Une version
-publiée sans la clé, comme la 0.1.0, doit être remplacée une fois à la main.
+compilée sans la clé doit être remplacée une fois à la main.
 
 Le workflow vérifie la signature avant d'écrire `latest.json`. Le remplacement réel d'une version par la
 suivante n'a pas encore été essayé.
@@ -57,7 +57,8 @@ suivante n'a pas encore été essayé.
 ## App iPhone
 
 `ios-release.yml` compile l'app iPhone et l'envoie à TestFlight, pour les testeurs internes seulement. Il se lance
-à la main depuis `main`. Il n'a **pas encore été essayé** : il attend un compte Apple configuré.
+à la main depuis `main`. Il n'a **pas encore été essayé** : les versions de test
+sont envoyées par [Xcode Cloud](iphone.md#avec-xcode-cloud).
 
 À faire une fois, dans le compte développeur :
 
@@ -75,11 +76,11 @@ Secrets GitHub : `APPLE_API_ISSUER`, `APPLE_API_KEY` et `APPLE_API_PRIVATE_KEY`,
 La clé d'envoi des notifications (APNs) est une autre clé `.p8`. Elle va sur votre serveur, jamais dans GitHub :
 [iphone.md](iphone.md#envois-du-serveur).
 
-## Avant de rendre le dépôt public
+## Rendre un dépôt public
 
-1. Lancer `gitleaks git` ou un outil équivalent : tout l'historique devient lisible, pas seulement les
-   fichiers actuels. Les journaux des workflows aussi.
-2. Rendre le dépôt public, puis activer *Settings → Advanced Security → Private vulnerability reporting*,
-   sur lequel compte `SECURITY.md`.
+1. Avant, lancer `gitleaks git` ou un outil équivalent : tout l'historique devient lisible, pas seulement les
+   fichiers actuels. Les journaux et les artefacts des workflows aussi, comme les commits de branches supprimées.
+2. Après, activer *Settings → Advanced Security → Private vulnerability reporting*, sur lequel compte
+   `SECURITY.md`.
 3. Protéger la branche `main` et les étiquettes `v*`, puisqu'une étiquette publie une version.
 4. Télécharger le `.dmg` depuis un navigateur sans compte GitHub et l'ouvrir sur un Mac.

@@ -16,7 +16,7 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 | 4. Projets et Git | codée | on part d'un VPS vide et on ouvre Claude dans un dépôt cloné depuis l'app |
 | 5. Consommation, MCP, skills et consignes | codée | chaque chiffre affiché se retrouve à la main dans sa source, et le reste indique « indisponible » |
 | 6. Mises à jour | agent : testé de bout en bout ; app : codée | le Mac passe d'une version à la suivante en un clic, sessions intactes |
-| 7. Publication | version 0.1.0 publiée, sans certificat Apple | le .dmg des Releases s'installe et s'ouvre sur un Mac |
+| 7. Publication | dépôt public ; première version à déposer dans Releases, sans certificat Apple | le .dmg des Releases s'installe et s'ouvre sur un Mac |
 | 8. Mode chat | codée, face à un faux Claude Code dans l'app | une vraie tâche est menée dans le chat, avec une question et une autorisation, puis retrouvée au terminal |
 | 9. Accompagner un débutant | codée | on installe une skill, on corrige un réglage signalé et on suit le parcours « Je ne sais pas » |
 | 10. Autres outils, comptes et serveurs MCP | codée | on installe un outil du catalogue, on met Claude Code à jour avec une session ouverte et on reconnecte un serveur MCP |
@@ -27,7 +27,7 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 | 15. Un Mac comme serveur | non commencée | voir plus bas |
 | 16. État des services | codée, pages réelles lues, incident passé rejoué | pendant une vraie panne d'un fournisseur, le bandeau l'annonce dans la session concernée |
 | 17. Pull requests | codée, lecture essayée sur de vrais dépôts publics | à deux sur un vrai dépôt, une pull request est relue, corrigée puis fusionnée depuis Relay |
-| 18. App iPhone | codée, essayée dans un simulateur | sur un vrai iPhone, app fermée et téléphone verrouillé, on autorise une commande depuis l'île et l'agent repart |
+| 18. App iPhone | codée, essayée dans un simulateur, installée par TestFlight en test interne | sur un vrai iPhone, app fermée et téléphone verrouillé, on autorise une commande depuis l'île et l'agent repart |
 
 ## Comment c'est testé
 
@@ -58,7 +58,7 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 - Pull requests : connexion à GitHub menée au bout depuis l'app, avis et fusion sur un vrai dépôt, file de
   fusion, dépôt d'une organisation avec authentification unique (SSO).
 - Sur un vrai iPhone : QR code, liaison par Tailscale, envois d'Apple, île app fermée, Face ID, retour haptique,
-  Trousseau partagé avec les extensions. Envoi à TestFlight.
+  Trousseau partagé avec les extensions.
 - Connexion à un vrai compte pour chaque outil du catalogue, et reconnexion MCP menée au bout.
 - Binaires ARM64, compilés seulement. Signature Apple.
 - VPS sans systemd autre que simulé, vrai redémarrage de la machine, vraie commande `sudo` de l'app.

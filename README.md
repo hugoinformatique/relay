@@ -32,7 +32,7 @@ Quand une app tourne en développement, un bouton avec son port l'ouvre dans vot
 
 ### Répondre depuis l'iPhone
 
-L'app iPhone montre qui travaille et ce qui attend. Une autorisation se donne d'un glissement, ou depuis la Dynamic Island sans ouvrir l'app. Vous retrouvez aussi la conversation, le terminal, les projets, les pull requests et la consommation. Elle est écrite et essayée dans un simulateur, pas encore publiée. [Ce qu'elle fait et ce qui reste à prouver](docs/fr/iphone.md).
+L'app iPhone montre qui travaille et ce qui attend. Une autorisation se donne d'un glissement, ou depuis la Dynamic Island sans ouvrir l'app. Vous retrouvez aussi la conversation, le terminal, les projets, les pull requests et la consommation. Elle est en test interne par TestFlight, pas encore ouverte au public : vous pouvez la compiler vous-même avec Xcode. [Ce qu'elle fait et ce qui reste à prouver](docs/fr/iphone.md).
 
 ### Savoir d'où vient une panne
 
@@ -175,6 +175,7 @@ Pour ouvrir l'interface face à un serveur simulé, voir [développer](docs/fr/a
 
 - [Index](docs/fr/README.md)
 - [L'app](docs/fr/app.md)
+- [L'app iPhone](docs/fr/iphone.md)
 - [L'agent](docs/fr/agent.md)
 - [Publier une version](docs/fr/publier.md)
 - [Architecture](ARCHITECTURE.md)

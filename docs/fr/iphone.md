@@ -5,8 +5,8 @@
 L'app parle directement à l'agent de votre serveur, par son adresse Tailscale. Aucun service de Relay n'est
 entre les deux. Elle demande iOS 26.1.
 
-**État au 25/12/2026** : essayée dans un simulateur, sur la démonstration et face à un faux agent. Pas encore
-sur un vrai iPhone, ni publiée. Ce qui reste à prouver est listé [plus bas](#pas-encore-prouvé).
+**État au 25/12/2026** : essayée dans un simulateur, sur la démonstration et face à un faux agent, puis installée
+sur un vrai iPhone par TestFlight, en test interne. Elle n'est pas ouverte au public. Ce qui reste à prouver est listé [plus bas](#pas-encore-prouvé).
 
 ## Relier un serveur
 
@@ -191,4 +191,3 @@ cinq jours. Une minute de Mac chez GitHub compte dix fois plus qu'une minute de 
 - Face ID, retour haptique, gestes et fluidité sous un vrai doigt.
 - Trousseau partagé entre l'app et ses extensions, qui demande une app signée.
 - Installation avec un compte Apple gratuit.
-- Compilation par Xcode Cloud et envoi à TestFlight.

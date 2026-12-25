@@ -12,8 +12,8 @@ git tag v0.2.0 && git push origin main v0.2.0
 
 ## Apple signing (optional)
 
-Without the secrets below, the workflow produces a .dmg with no Apple certificate: this is the case of
-0.1.0, published on 23/12/2026. Signing has not been tried yet. Once **all** of them exist it will
+Without the secrets below, the workflow produces a .dmg with no Apple certificate: this is the case
+today. Signing has not been tried yet. Once **all** of them exist it will
 sign and notarize with no other change. If only some are present it will stop and name the missing ones.
 
 Create them in GitHub under *Settings → Secrets and variables → Actions*. No value may enter the
@@ -48,8 +48,8 @@ The Tauri updater only accepts a signed archive. This key is independent from Ap
 Keep a copy of the private key and its password outside GitHub. Without it, installed apps can no longer be
 updated; with it, anyone can sign a version they will accept.
 
-Without these settings the `.dmg` is still produced and the app looks for no update. A version published
-without the key, such as 0.1.0, has to be replaced by hand once.
+Without these settings the `.dmg` is still produced and the app looks for no update. A version built
+without the key has to be replaced by hand once.
 
 The workflow verifies the signature before writing `latest.json`. Actually replacing one version with the
 next has not been tried yet.
@@ -57,7 +57,8 @@ next has not been tried yet.
 ## iPhone app
 
 `ios-release.yml` builds the iPhone app and sends it to TestFlight, for internal testers only. It is started by
-hand from `main`. It has **not been tried yet**: it is waiting for a configured Apple account.
+hand from `main`. It has **not been tried yet**: test versions are sent by
+[Xcode Cloud](iphone.md#with-xcode-cloud).
 
 To do once, in the developer account:
 
@@ -75,11 +76,11 @@ GitHub secrets: `APPLE_API_ISSUER`, `APPLE_API_KEY` and `APPLE_API_PRIVATE_KEY`,
 The notification key (APNs) is another `.p8` key. It goes on your server, never in GitHub:
 [iphone.md](iphone.md#pushes-from-the-server).
 
-## Before making the repository public
+## Making a repository public
 
-1. Run `gitleaks git` or a similar tool: the whole history becomes readable, not only the current files. So
-   do the workflow logs.
-2. Make the repository public, then enable *Settings → Advanced Security → Private vulnerability reporting*,
-   which `SECURITY.md` relies on.
+1. Before, run `gitleaks git` or a similar tool: the whole history becomes readable, not only the current files.
+   So do the workflow logs and artifacts, and the commits of deleted branches.
+2. After, enable *Settings → Advanced Security → Private vulnerability reporting*, which `SECURITY.md` relies
+   on.
 3. Protect the `main` branch and `v*` tags, since a tag publishes a version.
 4. Download the `.dmg` from a browser with no GitHub account and open it on a Mac.

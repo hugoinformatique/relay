@@ -7,8 +7,8 @@
 - Licence Apache 2.0, licences des composants embarqués dans l'app, `SECURITY.md` et `CONTRIBUTING.md`.
   / Apache License 2.0, licences of the included components shipped with the app, `SECURITY.md` and
   `CONTRIBUTING.md`.
-- L'app publiée cherche ses mises à jour dans les Releases GitHub, une fois le dépôt public.
-  / The published app looks for its updates in the GitHub Releases, once the repository is public.
+- L'app publiée cherche ses mises à jour dans les Releases GitHub.
+  / The published app looks for its updates in the GitHub Releases.
 - Mise à jour de l'app : recherche toutes les demi-heures, petite fenêtre, installation automatique au choix.
   / App update: check every half hour, small window, optional automatic installation.
 - Icône animée dans la barre de menus : au travail, réponse attendue, terminé, avec le menu des sessions.
@@ -44,9 +44,9 @@
   / Status of the services: the official status pages of the installed AI vendors and of GitHub, read by the
   app. A banner warns when the tool of the session on screen is affected by an incident.
 
-- App iPhone, pas encore publiée : suivre et gérer les sessions, conversation, terminal, projets, pull requests et
+- App iPhone, en test interne : suivre et gérer les sessions, conversation, terminal, projets, pull requests et
   consommation. Une autorisation se donne ou se refuse d'un glissement.
-  / iPhone app, not published yet: follow and manage sessions, conversation, terminal, projects, pull requests and
+  / iPhone app, in internal testing: follow and manage sessions, conversation, terminal, projects, pull requests and
   usage. A permission is given or refused with a slide.
 - Dynamic Island, écran verrouillé, widgets, centre de contrôle et Siri : ce que font les agents, et la réponse à
   une demande sans ouvrir l'app.

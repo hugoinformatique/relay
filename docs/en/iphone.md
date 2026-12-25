@@ -5,8 +5,8 @@
 The app talks directly to the agent on your server, over its Tailscale address. No Relay service sits in
 between. It requires iOS 26.1. Its interface is in French.
 
-**Status on 25/12/2026**: tried in a simulator, on the demo and against a fake agent. Not yet on a real iPhone,
-nor published. What remains to be proven is listed [below](#not-proven-yet).
+**Status on 25/12/2026**: tried in a simulator, on the demo and against a fake agent, then installed on a real
+iPhone through TestFlight, in internal testing. It is not open to the public. What remains to be proven is listed [below](#not-proven-yet).
 
 ## Connect a server
 
@@ -187,4 +187,3 @@ commit message only runs that test.
 - Face ID, haptics, gestures and smoothness under a real finger.
 - Keychain shared between the app and its extensions, which requires a signed app.
 - Installing with a free Apple account.
-- Building with Xcode Cloud and sending to TestFlight.
