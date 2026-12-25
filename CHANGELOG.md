@@ -60,6 +60,8 @@
   / “Ajouter un iPhone” in the authorised devices: a single-use QR code, valid for five minutes.
 - `relay-agent pair` affiche ce QR code dans un terminal du serveur : l'iPhone se relie et s'utilise sans le Mac.
   / `relay-agent pair` shows this QR code in a terminal on the server: the iPhone connects and works without the Mac.
+- Projet iPhone prêt pour Xcode Cloud : versions des paquets figées, équipe et plugin réglés par un script.
+  / iPhone project ready for Xcode Cloud: pinned package versions, team and plugin set by a script.
 
 ### Modifié / Changed
 

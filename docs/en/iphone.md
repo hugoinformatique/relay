@@ -106,7 +106,26 @@ RELAY_BUNDLE_ID = your.identifier
 ```
 
 The identifier and the app group `group.<identifier>` must exist in your account. Xcode creates them on the first
-run with automatic signing. Publishing: [publishing.md](publishing.md#iphone-app).
+run with automatic signing. On the first build, Xcode asks you to trust the `SwiftTermBuildInfoPlugin` plugin: accept, it
+writes the version of the terminal. Publishing: [publishing.md](publishing.md#iphone-app).
+
+### With Xcode Cloud
+
+Apple's developer membership includes 25 compute hours per month. The app arrives through TestFlight, without a cable. You
+need an active membership and admin rights on the GitHub repository.
+
+1. In Xcode, clone the repository and pick your branch: a ZIP folder will not do, Xcode Cloud reads the address of the
+   repository from Git. Run the app once on the iPhone first, which creates the identifiers and the app group.
+2. *Report navigator → Cloud → Get Started*: choose *Relay*. If it is missing, write its identifier in full in *Signing &
+   Capabilities*: Xcode does not always read it from an `.xcconfig` file.
+3. *Edit Workflow*: in *Branch Changes*, replace the default branch with yours (*Custom Branches*). Keep only the *Archive*
+   action, set to *TestFlight (Internal Testing Only)*, and add a TestFlight *Post-Action* for internal testers, with
+   yourself among them.
+4. Grant access to GitHub, let Xcode create the app record, then start the first build.
+5. On the iPhone, install TestFlight with the same Apple account.
+
+`ci_scripts/ci_post_clone.sh` gives your team to the project and trusts SwiftTerm's plugin. Package versions are pinned in
+`Package.resolved`: keep this file in Git, Xcode Cloud stops without it.
 
 ### With a free Apple account, or one not approved yet
 
@@ -156,3 +175,4 @@ commit message only runs that test.
 - Face ID, haptics, gestures and smoothness under a real finger.
 - Keychain shared between the app and its extensions, which requires a signed app.
 - Installing with a free Apple account, and compiling with Xcode 27.
+- Building with Xcode Cloud and sending to TestFlight.

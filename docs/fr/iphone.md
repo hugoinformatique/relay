@@ -108,7 +108,26 @@ RELAY_BUNDLE_ID = votre.identifiant
 ```
 
 L'identifiant et le groupe d'apps `group.<identifiant>` doivent exister dans votre compte. Xcode les crée au
-premier lancement avec la signature automatique. Publier : [publier.md](publier.md#app-iphone).
+premier lancement avec la signature automatique. À la première compilation, Xcode demande d'approuver le plugin
+`SwiftTermBuildInfoPlugin` : acceptez, il écrit la version du terminal. Publier : [publier.md](publier.md#app-iphone).
+
+### Avec Xcode Cloud
+
+L'abonnement développeur d'Apple comprend 25 heures de compilation par mois. L'app arrive par TestFlight, sans câble. Il
+faut une adhésion active et les droits d'administration du dépôt GitHub.
+
+1. Dans Xcode, clonez le dépôt et choisissez votre branche : un dossier ZIP ne convient pas, Xcode Cloud lit l'adresse du
+   dépôt dans Git. Lancez d'abord l'app une fois sur l'iPhone, ce qui crée les identifiants et le groupe d'apps.
+2. *Report navigator → Cloud → Get Started* : choisissez *Relay*. S'il n'apparaît pas, écrivez son identifiant en toutes
+   lettres dans *Signing & Capabilities* : Xcode ne le lit pas toujours dans un fichier `.xcconfig`.
+3. *Edit Workflow* : dans *Branch Changes*, remplacez la branche par défaut par la vôtre (*Custom Branches*). Gardez la
+   seule action *Archive*, réglée sur *TestFlight (Internal Testing Only)*, et ajoutez une *Post-Action* TestFlight pour
+   les testeurs internes, avec vous dedans.
+4. Autorisez l'accès à GitHub, laissez Xcode créer la fiche de l'app, puis lancez la première compilation.
+5. Sur l'iPhone, installez TestFlight avec le même compte Apple.
+
+`ci_scripts/ci_post_clone.sh` donne votre équipe au projet et approuve le plugin de SwiftTerm. Les versions des paquets
+sont figées dans `Package.resolved` : gardez ce fichier dans Git, Xcode Cloud s'arrête sans lui.
 
 ### Avec un compte Apple gratuit, ou pas encore validé
 
@@ -159,3 +178,4 @@ cinq jours. Une minute de Mac chez GitHub compte dix fois plus qu'une minute de 
 - Face ID, retour haptique, gestes et fluidité sous un vrai doigt.
 - Trousseau partagé entre l'app et ses extensions, qui demande une app signée.
 - Installation avec un compte Apple gratuit, et compilation avec Xcode 27.
+- Compilation par Xcode Cloud et envoi à TestFlight.
