@@ -251,6 +251,26 @@ Recherche du 24/12/2026, avant le premier code de l'app.
 - **Conversation** : les réponses de l'agent sans bulle, ses gestes réunis en une ligne qui se déplie.
 - **Verre** : barres, composeur et touches seulement. Le contenu reste sur des surfaces pleines.
 
+## Serveurs, dictée, file de demandes et relecture
+
+Recherche du 25/12/2026, avant le premier code de ces quatre écrans.
+
+| Service | Requête | Résultat |
+|---|---|---|
+| 21st | choix d'un espace en tête de barre latérale | [Animated Sidebar](https://21st.dev/@starc007/components/animated-sidebar), [SidebarShowcase](https://21st.dev/@ruixen.ui/components/sidebar-showcase) : le nom, un double chevron |
+| 21st | saisie avec pièces jointes et voix | [Prompt Input](https://21st.dev/@aadixc0de/components/prompt-input) pour les pièces ; rien d'utile sur la voix |
+| 21st | file de messages | Très utile : [Queued Messages](https://21st.dev/@aadixc0de/components/queued-messages), les messages en attente au-dessus du champ |
+| 21st | relecture d'un diff | [Diff Viewer](https://21st.dev/@aadixc0de/components/diff-viewer), [Diff Review](https://21st.dev/@ds-spec/components/diff-review), [Commit](https://21st.dev/@syeddhasnainn/components/commit) |
+| Refero | fichiers modifiés | [GitHub](https://refero.design/pages/4b64c360-ee73-4c4e-91e2-1c7a9b923f8b) (liste à gauche, « Viewed »), [Factory](https://refero.design/pages/3125417b-eb19-41db-83d8-6ea1cd50194b) (panneau à côté de la conversation) |
+| Refero | tâches confiées à un agent | [Factory](https://refero.design/pages/57adf515-b9df-4d69-b1e5-635094067a1e) : une ligne par tâche, l'état en un mot |
+| Refero | dictée sur iPhone | Très utile : [Voicenotes](https://refero.design/screens/c1ef1e43-4ff1-4f8c-9c4c-abd5d7d4a4f5) : annuler, l'onde, valider |
+| Subframe, Palate | mêmes sujets | Pages d'accueil seulement, rien retenu |
+| Bencho | registre | `voice-note` et `checklist` lus, rien à intégrer |
+
+- **Serveurs** : un seul endroit, le nom du serveur affiché. Ce qui attend ailleurs s'y compte ; le reste ne se signale pas.
+- **Dictée** : l'enregistrement prend la place du champ, avec trois éléments, annuler, l'onde, valider. L'onde suit la vraie
+  voix : plate, elle dit que le micro n'entend rien. Le texte arrive dans le champ, jamais envoyé.
+
 ## Les deux directions étudiées
 
 ### A. Atelier (trois zones, calme et familier)

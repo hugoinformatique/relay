@@ -65,6 +65,11 @@ export function useLayout(server: string) {
   return [layout, change] as const;
 }
 
+/** Prépare l'écran d'un serveur qui n'est pas affiché : il s'ouvrira sur `view`. */
+export function reveal(server: string, view: View): void {
+  localStorage.setItem(`relay:layout:${server}`, JSON.stringify(show(load(server), view)));
+}
+
 export function show(layout: Layout, view: View): Layout {
   const tabs =
     view.kind === "session" && !layout.tabs.includes(view.id)

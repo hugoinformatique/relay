@@ -16,7 +16,6 @@ import { ProjectView } from "@/features/projects/ProjectView";
 import { PullsView } from "@/features/pulls/PullsView";
 import { PullView } from "@/features/pulls/PullView";
 import { ServicesView } from "@/features/services/ServicesView";
-import { CALM, useGreetPhones } from "@/features/settings/phones";
 import { SettingsView } from "@/features/settings/SettingsView";
 import { UsageView } from "@/features/usage/UsageView";
 import type { Server, Session } from "@/lib/api";
@@ -24,7 +23,7 @@ import { api, client, useAction, useLink } from "@/lib/server";
 import { useMedia } from "@/lib/media";
 import { isAppShortcut } from "@/lib/shortcuts";
 import { t } from "@/lib/text";
-import { call, transport } from "@/lib/transport";
+import { transport } from "@/lib/transport";
 import { Button, Empty, Ends, FailureNotice, IconButton } from "@/ui";
 import { Drop } from "@/ui/Water";
 import { Banner } from "./Banner";
@@ -46,6 +45,7 @@ import {
 import { NewSessionDialog, useLaunch } from "./NewSession";
 import { Palette } from "./Palette";
 import css from "./shell.module.css";
+import { Linked } from "./Servers";
 import { gather, SessionStage } from "./SessionStage";
 import { Sidebar } from "./Sidebar";
 import { SwitchAccount } from "./SwitchAccount";
@@ -58,22 +58,27 @@ const NO_SESSION: Session[] = [];
 
 type Overlay = "palette" | "session" | "project";
 
-export function Shell({ server }: { server: Server }) {
+export function Shell({
+  server,
+  servers,
+  onServer,
+  onAddServer,
+}: {
+  server: Server;
+  /** Tous ceux que ce Mac connaît, configurés ou non. */
+  servers: Server[];
+  onServer: (id: string) => void;
+  onAddServer: () => void;
+}) {
   const [layout, change] = useLayout(server.id);
   const [overlay, setOverlay] = useState<Overlay>();
   const appUpdate = useAppUpdate();
   const agentUpdate = useAgentUpdate(server.id);
-  useGreetPhones(server.id, CALM);
   const link = useLink(server.id);
   const narrow = useMedia("(max-width: 960px)");
   const list = useSessions(server.id);
   const projects = useProjects(server.id).data ?? [];
   const sessions = list.data ?? NO_SESSION;
-
-  useEffect(() => {
-    // Un échec arrive aussi par l'état de la liaison, que le bandeau affiche.
-    void call("connect", { server: server.id }).catch(() => undefined);
-  }, [server.id]);
 
   const { view } = layout;
   const go = useCallback((next: View) => change((now) => show(now, next)), [change]);
@@ -175,7 +180,7 @@ export function Shell({ server }: { server: Server }) {
     act(id);
   };
   const run = useRef(once);
-  // Choisie dans la barre de menus, qui montre tous les serveurs.
+  // Choisie dans la barre de menus. Celle d'un autre serveur arrive par `App`, qui en change.
   const choose = (chosen: { server: string; session: string }) => {
     if (chosen.server === server.id) go({ kind: "session", id: chosen.session });
   };
@@ -227,9 +232,13 @@ export function Shell({ server }: { server: Server }) {
       data-wide={!layout.sidebar || undefined}
       data-solid={session ? true : undefined}
     >
+      {servers.map(({ id, step }) => step === "done" && <Linked key={id} server={id} />)}
       {layout.sidebar && (
         <Sidebar
           server={server}
+          servers={servers}
+          onServer={onServer}
+          onAddServer={onAddServer}
           sessions={sessions}
           projects={projects}
           apps={apps}
@@ -462,6 +471,9 @@ export function Shell({ server }: { server: Server }) {
       {overlay === "palette" && (
         <Palette
           server={server.id}
+          others={servers.filter(({ id }) => id !== server.id)}
+          onServer={onServer}
+          onAddServer={onAddServer}
           sessions={sessions}
           projects={projects}
           apps={apps}

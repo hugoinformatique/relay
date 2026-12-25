@@ -48,6 +48,15 @@ Then:
 
 Closing the app midway loses nothing, it resumes at the right step.
 
+### Add more servers
+
+The server's name, at the top of the sidebar, opens the list of your servers. "Ajouter un serveur" (add a server) starts
+the same setup; "Revenir à…" (back to…) leaves it, and the list keeps the setup you started. ⌘K can also switch servers.
+
+- The app stays connected to all your servers. A number next to the name counts the sessions waiting for you elsewhere.
+- Notifications and the menu bar cover every server. A click opens the session, on the right one.
+- Each server keeps its own tabs, settings, accounts and skills.
+
 ### Choose a VPS
 
 A few words about your projects, how many there are and what they need give a memory size. The description

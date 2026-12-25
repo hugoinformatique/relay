@@ -8,6 +8,10 @@
   une image se colle aussi dans un terminal.
   / Images in the chat, on the Mac and the iPhone: button, paste, drop or camera, ten per message. On the Mac, an image
   can also be pasted into a terminal.
+- Mac : plusieurs serveurs. Le menu en haut de la barre latérale passe de l'un à l'autre et compte ce qui vous attend
+  ailleurs.
+  / Mac: several servers. The menu at the top of the sidebar switches between them and counts what is waiting for you
+  elsewhere.
 
 ## 0.3.0, 25/12/2026
 

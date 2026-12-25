@@ -504,6 +504,8 @@ export function MenuItem({
   icon,
   children,
   combo,
+  note,
+  current,
   tone,
   disabled,
   onSelect,
@@ -511,14 +513,25 @@ export function MenuItem({
   icon?: ReactNode;
   children: ReactNode;
   combo?: string;
+  /** Précision courte, au bout de la ligne. */
+  note?: string | undefined;
+  /** Déjà choisi. */
+  current?: boolean;
   tone?: "danger";
   disabled?: boolean;
   onSelect: () => void;
 }) {
   return (
-    <BaseMenu.Item className={css.item} data-tone={tone} disabled={disabled} onClick={onSelect}>
+    <BaseMenu.Item
+      className={css.item}
+      data-tone={tone}
+      aria-current={current ?? undefined}
+      disabled={disabled}
+      onClick={onSelect}
+    >
       {icon}
       <span>{children}</span>
+      {note && <small>{note}</small>}
       {combo && <Kbd combo={combo} />}
     </BaseMenu.Item>
   );

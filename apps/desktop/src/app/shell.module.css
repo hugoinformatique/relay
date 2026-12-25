@@ -41,7 +41,7 @@
 
 .server {
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
+  grid-template-columns: 38px minmax(0, 1fr) auto;
   align-items: center;
   gap: 11px;
   width: calc(100% - var(--inset));
@@ -68,6 +68,27 @@
 .server small {
   font-size: var(--text-s);
   color: var(--ink-2);
+}
+
+.server > svg:last-child {
+  color: var(--ink-2);
+}
+
+.server[data-popup-open] {
+  background: var(--active);
+}
+
+/* Demandes en attente sur un autre serveur. */
+.elsewhere {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--pill);
+  background: var(--accent-soft);
+  font-size: var(--text-s);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--accent);
 }
 
 .scroll {

@@ -6,6 +6,7 @@ import {
   Gear,
   GitPullRequest,
   GraduationCap,
+  HardDrives,
   Heartbeat,
   PlugsConnected,
   Plus,
@@ -14,7 +15,7 @@ import { Command, defaultFilter } from "cmdk";
 import { PortIcon } from "@/features/ports/PortButton";
 import { placeOf, type Apps } from "@/features/ports/ports";
 import { KindIcon } from "@/features/tools/icons";
-import type { Project, Session } from "@/lib/api";
+import type { Project, Server, Session } from "@/lib/api";
 import { t } from "@/lib/text";
 import { Popup } from "@/ui";
 import ui from "@/ui/ui.module.css";
@@ -33,6 +34,7 @@ const readable = (value: string, search: string, keywords?: string[]) =>
 
 export function Palette({
   server,
+  others,
   sessions,
   projects,
   apps,
@@ -40,9 +42,12 @@ export function Palette({
   onLaunch,
   onNewSession,
   onAddProject,
+  onServer,
+  onAddServer,
   onClose,
 }: {
   server: string;
+  others: Server[];
   sessions: Session[];
   projects: Project[];
   apps: Apps;
@@ -50,6 +55,8 @@ export function Palette({
   onLaunch: (launch: Launch) => void;
   onNewSession: () => void;
   onAddProject: () => void;
+  onServer: (id: string) => void;
+  onAddServer: () => void;
   onClose: () => void;
 }) {
   const choices = useChoices(server).filter((choice) => choice.ready);
@@ -127,6 +134,21 @@ export function Palette({
                   })}
                 </Command.Group>
               )}
+              {others.length > 0 && (
+                <Command.Group heading={text.palette.servers}>
+                  {others.map(({ id, name }) => (
+                    <Command.Item
+                      key={id}
+                      value={`serveur ${id}`}
+                      keywords={[name]}
+                      onSelect={run(() => onServer(id))}
+                    >
+                      <HardDrives size={16} aria-hidden="true" />
+                      <span className={css.name}>{name}</span>
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              )}
               <Command.Group heading={text.palette.actions}>
                 <Command.Item onSelect={run(onNewSession)}>
                   <Plus size={16} aria-hidden="true" />
@@ -135,6 +157,10 @@ export function Palette({
                 <Command.Item onSelect={run(onAddProject)}>
                   <FolderSimplePlus size={16} aria-hidden="true" />
                   {text.nav.addProject}
+                </Command.Item>
+                <Command.Item onSelect={run(onAddServer)}>
+                  <HardDrives size={16} aria-hidden="true" />
+                  {text.servers.add}
                 </Command.Item>
                 <Command.Item onSelect={run(() => onShow({ kind: "usage" }))}>
                   <ChartBar size={16} aria-hidden="true" />

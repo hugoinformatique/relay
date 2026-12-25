@@ -22,28 +22,22 @@ import type { Project, Server, Session } from "@/lib/api";
 import { ago } from "@/lib/format";
 import { useLink } from "@/lib/server";
 import { t } from "@/lib/text";
-import type { LinkStatus } from "@/lib/transport";
 import { Button, IconButton, Menu } from "@/ui";
 import { Shore } from "@/ui/Water";
 import { AccountLine } from "./AccountLine";
 import { Agents } from "./Agents";
 import { isActive, labelOf, projectOf, type View } from "./layout";
 import { NewSessionItems, type Launch } from "./NewSession";
+import { ServerSwitch } from "./Servers";
 import { SessionMenu } from "./SessionMenu";
 import css from "./shell.module.css";
-import { Thread } from "./Thread";
 
 const text = t.shell;
 const RECENT = 8;
 
-export function linkText(status: LinkStatus): string {
-  if (status.state === "online") return text.link[status.via];
-  if (status.state === "connecting") return text.link.connecting;
-  return status.retrying ? text.link.retrying : text.link.stopped;
-}
-
 export function Sidebar({
   server,
+  servers,
   sessions,
   projects,
   apps,
@@ -57,8 +51,11 @@ export function Sidebar({
   onSwitch,
   onAddProject,
   onHide,
+  onServer,
+  onAddServer,
 }: {
   server: Server;
+  servers: Server[];
   sessions: Session[];
   projects: Project[];
   apps: Apps;
@@ -73,6 +70,8 @@ export function Sidebar({
   onSwitch: (session: Session) => void;
   onAddProject: () => void;
   onHide: () => void;
+  onServer: (id: string) => void;
+  onAddServer: () => void;
 }) {
   const status = useLink(server.id);
   const quotas = useQuotas(server.id);
@@ -129,13 +128,7 @@ export function Sidebar({
           <SidebarSimple size={17} />
         </IconButton>
       </div>
-      <button type="button" className={css.server} onClick={() => onShow({ kind: "settings" })}>
-        <Thread status={status} />
-        <span>
-          <strong>{server.name}</strong>
-          <small>{status.state === "offline" ? text.link.stopped : linkText(status)}</small>
-        </span>
-      </button>
+      <ServerSwitch server={server} servers={servers} onServer={onServer} onAdd={onAddServer} />
       <div ref={list} className={css.scroll} data-shore-list>
         <div className={css.group}>
           <h2>{text.nav.projects}</h2>

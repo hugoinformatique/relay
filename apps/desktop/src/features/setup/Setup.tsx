@@ -23,7 +23,20 @@ type Stage = (typeof ORDER)[number];
 type Path = { at: Place | "place" } | { at: "server"; reach: "vps" | Reach; from: Path };
 const START: Path = { at: "place" };
 
-export function Setup({ server, onDone }: { server: Server | undefined; onDone: () => void }) {
+export function Setup({
+  server,
+  back,
+  onBack,
+  onLogin,
+  onDone,
+}: {
+  server: Server | undefined;
+  /** Nom d'un serveur déjà prêt, où l'on peut revenir. */
+  back?: string | undefined;
+  onBack?: () => void;
+  onLogin?: (server: string) => void;
+  onDone: () => void;
+}) {
   const device = useAppState().data?.device;
   const [facts, setFacts] = useState<Facts>();
   const [path, setPath] = useState<Path>(START);
@@ -78,6 +91,11 @@ export function Setup({ server, onDone }: { server: Server | undefined; onDone: 
             </div>
           </li>
         </ol>
+        {back && !last && (
+          <Button variant="plain" className={css.leave} onClick={onBack}>
+            {t.setup.backTo(back)}
+          </Button>
+        )}
         {server && !last && (
           <>
             <Button variant="plain" className={css.leave} onClick={() => setLeaving(true)}>
@@ -114,9 +132,10 @@ export function Setup({ server, onDone }: { server: Server | undefined; onDone: 
           <ServerStep
             reach={path.at === "server" ? path.reach : "vps"}
             onBack={() => setPath(path.at === "server" ? path.from : START)}
-            onLogin={async (found) => {
-              setFacts(found);
+            onLogin={async ({ server, facts }) => {
+              setFacts(facts);
               await refreshState();
+              onLogin?.(server.id);
             }}
           />
         ) : stage === "network" ? (

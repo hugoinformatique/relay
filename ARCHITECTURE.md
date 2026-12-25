@@ -667,6 +667,9 @@ une interface `Transport` à deux implémentations : IPC Tauri dans l'app, et un
 local qui permet de l'ouvrir dans un navigateur sous Linux face au vrai agent. Ce pont est exclu
 des versions livrées, et applique la même politique de contenu (CSP) qu'elles.
 
+Tout est rangé sous l'identifiant du serveur : données, onglets, brouillons. L'interface n'en affiche qu'un, mais garde la
+liaison avec chacun. Changer de serveur remonte l'écran entier : rien d'un serveur ne peut rester affiché sous un autre.
+
 | Vérifié sous Linux | Vérifié seulement sur un Mac |
 |---|---|
 | agent complet, vrais tmux, git, claude et codex | compilation de la coque Tauri |
@@ -733,7 +736,6 @@ Prouvé au jalon 1, le 22/12/2026 :
   l'iPhone, Tailscale n'existant pas sur la montre.
 - **iPad** : même code, mise en page à concevoir.
 - **Windows** : `relay-client` ne dépend pas de macOS ; seul le stockage des secrets change.
-- **Plusieurs VPS** : l'app range déjà tout sous un identifiant de serveur, même avec un seul.
 - **Modification des MCP** : nouvelles routes et `capabilities`, sans rupture.
 
 Rien de cette liste n'est codé.

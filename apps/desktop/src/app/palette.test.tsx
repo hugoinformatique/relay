@@ -29,6 +29,9 @@ function palette() {
   return (
     <QueryClientProvider client={client}>
       <Palette
+        others={[]}
+        onServer={() => undefined}
+        onAddServer={() => undefined}
         server="s"
         sessions={[]}
         projects={[project]}

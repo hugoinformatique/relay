@@ -7,8 +7,16 @@ import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const WEB = process.env.RELAY_WEB ?? `${ROOT}/apps/desktop/dist-bridge`;
 
+export interface Target {
+  host: string;
+  port: number;
+  user: string;
+}
+
 export interface Vps {
-  target: { host: string; port: number; user: string };
+  target: Target;
+  /** Deuxième serveur, si le test l'a demandé. */
+  second: Target | null;
   home: string;
   password: string;
 }
@@ -36,6 +44,7 @@ export const test = base.extend<{
   demo: boolean;
   bare: boolean;
   admin: boolean;
+  second: boolean;
   update: string;
 }>({
   // Le pont applique la politique de contenu de l'app livrée : aucun écran ne doit s'y heurter.
@@ -50,9 +59,10 @@ export const test = base.extend<{
   demo: [false, { option: true }],
   bare: [false, { option: true }],
   admin: [false, { option: true }],
+  second: [false, { option: true }],
   update: ["", { option: true }],
-  stage: async ({ demo, bare, admin, update }, provide) => {
-    const given = Object.entries({ demo, bare, admin }).flatMap(([name, on]) =>
+  stage: async ({ demo, bare, admin, second, update }, provide) => {
+    const given = Object.entries({ demo, bare, admin, second }).flatMap(([name, on]) =>
       on ? [`--${name}`] : [],
     );
     const core = spawn(
@@ -93,26 +103,37 @@ export async function expectScreen(page: Page, text: string, timeout = 15_000): 
   await expect.poll(read, { timeout }).toContain(text);
 }
 
+type Until = "login" | "network" | "agent" | "secure" | "tools" | "verify" | "done";
+
 /** Mène la configuration jusqu'à l'étape demandée. */
-export async function setup(
-  page: Page,
-  { url, vps }: Stage,
-  until: "login" | "network" | "agent" | "secure" | "tools" | "verify" | "done",
-): Promise<void> {
+export async function setup(page: Page, { url, vps }: Stage, until: Until): Promise<void> {
   await page.goto(url);
+  await configure(page, vps.target, vps.password, until);
+}
+
+/** La même chose, depuis le choix de la machine. */
+export async function configure(
+  page: Page,
+  target: Target,
+  password: string,
+  until: Until = "done",
+): Promise<void> {
   await page.getByRole("button", { name: /^Sur un VPS/ }).click();
-  await page.getByLabel("Adresse du serveur").fill(vps.target.host);
-  await page.getByLabel("Port SSH").fill(`${vps.target.port}`);
-  await page.getByLabel("Utilisateur").fill(vps.target.user);
+  await page.getByLabel("Adresse du serveur").fill(target.host);
+  await page.getByLabel("Port SSH").fill(`${target.port}`);
+  await page.getByLabel("Utilisateur").fill(target.user);
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByLabel("Mot de passe", { exact: true }).last().waitFor();
   if (until === "login") return;
-  await page.locator("input[type=password]").fill(vps.password);
+  await page.locator("input[type=password]").fill(password);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  const network = page.getByRole("button", { name: "Continuer avec SSH" });
-  await network.waitFor();
-  if (until === "network") return;
-  await network.click();
+  await page.getByRole("button", { name: "Continuer avec SSH" }).waitFor();
+  if (until !== "network") await finish(page, until);
+}
+
+/** Reprend au choix du réseau. */
+export async function finish(page: Page, until: Until = "done"): Promise<void> {
+  await page.getByRole("button", { name: "Continuer avec SSH" }).click();
   const install = page.getByRole("button", { name: "Installer l’agent" });
   await install.waitFor();
   if (until === "agent") return;

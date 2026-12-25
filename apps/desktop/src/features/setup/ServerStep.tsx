@@ -27,6 +27,11 @@ export function parseAddress(input: string): { host: string; user?: string; port
   };
 }
 
+export interface LoggedIn {
+  server: Server;
+  facts: Facts;
+}
+
 export function ServerStep({
   reach,
   onLogin,
@@ -34,7 +39,7 @@ export function ServerStep({
 }: {
   /** D'où vient l'adresse demandée. */
   reach: "vps" | Reach;
-  onLogin: (facts: Facts) => Promise<void>;
+  onLogin: (found: LoggedIn) => Promise<void>;
   onBack: () => void;
 }) {
   const [host, setHost] = useState("");
@@ -129,7 +134,7 @@ function Login({
   target: Target;
   probe: Probe;
   onBack: () => void;
-  onLogin: (facts: Facts) => Promise<void>;
+  onLogin: (found: LoggedIn) => Promise<void>;
 }) {
   const text = t.setup.login;
   const [method, setMethod] = useState<"password" | "key">(probe.password ? "password" : "key");
@@ -140,14 +145,14 @@ function Login({
   const field = useRef<HTMLInputElement>(null);
   const login = useMutation<void, Failure, Credential>({
     mutationFn: async (credential) => {
-      const { facts } = await call<{ server: Server; facts: Facts }>("ssh_login", {
+      const found = await call<LoggedIn>("ssh_login", {
         target,
         fingerprint: probe.fingerprint,
         credential,
       });
       setPassword("");
       setPassphrase("");
-      await onLogin(facts);
+      await onLogin(found);
     },
     // Sinon le cache garderait le mot de passe plusieurs minutes.
     gcTime: 0,

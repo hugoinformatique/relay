@@ -48,6 +48,16 @@ Ensuite :
 
 Fermer l'app en cours de route ne perd rien, elle reprend à la bonne étape.
 
+### Ajouter d'autres serveurs
+
+Le nom du serveur, en haut de la barre latérale, ouvre la liste de vos serveurs. « Ajouter un serveur » lance la même
+configuration ; « Revenir à… » en sort, et la liste garde la configuration commencée. ⌘K propose aussi de changer de
+serveur.
+
+- L'app reste reliée à tous vos serveurs. Un nombre à côté du nom compte les sessions qui vous attendent sur les autres.
+- Les notifications et la barre de menus couvrent tous les serveurs. Un clic ouvre la session, sur le bon.
+- Chaque serveur garde ses onglets, ses réglages, ses comptes et ses skills.
+
 ### Choisir un VPS
 
 Quelques mots sur vos projets, leur nombre et leurs besoins donnent une taille de mémoire. La description

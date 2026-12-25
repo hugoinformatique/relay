@@ -54,6 +54,9 @@ export function useLink(server: string): LinkStatus {
   return useSyncExternalStore(links.subscribe, () => links.get()[server] ?? CONNECTING);
 }
 
+export const useLinks = (): Record<string, LinkStatus> =>
+  useSyncExternalStore(links.subscribe, links.get);
+
 /** Tâche en cours ou terminée, d'après les événements puis d'après l'agent. */
 export function useJob(server: string, id: string | undefined): Job | undefined {
   const live = useSyncExternalStore(jobs.subscribe, () => (id ? jobs.get()[id] : undefined));

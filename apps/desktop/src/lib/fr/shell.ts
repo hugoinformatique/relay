@@ -24,6 +24,14 @@ export const shell = {
     changesShort: (count: number) => `${count} modif.`,
   },
 
+  servers: {
+    add: "Ajouter un serveur",
+    unfinished: "configuration à finir",
+    waiting: (count: number) => `${count} à répondre`,
+    elsewhere: (count: number) =>
+      `${plural(count, "session attend", "sessions attendent")} votre réponse sur un autre serveur`,
+  },
+
   link: {
     connecting: "Connexion en cours",
     tailscale: "Connecté par Tailscale",
@@ -272,6 +280,7 @@ export const shell = {
     empty: "Aucun résultat",
     sessions: "Sessions",
     projects: "Projets",
+    servers: "Serveurs",
     actions: "Actions",
     newIn: (kind: string, project: string) => `${kind} dans ${project}`,
   },

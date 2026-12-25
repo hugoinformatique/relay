@@ -478,6 +478,12 @@
   flex: 1;
 }
 
+.item small {
+  padding-left: 12px;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
 .item[data-highlighted] {
   background: var(--active);
 }

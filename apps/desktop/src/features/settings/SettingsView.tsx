@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useHealth } from "@/app/data";
 import { Page, Section } from "@/app/Page";
-import { linkText } from "@/app/Sidebar";
+import { linkText } from "@/app/Servers";
 import type { useAgentUpdate, useAppUpdate } from "@/app/updates";
 import { ProtectionPanel } from "@/features/security/ProtectionPanel";
 import { NeedsNotice } from "@/features/tools/NeedsNotice";

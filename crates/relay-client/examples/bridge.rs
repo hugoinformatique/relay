@@ -2,7 +2,7 @@
 //!
 //! `cargo run -p relay-client --example bridge -- [--home DOSSIER] [--port 1421] [--origin URL]`
 //!
-//! Avec `--demo`, le VPS contient des projets et de faux outils IA. Avec `--bare`, il lui manque curl et Git. Avec `--admin`, c'est une Debian dont l'utilisateur est administrateur. Avec `--web DOSSIER`, sert aussi l'interface compilée : c'est ce que font les tests.
+//! Avec `--demo`, le VPS contient des projets et de faux outils IA. Avec `--bare`, il lui manque curl et Git. Avec `--admin`, c'est une Debian dont l'utilisateur est administrateur. Avec `--second`, un deuxième VPS semblable. Avec `--web DOSSIER`, sert aussi l'interface compilée : c'est ce que font les tests.
 //!
 //! Écoute seulement sur la machine et refuse toute autre page que la sienne ou celle de `--origin`.
 //! N'entre jamais dans une app livrée : c'est un exemple, compilé à part.
@@ -36,6 +36,7 @@ struct App {
     core: Arc<Core>,
     events: broadcast::Sender<String>,
     vps: Vps,
+    second: Option<Vps>,
     origin: String,
     web: Option<PathBuf>,
     agents: PathBuf,
@@ -67,13 +68,21 @@ async fn main() {
         }
         None => Vps::start().await,
     };
+    let second = if std::env::args().any(|arg| arg == "--second") {
+        let dir = tempfile::Builder::new().prefix("vps").tempdir().unwrap();
+        Some(Vps::start_in(dir.path().canonicalize().unwrap(), Some(dir), 8).await)
+    } else {
+        None
+    };
     for (option, scripts) in [
         ("--demo", &["demo.sh", "demo-usage.sh", "demo-skills.sh"][..]),
         ("--bare", &["bare.sh"]),
         ("--admin", &["admin.sh"]),
     ] {
         if std::env::args().any(|arg| arg == option) {
-            for script in scripts {
+            for (script, vps) in scripts.iter().flat_map(|script| {
+                std::iter::once(&vps).chain(&second).map(move |vps| (script, vps))
+            }) {
                 let script = vps::root().join("crates/relay-client/dev").join(script);
                 assert!(vps.command("sh").arg(&script).status().unwrap().success(), "{script:?}");
             }
@@ -102,12 +111,14 @@ async fn main() {
     };
     let greeting = json!({
         "url": origin, "target": vps.target(), "home": vps.home, "password": "secret",
+        "second": second.as_ref().map(Vps::target),
     });
     println!("{greeting}");
     let app = Arc::new(App {
         core: Core::new(host).unwrap(),
         events,
         vps,
+        second,
         origin,
         web,
         agents,
@@ -138,6 +149,9 @@ async fn main() {
         () = stop => {}
     }
     app.vps.cleanup();
+    if let Some(second) = &app.second {
+        second.cleanup();
+    }
     // Des connexions encore ouvertes retiendraient le dossier temporaire au-delà de cette fonction.
     if option("--home").is_none() {
         let _ = std::fs::remove_dir_all(&app.vps.home);
