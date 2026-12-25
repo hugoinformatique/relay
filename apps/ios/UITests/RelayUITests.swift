@@ -622,6 +622,9 @@ import XCTest
     audit("conversation")
     app.navigationBars.buttons.element(boundBy: 0).tap()
     settle()
+    // Repliée en descendant, la barre d'onglets le reste au retour d'une conversation : la toucher la rouvre.
+    if !app.tabBars.buttons["Projets"].exists { app.tabBars.buttons.firstMatch.tap() }
+    settle()
     for tab in ["Projets", "Relectures", "Consommation"] {
       app.tabBars.buttons[tab].tap()
       settle(1.2)
