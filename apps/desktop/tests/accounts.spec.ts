@@ -80,9 +80,9 @@ test("le compte qui se renouvelle bientôt est conseillé, et prend la suite à 
   await field.press("Enter");
   const banner = page
     .getByRole("status")
-    .filter({ hasText: /^Principal a atteint sa limite, retour à \d\d:\d\d/ });
+    .filter({ hasText: /^Principal a atteint sa limite, retour (demain )?à \d\d:\d\d/ });
   await expect(banner).toBeVisible();
-  await expect(nav.getByText(/^Limite, retour à \d\d:\d\d$/)).toBeVisible();
+  await expect(nav.getByText(/^Limite, retour (demain )?à \d\d:\d\d$/)).toBeVisible();
   await shoot(page, "limite");
 
   await banner.getByRole("button", { name: "Continuer avec Perso" }).click();
