@@ -11,6 +11,7 @@ mod sessions;
 mod stream;
 mod system;
 mod tools;
+mod voice;
 
 use std::net::IpAddr;
 use std::sync::Arc;
@@ -142,6 +143,8 @@ fn routes() -> OpenApiRouter<Arc<App>> {
         .routes(routes!(library::skill))
         .routes(routes!(library::install))
         .routes(routes!(library::remove))
+        .routes(routes!(voice::status, voice::set, voice::clear))
+        .routes(routes!(voice::transcribe))
 }
 
 fn open_routes() -> OpenApiRouter<Arc<App>> {

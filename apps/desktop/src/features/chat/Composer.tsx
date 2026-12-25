@@ -1,9 +1,12 @@
-import { ArrowUp, Paperclip, Stop, X } from "@phosphor-icons/react";
+import { ArrowUp, Microphone, Paperclip, Stop, X } from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { insert, useDictation, useVoice } from "@/features/voice/dictation";
+import { VoiceBar } from "@/features/voice/VoiceBar";
+import { VoiceDialog } from "@/features/voice/VoiceDialog";
 import type { ChatCommand } from "@/lib/api";
 import { useAction, useLink } from "@/lib/server";
 import { t } from "@/lib/text";
-import { FailureNotice, IconButton, Spinner } from "@/ui";
+import { Button, FailureNotice, IconButton, Spinner } from "@/ui";
 import { claimFocus } from "@/ui/focus";
 import css from "./chat.module.css";
 import { useCommands } from "./data";
@@ -83,6 +86,49 @@ export function Composer({
   useEffect(() => {
     if (active) claimFocus(field.current ?? undefined);
   }, [active, session]);
+
+  const voice = useVoice(server);
+  const [choosing, setChoosing] = useState(false);
+  const caret = useRef<number>(undefined);
+  const dictation = useDictation(server, (spoken) => {
+    const [next, position] = insert(value, caret.current ?? value.length, spoken);
+    caret.current = position;
+    write(next);
+  });
+  const { state: speech, start, finish } = dictation;
+  const speaking = speech.step !== "idle" && speech.step !== "failed";
+  const dictate = () => {
+    if (!voice || offline || speech.step === "asking" || speech.step === "writing") return;
+    if (speech.step === "recording") finish();
+    else if (!voice.voice) setChoosing(true);
+    else {
+      caret.current = field.current?.selectionEnd;
+      void start();
+    }
+  };
+  const shortcut = useRef(dictate);
+  useEffect(() => {
+    shortcut.current = dictate;
+  });
+  useEffect(() => {
+    if (!active) return;
+    const listen = () => shortcut.current();
+    window.addEventListener("relay:dictate", listen);
+    return () => window.removeEventListener("relay:dictate", listen);
+  }, [active]);
+  // Un micro ouvert dans un onglet caché ne se voit plus : ce qui est dit rejoint le brouillon.
+  useEffect(() => {
+    if (!active) finish();
+  }, [active, finish]);
+  const spoke = useRef(false);
+  useLayoutEffect(() => {
+    if (spoke.current && !speaking && active) {
+      const at = caret.current ?? value.length;
+      field.current?.focus();
+      field.current?.setSelectionRange(at, at);
+    }
+    spoke.current = speaking;
+  }, [speaking, active, value]);
 
   const submit = (message = value) => {
     const content = message.trim();
@@ -181,6 +227,21 @@ export function Composer({
         </ul>
       )}
       {failure && <FailureNotice failure={failure} />}
+      {speech.step === "failed" && (
+        <FailureNotice
+          failure={speech.failure}
+          action={
+            <>
+              {speech.audio && (
+                <Button onClick={() => dictation.retry(speech.audio ?? "")}>{t.voice.retry}</Button>
+              )}
+              <Button variant="plain" onClick={dictation.cancel}>
+                {t.voice.dismiss}
+              </Button>
+            </>
+          }
+        />
+      )}
       {offline && value && <p className={css.faint}>{text.offline}</p>}
       {images.length > 0 && (
         <ul className={css.tray} aria-label={text.images}>
@@ -202,7 +263,7 @@ export function Composer({
           ))}
         </ul>
       )}
-      <div className={css.write}>
+      <div className={css.write} data-speaking={speaking || undefined}>
         <input
           ref={picker}
           type="file"
@@ -215,12 +276,16 @@ export function Composer({
             field.current?.focus();
           }}
         />
-        <IconButton label={text.attach} side="top" onClick={() => picker.current?.click()}>
-          <Paperclip size={17} />
-        </IconButton>
+        {!speaking && (
+          <IconButton label={text.attach} side="top" onClick={() => picker.current?.click()}>
+            <Paperclip size={17} />
+          </IconButton>
+        )}
         <textarea
           ref={field}
           rows={1}
+          hidden={speaking && !value}
+          readOnly={speaking}
           aria-label={text.label(tool)}
           placeholder={text.placeholder(tool)}
           value={value}
@@ -242,7 +307,19 @@ export function Composer({
             void tray.add(files);
           }}
         />
-        {busy && nothing ? (
+        {speaking && <VoiceBar state={speech} onFinish={finish} onCancel={dictation.cancel} />}
+        {!speaking && voice && (
+          <IconButton
+            label={t.voice.dictate}
+            combo="mod+d"
+            side="top"
+            disabled={offline}
+            onClick={dictate}
+          >
+            <Microphone size={17} />
+          </IconButton>
+        )}
+        {speaking ? null : busy && nothing ? (
           <IconButton
             label={text.stop}
             combo="esc"
@@ -267,6 +344,14 @@ export function Composer({
           </IconButton>
         )}
       </div>
+      {voice && (
+        <VoiceDialog
+          server={server}
+          voice={voice.voice ?? null}
+          open={choosing}
+          onClose={() => setChoosing(false)}
+        />
+      )}
     </>
   );
 }

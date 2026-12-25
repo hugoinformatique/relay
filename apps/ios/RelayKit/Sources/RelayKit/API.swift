@@ -2715,6 +2715,24 @@ public struct SessionUsage: Codable, Hashable, Sendable {
   }
 }
 
+public struct SetVoice: Codable, Hashable, Sendable {
+  /// Absente : garder celle déjà enregistrée pour ce même service.
+  public var key: String?
+  public var language: String?
+  public var model: String?
+  public var service: VoiceService
+  /// Pour `own` seulement, vue depuis le serveur : `http://127.0.0.1:8080`.
+  public var url: String?
+
+  public init(key: String? = nil, language: String? = nil, model: String? = nil, service: VoiceService, url: String? = nil) {
+    self.key = key
+    self.language = language
+    self.model = model
+    self.service = service
+    self.url = url
+  }
+}
+
 /// Continuer une conversation avec un autre compte du même outil : `POST /v1/sessions/{id}/account`.
 public struct SwitchAccount: Codable, Hashable, Sendable {
   public var accountId: String
@@ -2897,6 +2915,15 @@ public enum Topic: String, Codable, Hashable, Sendable, CaseIterable {
   }
 }
 
+public struct Transcript: Codable, Hashable, Sendable {
+  /// Vide si rien n'a été dit.
+  public var text: String
+
+  public init(text: String) {
+    self.text = text
+  }
+}
+
 public struct Usage: Codable, Hashable, Sendable {
   public var accounts: [AccountUsage]
   /// Nombre de jours couverts par les totaux.
@@ -2941,6 +2968,54 @@ public enum UsageSource: String, Codable, Hashable, Sendable, CaseIterable {
 
   public init(from decoder: any Decoder) throws {
     self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+  }
+}
+
+/// Service choisi. Sa clé ne se relit jamais.
+public struct Voice: Codable, Hashable, Sendable {
+  public var hasKey: Bool
+  /// Langue parlée, sur deux lettres. Absente : le service la devine.
+  public var language: String?
+  public var model: String?
+  public var service: VoiceService
+  /// Adresse complète appelée par l'agent.
+  public var url: String
+
+  public init(hasKey: Bool, language: String? = nil, model: String? = nil, service: VoiceService, url: String) {
+    self.hasKey = hasKey
+    self.language = language
+    self.model = model
+    self.service = service
+    self.url = url
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case hasKey = "has_key"
+    case language
+    case model
+    case service
+    case url
+  }
+}
+
+public enum VoiceService: String, Codable, Hashable, Sendable, CaseIterable {
+  case openai
+  case groq
+  case wispr
+  case own
+  /// Valeur d'un agent plus récent.
+  case unknown
+
+  public init(from decoder: any Decoder) throws {
+    self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+  }
+}
+
+public struct VoiceStatus: Codable, Hashable, Sendable {
+  public var voice: Voice?
+
+  public init(voice: Voice? = nil) {
+    self.voice = voice
   }
 }
 

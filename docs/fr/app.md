@@ -132,6 +132,33 @@ C'est la même session : ce qui part d'un côté se voit de l'autre.
   2 000 pixels et retire leurs renseignements cachés, dont le lieu. Dans le terminal, ⌘V suffit. Elles sont
   effacées du serveur quand vous terminez la session, au plus tard après sept jours.
 
+### Dicter un message
+
+Le micro, dans le champ du chat ou par ⌘D, écrit ce que vous dites. Entrée termine, Échap abandonne. Le texte arrive dans
+le champ, à l'endroit du curseur : relisez-le, il ne part jamais seul. Cinq minutes au plus par dictée.
+
+La première fois, choisissez qui transcrit. Le réglage se retrouve dans **Réglages**, **Dictée**, et vaut aussi pour
+l'iPhone.
+
+| Service | Ce qu'il faut |
+|---|---|
+| OpenAI | une clé d'API, l'usage est facturé par OpenAI |
+| Groq | une clé d'API, l'usage est facturé par Groq |
+| Wispr Flow | une clé d'API, accordée sur demande ; l'abonnement à l'app n'en donne pas |
+| Mon serveur | l'adresse d'un service compatible : whisper.cpp, faster-whisper, LocalAI… |
+
+- **L'adresse est vue depuis votre serveur.** S'il transcrit lui-même : `http://127.0.0.1:8080`. Si c'est votre Mac, son
+  adresse Tailscale. Sans https, seuls votre serveur, son réseau local et Tailscale sont acceptés.
+- Relay essaie le service avant de l'enregistrer, et envoie quelques mots du métier (commit, worktree, Claude Code…) pour
+  qu'ils soient bien écrits. Aucun nom de projet ne part.
+- La clé reste sur votre serveur et ne se relit pas. L'enregistrement n'est gardé ni par l'app ni par l'agent.
+- Si la transcription échoue, « Réessayer » renvoie le même enregistrement.
+
+macOS demande l'accès au micro la première fois. Avec une app non signée par Apple, il peut le redemander après une mise
+à jour.
+
+Essayé avec un micro simulé et de faux services ; avec de vrais comptes et sur un vrai Mac, cela reste à prouver.
+
 ### Approuver un dossier
 
 Claude Code et Codex demandent une fois par dossier s'ils peuvent y travailler. La question s'affiche dans
@@ -352,6 +379,7 @@ retire depuis « Installées ». Relay ne touche jamais à une skill qu'il n'a p
 | Rechercher dans la session | ⌘F |
 | Barre latérale, modifications du projet | ⌘B, ⌘I |
 | Passer du chat au terminal | ⌘J |
+| Dicter un message, terminer la dictée | ⌘D |
 | Réglages | ⌘, |
 | Aller à la ligne sans valider, avec Claude Code ou Codex | Maj+Entrée |
 

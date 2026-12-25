@@ -1,0 +1,62 @@
+.bar {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  outline: none;
+}
+
+.bar canvas {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  color: var(--accent);
+  mask: linear-gradient(90deg, transparent, #000 48px);
+}
+
+.bar p {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+}
+
+.bar p.silent {
+  flex: none;
+  color: var(--ink);
+}
+
+.bar time {
+  min-width: 34px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.form > p {
+  color: var(--ink-2);
+}
+
+.key {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.key > div {
+  width: 100%;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 16px;
+}

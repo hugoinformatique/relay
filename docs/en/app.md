@@ -130,6 +130,32 @@ same session: what is sent from one side shows on the other.
   down to 2,000 pixels and removes their hidden details, including the location. In the terminal, ⌘V is enough. They
   are erased from the server when you end the session, after seven days at the latest.
 
+### Dictate a message
+
+The microphone, in the chat field or with ⌘D, writes what you say. Enter finishes, Esc gives up. The text lands in the
+field, at the cursor: read it again, it is never sent on its own. Five minutes at most each time.
+
+The first time, choose who transcribes. The setting is also in **Réglages** (settings), **Dictée** (dictation), and
+applies to the iPhone too.
+
+| Service | What it takes |
+|---|---|
+| OpenAI | an API key, usage is billed by OpenAI |
+| Groq | an API key, usage is billed by Groq |
+| Wispr Flow | an API key, granted on request; a subscription to its app does not include one |
+| Mon serveur (my server) | the address of a compatible service: whisper.cpp, faster-whisper, LocalAI… |
+
+- **The address is seen from your server.** If it transcribes itself: `http://127.0.0.1:8080`. If your Mac does, its
+  Tailscale address. Without https, only your server, its local network and Tailscale are accepted.
+- Relay tries the service before saving it, and sends a few words of the trade (commit, worktree, Claude Code…) so that
+  they are spelled correctly. No project name is sent.
+- The key stays on your server and cannot be read back. Neither the app nor the agent keeps the recording.
+- If the transcription fails, "Réessayer" (retry) sends the same recording again.
+
+macOS asks for the microphone the first time. With an app that Apple has not signed, it may ask again after an update.
+
+Tried with a simulated microphone and fake services; real accounts and a real Mac are still to be proven.
+
 ### Approve a folder
 
 Claude Code and Codex ask once per folder whether they may work in it. The question shows in the chat, with
@@ -346,6 +372,7 @@ The skill is copied for all your Claude Code accounts, for Codex, or both. It is
 | Find in the session | ⌘F |
 | Sidebar, project changes | ⌘B, ⌘I |
 | Switch between chat and terminal | ⌘J |
+| Dictate a message, finish dictating | ⌘D |
 | Settings | ⌘, |
 | New line without sending, with Claude Code or Codex | Shift+Enter |
 

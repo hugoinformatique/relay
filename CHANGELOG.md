@@ -12,6 +12,10 @@
   ailleurs.
   / Mac: several servers. The menu at the top of the sidebar switches between them and counts what is waiting for you
   elsewhere.
+- Dictée, sur le Mac (⌘D) et l'iPhone : la voix devient un texte à relire, par OpenAI, Groq, Wispr Flow ou votre propre
+  Whisper. Sans service, l'iPhone transcrit seul.
+  / Dictation, on the Mac (⌘D) and the iPhone: your voice becomes text to review, through OpenAI, Groq, Wispr Flow or your
+  own Whisper. Without a service, the iPhone transcribes by itself.
 
 ## 0.3.0, 25/12/2026
 

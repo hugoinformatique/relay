@@ -127,6 +127,13 @@ struct Call {
 }
 
 #[derive(Deserialize)]
+struct Recording {
+    server: String,
+    /// WAV, en base64.
+    data: String,
+}
+
+#[derive(Deserialize)]
 struct Picture {
     server: String,
     session: String,
@@ -300,6 +307,12 @@ impl Core {
                 }
                 let path = format!("/v1/sessions/{session}/images");
                 self.link(&server)?.upload(&path, image.into()).await
+            }
+            "voice_send" => {
+                let Recording { server, data } = args(value)?;
+                let audio =
+                    BASE64.decode(data).map_err(|error| Failure::with("invalid_audio", error))?;
+                self.link(&server)?.upload("/v1/voice/transcript", audio.into()).await
             }
             "greet_phones" => reply(self.greet_phones(&args::<ById>(value)?.server).await?),
             "pair_phone" => reply(self.pair_phone(&args::<ById>(value)?.server).await?),
@@ -831,6 +844,7 @@ fn open_to_interface(path: &str) -> bool {
         "sessions",
         "tools",
         "usage",
+        "voice",
     ];
     family.is_some_and(|family| open.contains(&family))
 }

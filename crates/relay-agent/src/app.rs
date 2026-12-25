@@ -37,16 +37,18 @@ use crate::update::Updates;
 use crate::upkeep::{self, Busy};
 use crate::usage::UsageIndex;
 use crate::util::{now_ms, path_id, sha256_hex};
+use crate::voice::Dictation;
 use crate::{aiconfig, git, github, handover, library, needs};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-const CAPABILITIES: [&str; 27] = [
+const CAPABILITIES: [&str; 29] = [
     "sessions",
     "sessions.reopen",
     "sessions.account",
     "ports",
     "security",
     "sessions.chat",
+    "sessions.images",
     "sessions.trust",
     "projects",
     "projects.graph",
@@ -68,6 +70,7 @@ const CAPABILITIES: [&str; 27] = [
     "live",
     "push",
     "agent.update",
+    "voice",
 ];
 const USAGE_MAX_AGE_MS: i64 = 10_000;
 
@@ -94,6 +97,7 @@ pub struct App {
     pub live: Board,
     pub push: Push,
     pub phones: Arc<Phones>,
+    pub dictation: Dictation,
     pub pulls: github::Store,
     pub service: Service,
     pub build_id: String,
@@ -140,6 +144,7 @@ impl App {
             live: Board::default(),
             push: Push::load(&paths)?,
             phones: Arc::default(),
+            dictation: Dictation::load(&paths)?,
             pulls: github::Store::default(),
             build_id: build_id()?,
             listening: Mutex::default(),

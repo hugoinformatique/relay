@@ -44,6 +44,7 @@ struct SettingsView: View {
           Section {
             NavigationLink("État du serveur") { ServerView() }
             NavigationLink("Outils IA") { ToolsView() }
+            NavigationLink("Dictée") { VoiceView() }
             NavigationLink("Appareils autorisés") { DevicesView() }
           } header: { SectionTitle(store.server.name) }.listRowBackground(Ink.card)
         }

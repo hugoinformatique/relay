@@ -15,7 +15,7 @@ const roots = [
   "SendMessage", "SavedImage", "ChatReply", "ServerMessage", "ClientMessage", "Event", "Project", "ProjectDetail",
   "Graph", "Branch", "Pulls", "PullDetail", "ReviewPull", "MergePull", "Merged", "Usage", "Accounts",
   "Tool", "Assistant", "Job", "Device", "ClaimPairing", "DeviceCredentials", "ErrorBody", "PushStatus",
-  "PushKey", "PushDevice", "PushActivity", "PushOutcome",
+  "PushKey", "PushDevice", "PushActivity", "PushOutcome", "VoiceStatus", "SetVoice", "Transcript",
 ];
 
 /** Noms déjà pris par Swift ou SwiftUI. */

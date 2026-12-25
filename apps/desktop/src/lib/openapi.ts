@@ -1179,6 +1179,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/voice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Service de transcription choisi pour la dictée */
+        get: operations["get_voice"];
+        /** Choisir le service. Il est essayé avant d'être enregistré. */
+        put: operations["put_voice"];
+        post?: never;
+        /** Oublier le service et sa clé */
+        delete: operations["delete_voice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/voice/transcript": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transcrire un enregistrement : WAV mono, 16 bits, 16 kHz, six minutes au plus. Il n'est pas gardé. */
+        post: operations["post_voice_transcript"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2571,6 +2607,15 @@ export interface components {
             session_id: string;
             tokens?: components["schemas"]["TokenUsage"] | null;
         };
+        SetVoice: {
+            /** @description Absente : garder celle déjà enregistrée pour ce même service. */
+            key?: string | null;
+            language?: string | null;
+            model?: string | null;
+            service: components["schemas"]["VoiceService"];
+            /** @description Pour `own` seulement, vue depuis le serveur : `http://127.0.0.1:8080`. */
+            url?: string | null;
+        };
         Skill: {
             account_id?: string | null;
             description?: string | null;
@@ -2676,6 +2721,10 @@ export interface components {
          * @enum {string}
          */
         Topic: "sessions" | "projects" | "tools" | "accounts" | "usage" | "chat" | "devices" | "update" | "mcp";
+        Transcript: {
+            /** @description Vide si rien n'a été dit. */
+            text: string;
+        };
         /** @enum {string} */
         Transport: "tcp" | "udp";
         /** @description Approbation des dossiers ouverts depuis Relay : `GET` et `PUT /v1/folders/trust`. */
@@ -2712,6 +2761,21 @@ export interface components {
         };
         /** @enum {string} */
         UsageSource: "transcript" | "statusline";
+        /** @description Service choisi. Sa clé ne se relit jamais. */
+        Voice: {
+            has_key: boolean;
+            /** @description Langue parlée, sur deux lettres. Absente : le service la devine. */
+            language?: string | null;
+            model?: string | null;
+            service: components["schemas"]["VoiceService"];
+            /** @description Adresse complète appelée par l'agent. */
+            url: string;
+        };
+        /** @enum {string} */
+        VoiceService: "openai" | "groq" | "wispr" | "own";
+        VoiceStatus: {
+            voice?: components["schemas"]["Voice"] | null;
+        };
         Worktree: {
             branch?: string | null;
             head?: string | null;
@@ -4453,6 +4517,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Usage"];
+                };
+            };
+        };
+    };
+    get_voice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceStatus"];
+                };
+            };
+        };
+    };
+    put_voice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetVoice"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceStatus"];
+                };
+            };
+        };
+    };
+    delete_voice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceStatus"];
+                };
+            };
+        };
+    };
+    post_voice_transcript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": number[];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transcript"];
                 };
             };
         };

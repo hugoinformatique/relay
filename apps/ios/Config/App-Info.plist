@@ -39,6 +39,10 @@
 	<string>Pour confirmer que c’est bien vous avant d’autoriser un agent.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Pour joindre votre serveur quand il est sur le même réseau.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Pour dicter un message à un agent. Le micro ne s’ouvre que lorsque vous touchez son bouton.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Pour transcrire votre dictée sur cet iPhone quand aucun service n’est choisi. Rien n’est envoyé à Apple.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSSupportsLiveActivitiesFrequentUpdates</key>

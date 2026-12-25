@@ -21,6 +21,7 @@ pub mod stream;
 pub mod system;
 pub mod tools;
 pub mod usage;
+pub mod voice;
 
 /// Version de l'API servie sous `/v1`.
 pub const API_VERSION: &str = "v1";

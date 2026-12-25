@@ -2514,6 +2514,115 @@
           }
         ]
       }
+    },
+    "/v1/voice": {
+      "get": {
+        "summary": "Service de transcription choisi pour la dictée",
+        "operationId": "get_voice",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Choisir le service. Il est essayé avant d'être enregistré.",
+        "operationId": "put_voice",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetVoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Oublier le service et sa clé",
+        "operationId": "delete_voice",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/voice/transcript": {
+      "post": {
+        "summary": "Transcrire un enregistrement : WAV mono, 16 bits, 16 kHz, six minutes au plus. Il n'est pas gardé.",
+        "operationId": "post_voice_transcript",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transcript"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -7143,6 +7252,43 @@
           }
         }
       },
+      "SetVoice": {
+        "type": "object",
+        "required": [
+          "service"
+        ],
+        "properties": {
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Absente : garder celle déjà enregistrée pour ce même service."
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service": {
+            "$ref": "#/components/schemas/VoiceService"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pour `own` seulement, vue depuis le serveur : `http://127.0.0.1:8080`."
+          }
+        }
+      },
       "Skill": {
         "type": "object",
         "required": [
@@ -7515,6 +7661,18 @@
           "mcp"
         ]
       },
+      "Transcript": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Vide si rien n'a été dit."
+          }
+        }
+      },
       "Transport": {
         "type": "string",
         "enum": [
@@ -7628,6 +7786,65 @@
           "transcript",
           "statusline"
         ]
+      },
+      "Voice": {
+        "type": "object",
+        "description": "Service choisi. Sa clé ne se relit jamais.",
+        "required": [
+          "service",
+          "url",
+          "has_key"
+        ],
+        "properties": {
+          "has_key": {
+            "type": "boolean"
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Langue parlée, sur deux lettres. Absente : le service la devine."
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service": {
+            "$ref": "#/components/schemas/VoiceService"
+          },
+          "url": {
+            "type": "string",
+            "description": "Adresse complète appelée par l'agent."
+          }
+        }
+      },
+      "VoiceService": {
+        "type": "string",
+        "enum": [
+          "openai",
+          "groq",
+          "wispr",
+          "own"
+        ]
+      },
+      "VoiceStatus": {
+        "type": "object",
+        "properties": {
+          "voice": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Voice",
+                "description": "Absent tant qu'aucun service n'est choisi."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
       },
       "Worktree": {
         "type": "object",

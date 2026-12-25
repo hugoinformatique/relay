@@ -169,6 +169,8 @@ export function Shell({
       void appUpdate.check.refetch();
     } else if (id === "find") {
       window.dispatchEvent(new Event("relay:find"));
+    } else if (id === "dictate") {
+      window.dispatchEvent(new Event("relay:dictate"));
     }
   };
   // Un raccourci peut arriver deux fois : par la page et par le menu du Mac.

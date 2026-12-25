@@ -320,6 +320,14 @@ import Testing
     #expect(said.last == .init(images: 2, text: "Comme sur ces captures"))
   }
 
+  @Test func remembersTheVoiceServiceButNotItsKey() async throws {
+    #expect(try await api.voice().voice == nil)
+    let kept = try await api.set(voice: SetVoice(key: "secret", language: "fr", service: .openai)).voice
+    #expect(kept?.hasKey == true && kept?.service == .openai)
+    #expect(try await !api.transcript(of: Data()).isEmpty)
+    #expect(try await api.removeVoice().voice == nil)
+  }
+
   @Test func mergesAPullRequest() async throws {
     let pull = try await api.pull("projet-atelier-velo", 15)
     _ = try await api.merge("projet-atelier-velo", 15, MergePull(head: pull.head, method: .squash))

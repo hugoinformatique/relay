@@ -128,9 +128,11 @@ import XCTest
       let photo = app.scrollViews.images.matching(NSPredicate(format: "label CONTAINS 'Photo'")).firstMatch
       expect(photo, "une photo du simulateur")
       settle(1.5)
-      photo.tap()
+      // Le sélecteur est une autre app : iOS le montre aux essais, mais ne laisse toucher que l'écran.
+      photo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+      settle()
       shoot("10 choix d’une photo")
-      app.navigationBars.buttons.matching(NSPredicate(format: "label IN {'Ajouter', 'Terminé', 'OK', 'Add', 'Done'}")).firstMatch.tap()
+      app.coordinate(withNormalizedOffset: CGVector(dx: 0.904, dy: 0.164)).tap()
       expect(app.buttons["Retirer l’image 1"], "la vignette")
       settle(1.5)
       shoot("10 image jointe")
@@ -138,6 +140,15 @@ import XCTest
       settle(1.5)
       shoot("10 image envoyée")
       XCTAssertFalse(app.buttons["Retirer l’image 1"].exists, "le message emporte l’image")
+
+      app.buttons["Dicter"].tap()
+      expect(app.buttons["Terminer la dictée"], "l’enregistrement")
+      settle(2)
+      shoot("10 dictée")
+      app.buttons["Terminer la dictée"].tap()
+      expect(app.buttons["Envoyer"], "le texte dicté, prêt à relire")
+      settle()
+      shoot("10 texte dicté")
     }
     app.navigationBars.buttons["Terminal"].tap()
     settle(2.5)
@@ -194,7 +205,7 @@ import XCTest
     app.navigationBars.buttons["Réglages"].tap()
     settle()
     shoot("18 réglages")
-    for (row, name) in [("État du serveur", "24 état du serveur"), ("Outils IA", "25 outils"), ("Appareils autorisés", "26 appareils")] {
+    for (row, name) in [("État du serveur", "24 état du serveur"), ("Outils IA", "25 outils"), ("Dictée", "25 réglage de la dictée"), ("Appareils autorisés", "26 appareils")] {
       app.buttons[row].firstMatch.tap()
       settle(1.2)
       shoot(name)

@@ -14,6 +14,7 @@ public actor DemoServer: Wire {
   private var typed: [String: String] = [:]
   private var merged: Set<Int> = []
   private var push = PushStatus(activity: false, registered: false)
+  private var voice = VoiceStatus()
   private var listeners: [Int: AsyncStream<WireMessage>.Continuation] = [:]
   private var count = 0
   private var started = false
@@ -298,6 +299,15 @@ public actor DemoServer: Wire {
       return Data()
     case ("GET", "accounts", _): return try answer(accounts())
     case ("GET", "usage", _): return try answer(usage())
+    case ("POST", "voice", _): return try answer(Transcript(text: "Ajoute aussi les horaires du samedi."))
+    case ("PUT", "voice", _):
+      let chosen = try body(SetVoice.self)
+      voice.voice = Voice(hasKey: chosen.key != nil, language: chosen.language, model: chosen.model, service: chosen.service, url: chosen.url ?? "")
+      return try answer(voice)
+    case ("DELETE", "voice", _):
+      voice.voice = nil
+      return try answer(voice)
+    case ("GET", "voice", _): return try answer(voice)
     case ("GET", "push", _): return try answer(push)
     case ("PUT", "push", _):
       if id == "key" {

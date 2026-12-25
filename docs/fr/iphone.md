@@ -59,13 +59,17 @@ Pour se passer du Mac dès le départ, [installez l'agent à la main](agent.md#c
 | Où | Ce que vous pouvez faire |
 |---|---|
 | **Agents** | voir qui travaille et à quelle étape, répondre, ouvrir, renommer, arrêter, rouvrir ou terminer une session |
-| **Conversation** | lire et écrire, joindre des images, déplier les étapes et les fichiers modifiés, commandes `/`, suivre un sous-agent, changer de compte |
+| **Conversation** | lire et écrire, joindre des images, dicter, déplier les étapes et les fichiers modifiés, commandes `/`, suivre un sous-agent, changer de compte |
 | **Terminal** | la même session, avec Échap, Tab, Ctrl, les signes utiles et un joystick pour les flèches ; pincer change la taille |
 | **Projets** | état Git, fichiers modifiés, commits, branches, copies de travail, nouvelle session dans ce dossier |
 | **Relectures** | pull requests : vérifications, fichiers, discussion, avis, fusion, relecture par une IA |
 | **Consommation** | ce qui reste à chaque compte, compte conseillé, jetons par jour et par projet |
 
 Installer un outil, ajouter un compte ou protéger le serveur se fait toujours depuis le Mac.
+
+**Dicter.** Touchez le micro du champ, parlez, puis la coche. Le texte rejoint votre brouillon et ne part jamais seul. Par
+défaut, l'iPhone transcrit lui-même, sans rien envoyer à Apple. Pour mieux reconnaître les mots techniques, choisissez un
+service dans **Réglages**, **Dictée** : [les mêmes que sur le Mac](app.md#dicter-un-message), avec un réglage partagé.
 
 Un terminal n'a qu'une taille, celle du dernier écran qui l'a ouvert. L'ouvrir sur l'iPhone le rétrécit aussi
 sur le Mac. L'app l'indique quand l'autre écran a repris la main, et propose d'adapter le terminal.
@@ -212,4 +216,5 @@ cinq jours. Sur un dépôt privé, une minute de Mac chez GitHub compte dix fois
 - Envois réels par Apple : île app fermée, notifications, relance avant huit heures.
 - Face ID, retour haptique, gestes et fluidité sous un vrai doigt.
 - Trousseau partagé entre l'app et ses extensions, qui demande une app signée.
+- Dictée : le micro, la reconnaissance de l'iPhone et un vrai service. Le simulateur joue une dictée d'exemple.
 - Installation avec un compte Apple gratuit.

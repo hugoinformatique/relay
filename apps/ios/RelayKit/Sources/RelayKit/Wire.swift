@@ -127,6 +127,16 @@ public struct RelayAPI: Sendable {
   public func add(image: Data, to id: String) async throws -> SavedImage {
     try Self.decode(from: await wire.send(WireRequest("POST", "/v1/sessions/\(id)/images", body: image, type: "application/octet-stream", timeout: 60)))
   }
+  /// Service de transcription choisi sur ce serveur. Un agent plus ancien répond `route_not_found`.
+  public func voice() async throws -> VoiceStatus { try await get("/v1/voice") }
+  /// Le service est essayé avant d'être gardé.
+  public func set(voice: SetVoice) async throws -> VoiceStatus { try Self.decode(from: await call("PUT", "/v1/voice", voice, timeout: 60)) }
+  public func removeVoice() async throws -> VoiceStatus { try Self.decode(from: await call("DELETE", "/v1/voice")) }
+  /// Un enregistrement WAV, mono, 16 bits, 16 kHz.
+  public func transcript(of audio: Data) async throws -> String {
+    let data = try await wire.send(WireRequest("POST", "/v1/voice/transcript", body: audio, type: "application/octet-stream", timeout: 240))
+    return try Self.decode(Transcript.self, from: data).text
+  }
   public func interrupt(_ id: String) async throws { _ = try await call("POST", "/v1/sessions/\(id)/chat/interrupt") }
   public func reply(_ id: String, request: String, _ reply: ChatReply) async throws {
     _ = try await call("POST", "/v1/sessions/\(id)/chat/requests/\(Self.segment(request))", reply)

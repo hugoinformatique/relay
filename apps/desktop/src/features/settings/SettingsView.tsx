@@ -6,6 +6,7 @@ import type { useAgentUpdate, useAppUpdate } from "@/app/updates";
 import { ProtectionPanel } from "@/features/security/ProtectionPanel";
 import { NeedsNotice } from "@/features/tools/NeedsNotice";
 import { ToolList } from "@/features/tools/ToolList";
+import { VoiceSetting } from "@/features/voice/VoiceSetting";
 import type { Appearance, AppState, Schemas, Security, Server } from "@/lib/api";
 import { ago, gigabytes, percent } from "@/lib/format";
 import { api, client, refreshState, useAction, useApi, useAppState, useLink } from "@/lib/server";
@@ -43,6 +44,7 @@ export function SettingsView({
       <Section title={text.tools}>
         <ToolList server={server.id} full />
       </Section>
+      <VoiceSetting server={server.id} />
       <Section title={text.roots}>
         <Roots server={server.id} />
       </Section>

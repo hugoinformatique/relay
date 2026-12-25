@@ -743,8 +743,19 @@ button.step {
   min-height: 36px;
 }
 
-.write textarea ~ button {
+.write button:last-child {
   color: var(--accent-ink);
+}
+
+/* Pendant la dictée, le brouillon reste lisible au-dessus de l'onde. */
+.write[data-speaking] {
+  flex-wrap: wrap;
+}
+
+.write[data-speaking] textarea {
+  flex-basis: 100%;
+  padding-inline: 10px;
+  color: var(--ink-2);
 }
 
 .commands {

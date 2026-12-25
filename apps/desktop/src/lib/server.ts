@@ -141,7 +141,8 @@ export function refreshState(): Promise<void> {
 /** Lit une route de l'agent, puis la relit quand il signale un changement de `topic`. */
 export function useApi<T>(
   server: string,
-  topic: Topic | "config" | "health" | "library" | "needs" | "ports" | "pulls" | "security",
+  topic:
+    Topic | "config" | "health" | "library" | "needs" | "ports" | "pulls" | "security" | "voice",
   path: string | null,
   options: { refetchInterval?: number } = {},
 ): UseQueryResult<T, Failure> {

@@ -10,6 +10,7 @@ const COMBOS = {
   b: "sidebar",
   i: "inspector",
   j: "mode",
+  d: "dictate",
   ",": "settings",
 } as const;
 

@@ -10,6 +10,7 @@ import { pulls } from "./pulls";
 import { services } from "./services";
 import { shell } from "./shell";
 import { usage } from "./usage";
+import { voice } from "./voice";
 
 const failures: Record<string, { what: string; fix: string }> = {
   unreachable: {
@@ -243,6 +244,74 @@ const failures: Record<string, { what: string; fix: string }> = {
   image_not_found: {
     what: "Une image jointe n’est plus sur le serveur",
     fix: "Retirez-la, puis joignez-la de nouveau.",
+  },
+  mic_denied: {
+    what: "Relay n’a pas accès au micro",
+    fix: "Autorisez-le dans Réglages Système, Confidentialité et sécurité, Micro, puis réessayez.",
+  },
+  mic_missing: {
+    what: "Aucun micro sur ce Mac",
+    fix: "Branchez un micro ou un casque, puis réessayez.",
+  },
+  mic_failed: {
+    what: "Le micro ne s’ouvre pas",
+    fix: "Fermez les autres apps qui l’utilisent, puis réessayez.",
+  },
+  nothing_heard: {
+    what: "Rien n’a été entendu",
+    fix: "Vérifiez le micro choisi dans Réglages Système, Son, puis parlez plus près.",
+  },
+  voice_not_set: {
+    what: "Aucun service de dictée n’est choisi",
+    fix: "Choisissez-en un dans les réglages, section Dictée.",
+  },
+  voice_bad_url: {
+    what: "Cette adresse n’est pas utilisable",
+    fix: "Indiquez une adresse complète, par exemple http://127.0.0.1:8080.",
+  },
+  voice_not_encrypted: {
+    what: "Cette adresse n’est pas chiffrée",
+    fix: "Sans https, Relay n’accepte que votre serveur, son réseau local et Tailscale.",
+  },
+  voice_key_missing: {
+    what: "Ce service demande une clé",
+    fix: "Créez-la sur le site du service, puis collez-la ici.",
+  },
+  voice_key_refused: {
+    what: "Le service refuse cette clé",
+    fix: "Vérifiez qu’elle est entière, active et créée pour l’API.",
+  },
+  voice_not_found: {
+    what: "Aucune transcription à cette adresse",
+    fix: "Vérifiez le port, et le nom du modèle s’il est rempli.",
+  },
+  voice_too_long: {
+    what: "Cet enregistrement est trop long",
+    fix: "Dictez en plusieurs fois, cinq minutes au plus.",
+  },
+  voice_limited: {
+    what: "Le service refuse d’en faire plus pour l’instant",
+    fix: "Vérifiez le crédit de votre compte chez lui, ou attendez un peu.",
+  },
+  voice_failed: {
+    what: "Le service de dictée a échoué",
+    fix: "Réessayez. Si cela continue, consultez la page d’état du service.",
+  },
+  voice_unreachable: {
+    what: "Le service de dictée ne répond pas",
+    fix: "Relay l’appelle depuis votre serveur : vérifiez que le service tourne et que le serveur peut le joindre.",
+  },
+  voice_too_slow: {
+    what: "La transcription prend trop de temps",
+    fix: "Dictez moins long, ou choisissez un modèle plus léger sur votre serveur de transcription.",
+  },
+  voice_unreadable: {
+    what: "Le service a répondu autre chose qu’un texte",
+    fix: "Vérifiez que l’adresse mène à un service de transcription.",
+  },
+  invalid_audio: {
+    what: "Cet enregistrement est illisible",
+    fix: "Dictez de nouveau.",
   },
   chat_unavailable: {
     what: "Le chat n’est pas disponible pour cette session",
@@ -817,5 +886,6 @@ export const fr = {
   security,
   pulls,
   services,
+  voice,
   plural,
 };

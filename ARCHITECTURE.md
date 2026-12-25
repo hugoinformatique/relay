@@ -69,7 +69,7 @@ sur Mac. Tout ce qui porte de la logique vit dans des crates testables sous Linu
 ~/.local/share/relay/bin/tmux               tmux 3.8a statique, embarqué dans l'agent
 ~/.local/state/relay/                       sessions connues, relevés de conso, journaux
 ~/.local/state/relay/library/               banques de skills (dépôts Git nus) ; registre library.json à côté
-~/.config/relay/                            réglages, certificat TLS, empreintes des jetons (0600)
+~/.config/relay/                            réglages, certificat TLS, empreintes des jetons, service de dictée (0600)
 ~/.config/systemd/user/relay-*.service      deux unités
 ~/.local/share/relay-tools/                 Node et outils npm du catalogue (3.10), seulement si l'on en installe
 ```
@@ -429,6 +429,20 @@ conséquence est écrite dans la documentation : la clé vient du compte qui a s
   sur son adresse Tailscale.
 - La démonstration joue de vraies réponses enregistrées. Elle sert aussi aux essais et à la validation par Apple.
 
+### 3.15 Dictée
+
+- Le service de transcription est un réglage du serveur (`voice.rs`) : le Mac et l'iPhone partagent le même, et la clé n'est
+  copiée sur aucun appareil. L'agent appelle le service, `GET /v1/voice` dit seulement si une clé existe.
+- Un seul format pour tous : WAV mono, 16 bits, 16 kHz, fabriqué par l'app. whisper.cpp sans ffmpeg et Wispr Flow n'en
+  lisent pas d'autre. L'agent vérifie l'en-tête, refait un fichier propre et ne garde rien. Un silence ne part pas : les
+  modèles y inventent des phrases.
+- Enregistrer un service l'essaie avec une seconde de silence. Pour un serveur personnel, l'agent cherche la route :
+  celle d'OpenAI, puis celle de whisper.cpp. Une clé ne suit pas vers une autre adresse.
+- Le Mac enregistre dans sa vue web. **Constaté** sur macOS 15 : une page `tauri://` peut demander le micro, et
+  `ScriptProcessorNode` y marche. L'app a besoin de `NSMicrophoneUsageDescription` et du droit `audio-input`.
+- L'iPhone se passe de service : reconnaissance d'Apple, `requiresOnDeviceRecognition` toujours vrai. S'il ne peut pas, il
+  le dit au lieu d'envoyer la voix à Apple.
+
 ## 4. API /v1
 
 Règles de stabilité :
@@ -456,6 +470,8 @@ Règles de stabilité :
 | `POST /v1/sessions/{id}/chat/requests/{request}` | répondre à une question, une autorisation, un plan ou un dossier à approuver |
 | `GET, PUT /v1/folders/trust` | approuver sans demander les dossiers ouverts depuis Relay |
 | `POST /v1/sessions/{id}/images` | déposer une image, pour un message ou un terminal |
+| `GET, PUT, DELETE /v1/voice` | service de dictée : lire, essayer puis garder, oublier |
+| `POST /v1/voice/transcript` | transcrire un enregistrement |
 | `GET /v1/sessions/{id}/chat/commands` | commandes « / » de l'outil |
 | `GET, PUT /v1/roots` | dossiers racines |
 | `GET, POST /v1/projects` | lister ; créer ou cloner |
@@ -546,6 +562,7 @@ Un jeton valide donne un terminal, donc tous les droits de l'utilisateur sur le 
 | Machine du tailnet qui se fait passer pour le serveur auprès de l'iPhone | nom et adresse montrés, rien n'est relié sans l'accord de l'utilisateur |
 | Lien d'appairage piégé | adresse IPv4 seulement, confirmation avant tout envoi, aucun jeton dans le lien, redirections refusées |
 | Autorisation donnée du pouce par erreur | un cran à passer, retour en arrière possible, demande partielle à ouvrir d'abord, « toujours » jamais au bout d'un geste |
+| Voix et clé de dictée | rien n'est gardé après la transcription ; https exigé hors du serveur, de son réseau privé et de Tailscale ; clé lisible par l'utilisateur seul, jamais rendue par l'API |
 | Fuite par les journaux | ni jeton, ni mot de passe, ni contenu de terminal dans les journaux |
 
 Le mot de passe SSH ne sert qu'à déposer la clé dédiée. Il n'est ni enregistré ni journalisé ; des copies
@@ -706,6 +723,8 @@ liaison avec chacun. Changer de serveur remonte l'écran entier : rien d'un serv
 | Icône de la barre de menus : rendu, animation, menu, fenêtre fermée puis rouverte (dessins contrôlés sur planche, code vérifié par `clippy`) | premier essai du Mac | correctif |
 | Le chat face à un vrai Claude Code et un vrai Codex, depuis l'app et non par l'API | premier essai du Mac | correctif |
 | Une image jointe, lue par un vrai Codex et un vrai modèle (Claude Code essayé face à un modèle simulé) | premier essai | correctif ; le chemin peut se taper à la main |
+| Dictée avec un vrai compte OpenAI, Groq ou Wispr Flow, et un vrai Whisper (essayée face à de faux services, d'après leur documentation) | premier essai | service corrigé ou retiré |
+| Autorisation du micro par macOS pour l'app livrée | premier essai du Mac | enregistrement par le cœur Rust |
 | Protection d'un vrai VPS chez un hébergeur, depuis l'app (le script est essayé sur de vrais Debian 12 et 13, Ubuntu 22.04 et 24.04 en conteneurs) | premier VPS neuf | correctif ; le retour arrière limite le risque |
 | iOS accepte le certificat épinglé à travers le vrai tunnel de Tailscale (prouvé dans un simulateur, vers une adresse de sa plage) | premier iPhone | exception réseau plus large, l'empreinte reste exigée |
 | Envois réels d'Apple : île app fermée, notifications chiffrées, relance avant huit heures (essayés face à un faux service local) | premier iPhone signé | île tenue par l'app ouverte seulement |

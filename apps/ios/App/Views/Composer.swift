@@ -7,6 +7,8 @@ struct Composer: View {
   @Environment(ServerStore.self) private var store
   @Bindable var conversation: Conversation
   var session: Session
+  @State private var dictation = Dictation()
+  @Environment(\.scenePhase) private var phase
   @FocusState private var isWriting: Bool
   @Namespace private var glass
 
@@ -20,33 +22,56 @@ struct Composer: View {
     VStack(spacing: 8) {
       if !matches.isEmpty { suggestions }
       GlassEffectContainer(spacing: 8) {
-        HStack(alignment: .bottom, spacing: 8) {
-          PictureMenu(conversation: conversation).disabled(isBlocked)
-            .glassEffect(.regular.interactive(), in: .circle)
-            .glassEffectID("join", in: glass)
-          VStack(alignment: .leading, spacing: 0) {
-            if !pictures.isEmpty { PictureRow(pictures: pictures) { conversation.detach($0) } }
-            TextField("Message", text: $conversation.draft, prompt: .hint(isBlocked ? "Répondez d’abord à la demande" : "Écrire à \(session.kind.toolName)"), axis: .vertical)
-              .lineLimit(1...7).focused($isWriting).disabled(isBlocked)
-              .padding(.horizontal, 18).padding(.vertical, 13)
-              .frame(minHeight: 50)
-              .accessibilityLabel("Message à \(session.kind.toolName)")
-          }
-          .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 25))
-          .glassEffectID("field", in: glass)
-          if isBusy, isEmpty {
-            action("Arrêter", "stop.fill", nil) { stop() }
-          } else if !isEmpty {
-            action("Envoyer", "arrow.up", Ink.accent) { send() }.disabled(isBlocked || pictures.contains { $0.saved == nil })
-          }
-        }
+        if dictation.isActive {
+          DictationBar(dictation: dictation, glass: glass) { dictation.finish(store, write: add) } retry: { dictation.transcribe(store, write: add) }
+        } else { field }
       }
     }
     .padding(.horizontal, 12).padding(.vertical, 8)
     .animation(.snappy(duration: 0.25), value: isEmpty)
     .animation(.snappy(duration: 0.25), value: pictures.map(\.id))
     .animation(.snappy(duration: 0.25), value: isBusy)
+    .animation(.snappy(duration: 0.25), value: dictation.step)
     .task(id: conversation.draft.hasPrefix("/")) { if conversation.draft.hasPrefix("/") { await conversation.loadCommands() } }
+    // Hors de l'écran, un micro ouvert ne se voit plus : ce qui est dit rejoint le brouillon.
+    .onChange(of: phase) { if phase == .background { dictation.finish(store, write: add) } }
+    .onDisappear { dictation.finish(store, write: add) }
+  }
+
+  /// Le texte dicté complète le brouillon. Il ne part jamais seul.
+  private func add(_ spoken: String) {
+    let draft = conversation.draft
+    conversation.draft = draft.isEmpty || draft.last?.isWhitespace == true ? draft + spoken : "\(draft) \(spoken)"
+  }
+
+  private var field: some View {
+    HStack(alignment: .bottom, spacing: 8) {
+      PictureMenu(conversation: conversation).disabled(isBlocked)
+        .glassEffect(.regular.interactive(), in: .circle)
+        .glassEffectID("join", in: glass)
+      VStack(alignment: .leading, spacing: 0) {
+        if !pictures.isEmpty { PictureRow(pictures: pictures) { conversation.detach($0) } }
+        HStack(alignment: .bottom, spacing: 0) {
+          TextField("Message", text: $conversation.draft, prompt: .hint(isBlocked ? "Répondez d’abord à la demande" : "Écrire à \(session.kind.toolName)"), axis: .vertical)
+            .lineLimit(1...7).focused($isWriting).disabled(isBlocked)
+            .padding(.leading, 18).padding(.vertical, 13)
+            .frame(minHeight: 50)
+            .accessibilityLabel("Message à \(session.kind.toolName)")
+          Button {
+            isWriting = false
+            dictation.start(store, write: add)
+          } label: { Image(systemName: "mic").font(.body.weight(.medium)).frame(width: 48, height: 50).contentShape(.rect) }
+            .buttonStyle(.plain).disabled(isBlocked).accessibilityLabel("Dicter")
+        }
+      }
+      .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 25))
+      .glassEffectID("field", in: glass)
+      if isBusy, isEmpty {
+        action("Arrêter", "stop.fill", nil) { stop() }
+      } else if !isEmpty {
+        action("Envoyer", "arrow.up", Ink.accent) { send() }.disabled(isBlocked || pictures.contains { $0.saved == nil })
+      }
+    }
   }
 
   private func action(_ label: String, _ symbol: String, _ tint: Color?, _ run: @escaping () -> Void) -> some View {

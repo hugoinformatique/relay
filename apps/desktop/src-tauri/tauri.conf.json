@@ -39,7 +39,7 @@
     "license": "Apache-2.0",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns"],
     "resources": { "../../../dist/agent/x86_64": "agent/x86_64", "../../../dist/agent/aarch64": "agent/aarch64", "../../../LICENSE": "LICENSE", "../../../NOTICE": "NOTICE", "../../../THIRD-PARTY-LICENSES.txt": "THIRD-PARTY-LICENSES.txt" },
-    "macOS": { "minimumSystemVersion": "13.0" }
+    "macOS": { "minimumSystemVersion": "13.0", "entitlements": "./Entitlements.plist" }
   },
   "plugins": {
     "updater": { "pubkey": "", "requireSignedVersion": true }
