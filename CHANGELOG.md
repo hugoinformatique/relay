@@ -80,6 +80,8 @@
   / Codex opens even when its background service refuses to start.
 - La palette ne cherche plus dans les identifiants internes : taper un port n'ouvre plus un projet ou une session.
   / The palette no longer searches internal identifiers: typing a port no longer opens a project or a session.
+- La dernière ligne de la barre latérale, une fois choisie, rejoint le contenu sans encoche au bas de la fenêtre.
+  / The last row of the sidebar, once selected, joins the content without a notch at the bottom of the window.
 
 ## 0.1.0, 23/12/2026
 
