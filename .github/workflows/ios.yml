@@ -20,6 +20,7 @@ defaults:
 
 jobs:
   # Le noyau et la version finale d'un côté, les essais dans un simulateur de l'autre, en clair et en sombre.
+  # Les parcours se partagent en deux : ceux des conversations (test1, test2), puis tous les autres.
   iphone:
     runs-on: macos-26
     timeout-minutes: 20
@@ -53,6 +54,7 @@ jobs:
       fail-fast: false
       matrix:
         look: [light, dark]
+        part: [conversations, reste]
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -64,15 +66,25 @@ jobs:
       - name: Essayer
         env:
           LOOK: ${{ matrix.look }}
+          PART: ${{ matrix.part }}
         run: |
           # « Essais : test4Ile test9Liaison » dans le message du commit n'essaie que ceux-là.
           read -ra only <<< "$(git log -1 --format=%B | sed -n 's/^Essais : //p' | head -1)"
-          bash apps/ios/scripts/try.sh "$LOOK" ${only[@]+"${only[@]}"}
+          tests=apps/ios/UITests/RelayUITests.swift
+          part=()
+          for name in $(sed -nE 's/^ *func (test[0-9]+[A-Za-z]*)\(.*/\1/p' "$tests"); do
+            case $name in test[12][A-Z]*) at=conversations ;; *) at=reste ;; esac
+            [ "$at" = "$PART" ] || continue
+            [ ${#only[@]} -eq 0 ] || [[ " ${only[*]} " = *" $name "* ]] || continue
+            part+=("$name")
+          done
+          echo "Parcours : ${part[*]:-aucun ici}"
+          [ ${#part[@]} -eq 0 ] || bash apps/ios/scripts/try.sh "$LOOK" "${part[@]}"
       - name: Journaux et captures
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: essais-${{ matrix.look }}
+          name: essais-${{ matrix.look }}-${{ matrix.part }}
           path: |
             apps/ios/build/logs
             apps/ios/build/captures
