@@ -16,7 +16,7 @@ struct WelcomeView: View {
         }
         VStack(alignment: .leading, spacing: 16) {
           Step(number: 1, text: "Installez Tailscale sur cet iPhone, avec le même compte que le serveur.")
-          Step(number: 2, text: "Sur le Mac, ouvrez Relay : Réglages, Appareils autorisés, Ajouter un iPhone.")
+          Step(number: 2, text: "Tapez relay-agent pair dans un terminal du serveur. Ou, dans Relay sur le Mac : Réglages, Appareils autorisés, Ajouter un iPhone.")
           Step(number: 3, text: "Scannez le code affiché.")
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading).card(26)
@@ -58,7 +58,7 @@ struct ScannerView: View {
         if DataScannerViewController.isSupported, DataScannerViewController.isAvailable { Scanner { read($0) }.ignoresSafeArea() } else {
           VStack(alignment: .leading, spacing: 8) {
             Text("L’appareil photo n’est pas disponible").font(.headline)
-            Text("Autorisez-le dans Réglages, Relay. Vous pouvez aussi copier le lien affiché sous le code, sur le Mac, puis le coller ici.").foregroundStyle(Ink.soft)
+            Text("Autorisez-le dans Réglages, Relay. Vous pouvez aussi copier le lien affiché sous le code, puis le coller ici.").foregroundStyle(Ink.soft)
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(24).background(Ink.page)
         }
@@ -133,7 +133,7 @@ struct PairingView: View {
       DropMark(mood: .working, size: 48)
       VStack(alignment: .leading, spacing: 8) {
         Text("Relier cet iPhone à \(link.name)").font(.title.weight(.bold)).fixedSize(horizontal: false, vertical: true)
-        Text("Il pourra ouvrir des terminaux, répondre aux agents et lire vos projets sur ce serveur. L’accès se retire à tout moment depuis le Mac.").foregroundStyle(Ink.soft)
+        Text("Il pourra ouvrir des terminaux, répondre aux agents et lire vos projets sur ce serveur. L’accès se retire à tout moment, depuis le Mac ou un autre appareil autorisé.").foregroundStyle(Ink.soft)
       }
       Text("\(link.host), port \(String(link.port))").font(.footnote.monospaced()).foregroundStyle(Ink.soft)
       if let failure { FailureView(failure: failure) }

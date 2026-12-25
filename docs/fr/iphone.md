@@ -11,13 +11,24 @@ sur un vrai iPhone, ni publiée. Ce qui reste à prouver est listé [plus bas](#
 ## Relier un serveur
 
 1. Installez Tailscale sur l'iPhone, avec le même compte que le serveur.
-2. Sur le Mac : *Réglages → Appareils autorisés → Ajouter un iPhone*.
+2. Affichez le code, au choix :
+   - sur le serveur, dans un terminal : `relay-agent pair` ;
+   - sur le Mac : *Réglages → Appareils autorisés → Ajouter un iPhone*.
 3. Dans Relay sur l'iPhone, scannez le code. Il sert une fois et expire en cinq minutes.
 
 Sans appareil photo, copiez le lien sous le code et collez-le dans le scanner de l'app.
 
 Le code contient l'adresse, l'empreinte du certificat de l'agent et un code à usage unique. L'iPhone reçoit
 son propre jeton, rangé dans le Trousseau de cet appareil. Il se révoque depuis le Mac ou un autre appareil.
+
+### Mac éteint
+
+L'iPhone n'a pas besoin du Mac. L'agent est un service du serveur : il tourne Mac fermé, garde les sessions ouvertes et
+envoie lui-même les notifications. Il redémarre avec le serveur si celui-ci garde vos services après la déconnexion
+(« linger »), ce que l'installation vérifie. L'iPhone le joint par Tailscale, connecté des deux côtés. Un serveur relié au Mac par un simple tunnel SSH n'a pas d'adresse pour l'iPhone :
+`relay-agent pair` le dit.
+
+Pour se passer du Mac dès le départ, [installez l'agent à la main](agent.md#commandes), puis `relay-agent pair`.
 
 « Essayer la démonstration » ouvre l'app sur des données enregistrées, sans serveur.
 

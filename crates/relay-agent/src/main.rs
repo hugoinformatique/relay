@@ -10,7 +10,7 @@ use relay_agent::paths::Paths;
 use relay_agent::service::Service;
 use relay_agent::update::{self, SelfCheck};
 use relay_agent::util::create_private_dir;
-use relay_agent::{http, install, launch, serve, tls, usage};
+use relay_agent::{http, install, launch, pair, serve, tls, usage};
 use relay_protocol::system::{ServiceMode, UpdatePhase};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio_rustls::TlsAcceptor;
@@ -53,6 +53,8 @@ enum Command {
     },
     /// Show the running agent
     Status,
+    /// Show a single-use QR code that links an iPhone to this server
+    Pair,
     /// Print the version and API, to validate a binary before using it
     SelfCheck,
     /// Print the OpenAPI description of the API
@@ -141,6 +143,7 @@ async fn execute(command: Command) -> Result<(), String> {
             let state = update::admin_state(&paths).await.ok_or("the agent is not running")?;
             print(&state)
         }
+        Command::Pair => pair::show(&pair::link(&paths).await?),
         Command::SelfCheck => print(&SelfCheck {
             version: VERSION.to_owned(),
             api: relay_protocol::API_VERSION.to_owned(),

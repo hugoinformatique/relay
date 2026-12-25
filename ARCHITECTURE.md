@@ -480,8 +480,9 @@ Règles de stabilité :
 pour le contrôle. Serveur : `hello`, `snapshot`, `resized`, `ended`. Client : `resize`, `theme` ; la
 saisie est une trame binaire brute. Numérotation propre à chaque démarrage de l'agent (`epoch`).
 
-**Appairage.** L'app Mac affiche un QR code : `relay://pair` avec l'adresse Tailscale, l'empreinte du certificat et
-le code à usage unique. L'iPhone connaît donc le certificat avant sa première requête.
+**Appairage.** L'app Mac, ou `relay-agent pair` sur le serveur, affiche un QR code : `relay://pair` avec l'adresse
+Tailscale, l'empreinte du certificat et le code à usage unique. L'iPhone connaît donc le certificat avant sa
+première requête, et n'a jamais besoin du Mac ensuite.
 
 ## 5. Réseau
 

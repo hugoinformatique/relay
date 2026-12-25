@@ -22,6 +22,7 @@ http-body-util = "0.1.5"
 hyper = { version = "1.13.1", features = ["http1", "http2", "server", "client"] }
 hyper-util = { version = "0.1.22", features = ["tokio", "server", "service"] }
 jiff = "1.1.1"
+qrcodegen = "1.8.0"
 rcgen = { version = "0.14.12", default-features = false, features = ["aws_lc_rs", "pem"] }
 relay-protocol.workspace = true
 rustix = { version = "1.1.7", features = ["fs", "process", "system", "termios"] }

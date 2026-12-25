@@ -21,6 +21,7 @@ pub mod library;
 pub mod live;
 pub mod needs;
 pub mod net;
+pub mod pair;
 pub mod paths;
 pub mod ports;
 pub mod process;

@@ -10,6 +10,7 @@ pub mod chat;
 pub mod error;
 pub mod library;
 pub mod live;
+pub mod pairing;
 pub mod ports;
 pub mod projects;
 pub mod pulls;

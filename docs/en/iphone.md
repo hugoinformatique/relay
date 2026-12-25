@@ -11,13 +11,24 @@ nor published. What remains to be proven is listed [below](#not-proven-yet).
 ## Connect a server
 
 1. Install Tailscale on the iPhone, with the same account as the server.
-2. On the Mac: *Réglages → Appareils autorisés → Ajouter un iPhone*.
+2. Show the code, either way:
+   - on the server, in a terminal: `relay-agent pair`;
+   - on the Mac: *Réglages → Appareils autorisés → Ajouter un iPhone*.
 3. In Relay on the iPhone, scan the code. It works once and expires after five minutes.
 
 Without a camera, copy the link under the code and paste it in the app's scanner.
 
 The code holds the address, the fingerprint of the agent's certificate and a single-use code. The iPhone gets
 its own token, kept in this device's Keychain. It can be revoked from the Mac or from another device.
+
+### With the Mac off
+
+The iPhone does not need the Mac. The agent is a service on the server: it runs with the Mac closed, keeps sessions open
+and sends notifications by itself. It starts again with the server if the latter keeps your services after you log out
+(“linger”), which the installation checks. The iPhone reaches it over Tailscale, connected on both sides. A server linked to the Mac through a plain SSH tunnel has no address for the iPhone:
+`relay-agent pair` says so.
+
+To do without the Mac from the start, [install the agent by hand](agent.md#commands), then run `relay-agent pair`.
 
 « Essayer la démonstration » opens the app on recorded data, without a server.
 

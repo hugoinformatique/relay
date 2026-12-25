@@ -58,6 +58,8 @@
   push key of a developer account.
 - « Ajouter un iPhone » dans les appareils autorisés : un QR code à usage unique, valable cinq minutes.
   / “Ajouter un iPhone” in the authorised devices: a single-use QR code, valid for five minutes.
+- `relay-agent pair` affiche ce QR code dans un terminal du serveur : l'iPhone se relie et s'utilise sans le Mac.
+  / `relay-agent pair` shows this QR code in a terminal on the server: the iPhone connects and works without the Mac.
 
 ### Modifié / Changed
 

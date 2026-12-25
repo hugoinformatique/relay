@@ -1,6 +1,6 @@
 import Foundation
 
-/// Contenu du QR code affiché par l'app Mac : `relay://pair?v=1&host=…&port=…&fp=…&code=…&name=…`.
+/// Contenu du QR code affiché par l'app Mac ou `relay-agent pair` : `relay://pair?v=1&host=…&port=…&fp=…&code=…&name=…`.
 public struct PairingLink: Hashable, Sendable {
   public var host: String
   public var port: Int

@@ -21,6 +21,7 @@ scripts/build-agent.sh     # dist/agent/{x86_64,aarch64}
 | `relay-agent install --plan` | affiche ce qui serait fait, sans rien faire |
 | `relay-agent install --device "Mon Mac"` | installe, démarre et affiche un jeton en JSON |
 | `relay-agent status` | état de l'agent en cours |
+| `relay-agent pair` | affiche un QR code et un lien à usage unique pour [relier un iPhone](iphone.md) |
 | `relay-agent uninstall` | retire tout, refuse si des terminaux sont ouverts (`--force` pour les fermer) ; `--keep-keys` laisse les clés SSH de Relay |
 | `relay-agent openapi` | description de l'API |
 

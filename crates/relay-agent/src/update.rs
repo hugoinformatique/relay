@@ -7,8 +7,10 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use http_body_util::{BodyExt, Empty};
+use hyper::Method;
 use hyper_util::rt::TokioIo;
 use relay_protocol::system::{ServiceMode, UpdatePhase, UpdateStatus};
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use tokio::net::UnixStream;
 
@@ -184,12 +186,19 @@ pub fn activate(paths: &Paths, folder: &Path) -> std::io::Result<()> {
 
 /// Interroge l'agent par sa socket locale.
 pub async fn admin_state(paths: &Paths) -> Option<AdminState> {
+    admin(paths, Method::GET, "/admin/state").await
+}
+
+/// Demande quelque chose à l'agent en cours, par sa socket locale. `None` : il ne répond pas.
+pub async fn admin<T: DeserializeOwned>(paths: &Paths, method: Method, path: &str) -> Option<T> {
     let request = async {
         let stream = UnixStream::connect(paths.admin_socket()).await.ok()?;
         let (mut sender, connection) =
             hyper::client::conn::http1::handshake(TokioIo::new(stream)).await.ok()?;
         tokio::spawn(connection);
-        let request = hyper::Request::get("/admin/state")
+        let request = hyper::Request::builder()
+            .method(method)
+            .uri(path)
             .header("host", "relay")
             .body(Empty::<bytes::Bytes>::new())
             .ok()?;

@@ -417,6 +417,19 @@ async fn a_revoked_device_is_cut_off() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn an_iphone_is_only_paired_with_an_agent_it_can_reach() {
+    let mut home = Home::new();
+    let refusal = |home: &Home| {
+        let output = home.command(BINARY).arg("pair").output().unwrap();
+        assert!(!output.status.success() && output.stdout.is_empty());
+        String::from_utf8(output.stderr).unwrap()
+    };
+    assert!(refusal(&home).contains("not running"));
+    let _client = home.start().await;
+    assert!(refusal(&home).contains("no Tailscale address"));
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn a_terminal_resumes_exactly_after_a_cut_and_survives_a_crash() {
     let mut home = Home::new();
     let client = home.start().await;

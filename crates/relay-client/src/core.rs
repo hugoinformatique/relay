@@ -10,6 +10,7 @@ use std::time::Duration;
 
 use bytes::Bytes;
 use hyper::Method;
+use relay_protocol::pairing;
 use relay_protocol::system::{Event, Health, PairingCode, Topic, UpdatePhase, UpdateStatus};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -726,10 +727,11 @@ impl Core {
         let health = link.request(Method::GET, "/v1/health", None).await?;
         let health: Health = args(health)?;
         // Avant de demander un code : il serait perdu sans adresse à lui donner.
-        let address = phone::reachable(&health.listening)?;
+        let address = pairing::reachable(&health.listening);
+        let address = address.ok_or(Failure::new("phone_needs_tailscale"))?;
         let opened = link.request(Method::POST, "/v1/pairing", None).await?;
         let PairingCode { code, expires_at_ms } = args(opened)?;
-        let url = phone::link(address, link.fingerprint(), &code, &health.host.hostname);
+        let url = pairing::link(address, link.fingerprint(), &code, &health.host.hostname);
         // Seul secret que l'interface reçoit : un code à usage unique, montré exprès à l'utilisateur.
         Ok(PhonePairing { qr: phone::draw(&url)?, link: url, code, expires_at_ms })
     }
