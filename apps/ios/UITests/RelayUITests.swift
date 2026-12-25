@@ -121,10 +121,12 @@ import XCTest
         if text.hasPrefix("Relis") { shoot("08 mettre à la suite") }
         app.buttons["Mettre à la suite"].tap()
         expect(app.staticTexts[text], "la demande dans la suite")
+        guard text.hasPrefix("Relis") else { continue }
+        // En pause aussitôt : sur un simulateur lent, l'outil finirait avant la deuxième demande.
+        app.buttons["Mettre en pause"].tap()
+        expect(app.staticTexts["Suite en pause"], "la pause")
       }
       settle()
-      app.buttons["Mettre en pause"].tap()
-      expect(app.staticTexts["Suite en pause"], "la pause")
       shoot("08 suite")
       app.buttons["Actions sur la demande 2"].tap()
       settle()
