@@ -237,8 +237,23 @@ where it joins its own again, and where the folder stands. It refreshes every fi
 - A small folder marks a branch open in another folder (`git worktree`), for example by
   a subagent.
 
-Relay reads the repository without changing anything. Commits, merges and branch switches are done in the
-terminal or by asking the agent.
+This drawing changes nothing in the repository. Merges and branch switches are done in the terminal or by asking the
+agent. Commits can also be made from Relay:
+
+## Review and commit
+
+Before you commit an agent's work, review it. **Relire et enregistrer** (review and commit) sits below the changes, to the
+right of a session and on the project page; for a working copy, on its row.
+
+1. Each file shows what was added and removed. Beyond 3,000 lines, read it on the server.
+2. **Demander une correction** (ask for a fix) opens the conversation with the file name. Finish the sentence, then send.
+3. Untick what should wait, write the message, then commit (⌘Enter).
+
+- Only what you have read is committed. If an agent changed a file in the meantime, Relay has you read it again.
+- The project's own checks (Git hooks) apply. If they refuse, their answer is shown and you can hand it to the agent.
+  Nothing is half committed.
+- The commit carries the name set in Git on the server. It stays there: nothing is sent to GitHub.
+- Relay undoes no change. A merge in progress is finished in the terminal.
 
 ## Open an app in development
 
@@ -417,7 +432,7 @@ The skill is copied for all your Claude Code accounts, for Codex, or both. It is
 | Sidebar, project changes | ⌘B, ⌘I |
 | Switch between chat and terminal | ⌘J |
 | Dictate a message, finish dictating | ⌘D |
-| Line the message up | ⌘Enter |
+| Line the message up, commit what you have reviewed | ⌘Enter |
 | Settings | ⌘, |
 | New line without sending, with Claude Code or Codex | Shift+Enter |
 

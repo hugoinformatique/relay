@@ -24,6 +24,10 @@
   équipes : un agent en lance d'autres, chacun dans sa copie, puis relit et réunit leur travail.
   / One working copy per agent, on the Mac and the iPhone: a session opens in its own worktree, on its own branch. And teams:
   an agent starts others, each in its own copy, then reviews their work and brings it together.
+- Relire et enregistrer, sur le Mac et l'iPhone : ce que l'agent a changé, fichier par fichier, puis un commit avec ce que vous
+  avez lu. Les contrôles du projet s'appliquent.
+  / Review and commit, on the Mac and the iPhone: what the agent changed, file by file, then a commit with what you have read.
+  The project's own checks apply.
 - iPhone : l'app qu'un agent est en train de coder s'ouvre depuis sa conversation ou son projet, sans la rendre publique.
   Une capture de la page se joint au message d'un toucher.
   / iPhone: the app an agent is building opens from its conversation or its project, without making it public. A capture of

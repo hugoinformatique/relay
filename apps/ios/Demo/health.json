@@ -14,6 +14,7 @@
   "projects",
   "projects.graph",
   "projects.copies",
+  "projects.commit",
   "projects.create",
   "pulls",
   "tools",

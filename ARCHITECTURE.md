@@ -137,9 +137,10 @@ conversation revient, pas un programme en cours d'exécution.
   processus par le numéro de la prise, puis au projet par son dossier de départ. Une seule question HTTP par
   écoute ; ce qui ne parle pas HTTP n'est jamais montré. Le Mac ouvre ces ports par SSH ; l'iPhone, qui n'a pas SSH, par un
   WebSocket de l'agent (3.17).
-- Écriture, limitée à trois cas : créer un dossier de projet, cloner un dépôt, ajouter ou retirer une copie de travail
-  (3.18). Sans les deux premiers, un client au VPS vide arriverait sur un dashboard sans rien pouvoir y faire. Pas de commit,
-  de push ni de changement de branche depuis l'app : le terminal est là pour ça.
+- Écriture, limitée à quatre cas : créer un dossier de projet, cloner un dépôt, ajouter ou retirer une copie de travail
+  (3.18), enregistrer ce qui vient d'être relu (3.19). Sans les deux premiers, un client au VPS vide arriverait sur un
+  dashboard sans rien pouvoir y faire. Pas de push, d'annulation ni de changement de branche depuis l'app : le terminal est
+  là pour ça.
 
 ### 3.5 Terminaux IA et comptes
 
@@ -483,6 +484,20 @@ conséquence est écrite dans la documentation : la clé vient du compte qui a s
 - La fin d'un membre s'ajoute aux demandes à la suite (3.16) de celle qui dirige, après cinq secondes de repos : aucune
   attente active, et rien ne se perd si elle travaille encore.
 
+### 3.19 Relire et enregistrer
+
+- `git/review.rs` rend les fichiers qui diffèrent du dernier commit, indexés ou non, avec leur contenu : 500 au plus, sans
+  aperçu au-delà de 3 000 lignes ou 400 Ko. La lecture neutralise filtres, `textconv` et outils de comparaison du dépôt,
+  comme toutes les autres.
+- Un commit ne contient que ce qui a été lu. Chaque fichier porte une empreinte (inode, taille, date de changement) ; le
+  client la rend avec le commit de départ. Si l'un d'eux a changé, rien n'est enregistré.
+- Le commit se prépare dans un index à part, `relay-index` dans le dossier de Git. Ce que l'utilisateur avait indexé pour
+  d'autres fichiers reste en place, et un refus ne laisse aucune trace. `git commit --only` a été écarté : il remettrait un
+  fichier retiré du suivi mais gardé sur le disque.
+- Le commit est celui de l'utilisateur : ses hooks, ses filtres et son identité s'appliquent. Leur réponse revient telle
+  quelle, cinq minutes au plus. Un seul commit à la fois, qui se termine même si l'appareil s'en va.
+- Une fusion en cours se termine dans le terminal.
+
 ## 4. API /v1
 
 Règles de stabilité :
@@ -518,6 +533,8 @@ Règles de stabilité :
 | `GET, POST /v1/projects` | lister ; créer ou cloner |
 | `GET /v1/projects/{id}?folder=` | statut Git et worktrees ; `folder` : depuis une copie de travail |
 | `DELETE /v1/projects/{id}/copies?path=` | retirer une copie de travail ; rend sa branche si elle est gardée |
+| `GET /v1/projects/{id}/changes?folder=` | fichiers pas encore enregistrés, avec leur contenu et leur empreinte |
+| `POST /v1/projects/{id}/commit?folder=` | enregistrer les fichiers relus ; refusé si l'un d'eux a changé |
 | `GET /v1/projects/{id}/branches`, `/commits` | branches, derniers commits |
 | `GET /v1/projects/{id}/graph?limit=&folder=` | commits avec leurs parents et leurs branches, pour le dessin |
 | `GET /v1/pulls?fresh=` | pull requests ouvertes de tous les projets, ou ce qui manque pour les lire |
@@ -597,6 +614,8 @@ Un jeton valide donne un terminal, donc tous les droits de l'utilisateur sur le 
 | Autre programme qui se dit membre d'une équipe | outils d'équipe servis par la socket locale, que seul le même utilisateur du VPS peut ouvrir ; ils n'ouvrent que des sessions du même projet |
 | Injection de commande | programmes lancés avec une liste d'arguments, jamais par une chaîne shell construite |
 | Dépôt cloné hostile (filtres Git, nom de dossier piégé, tube ou périphérique à la place d'un fichier) | filtres et hooks neutralisés, noms jamais interprétés par tmux, lectures limitées aux fichiers ordinaires et bornées |
+| Hook ou filtre d'un dépôt hostile, lancé par un commit | seulement quand l'utilisateur enregistre, comme avec un `git commit` tapé par lui ; relire ne lance rien |
+| Fichier modifié entre la relecture et le commit | empreinte par fichier et commit de départ exigés, rien n'est enregistré au moindre écart |
 | Voisin du tailnet qui sature l'agent sans jeton | 10 s par requête, 64 connexions par adresse, réserve séparée pour le tunnel SSH, essais d'appairage comptés par adresse |
 | App en développement ouverte depuis le Mac | écoute sur ce Mac seulement, après un clic ; destination limitée à la boucle locale du serveur ; port rendu à l'arrêt de l'app, après une heure sans visite ou au retrait du serveur |
 | App en développement ouverte depuis l'iPhone | jeton exigé ; seuls les ports trouvés dans un projet sont joignables ; l'iPhone n'écoute que pour lui-même, écran ouvert. Une autre app de l'iPhone pourrait alors lire cette page |
@@ -777,6 +796,7 @@ liaison avec chacun. Changer de serveur remonte l'écran entier : rien d'un serv
 | Envois réels d'Apple : île app fermée, notifications chiffrées, relance avant huit heures (essayés face à un faux service local) | premier iPhone signé | île tenue par l'app ouverte seulement |
 | Une équipe de vrais agents, du partage à la réunion des branches (outils et consignes reçus par les vrais Claude Code et Codex, face à un modèle simulé) | premier essai | consignes revues |
 | Une session d'équipe Codex rouverte retrouve ses outils | premier essai | nouvelle session |
+| Commit relu dans un vrai projet, avec ses outils de contrôle (Husky, pre-commit), Git LFS ou une signature GPG | premier essai | commit au terminal |
 | Une app en développement sur un vrai iPhone, en réseau mobile (essayée dans un simulateur, à travers un faux agent) | premier essai | plusieurs connexions par WebSocket |
 | Le groupe d'apps partage le Trousseau avec les extensions | premier iPhone signé | groupe de Trousseau déclaré |
 | Signature et envoi à TestFlight par `ios-release.yml` | premier lancement du workflow | Xcode Cloud, qui marche |

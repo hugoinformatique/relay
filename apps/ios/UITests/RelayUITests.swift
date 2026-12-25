@@ -96,6 +96,50 @@ import XCTest
     shoot("43 changer de compte")
   }
 
+  func test2Relire() {
+    openDemo()
+    let cell = app.cells.containing(NSPredicate(format: "label CONTAINS 'Page d’accueil'")).firstMatch
+    expect(cell, "une session au travail")
+    cell.tap()
+    let review = {
+      self.app.navigationBars.buttons["Plus"].tap()
+      self.app.buttons["Relire et enregistrer"].tap()
+      self.expect(self.app.navigationBars.staticTexts["Relire"], "l'écran de relecture")
+    }
+    review()
+    expect(find("3 fichiers"), "les fichiers à relire")
+    settle(1.5)
+    shoot("95 relire")
+    app.swipeUp()
+    settle()
+    shoot("96 relire, suite")
+    // La correction se prépare dans la conversation, sans partir.
+    let ask = app.buttons["Demander une correction"].firstMatch
+    for _ in 0..<4 where !(ask.exists && ask.isHittable) { app.swipeDown() }
+    ask.tap()
+    let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+    expect(field, "la conversation")
+    XCTAssertTrue((field.value as? String)?.hasPrefix("Dans src/") == true, "la demande est prête")
+    settle()
+    shoot("97 correction à demander")
+
+    review()
+    let leave = app.buttons["Enregistrer creneaux.ts"]
+    for _ in 0..<6 where !(leave.exists && leave.isHittable) { app.swipeUp() }
+    leave.tap()
+    expect(find("2 fichiers sur 3"), "un fichier laissé de côté")
+    let message = app.textViews["Message du commit"].exists ? app.textViews["Message du commit"] : app.textFields["Message du commit"]
+    message.tap()
+    message.typeText("Ouvrir le samedi matin")
+    settle()
+    shoot("98 message du commit")
+    app.buttons["Enregistrer 2 fichiers"].tap()
+    expect(find("Enregistré dans le commit"), "le commit")
+    settle()
+    shoot("99 enregistré")
+    XCTAssertTrue(find("1 fichier").exists, "le fichier laissé reste à relire")
+  }
+
   func test2Session() {
     openDemo()
     let cell = app.cells.containing(NSPredicate(format: "label CONTAINS 'Page d’accueil'")).firstMatch

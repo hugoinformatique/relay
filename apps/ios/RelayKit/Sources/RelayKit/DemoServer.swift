@@ -17,6 +17,9 @@ public actor DemoServer: Wire {
   /// Copies de travail ouvertes pendant la visite, et celles qui ont été retirées.
   private var copies: [Worktree] = []
   private var removed: Set<String> = []
+  /// Ce qui a été enregistré pendant la visite, et le dernier commit.
+  private var saved: Set<String> = []
+  private var commit: GitCommit?
   private var push = PushStatus(activity: false, registered: false)
   private var voice = VoiceStatus()
   private var listeners: [Int: AsyncStream<WireMessage>.Continuation] = [:]
@@ -295,6 +298,26 @@ public actor DemoServer: Wire {
 
   private func answer(_ value: some Encodable) throws -> Data { try RelayAPI.encoder.encode(value) }
 
+  /// Seul le projet principal a du travail en cours.
+  private func changes(_ id: String, _ folder: String?) throws -> Changes {
+    guard folder == nil, id == "projet-atelier-velo" else {
+      let copy = copies.first { $0.path == folder }
+      return Changes(branch: copy?.branch ?? "main", files: [], truncated: false, unfinished: false)
+    }
+    var changes = try load("changes-atelier-velo", Changes.self)
+    changes.files.removeAll { saved.contains($0.path) }
+    changes.head = commit?.hash ?? changes.head
+    return changes
+  }
+
+  private func summary(_ git: GitSummary?, _ commit: GitCommit) throws -> GitSummary? {
+    guard var git else { return nil }
+    let left = try changes("projet-atelier-velo", nil).files
+    (git.staged, git.modified, git.untracked) = (0, left.count { $0.change != .untracked }, left.count { $0.change == .untracked })
+    (git.head, git.lastCommit) = (commit.shortHash, commit)
+    return git
+  }
+
   public func send(_ request: WireRequest) async throws -> Data {
     try start()
     if pace > .zero { try await Task.sleep(for: pace / 12) }
@@ -308,11 +331,19 @@ public actor DemoServer: Wire {
     case ("POST", "pairing", _): return try answer(DeviceCredentials(deviceId: "demo", token: "demo"))
     case ("POST", "sessions", 1): return try answer(open(body(CreateSession.self)))
     case (_, "sessions", _): return try session(request, id, Array(path.dropFirst(2)))
-    case ("GET", "projects", 1): return try recorded("projects")
+    case ("GET", "projects", 1):
+      guard let commit else { return try recorded("projects") }
+      var projects = try load("projects", [Project].self)
+      for index in projects.indices where projects[index].name == "atelier-velo" { projects[index].git = try summary(projects[index].git, commit) }
+      return try answer(projects)
     case ("GET", "projects", 2):
       var project = try load("project-\(id.dropFirst(7))", ProjectDetail.self)
       project.worktrees += copies.filter { $0.path.hasPrefix("\(Self.shelf)/\(project.name)-") }
       project.worktrees.removeAll { removed.contains($0.path) }
+      if let commit, project.name == "atelier-velo" {
+        project.git = try summary(project.git, commit)
+        project.files.removeAll { saved.contains($0.path) }
+      }
       return try answer(project)
     case ("DELETE", "projects", 3):
       let copy = request.query["path"] ?? ""
@@ -320,6 +351,17 @@ public actor DemoServer: Wire {
       removed.insert(copy)
       announce(.projects)
       return try answer(RemovedCopy())
+    case ("GET", "projects", 3) where path[2] == "changes": return try answer(changes(id, request.query["folder"]))
+    case ("POST", "projects", 3) where path[2] == "commit":
+      let wanted = try body(CommitChanges.self)
+      let now = try changes(id, request.query["folder"])
+      guard now.head == wanted.head, wanted.files.allSatisfy({ file in now.files.contains { $0.path == file.path && $0.stamp == file.stamp } }) else { throw Failure("changes_moved") }
+      saved.formUnion(wanted.files.map(\.path))
+      let hash = "5e1f0c\(saved.count)"
+      let made = GitCommit(author: "Camille", committedAtMs: self.now, hash: hash, shortHash: hash, subject: wanted.message.split(separator: "\n").first.map(String.init) ?? "")
+      commit = made
+      announce(.projects)
+      return try answer(made)
     case ("GET", "projects", 3): return try recorded("\(path[2])-\(id.dropFirst(7))")
     case ("GET", "projects", 4):
       guard let number = Int(path[3]), merged.contains(number) else { return try recorded("pull-\(path[3])") }

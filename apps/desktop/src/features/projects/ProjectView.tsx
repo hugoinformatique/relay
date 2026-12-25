@@ -1,4 +1,4 @@
-import { FolderSimple, GitBranch, LinkSimple, Plus, Trash } from "@phosphor-icons/react";
+import { FolderSimple, GitBranch, GitDiff, LinkSimple, Plus, Trash } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useHealth, useHome } from "@/app/data";
 import { isActive, labelOf, type View } from "@/app/layout";
@@ -151,6 +151,16 @@ export function ProjectView({
                     {/* Celui du dossier principal est déjà en haut de la page. */}
                     {!tree.main && (
                       <PortButtons apps={apps} list={appsIn(apps.list, project, tree.path)} />
+                    )}
+                    {!tree.main && can("projects.commit") && (
+                      <IconButton
+                        label={t.review.copy(copyName(tree))}
+                        onClick={() =>
+                          onShow({ kind: "review", project: project.id, folder: tree.path })
+                        }
+                      >
+                        <GitDiff size={15} />
+                      </IconButton>
                     )}
                     {!tree.main && copies && (
                       <IconButton

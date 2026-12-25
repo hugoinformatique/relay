@@ -292,6 +292,7 @@ struct Destination: View {
     case .subagent(let session, let id, let name): SubagentView(session: session, id: id, name: name)
     case .project(let id): ProjectView(id: id)
     case .pull(let project, let number): PullView(project: project, number: number)
+    case .review(let project, let folder, let session): ReviewView(project: project, folder: folder, session: session)
     }
   }
 }

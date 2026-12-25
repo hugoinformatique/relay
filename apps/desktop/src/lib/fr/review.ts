@@ -4,6 +4,7 @@ const files = (count: number) => plural(count, "fichier", "fichiers");
 
 export const review = {
   open: "Relire et enregistrer",
+  copy: (branch: string) => `Relire la copie ${branch}`,
   title: "Relire avant d’enregistrer",
   loading: "Lecture des modifications",
   backTo: (name: string) => `Retour à ${name}`,

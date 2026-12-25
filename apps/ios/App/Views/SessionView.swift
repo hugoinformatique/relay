@@ -76,6 +76,11 @@ struct SessionView: View {
     ToolbarItem(placement: .topBarTrailing) {
       Menu {
         if session.kind.talks { Button("Changer de compte", systemImage: "person.crop.circle") { isMoving = true } }
+        if store.can("projects.commit"), let project = store.project(of: session), project.git != nil {
+          Button("Relire et enregistrer", systemImage: "checklist") {
+            model.paths[model.tab, default: []].append(.review(project: project.id, folder: session.projectPath == nil ? nil : session.cwd, session: session.kind.talks ? id : nil))
+          }
+        }
         Button("Renommer", systemImage: "pencil") { (name, isRenaming) = (session.name, true) }
         Button("Nouvelle session ici", systemImage: "plus") { model.sheet = .newSession(folder: session.cwd, draft: "") }
         if let conversation = session.conversationId { Button("Copier l’identifiant", systemImage: "doc.on.doc") { UIPasteboard.general.string = conversation } }

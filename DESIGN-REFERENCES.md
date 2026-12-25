@@ -272,6 +272,11 @@ Recherche du 25/12/2026, avant le premier code de ces quatre écrans.
   voix : plate, elle dit que le micro n'entend rien. Le texte arrive dans le champ, jamais envoyé.
 - **Suite** : posée sur la saisie, dans le même verre, une ligne par demande. L'état tient en une phrase, qui dit ce que la
   suite attend. Les actions d'une ligne n'apparaissent qu'au survol ou au clavier ; sur iPhone, un menu.
+- **Copies et équipes** : trois choix en toutes lettres, avec ce que chacun change. Une équipe se lit par le retrait sous
+  celle qui la dirige. Pas de nouvelle recherche : l'écran reprend les listes de Relay.
+- **Relecture** : une seule colonne, les fichiers l'un sous l'autre comme dans les pull requests de Relay, plutôt que la liste à
+  gauche de GitHub. La case est à côté de la ligne : choisir n'est pas déplier. Le message et le bouton restent en bas
+  pendant la lecture, sur un fond plein. Un refus montre la réponse du projet, sans la cacher derrière un détail.
 - **App en développement sur iPhone** : les gestes et la barre de Safari, sans autre décor. Le seul bouton de Relay est celui
   qui montre la page à l'agent. Pas de nouvelle recherche : l'écran suit les barres d'iOS.
 

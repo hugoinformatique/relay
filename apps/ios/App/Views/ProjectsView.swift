@@ -96,6 +96,9 @@ struct ProjectView: View {
         }
         if !project.files.isEmpty {
           Section {
+            if store.can("projects.commit") {
+              NavigationLink(value: Route.review(project: id, folder: nil, session: nil)) { Label("Relire et enregistrer", systemImage: "checklist").foregroundStyle(Ink.accent) }.rowCard()
+            }
             ForEach(project.files, id: \.path) { ChangedRow(file: $0).rowCard() }
             if project.filesTruncated { Text("La suite se lit sur le serveur.").font(.footnote).foregroundStyle(Ink.soft).rowCard() }
           } header: { SectionTitle("Pas encore enregistré", count: project.files.count) }
@@ -142,6 +145,9 @@ struct ProjectView: View {
 
   @ViewBuilder private func actions(_ copy: Worktree, tint: Bool) -> some View {
     Button("Session ici", systemImage: "plus") { model.sheet = .newSession(folder: copy.path, draft: "") }.tint(tint ? Ink.accent : nil)
+    if !copy.main, store.can("projects.commit") {
+      Button("Relire et enregistrer", systemImage: "checklist") { model.paths[model.tab, default: []].append(.review(project: id, folder: copy.path, session: nil)) }.tint(tint ? Ink.water : nil)
+    }
     if !copy.main, store.can("projects.copies") {
       Button("Retirer", systemImage: "trash", role: tint ? nil : .destructive) { removing = copy }.tint(tint ? Ink.danger : nil)
     }
@@ -200,8 +206,12 @@ private struct ChangedRow: View {
     .accessibilityElement(children: .combine)
   }
 
-  private var word: String {
-    let word = switch file.change {
+  private var word: String { file.staged ? "\(file.change.word), prêt" : file.change.word }
+}
+
+extension ChangeKind {
+  var word: String {
+    switch self {
     case .added: "ajouté"
     case .modified: "modifié"
     case .deleted: "supprimé"
@@ -210,7 +220,6 @@ private struct ChangedRow: View {
     case .conflicted: "en conflit"
     case .unknown: "changé"
     }
-    return file.staged ? "\(word), prêt" : word
   }
 }
 

@@ -143,6 +143,8 @@ def main():
     for project in projects:
         name = project["name"]
         save(f"project-{name}", agent("GET", f"/v1/projects/{project['id']}"))
+        if project["git"] and project["git"]["modified"]:
+            save(f"changes-{name}", agent("GET", f"/v1/projects/{project['id']}/changes"))
         save(f"graph-{name}", agent("GET", f"/v1/projects/{project['id']}/graph?limit=40"))
         save(f"branches-{name}", agent("GET", f"/v1/projects/{project['id']}/branches"))
 

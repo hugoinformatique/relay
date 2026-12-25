@@ -366,6 +366,23 @@ import Testing
     #expect(try await !api.project(project.id).worktrees.contains { $0.path == one.cwd })
   }
 
+  @Test func savesOnlyWhatWasRead() async throws {
+    let project = try #require(try await api.projects().first { $0.name == "atelier-velo" })
+    let read = try await api.changes(project.id)
+    #expect(read.files.count == 3 && read.files.allSatisfy { !$0.patch.isEmpty })
+    let first = try #require(read.files.first)
+    let stale = CommitChanges(files: [ReadFile(path: first.path, stamp: "ancien")], head: read.head, message: "Non")
+    await #expect(throws: Failure("changes_moved")) { try await api.commit(project.id, stale) }
+    let made = try await api.commit(project.id, CommitChanges(files: [ReadFile(path: first.path, stamp: first.stamp)], head: read.head, message: "Créneaux\n\nDétail"))
+    #expect(made.subject == "Créneaux")
+    let left = try await api.changes(project.id)
+    #expect(left.head == made.hash && left.files.map(\.path) == Array(read.files.map(\.path).dropFirst()))
+    let detail = try await api.project(project.id)
+    #expect(detail.files.count == 2 && detail.git?.lastCommit?.subject == "Créneaux")
+    #expect(try await api.projects().first { $0.id == project.id }?.git?.untracked == 1)
+    #expect(try await api.changes(project.id, in: "/home/demo/copies/entretien-hiver").files.isEmpty)
+  }
+
   @Test func gathersATeamAroundItsLead() async throws {
     let project = try #require(try await api.projects().first)
     let lead = try await api.create(CreateSession(cwd: project.path, kind: .claude, team: true))

@@ -154,6 +154,14 @@ public struct RelayAPI: Sendable {
   public func removeCopy(_ project: String, _ path: String) async throws -> RemovedCopy {
     try Self.decode(from: await wire.send(WireRequest("DELETE", "/v1/projects/\(Self.segment(project))/copies", query: ["path": path], timeout: 60)))
   }
+  public func changes(_ project: String, in folder: String? = nil) async throws -> Changes {
+    try await get("/v1/projects/\(Self.segment(project))/changes", folder.map { ["folder": $0] } ?? [:], timeout: 40)
+  }
+  /// Les contrôles du projet passent avant la réponse : elle peut prendre plusieurs minutes.
+  public func commit(_ project: String, in folder: String? = nil, _ changes: CommitChanges) async throws -> GitCommit {
+    let request = WireRequest("POST", "/v1/projects/\(Self.segment(project))/commit", query: folder.map { ["folder": $0] } ?? [:], body: try Self.encoder.encode(changes), timeout: 330)
+    return try Self.decode(from: await wire.send(request))
+  }
   public func branches(_ id: String) async throws -> [Branch] { try await get("/v1/projects/\(Self.segment(id))/branches") }
   public func graph(_ id: String, limit: Int = 60) async throws -> Graph {
     try await get("/v1/projects/\(Self.segment(id))/graph", ["limit": String(limit)])

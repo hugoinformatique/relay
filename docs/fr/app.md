@@ -242,8 +242,23 @@ où elle rejoint la sienne, et où en est le dossier. Il se met à jour toutes l
 - Un petit dossier signale une branche ouverte dans un autre dossier (`git worktree`), par exemple par
   un sous-agent.
 
-Relay lit le dépôt sans rien y changer. Commits, fusions et changements de branche se font au terminal ou en
-le demandant à l'agent.
+Ce dessin ne change rien au dépôt. Fusions et changements de branche se font au terminal ou en le demandant à
+l'agent. Les commits se font aussi depuis Relay :
+
+## Relire et enregistrer
+
+Avant d'enregistrer le travail d'un agent, relisez-le. **Relire et enregistrer** se trouve sous les modifications, à droite
+d'une session et sur la page du projet ; pour une copie de travail, sur sa ligne.
+
+1. Chaque fichier montre ce qui a été ajouté et retiré. Au-delà de 3 000 lignes, il se lit sur le serveur.
+2. **Demander une correction** ouvre la conversation avec le nom du fichier. Complétez la phrase, puis envoyez.
+3. Décochez ce qui doit attendre, écrivez le message, puis enregistrez (⌘Entrée).
+
+- Seul ce que vous avez lu est enregistré. Si un agent a modifié un fichier entre-temps, Relay vous le fait relire.
+- Les contrôles du projet (hooks Git) s'appliquent. S'ils refusent, leur réponse s'affiche et vous pouvez la confier à
+  l'agent. Rien n'est enregistré à moitié.
+- Le commit porte le nom réglé dans Git sur le serveur. Il y reste : rien n'est envoyé à GitHub.
+- Relay n'annule aucune modification. Une fusion en cours se termine dans le terminal.
 
 ## Ouvrir une app en développement
 
@@ -425,7 +440,7 @@ retire depuis « Installées ». Relay ne touche jamais à une skill qu'il n'a p
 | Barre latérale, modifications du projet | ⌘B, ⌘I |
 | Passer du chat au terminal | ⌘J |
 | Dicter un message, terminer la dictée | ⌘D |
-| Mettre le message à la suite | ⌘Entrée |
+| Mettre le message à la suite, enregistrer ce qui est relu | ⌘Entrée |
 | Réglages | ⌘, |
 | Aller à la ligne sans valider, avec Claude Code ou Codex | Maj+Entrée |
 

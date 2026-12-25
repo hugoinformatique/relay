@@ -1,0 +1,38 @@
+{
+ "branch": "reservation-en-ligne",
+ "head": "a22638d7be4674ae34357934d428037e27fa308e",
+ "files": [
+  {
+   "path": "src/components/Reservation.astro",
+   "added": 8,
+   "removed": 3,
+   "patch": "@@ -1,10 +1,15 @@\n ---\n+import { creneaux } from \"../creneaux\";\n import Velo from \"./Velo.astro\";\n ---\n \n-<form>\n+<form method=\"post\">\n   <label for=\"nom\">Votre nom</label>\n-  <input id=\"nom\" name=\"nom\" />\n+  <input id=\"nom\" name=\"nom\" required />\n   <Velo />\n-  <button>Envoyer</button>\n+  <label for=\"creneau\">Votre créneau</label>\n+  <select id=\"creneau\" name=\"creneau\">\n+    {creneaux.map((heure) => <option>{heure}</option>)}\n+  </select>\n+  <button>Réserver</button>\n </form>\n",
+   "truncated": false,
+   "change": "modified",
+   "from": null,
+   "stamp": "5a01.1c.6954f0c0.1"
+  },
+  {
+   "path": "src/creneaux.ts",
+   "added": 4,
+   "removed": 0,
+   "patch": "@@ -0,0 +1,4 @@\n+import { samedi } from \"./horaires\";\n+\n+// Une révision dure trois quarts d’heure.\n+export const creneaux = [\"9h\", \"9h45\", \"10h30\", \"11h15\"].filter((heure) => heure < samedi[1]);\n",
+   "truncated": false,
+   "change": "untracked",
+   "from": null,
+   "stamp": "5a02.1c.6954f0c0.2"
+  },
+  {
+   "path": "src/horaires.ts",
+   "added": 2,
+   "removed": 1,
+   "patch": "@@ -1 +1,2 @@\n-export const heures = [\"9h\", \"18h\"];\n+export const heures = [\"8h30\", \"18h\"];\n+export const samedi = [\"9h\", \"12h\"];\n",
+   "truncated": false,
+   "change": "modified",
+   "from": null,
+   "stamp": "5a03.1c.6954f0c0.3"
+  }
+ ],
+ "truncated": false,
+ "unfinished": false
+}

@@ -85,4 +85,18 @@ test("relire les modifications d'une session, demander une correction, puis enre
   await expect(page.getByRole("heading", { name: "Tout est enregistré" })).toBeVisible();
   await shoot(page, "relecture-4-fini");
   expect(git("status", "--porcelain")).toBe("");
+
+  // Une copie que plus aucune session n'occupe se relit depuis sa ligne.
+  const copy = `${stage.vps.home}/copies/entretien-hiver`;
+  writeFileSync(`${copy}/src/rappel.ts`, "export const rappel = 21;\n");
+  await page.getByRole("button", { name: "Retour à atelier-velo" }).click();
+  await page.getByRole("button", { name: "Relire la copie entretien-hiver" }).click();
+  await expect(page.getByText("export const rappel = 21;")).toBeVisible();
+  await shoot(page, "relecture-5-copie");
+  await page.getByLabel("Message du commit").fill("Rappel trois semaines avant");
+  await page.getByRole("button", { name: "Enregistrer 1 fichier" }).click();
+  await expect(page.getByRole("heading", { name: "Tout est enregistré" })).toBeVisible();
+  expect(git("log", "-1", "--format=%s", "entretien-hiver").trim()).toBe(
+    "Rappel trois semaines avant",
+  );
 });

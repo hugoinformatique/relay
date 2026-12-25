@@ -9,6 +9,8 @@ enum Route: Hashable {
   case subagent(session: String, id: String, name: String)
   case project(String)
   case pull(project: String, number: Int)
+  /// Modifications à relire, dans le projet ou dans la copie d'une session.
+  case review(project: String, folder: String?, session: String?)
 }
 
 enum Sheet: Identifiable, Hashable {
