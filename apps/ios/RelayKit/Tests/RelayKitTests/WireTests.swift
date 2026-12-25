@@ -37,7 +37,28 @@ import Testing
     #expect(text.contains("sessions"))
     try await events.ping()
     events.close()
+    try await reachesAnApp(RelayAPI(PinnedWire(host: link.host, port: link.port, fingerprint: link.fingerprint, token: access.token, connections: 32)))
     do { _ = try await first.sessions() } catch let failure as Failure { #expect(failure.code == "unauthorized") }
+  }
+
+  /// Une page demande des dizaines de fichiers à la fois : aucune connexion n'attend la fin d'une autre.
+  private func reachesAnApp(_ api: RelayAPI) async throws {
+    let port = try #require(await api.sites().first).port
+    var held: [any WireSocket] = []
+    for _ in 0..<20 { held.append(try await api.reach(port)) }
+    for socket in held.reversed() {
+      try await socket.send(.data(Data("GET /tarifs HTTP/1.0\r\n\r\n".utf8)))
+      #expect(String(decoding: await Self.all(of: socket), as: UTF8.self).contains("data-page=\"tarifs\""))
+    }
+    let heavy = try await api.reach(port)
+    try await heavy.send(.data(Data("GET /lourd HTTP/1.0\r\n\r\n".utf8)))
+    #expect(await Self.all(of: heavy).count > 3_000_000)
+  }
+
+  private static func all(of socket: any WireSocket) async -> Data {
+    var received = Data()
+    while let message = try? await socket.receive() { if case .data(let part) = message { received.append(part) } }
+    return received
   }
 }
 #endif

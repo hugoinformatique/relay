@@ -4,6 +4,7 @@
 import { createHash, randomBytes, X509Certificate } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer as createSite } from "node:http";
 import { createServer } from "node:https";
 import { connect, createServer as createDoor } from "node:net";
 import { tmpdir } from "node:os";
@@ -27,9 +28,10 @@ function answer(method, path, body) {
     return { status: 200, body: { device_id: "iphone-essai", token } };
   }
   if (method !== "GET") return { status: 204 };
-  const names = { "/v1/health": "health", "/v1/sessions": "sessions", "/v1/live": "live", "/v1/projects": "projects", "/v1/usage": "usage", "/v1/accounts": "accounts", "/v1/pulls": "pulls", "/v1/tools": "tools", "/v1/assistants": "assistants", "/v1/devices": "devices", "/v1/push": "push" };
+  const names = { "/v1/health": "health", "/v1/sessions": "sessions", "/v1/live": "live", "/v1/projects": "projects", "/v1/usage": "usage", "/v1/accounts": "accounts", "/v1/pulls": "pulls", "/v1/tools": "tools", "/v1/assistants": "assistants", "/v1/devices": "devices", "/v1/push": "push", "/v1/ports": "ports" };
   const chat = path.match(/^\/v1\/sessions\/([\w-]+)\/chat$/);
-  const name = chat ? `chat-${chat[1]}` : names[path];
+  const project = path.match(/^\/v1\/projects\/projet-([\w-]+)$/);
+  const name = chat ? `chat-${chat[1]}` : project ? `project-${project[1]}` : names[path];
   return name ? { status: 200, body: read(name) } : refuse(404, "not_found");
 }
 
@@ -50,20 +52,70 @@ const server = createServer({ key, cert, minVersion: "TLSv1.3" }, (request, resp
   });
 });
 
-const frame = (opcode, data) => Buffer.concat([Buffer.from([0x80 | opcode, data.length]), data]);
+// L'app en développement : un vrai serveur HTTP, joint seulement par le WebSocket de son port.
+const site = createSite((request, response) => {
+  const page = readFileSync(join(demo, "site.html"), "utf8");
+  const path = new URL(request.url, "http://localhost").pathname;
+  console.log("SITE", request.method, path);
+  if (path === "/lourd") return response.end(Buffer.alloc(3_000_000, "r"));
+  if (path !== "/" && path !== "/tarifs") return response.writeHead(404).end();
+  response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  response.end(path === "/" ? page : page.replace('data-page="accueil"', 'data-page="tarifs"'));
+}).listen(0, "127.0.0.1");
+
+const frame = (opcode, data) => {
+  const size = data.length;
+  const head = Buffer.alloc(size < 126 ? 2 : size < 65536 ? 4 : 10);
+  head[0] = 0x80 | opcode;
+  head[1] = size < 126 ? size : size < 65536 ? 126 : 127;
+  if (head.length === 4) head.writeUInt16BE(size, 2);
+  if (head.length === 10) head.writeBigUInt64BE(BigInt(size), 2);
+  return Buffer.concat([head, data]);
+};
+
+/** Rend chaque trame reçue, démasquée. */
+function frames(socket, received) {
+  let rest = Buffer.alloc(0);
+  socket.on("data", (data) => {
+    rest = Buffer.concat([rest, data]);
+    while (rest.length >= 6) {
+      const short = rest[1] & 0x7f;
+      const start = short < 126 ? 2 : short === 126 ? 4 : 10;
+      if (rest.length < start + 4) return;
+      const size = short < 126 ? short : short === 126 ? rest.readUInt16BE(2) : Number(rest.readBigUInt64BE(2));
+      const end = start + 4 + size;
+      if (rest.length < end) return;
+      const mask = rest.subarray(start, start + 4);
+      received(rest[0] & 0x0f, Buffer.from(rest.subarray(start + 4, end).map((byte, index) => byte ^ mask[index % 4])));
+      rest = rest.subarray(end);
+    }
+  });
+}
+
+/** Comme l'agent : une connexion vers l'app, ses octets dans les deux sens. */
+function tunnel(socket) {
+  const app = connect(site.address().port, "127.0.0.1");
+  app.on("error", () => socket.destroy());
+  app.on("data", (data) => socket.write(frame(2, data)));
+  app.on("end", () => socket.end(frame(8, Buffer.from([3, 232]))));
+  frames(socket, (opcode, data) => {
+    if (opcode === 2) app.write(data);
+    if (opcode === 8) app.destroy();
+    if (opcode === 9) socket.write(frame(10, data));
+  });
+  socket.on("close", () => app.destroy());
+}
 server.on("upgrade", (request, socket) => {
   if (request.headers.origin || request.headers.authorization !== `Bearer ${token}`) return socket.end("HTTP/1.1 401 Unauthorized\r\n\r\n");
   const accept = createHash("sha1").update(`${request.headers["sec-websocket-key"]}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest("base64");
   socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
   console.log("WS", request.url, "ouvert");
-  socket.write(frame(1, Buffer.from(JSON.stringify({ type: "changed", topic: "sessions" }))));
   socket.on("error", () => {});
-  socket.on("data", (data) => {
-    // Un ping de contrôle, masqué par le client : rendre le même contenu.
-    if ((data[0] & 0x0f) !== 9) return;
-    const length = data[1] & 0x7f;
-    const mask = data.subarray(2, 6);
-    socket.write(frame(10, Buffer.from(data.subarray(6, 6 + length).map((byte, index) => byte ^ mask[index % 4]))));
+  if (/^\/v1\/ports\/\d+\/stream$/.test(request.url)) return tunnel(socket);
+  socket.write(frame(1, Buffer.from(JSON.stringify({ type: "changed", topic: "sessions" }))));
+  frames(socket, (opcode, data) => {
+    if (opcode !== 9) return;
+    socket.write(frame(10, data));
     console.log("WS ping");
   });
 });

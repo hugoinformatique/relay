@@ -20,6 +20,10 @@
   fermée ou non. À la limite du compte, le travail reprend tout seul à son retour.
   / Follow-up requests, on the Mac (⌘Enter) and the iPhone: they leave one by one once the agent is done with the previous
   one, app open or not. When the account hits its limit, the work resumes by itself when it is back.
+- iPhone : l'app qu'un agent est en train de coder s'ouvre depuis sa conversation ou son projet, sans la rendre publique.
+  Une capture de la page se joint au message d'un toucher.
+  / iPhone: the app an agent is building opens from its conversation or its project, without making it public. A capture of
+  the page joins your message in one tap.
 
 ## 0.3.0, 25/12/2026
 

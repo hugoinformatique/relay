@@ -135,7 +135,8 @@ conversation revient, pas un programme en cours d'exécution.
   tient le premier, le tronc garde sa couleur, une branche rend son couloir en rejoignant la sienne.
 - Apps en développement (`ports`) : écoutes locales de l'utilisateur lues dans `/proc/net/tcp`, reliées au
   processus par le numéro de la prise, puis au projet par son dossier de départ. Une seule question HTTP par
-  écoute ; ce qui ne parle pas HTTP n'est jamais montré.
+  écoute ; ce qui ne parle pas HTTP n'est jamais montré. Le Mac ouvre ces ports par SSH ; l'iPhone, qui n'a pas SSH, par un
+  WebSocket de l'agent (3.17).
 - Écriture, limitée à deux cas : créer un dossier de projet et cloner un dépôt. Sans cela, un
   client au VPS vide arriverait sur un dashboard sans rien pouvoir y faire. Pas de commit, de push
   ni de changement de branche depuis l'app en V1 : le terminal est là pour ça.
@@ -456,6 +457,15 @@ conséquence est écrite dans la documentation : la clé vient du compte qui a s
 - `Session.queued` et `queue_hold` le disent aux listes, à l'île et à la barre de menus : entre deux demandes, rien n'est
   « terminé ».
 
+### 3.17 Apps en développement sur l'iPhone
+
+- L'app ouvre sur l'iPhone un port de même numéro que sur le serveur (`SiteDoor`), et porte chaque connexion de la page dans
+  un WebSocket vers l'agent (`http/tunnel.rs`). Rien n'est réécrit : adresses absolues, rechargement à chaud et appels à une
+  API voisine marchent comme sur le serveur.
+- Un WebSocket par connexion, plutôt qu'un seul pour toutes : une vidéo en pause ne bloque pas le reste de la page.
+- iOS reprend les ports d'une app endormie : ils se ferment au départ et se rouvrent au retour, sur le même numéro.
+- Toutes ces apps s'appellent `localhost` : chaque projet a son propre stockage web, effacé avec le serveur (`SiteMemory`).
+
 ## 4. API /v1
 
 Règles de stabilité :
@@ -497,6 +507,7 @@ Règles de stabilité :
 | `POST /v1/projects/{id}/pulls/{number}/reviews`, `/merge` | publier un avis ; fusionner, puis relire l'état |
 | `POST /v1/github/install`, `/login` | installer `gh` (renvoie un `job`) ; ouvrir sa connexion dans un terminal |
 | `GET /v1/ports` | apps en développement : port, adresse locale, projet, worktree, branche |
+| `GET /v1/ports/{port}/stream` | WebSocket : une connexion TCP vers l'une d'elles |
 | `GET, POST /v1/security` | protection du serveur et ports visibles ; ouvrir le terminal qui la complète |
 | `GET /v1/tools` | CLI détectées, version, version disponible |
 | `POST /v1/tools/{tool}/install`, `/update?close_sessions=` | renvoie un `job` ; `close_sessions` ferme puis rouvre les sessions concernées |
@@ -568,6 +579,7 @@ Un jeton valide donne un terminal, donc tous les droits de l'utilisateur sur le 
 | Dépôt cloné hostile (filtres Git, nom de dossier piégé, tube ou périphérique à la place d'un fichier) | filtres et hooks neutralisés, noms jamais interprétés par tmux, lectures limitées aux fichiers ordinaires et bornées |
 | Voisin du tailnet qui sature l'agent sans jeton | 10 s par requête, 64 connexions par adresse, réserve séparée pour le tunnel SSH, essais d'appairage comptés par adresse |
 | App en développement ouverte depuis le Mac | écoute sur ce Mac seulement, après un clic ; destination limitée à la boucle locale du serveur ; port rendu à l'arrêt de l'app, après une heure sans visite ou au retrait du serveur |
+| App en développement ouverte depuis l'iPhone | jeton exigé ; seuls les ports trouvés dans un projet sont joignables ; l'iPhone n'écoute que pour lui-même, écran ouvert. Une autre app de l'iPhone pourrait alors lire cette page |
 | Protection du serveur qui couperait l'accès | retour arrière programmé avant le changement, levé seulement par une nouvelle connexion SSH |
 | Perte de l'iPhone | jeton et clé dans le Trousseau de cet appareil seulement, accès révocable ; une réponse depuis l'écran verrouillé demande Face ID ou le code ; verrou de l'app au choix |
 | Apple, ou qui lirait ses envois | contenu chiffré pour le seul iPhone, texte générique autour ; Apple voit le moment, la taille et l'app visée |
@@ -743,6 +755,7 @@ liaison avec chacun. Changer de serveur remonte l'écran entier : rien d'un serv
 | Protection d'un vrai VPS chez un hébergeur, depuis l'app (le script est essayé sur de vrais Debian 12 et 13, Ubuntu 22.04 et 24.04 en conteneurs) | premier VPS neuf | correctif ; le retour arrière limite le risque |
 | iOS accepte le certificat épinglé à travers le vrai tunnel de Tailscale (prouvé dans un simulateur, vers une adresse de sa plage) | premier iPhone | exception réseau plus large, l'empreinte reste exigée |
 | Envois réels d'Apple : île app fermée, notifications chiffrées, relance avant huit heures (essayés face à un faux service local) | premier iPhone signé | île tenue par l'app ouverte seulement |
+| Une app en développement sur un vrai iPhone, en réseau mobile (essayée dans un simulateur, à travers un faux agent) | premier essai | plusieurs connexions par WebSocket |
 | Le groupe d'apps partage le Trousseau avec les extensions | premier iPhone signé | groupe de Trousseau déclaré |
 | Signature et envoi à TestFlight par `ios-release.yml` | premier lancement du workflow | Xcode Cloud, qui marche |
 | Conversation continuée entre deux vrais abonnements, après une vraie limite atteinte (essayé avec les vrais outils face à un modèle simulé) | premier essai avec deux comptes | reprendre dans une nouvelle conversation |

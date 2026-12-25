@@ -12,6 +12,7 @@ mod sessions;
 mod stream;
 mod system;
 mod tools;
+mod tunnel;
 mod voice;
 
 use std::net::IpAddr;
@@ -116,6 +117,7 @@ fn routes() -> OpenApiRouter<Arc<App>> {
         .routes(routes!(projects::commits))
         .routes(routes!(projects::graph))
         .routes(routes!(projects::ports))
+        .routes(routes!(tunnel::tunnel))
         .routes(routes!(pulls::list))
         .routes(routes!(pulls::get))
         .routes(routes!(pulls::review))

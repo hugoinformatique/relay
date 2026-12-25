@@ -17,6 +17,7 @@ import Testing
     case "usage": Usage.self
     case "pulls": Pulls.self
     case "push": PushStatus.self
+    case "ports": [Site].self
     case _ where name.hasPrefix("live"): Live.self
     case _ where name.hasPrefix("chat-"): Chat.self
     case _ where name.hasPrefix("project-"): ProjectDetail.self

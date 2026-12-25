@@ -1,0 +1,29 @@
+[
+ {
+  "port": 4321,
+  "host": "127.0.0.1",
+  "program": "node",
+  "project_id": "projet-atelier-velo",
+  "folder": "/home/demo/projets/atelier-velo",
+  "branch": "reservation-en-ligne",
+  "page": true
+ },
+ {
+  "port": 4322,
+  "host": "127.0.0.1",
+  "program": "node",
+  "project_id": "projet-atelier-velo",
+  "folder": "/home/demo/copies/entretien-hiver",
+  "branch": "entretien-hiver",
+  "page": true
+ },
+ {
+  "port": 8787,
+  "host": "127.0.0.1",
+  "program": "node",
+  "project_id": "projet-atelier-velo",
+  "folder": "/home/demo/projets/atelier-velo",
+  "branch": "reservation-en-ligne",
+  "page": false
+ }
+]

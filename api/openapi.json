@@ -1085,6 +1085,34 @@
         ]
       }
     },
+    "/v1/ports/{port}/stream": {
+      "get": {
+        "summary": "Une connexion vers une app en développement, sur WebSocket. Seuls les ports rendus par `/v1/ports`\nsont joignables.",
+        "operationId": "get_ports_port_stream",
+        "parameters": [
+          {
+            "name": "port",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "101": {
+            "description": "WebSocket"
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
     "/v1/projects": {
       "get": {
         "summary": "Projets et état Git de chacun.",

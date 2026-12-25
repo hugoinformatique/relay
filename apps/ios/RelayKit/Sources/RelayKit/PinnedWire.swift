@@ -12,7 +12,8 @@ public final class PinnedWire: Wire {
   private let session: URLSession
   private let guardian: Guardian
 
-  public init(host: String, port: Int, fingerprint: String, token: String?) {
+  /// `connections` : une page en ouvre plusieurs à la fois, et chacune est un WebSocket.
+  public init(host: String, port: Int, fingerprint: String, token: String?, connections: Int = 6) {
     var base = URLComponents()
     (base.scheme, base.host, base.port) = ("https", host, port)
     self.base = base
@@ -23,7 +24,7 @@ public final class PinnedWire: Wire {
     settings.httpCookieStorage = nil
     settings.urlCredentialStorage = nil
     settings.waitsForConnectivity = false
-    settings.httpMaximumConnectionsPerHost = 6
+    settings.httpMaximumConnectionsPerHost = connections
     settings.tlsMinimumSupportedProtocolVersion = .TLSv13
     session = URLSession(configuration: settings, delegate: guardian, delegateQueue: nil)
   }

@@ -24,7 +24,7 @@ struct ProjectsView: View {
     .task { await store.read(.projects) }
   }
 
-  private func working(in project: Project) -> Int { (store.sessions ?? []).count { $0.mood == .working && ($0.cwd == project.path || $0.cwd.hasPrefix(project.path + "/")) } }
+  private func working(in project: Project) -> Int { (store.sessions ?? []).count { $0.mood == .working && $0.isInside(project.path) } }
 
   /// Le travail le plus récent d'abord.
   private func sorted(_ projects: [Project]) -> [Project] {
@@ -72,12 +72,19 @@ struct ProjectView: View {
   @State private var failure: Failure?
   @State private var graph: Graph?
   @State private var branches: [Branch]?
+  @State private var visit: SiteVisit?
 
   var body: some View {
     List {
       Loaded(value: detail, failure: failure, retry: read) { project in
         if let git = project.git { Section { GitState(git: git).rowCard() } }
-        let sessions = (store.sessions ?? []).filter { $0.cwd == project.path || $0.cwd.hasPrefix(project.path + "/") }
+        let sites = store.sites.filter { $0.projectId == project.id }
+        if !sites.isEmpty {
+          Section {
+            ForEach(sites, id: \.port) { site in Button { visit = SiteVisit(site, store: store) } label: { SiteRow(site: site) }.buttonStyle(.plain).rowCard() }
+          } header: { SectionTitle("Apps en développement") }
+        }
+        let sessions = (store.sessions ?? []).filter { $0.isInside(project.path) }
         if !sessions.isEmpty {
           Section { ForEach(sessions) { session in NavigationLink(value: Route.session(session.id)) { SessionRow(session: session, line: store.line(session.id)) }.rowCard() } } header: { SectionTitle("Sessions ici") }
         }
@@ -116,6 +123,8 @@ struct ProjectView: View {
     }
     .refreshable { await read() }
     .task { await read() }
+    .task { await store.followSites() }
+    .fullScreenCover(item: $visit) { SiteView(visit: $0) }
     .onChange(of: store.projects) { Task { await read() } }
   }
 

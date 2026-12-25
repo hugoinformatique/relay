@@ -57,7 +57,11 @@ curl --unix-socket ~/.local/state/relay/agent.sock http://relay/v1/health
 
 ## Apps en développement
 
-`GET /v1/ports` liste les ports ouverts par l'utilisateur de l'agent depuis un projet ou un de ses worktrees. L'agent les lit dans `/proc`, puis demande une fois l'accueil (`GET /`) pour savoir si le port répond en HTTP et montre une page. Il n'ouvre et ne transmet rien : l'app s'en charge par SSH.
+`GET /v1/ports` liste les ports ouverts par l'utilisateur de l'agent depuis un projet ou un de ses worktrees. L'agent les lit dans `/proc`, puis demande une fois l'accueil (`GET /`) pour savoir si le port répond en HTTP et montre une page. L'app Mac ouvre ensuite ce port par SSH.
+
+`GET /v1/ports/{port}/stream` ouvre une connexion TCP vers une de ces apps, portée par un WebSocket : l'iPhone s'en sert
+pour montrer la page. Chaque message binaire est un morceau du flux. Un port que `/v1/ports` ne liste pas répond
+`app_not_found` : ni une base de données, ni un service du serveur ne passe par là.
 
 ## Protection du serveur
 

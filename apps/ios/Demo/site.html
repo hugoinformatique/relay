@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier vélo</title>
+<style>
+  :root { color-scheme: light dark; --fond: #f3f1ea; --encre: #17211b; --doux: #56635a; --vert: #1d5b3a; --sur: #fff; --case: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --fond: #131a16; --encre: #eef2ee; --doux: #a3b0a7; --vert: #8fd3a8; --sur: #10241a; --case: #1f2923; } }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--fond); color: var(--encre); font: 17px/1.5 Georgia, serif; padding: 22px 22px 60px; }
+  nav { display: flex; gap: 22px; align-items: baseline; font-family: system-ui, sans-serif; font-size: 16px; }
+  nav b { margin-right: auto; font: 700 20px Georgia, serif; }
+  nav a { color: inherit; text-underline-offset: 5px; padding: 8px 0; }
+  h1 { font-size: 42px; line-height: 1.05; letter-spacing: -.02em; margin: 44px 0 14px; text-wrap: balance; }
+  p { color: var(--doux); max-width: 34ch; }
+  h2 { font: 600 17px system-ui, sans-serif; margin: 34px 0 12px; }
+  form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-family: system-ui, sans-serif; }
+  label { background: var(--case); border-radius: 14px; min-height: 52px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+  label:has(:checked) { background: var(--vert); color: var(--sur); }
+  label:has(:focus-visible) { outline: 3px solid var(--vert); outline-offset: 2px; }
+  input { position: absolute; opacity: 0; }
+  button { grid-column: 1 / -1; min-height: 54px; border: 0; border-radius: 27px; background: var(--vert); color: var(--sur); font: 600 17px system-ui, sans-serif; margin-top: 8px; }
+  output { grid-column: 1 / -1; min-height: 26px; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 16px 20px; margin-top: 30px; }
+  dd { font-variant-numeric: tabular-nums; }
+  body[data-page="tarifs"] .accueil, body[data-page="accueil"] .tarifs { display: none; }
+</style>
+</head>
+<body data-page="accueil">
+<nav><b>Atelier vélo</b><a href="/">Réserver</a><a href="/tarifs">Tarifs</a></nav>
+<main class="accueil">
+  <h1>Votre vélo, prêt samedi midi</h1>
+  <p>Déposez-le le matin. La révision prend deux heures.</p>
+  <h2>Samedi, de 9h à 12h</h2>
+  <form>
+    <label><input type="radio" name="heure" value="9h00">9h00</label>
+    <label><input type="radio" name="heure" value="9h30">9h30</label>
+    <label><input type="radio" name="heure" value="10h00" checked>10h00</label>
+    <label><input type="radio" name="heure" value="10h30">10h30</label>
+    <label><input type="radio" name="heure" value="11h00">11h00</label>
+    <label><input type="radio" name="heure" value="11h30">11h30</label>
+    <button>Réserver ce créneau</button>
+    <output aria-live="polite"></output>
+  </form>
+</main>
+<main class="tarifs">
+  <h1>Des prix fixes, pièces à part</h1>
+  <dl><dt>Révision</dt><dd>45 €</dd><dt>Freins</dt><dd>25 €</dd><dt>Transmission</dt><dd>35 €</dd><dt>Crevaison</dt><dd>12 €</dd></dl>
+</main>
+<script>
+  const form = document.querySelector("form");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    form.querySelector("output").textContent = `C’est noté pour ${new FormData(form).get("heure")}. Page de démonstration, rien n’est envoyé.`;
+  });
+</script>
+</body>
+</html>

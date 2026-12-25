@@ -12,6 +12,7 @@ struct SessionView: View {
   @State private var isClosing = false
   @State private var isMoving = false
   @State private var name = ""
+  @State private var visit: SiteVisit?
 
   var body: some View {
     Group {
@@ -44,6 +45,8 @@ struct SessionView: View {
     .background(Ink.page)
     .toolbarTitleDisplayMode(.inline)
     .toolbarVisibility(.hidden, for: .tabBar)
+    .task { await store.followSites() }
+    .fullScreenCover(item: $visit) { SiteView(visit: $0) }
   }
 
   private func subtitle(_ session: Session) -> String {
@@ -59,6 +62,11 @@ struct SessionView: View {
   private func flip() { withAnimation(.snappy) { showsTerminal.toggle() } }
 
   @ToolbarContentBuilder private func toolbar(_ session: Session) -> some ToolbarContent {
+    if let site = store.sites(of: session).first, site.page {
+      ToolbarItem(placement: .topBarTrailing) {
+        Button("Voir l’app", systemImage: "macwindow") { visit = SiteVisit(site, session: session.kind.talks ? session : nil, store: store) }
+      }
+    }
     if session.kind.talks, session.state != .interrupted {
       ToolbarItem(placement: .topBarTrailing) {
         Button(showsTerminal ? "Conversation" : "Terminal", systemImage: showsTerminal ? "bubble.left.and.text.bubble.right" : "terminal") { flip() }

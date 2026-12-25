@@ -470,6 +470,15 @@ public actor DemoServer: Wire {
       return DemoSocket(stream: stream, output: output) { _ in }
     }
     let id = request.path.split(separator: "/").dropFirst(2).first.map(String.init) ?? ""
+    if request.path.hasPrefix("/v1/ports/") {
+      let site = try String(contentsOf: folder.appending(path: "site.html"), encoding: .utf8)
+      let visit = DemoVisit()
+      return DemoSocket(stream: stream, output: output) { data in
+        guard let answer = await visit.answer(data, site) else { return }
+        output.yield(.data(answer))
+        output.finish()
+      }
+    }
     let columns = request.query["cols"].flatMap(Int.init) ?? 60
     let rows = request.query["rows"].flatMap(Int.init) ?? 32
     let hello = ServerMessage.hello(.init(cols: columns, epoch: "demo", resumed: false, rows: rows, sessionId: id))
@@ -536,6 +545,25 @@ public actor DemoServer: Wire {
       typed[id, default: ""] += text
       write(text)
     }
+  }
+}
+
+/// Une connexion vers l'app de démonstration : une demande, sa page, et c'est fini.
+private actor DemoVisit {
+  private var asked = Data()
+
+  func answer(_ part: Data, _ site: String) -> Data? {
+    asked.append(part)
+    guard let end = asked.firstRange(of: Data("\r\n\r\n".utf8)) else { return nil }
+    let path = String(decoding: asked[..<end.lowerBound], as: UTF8.self).split(separator: " ").dropFirst().first ?? "/"
+    let page: String? = switch path {
+    case "/": site
+    case "/tarifs": site.replacingOccurrences(of: "data-page=\"accueil\"", with: "data-page=\"tarifs\"")
+    default: nil
+    }
+    let body = Data((page ?? "Introuvable").utf8)
+    let head = "HTTP/1.1 \(page == nil ? "404 Not Found" : "200 OK")\r\nContent-Type: \(page == nil ? "text/plain" : "text/html"); charset=utf-8\r\nContent-Length: \(body.count)\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
+    return Data(head.utf8) + body
   }
 }
 

@@ -311,6 +311,19 @@ import Testing
     }
   }
 
+  @Test func showsAnAppInDevelopment() async throws {
+    let site = try #require(await api.sites().first)
+    for (path, page) in [("/", "accueil"), ("/tarifs", "tarifs")] {
+      let socket = try await api.reach(site.port)
+      // Une demande peut arriver en morceaux.
+      for part in ["GET \(path) HTT", "P/1.1\r\nHost: localhost\r\n\r\n"] { try await socket.send(.data(Data(part.utf8))) }
+      guard case .data(let answer) = try await socket.receive() else { Issue.record("page attendue"); return }
+      let text = String(decoding: answer, as: UTF8.self)
+      #expect(text.hasPrefix("HTTP/1.1 200 OK") && text.contains("data-page=\"\(page)\""))
+      await #expect(throws: (any Error).self) { try await socket.receive() }
+    }
+  }
+
   @Test func sendsPictures() async throws {
     let first = try await api.add(image: Data([1]), to: "demo-1")
     let second = try await api.add(image: Data([2]), to: "demo-1")

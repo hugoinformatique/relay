@@ -100,13 +100,13 @@ nonisolated enum Vault {
 nonisolated enum Access {
   static let demo = DemoServer(folder: Bundle.main.url(forResource: "Demo", withExtension: nil) ?? Bundle.main.bundleURL)
 
-  static func api(_ server: Server) -> RelayAPI? {
+  static func api(_ server: Server, connections: Int = 6) -> RelayAPI? {
     if server.isDemo { return RelayAPI(demo) }
     guard let secrets = Vault.secrets(server.id) else { return nil }
-    return RelayAPI(PinnedWire(host: server.host, port: server.port, fingerprint: server.fingerprint, token: secrets.token))
+    return RelayAPI(PinnedWire(host: server.host, port: server.port, fingerprint: server.fingerprint, token: secrets.token, connections: connections))
   }
 
-  static func api(_ id: String) -> RelayAPI? { Vault.server(id).flatMap(api) }
+  static func api(_ id: String) -> RelayAPI? { Vault.server(id).flatMap { api($0) } }
 }
 
 /// Choix de l'utilisateur, lus aussi par les extensions.

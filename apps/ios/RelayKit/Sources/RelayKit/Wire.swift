@@ -156,6 +156,12 @@ public struct RelayAPI: Sendable {
     try await get("/v1/projects/\(Self.segment(id))/graph", ["limit": String(limit)])
   }
 
+  // MARK: Apps en développement
+
+  public func sites() async throws -> [Site] { try await get("/v1/ports") }
+  /// Une connexion vers l'app de ce port : ses octets, dans les deux sens.
+  public func reach(_ port: Int) async throws -> any WireSocket { try await wire.open(WireRequest("GET", "/v1/ports/\(port)/stream")) }
+
   // MARK: Pull requests
 
   public func pulls(fresh: Bool = false) async throws -> Pulls {

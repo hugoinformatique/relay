@@ -60,7 +60,7 @@ To do without the Mac from the start, [install the agent by hand](agent.md#comma
 | **Agents** | see who works and at which step, answer, open, rename, stop, reopen or end a session |
 | **Conversation** | read and write, attach images, dictate, line up requests, unfold the steps and changed files, `/` commands, follow a subagent, change account |
 | **Terminal** | the same session, with Esc, Tab, Ctrl, the useful signs and a joystick for the arrows; pinch changes the size |
-| **Projets** | Git state, changed files, commits, branches, worktrees, new session in this folder |
+| **Projets** | Git state, apps in development, changed files, commits, branches, worktrees, new session in this folder |
 | **Relectures** | pull requests: checks, files, discussion, review, merge, review by an AI |
 | **Consommation** | what each account has left, recommended account, tokens per day and per project |
 
@@ -74,6 +74,13 @@ shared setting.
 **Line up.** While the agent works, the button at the end of the field keeps your request for later. Your server will send
 it, iPhone on or off. Tap "…" on a request to edit it, send it now or remove it:
 [the same rules as on the Mac](app.md#line-up-requests).
+
+**See the app being built.** When an agent starts the site or app it is coding, a button opens it from its conversation, and
+the project page lists all the ones that are running. You browse it as in Safari, live reload included. A page that calls
+its API through `localhost` finds it too, if the API was started from the same folder. **Montrer à l'agent** (show the
+agent) attaches a capture of the screen to your next message. Nothing becomes public: the page goes through the agent's
+encrypted connection, and the iPhone opens a port for itself only, for the length of the visit. Each project keeps its own
+sign-ins and preferences; they are erased when you remove the server. The server needs an agent as recent as the app.
 
 A terminal has a single size, that of the last screen that opened it. Opening it on the iPhone also shrinks it on
 the Mac. The app says so when the other screen has taken over, and offers to fit the terminal again.
@@ -216,5 +223,7 @@ five days. On a private repository, one Mac minute at GitHub counts ten times as
 - Real pushes through Apple: island with the app closed, notifications, restart before eight hours.
 - Face ID, haptics, gestures and smoothness under a real finger.
 - Keychain shared between the app and its extensions, which requires a signed app.
+- An app in development opened on a real iPhone, on mobile data, with a heavy project. In the simulator, the page goes
+  through a fake agent.
 - Dictation: the microphone, the iPhone's own recognition and a real service. The simulator plays a sample dictation.
 - Installing with a free Apple account.

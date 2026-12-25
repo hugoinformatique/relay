@@ -272,6 +272,8 @@ Recherche du 25/12/2026, avant le premier code de ces quatre écrans.
   voix : plate, elle dit que le micro n'entend rien. Le texte arrive dans le champ, jamais envoyé.
 - **Suite** : posée sur la saisie, dans le même verre, une ligne par demande. L'état tient en une phrase, qui dit ce que la
   suite attend. Les actions d'une ligne n'apparaissent qu'au survol ou au clavier ; sur iPhone, un menu.
+- **App en développement sur iPhone** : les gestes et la barre de Safari, sans autre décor. Le seul bouton de Relay est celui
+  qui montre la page à l'agent. Pas de nouvelle recherche : l'écran suit les barres d'iOS.
 
 ## Les deux directions étudiées
 

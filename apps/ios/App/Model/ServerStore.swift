@@ -35,6 +35,8 @@ struct Ask: Identifiable, Hashable {
   private(set) var assistants: [Assistant]?
   private(set) var devices: [Device]?
   private(set) var push: PushStatus?
+  /// Apps en développement que cet iPhone peut ouvrir.
+  private(set) var sites: [Site] = []
   private(set) var jobs: [String: Job] = [:]
   private(set) var failures: [Part: Failure] = [:]
   private(set) var asks: [Ask] = []
@@ -293,6 +295,35 @@ struct Ask: Identifiable, Hashable {
     withAnimation(.snappy) { sessions?.removeAll { $0.id == session.id } }
   }
 
+  // MARK: Apps en développement
+
+  /// Rien n'annonce qu'une app démarre ou s'arrête : tant qu'un écran les montre, on relit.
+  func followSites() async {
+    // Sans la liste des projets, une session ne se rattache à aucun.
+    if projects == nil { Task { await read(.projects) } }
+    while !Task.isCancelled {
+      // Un agent plus ancien les liste, sans savoir les ouvrir d'ici.
+      if health?.capabilities.contains("ports.stream") == true {
+        if let found = try? await api.sites(), found != sites { withAnimation(.snappy) { sites = found } }
+      } else { sites = [] }
+      try? await Task.sleep(for: .seconds(health == nil ? 1 : 8))
+    }
+  }
+
+  /// Celles d'une session : les pages avant les API, son propre dossier avant le reste du projet.
+  func sites(of session: Session) -> [Site] {
+    let own = sites.filter { session.isInside($0.folder) }.max { $0.folder.count < $1.folder.count }
+    let project = own?.projectId ?? projects?.first { session.isInside($0.path) }?.id
+    let mine = sites.filter { $0.projectId == project }
+    let rank = { (site: Site) in (site.page ? 0 : 2) + (site.folder == own?.folder ? 0 : 1) }
+    return mine.sorted { rank($0) == rank($1) ? $0.port < $1.port : rank($0) < rank($1) }
+  }
+
+  func sessions(around site: Site) -> [Session] {
+    let near = (sessions ?? []).filter { $0.kind.talks && $0.state == .running && sites(of: $0).contains(site) }
+    return near.filter { $0.isInside(site.folder) } + near.filter { !$0.isInside(site.folder) }
+  }
+
   // MARK: Comptes
 
   func candidates(_ tool: ToolId) -> [Advisor.Candidate] {
@@ -310,6 +341,10 @@ struct Ask: Identifiable, Hashable {
   }
 
   func weight(of session: String) -> SessionUsage? { usage?.sessions.first { $0.sessionId == session } }
+}
+
+extension Session {
+  func isInside(_ folder: String) -> Bool { cwd == folder || cwd.hasPrefix(folder + "/") }
 }
 
 /// Serveur dont l'accès a disparu du Trousseau.

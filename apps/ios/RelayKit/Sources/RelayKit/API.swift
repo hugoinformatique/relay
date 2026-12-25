@@ -2847,6 +2847,43 @@ public struct SetVoice: Codable, Hashable, Sendable {
   }
 }
 
+/// Port ouvert sur le serveur par un programme de l'utilisateur lancé dans un projet, et qui répond en
+/// HTTP : l'app en développement d'un dépôt ou d'un de ses worktrees.
+public struct Site: Codable, Hashable, Sendable {
+  /// Branche de ce dossier. `None` hors de Git ou détaché.
+  public var branch: String?
+  /// Racine du projet ou du worktree où il a été lancé.
+  public var folder: String
+  /// Adresse à joindre depuis le serveur lui-même : `127.0.0.1` ou `::1`.
+  public var host: String
+  /// Vrai si l'accueil est une page. Sinon, sans doute une API.
+  public var page: Bool
+  public var port: Int
+  /// Programme qui écoute, par exemple `node`.
+  public var program: String
+  public var projectId: String
+
+  public init(branch: String? = nil, folder: String, host: String, page: Bool, port: Int, program: String, projectId: String) {
+    self.branch = branch
+    self.folder = folder
+    self.host = host
+    self.page = page
+    self.port = port
+    self.program = program
+    self.projectId = projectId
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case branch
+    case folder
+    case host
+    case page
+    case port
+    case program
+    case projectId = "project_id"
+  }
+}
+
 /// Continuer une conversation avec un autre compte du même outil : `POST /v1/sessions/{id}/account`.
 public struct SwitchAccount: Codable, Hashable, Sendable {
   public var accountId: String

@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use futures_util::future::join_all;
 use relay_protocol::ports::Port;
@@ -38,9 +38,16 @@ enum Answer {
 /// Un port, et la prise qui l'écoute : la même tant que l'app n'est pas relancée.
 type Key = (u16, u64);
 
-/// Ce que chaque port a répondu.
+/// Une page ouvre ses connexions par dizaines : la même recherche leur sert à toutes.
+const FRESH: Duration = Duration::from_secs(5);
+
+/// Les apps trouvées.
 #[derive(Debug, Default)]
-pub struct Ports(Mutex<HashMap<Key, Answer>>);
+pub struct Ports {
+    /// Ce que chaque port a répondu.
+    answers: Mutex<HashMap<Key, Answer>>,
+    seen: tokio::sync::Mutex<Option<(Instant, HashMap<u16, IpAddr>)>>,
+}
 
 #[derive(Debug, PartialEq, Eq)]
 struct App {
@@ -77,8 +84,28 @@ impl Ports {
         shown.collect()
     }
 
+    /// Où joindre l'app de ce port. `None` si aucun projet ne l'a ouverte.
+    pub async fn address(&self, port: u16, projects: Vec<PathBuf>) -> Option<SocketAddr> {
+        let mut seen = self.seen.lock().await;
+        let known = match &*seen {
+            Some((at, hosts)) if at.elapsed() < FRESH => hosts.get(&port).copied(),
+            _ => None,
+        };
+        let host = match known {
+            Some(host) => host,
+            // Inconnue : elle vient peut-être de démarrer.
+            None => {
+                let list = self.list(projects).await;
+                let hosts = list.iter().filter_map(|app| Some((app.port, app.host.parse().ok()?)));
+                let (_, hosts) = seen.insert((Instant::now(), hosts.collect()));
+                *hosts.get(&port)?
+            }
+        };
+        Some(SocketAddr::new(host, port))
+    }
+
     fn lock(&self) -> MutexGuard<'_, HashMap<Key, Answer>> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+        self.answers.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     async fn ask(&self, found: &BTreeMap<Key, App>) {

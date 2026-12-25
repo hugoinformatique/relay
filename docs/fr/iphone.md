@@ -61,7 +61,7 @@ Pour se passer du Mac dès le départ, [installez l'agent à la main](agent.md#c
 | **Agents** | voir qui travaille et à quelle étape, répondre, ouvrir, renommer, arrêter, rouvrir ou terminer une session |
 | **Conversation** | lire et écrire, joindre des images, dicter, mettre des demandes à la suite, déplier les étapes et les fichiers modifiés, commandes `/`, suivre un sous-agent, changer de compte |
 | **Terminal** | la même session, avec Échap, Tab, Ctrl, les signes utiles et un joystick pour les flèches ; pincer change la taille |
-| **Projets** | état Git, fichiers modifiés, commits, branches, copies de travail, nouvelle session dans ce dossier |
+| **Projets** | état Git, apps en développement, fichiers modifiés, commits, branches, copies de travail, nouvelle session dans ce dossier |
 | **Relectures** | pull requests : vérifications, fichiers, discussion, avis, fusion, relecture par une IA |
 | **Consommation** | ce qui reste à chaque compte, compte conseillé, jetons par jour et par projet |
 
@@ -74,6 +74,13 @@ service dans **Réglages**, **Dictée** : [les mêmes que sur le Mac](app.md#dic
 **Mettre à la suite.** Quand l'agent travaille, le bouton au bout du champ garde votre demande pour après. Votre serveur
 l'enverra, iPhone éteint ou non. Touchez « … » sur une demande pour la modifier, l'envoyer maintenant ou la retirer :
 [les mêmes règles que sur le Mac](app.md#mettre-des-demandes-à-la-suite).
+
+**Voir l'app en cours.** Quand un agent lance le site ou l'app qu'il code, un bouton l'ouvre depuis sa conversation, et la
+page du projet liste toutes celles qui tournent. Vous la parcourez comme dans Safari, avec son rechargement à chaud. Une
+page qui appelle son API par `localhost` la trouve aussi, si l'API est lancée depuis le même dossier. **Montrer à l'agent**
+joint une capture de l'écran à votre prochain message. Rien ne devient public : la page passe par la liaison chiffrée de
+l'agent, et l'iPhone n'ouvre de port que pour lui-même, le temps de la visite. Chaque projet garde à part ses connexions
+et ses préférences ; elles s'effacent quand vous retirez le serveur. Le serveur doit avoir un agent aussi récent que l'app.
 
 Un terminal n'a qu'une taille, celle du dernier écran qui l'a ouvert. L'ouvrir sur l'iPhone le rétrécit aussi
 sur le Mac. L'app l'indique quand l'autre écran a repris la main, et propose d'adapter le terminal.
@@ -220,5 +227,7 @@ cinq jours. Sur un dépôt privé, une minute de Mac chez GitHub compte dix fois
 - Envois réels par Apple : île app fermée, notifications, relance avant huit heures.
 - Face ID, retour haptique, gestes et fluidité sous un vrai doigt.
 - Trousseau partagé entre l'app et ses extensions, qui demande une app signée.
+- Une app en développement ouverte sur un vrai iPhone, en réseau mobile, avec un gros projet. Dans le simulateur, la page
+  passe par un faux agent.
 - Dictée : le micro, la reconnaissance de l'iPhone et un vrai service. Le simulateur joue une dictée d'exemple.
 - Installation avec un compte Apple gratuit.

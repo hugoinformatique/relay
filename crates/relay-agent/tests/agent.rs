@@ -25,8 +25,8 @@ use serde_json::{Value, json};
 use tokio::net::TcpStream;
 use tokio_rustls::client::TlsStream;
 use tokio_tungstenite::WebSocketStream;
-use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+use tokio_tungstenite::tungstenite::{self, Message};
 
 const BINARY: &str = env!("CARGO_BIN_EXE_relay-agent");
 
@@ -275,10 +275,23 @@ impl Client {
     }
 
     async fn socket(&self, path: &str) -> Socket {
+        self.handshake(path).await.unwrap()
+    }
+
+    /// Le statut d'un WebSocket que l'agent refuse d'ouvrir.
+    async fn refused(&self, path: &str) -> u16 {
+        match self.handshake(path).await {
+            Err(tungstenite::Error::Http(response)) => response.status().as_u16(),
+            other => panic!("{path} : {other:?}"),
+        }
+    }
+
+    async fn handshake(&self, path: &str) -> Result<Socket, tungstenite::Error> {
         let mut request = format!("wss://relay-agent{path}").into_client_request().unwrap();
         let token = format!("Bearer {}", self.token).parse().unwrap();
         request.headers_mut().insert("authorization", token);
-        tokio_tungstenite::client_async(request, self.tls().await.unwrap()).await.unwrap().0
+        let opened = tokio_tungstenite::client_async(request, self.tls().await.unwrap()).await?;
+        Ok(opened.0)
     }
 
     async fn shell(&self) -> String {
@@ -914,7 +927,7 @@ async fn an_app_in_development_is_found_in_its_worktree() {
     };
     let (mut app, port) = serve(&tree.join("apps/web"));
     // Hors de tout projet : rien à montrer.
-    let (mut stranger, _) = serve(home.root());
+    let (mut stranger, hidden) = serve(home.root());
     let client = home.start().await;
     let projects = client.get("/v1/projects").await;
 
@@ -927,6 +940,30 @@ async fn an_app_in_development_is_found_in_its_worktree() {
     );
     assert_eq!(found["project_id"], projects[0]["id"]);
     assert!(found["program"].as_str().unwrap().starts_with("python"), "{found}");
+
+    // L'iPhone la voit à travers l'agent, connexion par connexion.
+    let mut tunnel = client.socket(&format!("/v1/ports/{port}/stream")).await;
+    let request = "GET /index.html HTTP/1.0\r\n\r\n";
+    let (start, end) = request.split_at(9);
+    for part in [start, end] {
+        tunnel.send(Message::Binary(part.as_bytes().to_vec().into())).await.unwrap();
+    }
+    let mut page = Vec::new();
+    // Python ferme après sa réponse : le WebSocket aussi.
+    while let Some(Ok(message)) =
+        tokio::time::timeout(Duration::from_secs(10), tunnel.next()).await.unwrap()
+    {
+        if let Message::Binary(data) = message {
+            page.extend_from_slice(&data);
+        }
+    }
+    let page = String::from_utf8(page).unwrap();
+    assert!(page.starts_with("HTTP/1.0 200") && page.ends_with("<h1>Bonjour</h1>"), "{page}");
+    // Ni l'app d'un autre dossier, ni un service du serveur.
+    let own = client.address.rsplit(':').next().unwrap().parse().unwrap();
+    for closed in [hidden, own] {
+        assert_eq!(client.refused(&format!("/v1/ports/{closed}/stream")).await, 404);
+    }
 
     app.kill().unwrap();
     app.wait().unwrap();
