@@ -28,6 +28,9 @@ envoie lui-même les notifications. Il redémarre avec le serveur si celui-ci ga
 (« linger »), ce que l'installation vérifie. L'iPhone le joint par Tailscale, connecté des deux côtés. Un serveur relié au Mac par un simple tunnel SSH n'a pas d'adresse pour l'iPhone :
 `relay-agent pair` le dit.
 
+L'app Mac installe l'agent qu'elle contient. Si elle est plus ancienne que celui du serveur, elle le remplace et l'iPhone
+perd le suivi en direct et les notifications : gardez les deux apps dans la même version.
+
 Pour se passer du Mac dès le départ, [installez l'agent à la main](agent.md#commandes), puis `relay-agent pair`.
 
 « Essayer la démonstration » ouvre l'app sur des données enregistrées, sans serveur.
@@ -118,13 +121,18 @@ faut une adhésion active et les droits d'administration du dépôt GitHub.
 
 1. Dans Xcode, clonez le dépôt et choisissez votre branche : un dossier ZIP ne convient pas, Xcode Cloud lit l'adresse du
    dépôt dans Git. Lancez d'abord l'app une fois sur l'iPhone, ce qui crée les identifiants et le groupe d'apps.
-2. *Report navigator → Cloud → Get Started* : choisissez *Relay*. S'il n'apparaît pas, écrivez son identifiant en toutes
-   lettres dans *Signing & Capabilities* : Xcode ne le lit pas toujours dans un fichier `.xcconfig`.
-3. *Edit Workflow* : dans *Branch Changes*, remplacez la branche par défaut par la vôtre (*Custom Branches*). Gardez la
-   seule action *Archive*, réglée sur *TestFlight (Internal Testing Only)*, et ajoutez une *Post-Action* TestFlight pour
-   les testeurs internes, avec vous dedans.
-4. Autorisez l'accès à GitHub, laissez Xcode créer la fiche de l'app, puis lancez la première compilation.
-5. Sur l'iPhone, installez TestFlight avec le même compte Apple.
+2. Dans *Signing & Capabilities*, cible *Relay*, écrivez l'identifiant en toutes lettres : Xcode ne le lit pas toujours
+   dans un fichier `.xcconfig`.
+3. *Report navigator → Cloud → Get Started* : choisissez *Relay*, puis *Edit Workflow*. Dans *Branch Changes*, remplacez la
+   branche par défaut par la vôtre (*Custom Branches*). Gardez la seule action *Archive*, réglée sur *TestFlight (Internal
+   Testing Only)*.
+4. Autorisez l'accès à GitHub et laissez Xcode créer la fiche de l'app. Son nom doit être libre sur l'App Store : s'il est
+   pris, choisissez-en un autre, celui affiché sous l'icône ne change pas. Lancez la première compilation.
+5. Dans App Store Connect, onglet *TestFlight* de l'app, créez un groupe de test interne avec vous dedans. Il doit exister
+   avant l'étape suivante.
+6. Modifiez le workflow : *Post-Actions → TestFlight Internal Testing*, avec ce groupe. Les compilations suivantes arrivent
+   seules ; ajoutez la première au groupe à la main.
+7. Sur l'iPhone, installez TestFlight avec le même compte Apple.
 
 `ci_scripts/ci_post_clone.sh` donne votre équipe au projet et approuve le plugin de SwiftTerm. Les versions des paquets
 sont figées dans `Package.resolved` : gardez ce fichier dans Git, Xcode Cloud s'arrête sans lui.
