@@ -10,6 +10,7 @@ import {
   pair,
   plain,
   pull,
+  shore,
   stream,
   type Bead,
   type Box,
@@ -68,6 +69,7 @@ const SWELL = 190;
 /**
  * La rive : le contenu, à droite, déborde sous la ligne choisie de la barre latérale. Quand le choix
  * change, le débordement se retire, voyage le long du bord comme une vague et regonfle à l'arrivée.
+ * Tout en bas, le coin de `[data-shore-sheet]`, à côté du parent, s'efface pour la recevoir.
  */
 export function Shore({ selector }: { selector: string }) {
   const svg = useRef<SVGSVGElement>(null);
@@ -77,6 +79,7 @@ export function Shore({ selector }: { selector: string }) {
     const path = svg.current?.querySelector("path");
     if (!host || !path) return;
     const list = host.querySelector<HTMLElement>("[data-shore-list]");
+    const sheet = host.parentElement?.querySelector<HTMLElement>("[data-shore-sheet]");
 
     const measure = () => {
       const target = host.querySelector<HTMLElement>(selector);
@@ -91,37 +94,29 @@ export function Shore({ selector }: { selector: string }) {
         y: box.top + box.height / 2 - area.top,
         half: box.height / 2,
         edge: area.width,
+        floor: area.height,
         reach: (area.right - box.left) * Math.min(1, Math.max(0, shown)) ** 0.7,
       };
     };
     const draw = (state: NonNullable<typeof wave.current>, goal: ReturnType<typeof measure>) => {
-      const half = goal?.half ?? 15;
-      const edge = goal?.edge ?? host.clientWidth;
-      const speed = Math.abs(state.y.speed);
+      const { speed } = state.y;
       const reach = Math.max(0, state.reach.at / (1 + (speed / 520) ** 2));
       if (reach < 0.5) {
         path.removeAttribute("d");
+        sheet?.style.removeProperty("border-bottom-left-radius");
         return;
       }
-      const tip = Math.min(half, reach * 0.62);
-      const low = Math.min(18, reach - tip);
-      // Derrière la vague, la pente s'allonge.
-      const pull = Math.min(46, speed * 0.045);
-      const above = 18 + (state.y.speed > 0 ? pull : pull * 0.3);
-      const below = 18 + (state.y.speed < 0 ? pull : pull * 0.3);
-      const y = state.y.at;
-      const left = edge - reach;
-      path.setAttribute(
-        "d",
-        `M${edge} ${y - half - above}` +
-          `C${edge} ${y - half - above * 0.36} ${edge - low * 0.36} ${y - half} ${edge - low} ${y - half}` +
-          `H${left + tip}` +
-          `C${left + tip * 0.4} ${y - half} ${left} ${y - half + tip * 0.4} ${left} ${y - half + tip}` +
-          `V${y + half - tip}` +
-          `C${left} ${y + half - tip * 0.4} ${left + tip * 0.4} ${y + half} ${left + tip} ${y + half}` +
-          `H${edge - low}` +
-          `C${edge - low * 0.36} ${y + half} ${edge} ${y + half + below * 0.36} ${edge} ${y + half + below}Z`,
-      );
+      const shape = shore({
+        y: state.y.at,
+        half: goal?.half ?? 15,
+        reach,
+        edge: goal?.edge ?? host.clientWidth,
+        floor: goal?.floor ?? host.clientHeight,
+        speed,
+      });
+      path.setAttribute("d", shape.path);
+      if (sheet)
+        sheet.style.borderBottomLeftRadius = `min(var(--radius-xl), ${shape.corner.toFixed(1)}px)`;
     };
     const place = (jump: boolean) => {
       const goal = measure();
@@ -155,7 +150,15 @@ export function Shore({ selector }: { selector: string }) {
       list?.removeEventListener("scroll", follow);
     };
   });
-  useEffect(() => () => wave.current?.stop?.(), []);
+  useEffect(() => {
+    const beside = svg.current?.parentElement?.parentElement;
+    return () => {
+      wave.current?.stop?.();
+      beside
+        ?.querySelector<HTMLElement>("[data-shore-sheet]")
+        ?.style.removeProperty("border-bottom-left-radius");
+    };
+  }, []);
   return (
     <svg ref={svg} className={css.shore} aria-hidden="true">
       <path />

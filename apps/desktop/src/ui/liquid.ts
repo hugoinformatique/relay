@@ -299,6 +299,53 @@ export class Flow {
   }
 }
 
+const SLOPE = 18;
+
+/**
+ * La rive au repos ou en route : le contenu, au-delà de `edge`, s'avance de `reach` sous la ligne
+ * centrée en `y`. `corner` est la place laissée au coin bas du contenu : une ligne proche du bas de la
+ * fenêtre l'ouvre, et sa pente se contente de la hauteur qui reste.
+ */
+export function shore({
+  y,
+  half,
+  reach,
+  edge,
+  floor,
+  speed,
+}: {
+  y: number;
+  half: number;
+  reach: number;
+  edge: number;
+  floor: number;
+  speed: number;
+}): { path: string; corner: number } {
+  const tip = Math.min(half, reach * 0.62);
+  const low = Math.min(SLOPE, reach - tip);
+  // Derrière la vague, la pente s'allonge.
+  const pull = Math.min(46, Math.abs(speed) * 0.045);
+  const above = SLOPE + (speed > 0 ? pull : pull * 0.3);
+  const wanted = SLOPE + (speed < 0 ? pull : pull * 0.3);
+  const room = Math.max(0, floor - y - half);
+  const below = Math.min(wanted, room);
+  const foot = low * Math.sqrt(Math.min(1, below / SLOPE));
+  const left = edge - reach;
+  return {
+    path:
+      `M${edge} ${y - half - above}` +
+      `C${edge} ${y - half - above * 0.36} ${edge - low * 0.36} ${y - half} ${edge - low} ${y - half}` +
+      `H${left + tip}` +
+      `C${left + tip * 0.4} ${y - half} ${left} ${y - half + tip * 0.4} ${left} ${y - half + tip}` +
+      `V${y + half - tip}` +
+      `C${left} ${y + half - tip * 0.4} ${left + tip * 0.4} ${y + half} ${left + tip} ${y + half}` +
+      `H${edge - foot}` +
+      `C${edge - foot * 0.36} ${y + half} ${edge} ${y + half + below * 0.36} ${edge} ${y + half + below}Z`,
+    // Le coin ne s'ouvre qu'à mesure que la vague gonfle.
+    corner: room - below + 2 * SLOPE * (1 - low / SLOPE),
+  };
+}
+
 /**
  * Deux gouttes et ce qui les relie. `joined` va de 0 (séparées) à 1 : les pointes se tendent l'une
  * vers l'autre, se touchent aux deux tiers, puis le lien s'épaissit.

@@ -246,7 +246,7 @@ export function Shell({ server }: { server: Server }) {
           onHide={() => act("sidebar")}
         />
       )}
-      <div className={css.main}>
+      <div className={css.main} data-shore-sheet>
         <div className={css.strip} data-tauri-drag-region>
           {!layout.sidebar && (
             <div className={`glass ${css.tools}`}>
