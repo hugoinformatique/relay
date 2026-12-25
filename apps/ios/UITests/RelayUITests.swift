@@ -131,13 +131,14 @@ import XCTest
     // Un toucher pendant que la liste glisse encore ne fait que l'arrêter.
     settle()
     leave.tap()
-    expect(find("2 fichiers sur 3"), "un fichier laissé de côté")
+    // Le nombre et son mot sont liés par une espace insécable.
+    let save = app.buttons["Enregistrer 2\u{a0}fichiers"]
+    expect(save, "un fichier laissé de côté")
     message.tap()
     message.typeText("Ouvrir le samedi matin")
     settle()
     shoot("98 message du commit")
-    // Le nombre et son mot sont liés par une espace insécable.
-    app.buttons["Enregistrer 2\u{a0}fichiers"].tap()
+    save.tap()
     expect(find("Enregistré dans le commit"), "le commit")
     settle()
     shoot("99 enregistré")
@@ -453,7 +454,8 @@ import XCTest
     shoot("23 écran verrouillé")
     XCUIDevice.shared.press(.home)
     app.activate()
-    expect(find("2 réponses sont attendues"), "la réponse de l'île est arrivée", within: 6)
+    // Sur un simulateur neuf, iOS peut mettre plus de vingt secondes à transmettre la première réponse.
+    expect(find("2 réponses sont attendues"), "la réponse de l'île est arrivée", within: 40)
   }
 
   /// Avec Face ID avant d'autoriser, l'île ne garde que le refus et le chemin vers l'app.

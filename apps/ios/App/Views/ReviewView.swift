@@ -22,40 +22,46 @@ struct ReviewView: View {
   @FocusState private var isWriting: Bool
 
   var body: some View {
-    List {
-      if let saved {
-        Section {
-          VStack(alignment: .leading, spacing: 2) {
-            Text("Enregistré dans le commit \(saved.shortHash)").font(.body.weight(.semibold))
-            Text(saved.subject).font(.subheadline).foregroundStyle(Ink.soft)
-          }
-          .accessibilityElement(children: .combine).rowCard()
-        }
-      }
-      if let session, store.session(session)?.mood == .working {
-        Quiet(title: "L’agent travaille encore", message: "Ses prochaines modifications n’apparaîtront ici qu’après une nouvelle lecture. Tirez la page vers le bas pour relire.").bare()
-      }
-      Loaded(value: changes, failure: failure, retry: read) { changes in
-        if changes.unfinished { Quiet(title: "Une fusion est à terminer", message: "Terminez-la dans le terminal, ou demandez-le à l’agent. Vous pourrez ensuite enregistrer d’ici.").bare() }
-        if changes.files.isEmpty { Quiet(title: "Tout est enregistré", message: "Les prochaines modifications apparaîtront ici.").bare() } else {
+    ScrollViewReader { list in
+      List {
+        if let saved {
           Section {
-            ForEach(changes.files, id: \.path) { row($0, canChoose: !changes.unfinished).rowCard() }
-          } header: { heading(changes) } footer: {
-            if changes.truncated { Note("La liste est trop longue pour être affichée en entier. Le reste se relira après ce premier commit.") }
+            VStack(alignment: .leading, spacing: 2) {
+              Text("Enregistré dans le commit \(saved.shortHash)").font(.body.weight(.semibold))
+              Text(saved.subject).font(.subheadline).foregroundStyle(Ink.soft)
+            }
+            .accessibilityElement(children: .combine).rowCard().id(Self.top)
+          }
+        }
+        if let session, store.session(session)?.mood == .working {
+          Quiet(title: "L’agent travaille encore", message: "Ses prochaines modifications n’apparaîtront ici qu’après une nouvelle lecture. Tirez la page vers le bas pour relire.").bare()
+        }
+        Loaded(value: changes, failure: failure, retry: read) { changes in
+          if changes.unfinished { Quiet(title: "Une fusion est à terminer", message: "Terminez-la dans le terminal, ou demandez-le à l’agent. Vous pourrez ensuite enregistrer d’ici.").bare() }
+          if changes.files.isEmpty { Quiet(title: "Tout est enregistré", message: "Les prochaines modifications apparaîtront ici.").bare() } else {
+            Section {
+              ForEach(changes.files, id: \.path) { row($0, canChoose: !changes.unfinished).rowCard() }
+            } header: { heading(changes) } footer: {
+              if changes.truncated { Note("La liste est trop longue pour être affichée en entier. Le reste se relira après ce premier commit.") }
+            }
           }
         }
       }
+      .listStyle(.insetGrouped).page()
+      .navigationTitle("Relire").navigationSubtitle(changes?.branch ?? "")
+      .toolbarTitleDisplayMode(.inline)
+      .toolbarVisibility(.hidden, for: .tabBar)
+      .scrollDismissesKeyboard(.interactively)
+      .scrollEdgeEffectStyle(.hard, for: .top)
+      .safeAreaBar(edge: .bottom) { if let changes, !changes.files.isEmpty, !changes.unfinished { bar(changes) } }
+      .refreshable { await read() }
+      .task { if changes == nil { await read() } }
+      // Ce qui vient d'être enregistré se dit en haut : on y remonte.
+      .onChange(of: saved?.hash) { if saved != nil { withAnimation(.snappy) { list.scrollTo(Self.top, anchor: .bottom) } } }
     }
-    .listStyle(.insetGrouped).page()
-    .navigationTitle("Relire").navigationSubtitle(changes?.branch ?? "")
-    .toolbarTitleDisplayMode(.inline)
-    .toolbarVisibility(.hidden, for: .tabBar)
-    .scrollDismissesKeyboard(.interactively)
-    .scrollEdgeEffectStyle(.hard, for: .top)
-    .safeAreaBar(edge: .bottom) { if let changes, !changes.files.isEmpty, !changes.unfinished { bar(changes) } }
-    .refreshable { await read() }
-    .task { if changes == nil { await read() } }
   }
+
+  private static let top = "enregistré"
 
   // MARK: Relire
 
