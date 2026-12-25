@@ -56,6 +56,10 @@ next has not been tried yet.
 
 ## iPhone app
 
+The app installed through TestFlight announces a new version when it opens. TestFlight does not tell it: it reads the same
+`latest.json` as the Mac app, since both apps always share one number. So wait until the iPhone version is in TestFlight
+before pushing the `v…` tag, or the announcement comes too early.
+
 `ios-release.yml` builds the iPhone app and sends it to TestFlight, for internal testers only. It is started by
 hand from `main`. It has **not been tried yet**: test versions are sent by
 [Xcode Cloud](iphone.md#with-xcode-cloud).

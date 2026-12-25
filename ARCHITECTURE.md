@@ -417,6 +417,10 @@ conséquence est écrite dans la documentation : la clé vient du compte qui a s
 - L'app relit ce que `/v1/events` annonce, un sujet à la fois. Fermée, elle coupe la liaison.
 - Dynamic Island, notifications et widgets partagent les secrets par le groupe d'apps. Une réponse donnée depuis
   l'île part vers l'agent sans passer par Apple.
+- Sur l'écran d'accueil, l'app attend qu'un serveur se présente : iOS ne montre pas les machines du réseau Tailscale à une
+  app, alors que l'agent voit l'iPhone. `phones.rs` l'appelle sur le port 7411 et lui remet le lien du QR code ; l'app Mac
+  fait de même quand les règles du réseau l'interdisent au serveur (`greet_phones`). L'app n'écoute que là, et seulement
+  sur son adresse Tailscale.
 - La démonstration joue de vraies réponses enregistrées. Elle sert aussi aux essais et à la validation par Apple.
 
 ## 4. API /v1
@@ -471,6 +475,7 @@ Règles de stabilité :
 | `GET /v1/jobs/{id}` | état et sortie d'une opération |
 | `GET /v1/devices`, `DELETE /v1/devices/{id}` | appareils autorisés, révocation |
 | `POST /v1/pairing`, `POST /v1/pairing/claim` | code à usage unique pour ajouter un appareil |
+| `GET /v1/pairing/phones` | iPhone du propriétaire à qui proposer ce serveur, chacun avec un lien réservé à son adresse |
 | `GET /v1/live` | ce que font les agents, condensé pour un petit écran |
 | `GET /v1/push`, `PUT, DELETE /v1/push/key` | envois vers l'iPhone : état ; clé d'envoi, jamais relue |
 | `PUT, DELETE /v1/push/device`, `PUT /v1/push/activity`, `POST /v1/push/test` | inscrire l'iPhone qui appelle, dire où joindre son île, essayer |
@@ -530,6 +535,8 @@ Un jeton valide donne un terminal, donc tous les droits de l'utilisateur sur le 
 | Perte de l'iPhone | jeton et clé dans le Trousseau de cet appareil seulement, accès révocable ; une réponse depuis l'écran verrouillé demande Face ID ou le code ; verrou de l'app au choix |
 | Apple, ou qui lirait ses envois | contenu chiffré pour le seul iPhone, texte générique autour ; Apple voit le moment, la taille et l'app visée |
 | Vol de la clé d'envoi `.p8` sur le VPS | fichier lisible par l'utilisateur seul, jamais rendu par l'API. Elle vaut pour toutes les apps du compte : révocable chez Apple. Elle ne permet pas de lire ni de forger un contenu chiffré |
+| Autre personne du tailnet qui attend un serveur sur son iPhone | seuls les iPhone du propriétaire sont appelés : celui du serveur, ou des appareils déjà reliés si le serveur porte une étiquette ; code valable depuis cette seule adresse |
+| Machine du tailnet qui se fait passer pour le serveur auprès de l'iPhone | nom et adresse montrés, rien n'est relié sans l'accord de l'utilisateur |
 | Lien d'appairage piégé | adresse IPv4 seulement, confirmation avant tout envoi, aucun jeton dans le lien, redirections refusées |
 | Autorisation donnée du pouce par erreur | un cran à passer, retour en arrière possible, demande partielle à ouvrir d'abord, « toujours » jamais au bout d'un geste |
 | Fuite par les journaux | ni jeton, ni mot de passe, ni contenu de terminal dans les journaux |

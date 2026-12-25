@@ -10,11 +10,29 @@ iPhone through TestFlight, in internal testing. It is not open to the public. Wh
 
 ## Connect a server
 
-1. Install Tailscale on the iPhone, with the same account as the server.
-2. Show the code, either way:
+1. Install Tailscale on the iPhone and sign in with the account you use on the Mac.
+2. Open Relay on the iPhone and leave the welcome screen open. It announces the server it found: check its name, then tap
+   *Oui, relier*.
+
+### How the server is found
+
+iOS does not let an app see the other machines of the Tailscale network. So the server calls the iPhone, on port 7411,
+and only an iPhone of the same owner. The Mac app does it too, as long as it is open. The iPhone app only listens on its
+welcome screen and in its scanner, and never outside its Tailscale address.
+
+It takes a few seconds after *Ajouter un iPhone* on the Mac or `relay-agent pair`. Otherwise up to ten seconds on the first
+day, then up to a minute. Calls stop once a second device is connected: for another iPhone, use *Ajouter un iPhone*.
+
+If your Tailscale access rules keep your servers from calling your devices, leave the Mac app open, or add a rule that
+allows port 7411 to your devices. A server with a Tailscale tag (`tag:…`) knows its owner from the devices already
+connected through Tailscale.
+
+### With a code
+
+1. Show the code, either way:
    - on the server, in a terminal: `relay-agent pair`;
    - on the Mac: *Réglages → Appareils autorisés → Ajouter un iPhone*.
-3. In Relay on the iPhone, scan the code. It works once and expires after five minutes.
+2. In Relay on the iPhone, scan the code. It works once and expires after five minutes.
 
 Without a camera, copy the link under the code and paste it in the app's scanner.
 
@@ -181,6 +199,9 @@ five days. On a private repository, one Mac minute at GitHub counts ten times as
 
 ## Not proven yet
 
+- Finding the server on a real iPhone: the agent was tried with a fake phone at a real Tailscale address, the app in a
+  simulator.
+- Announcing a new version, which opens TestFlight: the window was tried in a simulator, without TestFlight.
 - Reading the QR code with the camera, connecting through the real Tailscale tunnel, and resuming when moving from Wi-Fi
   to mobile data. In the simulator, the connection goes through an address in the same range.
 - Real pushes through Apple: island with the app closed, notifications, restart before eight hours.

@@ -56,6 +56,10 @@ suivante n'a pas encore été essayé.
 
 ## App iPhone
 
+L'app installée par TestFlight annonce une nouvelle version à l'ouverture. TestFlight ne la prévient pas : elle lit le même
+`latest.json` que l'app Mac, les deux apps ayant toujours le même numéro. Attendez donc que la version iPhone soit dans
+TestFlight avant de poser l'étiquette `v…`, sinon l'annonce arrive trop tôt.
+
 `ios-release.yml` compile l'app iPhone et l'envoie à TestFlight, pour les testeurs internes seulement. Il se lance
 à la main depuis `main`. Il n'a **pas encore été essayé** : les versions de test
 sont envoyées par [Xcode Cloud](iphone.md#avec-xcode-cloud).

@@ -10,11 +10,30 @@ sur un vrai iPhone par TestFlight, en test interne. Elle n'est pas ouverte au pu
 
 ## Relier un serveur
 
-1. Installez Tailscale sur l'iPhone, avec le même compte que le serveur.
-2. Affichez le code, au choix :
+1. Installez Tailscale sur l'iPhone et connectez-le au compte que vous utilisez sur le Mac.
+2. Ouvrez Relay sur l'iPhone et laissez l'écran d'accueil affiché. Il annonce le serveur trouvé : vérifiez son nom,
+   puis touchez *Oui, relier*.
+
+### Comment le serveur est trouvé
+
+iOS ne laisse pas une app voir les autres machines du réseau Tailscale. C'est donc le serveur qui appelle l'iPhone, sur
+le port 7411, et seulement un iPhone du même propriétaire. L'app Mac le fait aussi, tant qu'elle est ouverte. L'app
+iPhone n'écoute que sur son écran d'accueil et dans son scanner, jamais ailleurs que sur son adresse Tailscale.
+
+L'attente est de quelques secondes après *Ajouter un iPhone* sur le Mac ou `relay-agent pair`. Sinon elle est de dix
+secondes le premier jour, puis d'une minute. Dès qu'un second appareil est relié, les appels cessent : pour un autre
+iPhone, passez par *Ajouter un iPhone*.
+
+Si vos règles d'accès Tailscale empêchent vos serveurs d'appeler vos appareils, gardez l'app Mac ouverte, ou ajoutez une
+règle qui autorise le port 7411 vers vos appareils. Un serveur qui porte une étiquette Tailscale (`tag:…`) reconnaît son
+propriétaire aux appareils déjà reliés par Tailscale.
+
+### Avec un code
+
+1. Affichez le code, au choix :
    - sur le serveur, dans un terminal : `relay-agent pair` ;
    - sur le Mac : *Réglages → Appareils autorisés → Ajouter un iPhone*.
-3. Dans Relay sur l'iPhone, scannez le code. Il sert une fois et expire en cinq minutes.
+2. Dans Relay sur l'iPhone, scannez le code. Il sert une fois et expire en cinq minutes.
 
 Sans appareil photo, copiez le lien sous le code et collez-le dans le scanner de l'app.
 
@@ -185,6 +204,9 @@ cinq jours. Sur un dépôt privé, une minute de Mac chez GitHub compte dix fois
 
 ## Pas encore prouvé
 
+- Serveur trouvé tout seul sur un vrai iPhone : l'agent a été essayé avec un faux téléphone à une vraie adresse Tailscale,
+  l'app dans un simulateur.
+- Annonce d'une nouvelle version, qui ouvre TestFlight : la fenêtre est essayée dans un simulateur, sans TestFlight.
 - Lecture du QR code par l'appareil photo, liaison à travers le vrai tunnel de Tailscale et reprise en passant du Wi-Fi
   au réseau mobile. Dans le simulateur, la liaison passe par une adresse de la même plage.
 - Envois réels par Apple : île app fermée, notifications, relance avant huit heures.

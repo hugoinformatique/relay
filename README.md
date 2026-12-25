@@ -163,7 +163,7 @@ Pas encore vérifié :
 . scripts/env.sh
 cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-cargo build -p relay-agent -p relay-client --example bridge
+cargo build -p relay-agent -p relay-client --bins --example bridge
 cd apps/desktop && npm ci
 npm run typecheck && npm run lint && npm test
 npm run test:app

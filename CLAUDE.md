@@ -14,7 +14,7 @@ scripts/build-tmux.sh && scripts/build-agent.sh
 scripts/test-release.sh               # versions, signature des mises à jour, choix du mode Apple
 node scripts/licenses.mjs             # après tout changement de dépendance, réécrit THIRD-PARTY-LICENSES.txt
 
-cargo build -p relay-agent -p relay-client --example bridge   # avant les parcours
+cargo build -p relay-agent -p relay-client --bins --example bridge   # avant les parcours
 cd apps/desktop
 npm run typecheck && npm run lint && npm test
 npm run test:app                      # parcours Playwright face au vrai agent

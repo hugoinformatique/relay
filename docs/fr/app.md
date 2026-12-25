@@ -382,7 +382,7 @@ L'interface s'ouvre dans un navigateur face à un VPS simulé : vrai agent, vrai
 
 ```bash
 . scripts/env.sh
-cargo build -p relay-agent -p relay-client --example bridge
+cargo build -p relay-agent -p relay-client --bins --example bridge
 cd apps/desktop && npm ci
 ../../target/debug/examples/bridge --demo   # premier terminal
 npm run dev:bridge                          # second terminal, http://127.0.0.1:1420
