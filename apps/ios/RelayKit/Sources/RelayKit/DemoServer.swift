@@ -97,7 +97,7 @@ public actor DemoServer: Wire {
       (.command, "Bash", "npm test", 4),
     ]
     guard pace > .zero else { return }
-    Task {
+    _ = Task {
       for (index, (action, name, subject, done)) in steps.enumerated() {
         try await Task.sleep(for: pace * 9)
         self.change(id) { chat in
@@ -196,7 +196,7 @@ public actor DemoServer: Wire {
       chat.busy = true
       chat.items.append(self.item((chat.items.last?.order ?? 0) + 1, .user(.init(images: 0, text: text))))
     }
-    Task {
+    _ = Task {
       try await Task.sleep(for: pace)
       let order = (chats[id]?.items.last?.order ?? 0) + 1
       count += 1
@@ -228,7 +228,7 @@ public actor DemoServer: Wire {
         chat.items[index].content = .tool(tool)
       }
     }
-    Task {
+    _ = Task {
       try await Task.sleep(for: pace)
       try await speak(id, allowed ? "C’est fait. Je continue avec la suite et je vous préviens dès que les tests sont passés." : "Très bien, je n’y touche pas. Dites-moi comment vous préférez avancer.")
     }
