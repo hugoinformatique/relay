@@ -111,6 +111,8 @@ struct ChatThread: View {
     .defaultScrollAnchor(.bottom, for: .initialOffset)
     // La suite plus ancienne arrive par le haut : garder sous les yeux ce qu’on lisait.
     .defaultScrollAnchor(isLoading ? .bottom : .top, for: .sizeChanges)
+    // Le texte qui défile ne se mélange pas au titre.
+    .scrollEdgeEffectStyle(.hard, for: .top)
     .scrollPosition($position)
     .scrollDismissesKeyboard(.interactively)
     .onScrollGeometryChange(for: Bool.self, of: Self.isAtEnd) { _, end in withAnimation(.snappy) { isAtEnd = end } }

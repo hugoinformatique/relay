@@ -340,6 +340,8 @@ import XCTest
 
   private func show(_ project: String) {
     app.tabBars.buttons["Projets"].tap()
+    // Déjà ouverte : ses sessions portent aussi le nom du projet.
+    if app.navigationBars[project].waitForExistence(timeout: 1) { return }
     let row = app.cells.containing(NSPredicate(format: "label CONTAINS %@", project)).firstMatch
     if row.waitForExistence(timeout: 4) { row.tap() }
   }

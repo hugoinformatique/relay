@@ -49,6 +49,10 @@ test("les demandes à la suite partent une à une, et reprennent après la limit
   await expect(queue(page)).toHaveCount(0);
 
   // Pendant le travail, un second bouton met à la suite.
+  await expect(page.getByRole("button", { name: "Arrêter", exact: true })).toHaveCount(0);
+  await field(page).fill("patience");
+  await field(page).press("Enter");
+  await expect(field(page)).toHaveValue("");
   await field(page).fill("Relis la page des tarifs");
   await add.click();
   await expect(row(page, "Relis la page des tarifs")).toBeVisible();

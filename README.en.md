@@ -30,6 +30,10 @@ Subagents show under their session, and a drawing shows the Git branches moving 
 
 When an app runs in development, a button with its port opens it in your browser, for each project and each working copy. It goes through SSH, exposing nothing to the Internet.
 
+### Put several agents to work
+
+Each agent can have its own copy of the project, on its own branch. An agent can also lead others: it shares out the work, reviews it and brings the branches together. A request can wait its turn, be dictated or carry images. Before anything is committed, you review each changed file, ask for a fix or make the commit yourself. [How it works](docs/en/app.md#work-in-a-copy-or-as-a-team).
+
 ### Answer from the iPhone
 
 The iPhone app shows who is working and what is waiting. A permission is given with a slide, or from the Dynamic Island without opening the app. You also find the conversation, the terminal, projects, pull requests and usage. It is in internal testing through TestFlight, not open to the public yet: you can build it yourself with Xcode, or ask to join the beta in an [issue](../../issues), without writing your email address there. [What it does and what remains to be proven](docs/en/iphone.md).

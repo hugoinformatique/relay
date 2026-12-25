@@ -30,6 +30,10 @@ Les sous-agents apparaissent sous leur session, et un dessin montre les branches
 
 Quand une app tourne en développement, un bouton avec son port l'ouvre dans votre navigateur, pour chaque projet et chaque copie de travail. Elle passe par SSH, sans rien exposer sur Internet.
 
+### Faire travailler plusieurs agents
+
+Chaque agent peut avoir sa propre copie du projet, sur sa branche. Un agent peut aussi en diriger d'autres : il répartit le travail, relit et réunit les branches. Une demande se met à la suite, se dicte ou s'accompagne d'images. Avant d'enregistrer, vous relisez chaque fichier modifié, vous demandez une correction ou vous faites le commit. [Comment ça marche](docs/fr/app.md#travailler-dans-une-copie-ou-en-équipe).
+
 ### Répondre depuis l'iPhone
 
 L'app iPhone montre qui travaille et ce qui attend. Une autorisation se donne d'un glissement, ou depuis la Dynamic Island sans ouvrir l'app. Vous retrouvez aussi la conversation, le terminal, les projets, les pull requests et la consommation. Elle est en test interne par TestFlight, pas encore ouverte au public : vous pouvez la compiler vous-même avec Xcode, ou demander à rejoindre la bêta dans un [ticket](../../issues), sans y écrire votre adresse e-mail. [Ce qu'elle fait et ce qui reste à prouver](docs/fr/iphone.md).

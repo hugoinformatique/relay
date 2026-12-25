@@ -366,7 +366,10 @@ function converse() {
     else if (word === "plan") await plan();
     else if (word === "équipe") await team();
     else if (word === "longue") block({ type: "text", text: "Nous en avons déjà beaucoup parlé." }, undefined, { input_tokens: 40, cache_read_input_tokens: 211_800, cache_creation_input_tokens: 160, output_tokens: 90 });
-    else await stream(`Reçu : ${line.trim()}\n\nJe regarde cela dans le projet, sans rien modifier pour l'instant.`);
+    else if (word === "patience") {
+      await sleep(8000);
+      await stream("J'ai pris mon temps.");
+    } else await stream(`Reçu : ${line.trim()}\n\nJe regarde cela dans le projet, sans rien modifier pour l'instant.`);
     if (working.stopped) return;
     out("\r\x1b[2K");
     await hook("Stop", { stop_hook_active: false });

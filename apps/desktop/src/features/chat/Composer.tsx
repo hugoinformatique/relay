@@ -107,6 +107,8 @@ export function Composer({
   const stop = useAction(onInterrupt);
   const failure = send.error ?? stop.error ?? refused;
   const sending = images.some((image) => !image.id);
+  // Validé pendant qu'une image monte : le message part dès qu'elle est arrivée.
+  const held = useRef<{ later: boolean }>(undefined);
   const nothing = !value.trim() && images.length === 0;
   const recall = useRef(-1);
   const waiting = line.queue?.items.length ?? 0;
@@ -180,7 +182,9 @@ export function Composer({
     });
   const submit = (message = value, later = false) => {
     const content = message.trim();
-    if ((!content && images.length === 0) || sending || offline) return;
+    if ((!content && images.length === 0) || offline) return;
+    held.current = sending ? { later } : undefined;
+    if (sending) return;
     const command = commands?.find(({ name }) => content.split(/\s/)[0] === `/${name}`);
     write("");
     recall.current = -1;
@@ -192,6 +196,13 @@ export function Composer({
     const next = command?.terminal && !later ? onTerminal : undefined;
     deliver({ text: content, images: attached, later }, next);
   };
+  useEffect(() => {
+    if (sending || !held.current) return;
+    const { later } = held.current;
+    held.current = undefined;
+    // Une image refusée ne laisse pas partir le message sans elle.
+    if (!refused) submit(value, later);
+  });
   const edit = (item: Queued) => {
     write([item.text, value].filter((part) => part.trim()).join("\n\n"));
     tray.restore(tray.known(item.images));
@@ -311,6 +322,7 @@ export function Composer({
                 type="button"
                 aria-label={text.removeImage(index + 1)}
                 onClick={() => {
+                  held.current = undefined;
                   tray.remove(key);
                   field.current?.focus();
                 }}
@@ -355,6 +367,7 @@ export function Composer({
             recall.current = -1;
             setPicked(0);
             setClosed(false);
+            held.current = undefined;
             write(event.target.value);
           }}
           onKeyDown={press}

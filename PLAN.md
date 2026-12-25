@@ -28,6 +28,10 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 | 16. État des services | codée, pages réelles lues, incident passé rejoué | pendant une vraie panne d'un fournisseur, le bandeau l'annonce dans la session concernée |
 | 17. Pull requests | codée, lecture essayée sur de vrais dépôts publics | à deux sur un vrai dépôt, une pull request est relue, corrigée puis fusionnée depuis Relay |
 | 18. App iPhone | codée, essayée dans un simulateur, installée par TestFlight en test interne | sur un vrai iPhone, app fermée et téléphone verrouillé, on autorise une commande depuis l'île et l'agent repart |
+| 19. Images, dictée et demandes à la suite | codée, face à des outils et des services simulés | on dicte une demande, on y joint une capture, on la met à la suite, et elle part Mac fermé |
+| 20. Plusieurs serveurs sur le Mac | codée | deux serveurs reliés, une question posée sur l'un s'annonce pendant qu'on travaille sur l'autre |
+| 21. Copies, équipes, relecture et commit | codée, face à des agents simulés et de vrais dépôts Git | une équipe de vrais agents travaille chacun dans sa copie, son travail est relu puis enregistré depuis Relay |
+| 22. Apps en développement sur l'iPhone | codée, essayée dans un simulateur | sur un vrai iPhone, en réseau mobile, on parcourt l'app et on en montre une capture à l'agent |
 
 ## Comment c'est testé
 
@@ -51,14 +55,17 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 - Sur un Mac : ouverture du .dmg téléchargé, veille et réveil, raccourcis avec ⌘, fluidité, thème de la
   fenêtre, lecture des offres par le `curl` de macOS.
 - Icône de la barre de menus sur un vrai Mac : rendu, animation, fenêtre fermée puis rouverte.
-- Mise à jour réelle de l'app : téléchargement, refus d'une mauvaise signature, remplacement, redémarrage.
+- Refus d'une mise à jour mal signée, sur un vrai Mac.
+- Dictée : le micro sous macOS et iOS, et un vrai compte OpenAI, Groq, Wispr Flow ou un vrai Whisper.
+- Une équipe de vrais agents, du partage à la réunion des branches. Reprise d'une demande après une vraie limite.
+- Commit dans un projet avec Husky, pre-commit, Git LFS ou une signature GPG.
 - Le chat de l'app face à un vrai Claude Code ou Codex, de bout en bout.
 - Protection d'un vrai VPS loué chez un hébergeur, puis redémarrage.
 - Passage d'une conversation entre deux vrais abonnements, après une vraie limite atteinte.
 - Pull requests : connexion à GitHub menée au bout depuis l'app, avis et fusion sur un vrai dépôt, file de
   fusion, dépôt d'une organisation avec authentification unique (SSO).
 - Sur un vrai iPhone : QR code, liaison par Tailscale, envois d'Apple, île app fermée, Face ID, retour haptique,
-  Trousseau partagé avec les extensions.
+  Trousseau partagé avec les extensions, app en développement en réseau mobile.
 - Connexion à un vrai compte pour chaque outil du catalogue, et reconnexion MCP menée au bout.
 - Binaires ARM64, compilés seulement. Signature Apple.
 - VPS sans systemd autre que simulé, vrai redémarrage de la machine, vraie commande `sudo` de l'app.

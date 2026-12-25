@@ -126,7 +126,7 @@ struct ReviewView: View {
   private func bar(_ changes: Changes) -> some View {
     let chosen = changes.files.filter { !left.contains($0.path) }
     return VStack(alignment: .leading, spacing: 12) {
-      if let refusal { Refusal(failure: refusal, ask: session == nil ? nil : ask) { Task { await read() } } }
+      if let refusal { Refusal(failure: refusal, ask: session == nil ? nil : { ask($0) }) { Task { await read() } } }
       TextField("Message du commit", text: $message, prompt: .hint("Ce que ces modifications changent"), axis: .vertical)
         .lineLimit(1...4).focused($isWriting)
         .padding(.horizontal, 16).padding(.vertical, 12)

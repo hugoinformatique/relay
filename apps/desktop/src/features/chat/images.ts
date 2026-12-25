@@ -129,13 +129,17 @@ export class Tray {
         images: this.value.images.map((image) => (image.key === key ? { ...image, id } : image)),
       });
     } catch (error) {
-      this.remove(key);
-      this.set({ failure: Failure.from(error) });
+      // D'un seul coup : un message qui attend cette image ne doit pas partir sans elle.
+      this.set({ images: this.without(key), failure: Failure.from(error) });
     }
   }
 
+  private without(key: number) {
+    return this.value.images.filter((image) => image.key !== key);
+  }
+
   remove(key: number) {
-    this.set({ images: this.value.images.filter((image) => image.key !== key) });
+    this.set({ images: this.without(key) });
   }
 
   /** Vide le plateau et rend ce qu'il contenait. */
