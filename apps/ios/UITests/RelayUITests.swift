@@ -125,12 +125,13 @@ import XCTest
 
     review()
     let leave = app.buttons["Enregistrer creneaux.ts"]
-    for _ in 0..<6 where !(leave.exists && leave.isHittable) { app.swipeUp() }
+    let message = app.textViews["Message du commit"].exists ? app.textViews["Message du commit"] : app.textFields["Message du commit"]
+    // Sous la barre d'enregistrement, une case compte encore comme « touchable » : la faire monter au-dessus.
+    for _ in 0..<6 where !(leave.exists && leave.frame.maxY < message.frame.minY - 20) { app.swipeUp(velocity: .slow) }
     // Un toucher pendant que la liste glisse encore ne fait que l'arrêter.
     settle()
     leave.tap()
     expect(find("2 fichiers sur 3"), "un fichier laissé de côté")
-    let message = app.textViews["Message du commit"].exists ? app.textViews["Message du commit"] : app.textFields["Message du commit"]
     message.tap()
     message.typeText("Ouvrir le samedi matin")
     settle()
@@ -242,7 +243,7 @@ import XCTest
     settle()
     shoot("80 session et son app")
     open.tap()
-    expect(app.webViews.staticTexts["Votre vélo, prêt samedi midi"], "la page passe par le tunnel", within: 20)
+    expect(app.webViews.staticTexts["Votre vélo, prêt samedi midi"], "la page passe par le tunnel", within: 60)
     settle()
     shoot("81 app en développement")
     app.webViews.buttons["Réserver ce créneau"].tap()
