@@ -56,7 +56,7 @@ struct SettingsView: View {
           Toggle("Un agent vous attend", isOn: $asks).tint(Ink.action)
           Toggle("Un agent a terminé", isOn: $done).tint(Ink.action)
           Toggle("Un compte atteint sa limite", isOn: $limits).tint(Ink.action)
-          if let store, !store.server.isDemo { NavigationLink { PushView() } label: { LabeledContent("Envois du serveur", value: store.push.map { $0.key == nil ? "À configurer" : $0.registered ? "Prêts" : "En attente" } ?? "") } }
+          if let store, !store.server.isDemo { NavigationLink { PushView() } label: { LabeledContent("Envois du serveur", value: Phone.pushEnvironment == nil ? "Indisponibles" : store.push.map { $0.key == nil ? "À configurer" : $0.registered ? "Prêts" : "En attente" } ?? "") } }
         } header: { SectionTitle("Être prévenu") } footer: { Note("Tant que l’app est ouverte, l’île suit vos agents. App fermée, c’est votre serveur qui la met à jour, avec un contenu qu’Apple ne peut pas lire.") }
           .listRowBackground(Ink.card)
 
@@ -247,7 +247,9 @@ private struct PushView: View {
 
   var body: some View {
     List {
-      if let push = store.push {
+      if Phone.pushEnvironment == nil {
+        Section { Text("Cette copie de Relay a été signée sans le droit de recevoir des envois d’Apple, comme avec un compte Apple gratuit. L’île et les notifications ne vivent que lorsque l’app est ouverte.") }.listRowBackground(Ink.card)
+      } else if let push = store.push {
         if let key = push.key {
           Section {
             LabeledContent("Clé", value: key.keyId)

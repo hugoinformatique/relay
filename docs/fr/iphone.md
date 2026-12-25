@@ -86,7 +86,8 @@ lance pas d'activité.
 
 ## Compiler
 
-Il faut un Mac avec Xcode 26.4 ou plus récent. `apps/ios/Relay.xcodeproj` s'ouvre directement.
+Il faut un Mac avec Xcode 26.4 ou plus récent, et Xcode 27 pour un iPhone passé à iOS 27. L'app a été compilée avec
+Xcode 26.6 ; avec Xcode 27, c'est à prouver. `apps/ios/Relay.xcodeproj` s'ouvre directement.
 
 Pour un vrai iPhone, créez `apps/ios/Config/Local.xcconfig`, ignoré par Git :
 
@@ -97,6 +98,26 @@ RELAY_BUNDLE_ID = votre.identifiant
 
 L'identifiant et le groupe d'apps `group.<identifiant>` doivent exister dans votre compte. Xcode les crée au
 premier lancement avec la signature automatique. Publier : [publier.md](publier.md#app-iphone).
+
+### Avec un compte Apple gratuit, ou pas encore validé
+
+Apple n'ouvre pas ses envois à un compte gratuit : Xcode refuserait de signer l'app telle quelle. Écrivez plutôt ceci
+dans `Local.xcconfig` :
+
+```
+RELAY_BUNDLE_ID = votre.identifiant.essai
+RELAY_APP_ENTITLEMENTS = Config/Extension.entitlements
+```
+
+1. Dans Xcode, *Settings → Accounts* : ajoutez votre compte Apple.
+2. Projet *Relay*, onglet *Signing & Capabilities* : choisissez votre équipe pour *Relay*, *RelayIsland* et
+   *RelayNotice*.
+3. Branchez l'iPhone, activez *Réglages → Confidentialité et sécurité → Mode développeur*, puis lancez l'app.
+4. Au premier lancement, autorisez votre compte dans *Réglages → Général → VPN et gestion de l'appareil*.
+
+L'app expire au bout de sept jours : relancez-la depuis Xcode. L'île et les notifications ne vivent que lorsque l'app est
+ouverte. L'identifiant d'essai laisse le vrai libre pour le compte payant. Une fois celui-ci validé, retirez ces deux
+lignes, choisissez la nouvelle équipe et reliez le serveur de nouveau.
 
 ```bash
 apps/ios/scripts/test-kit.sh              # cœur Swift, sous Linux (Docker)
@@ -126,3 +147,4 @@ cinq jours. Une minute de Mac chez GitHub compte dix fois plus qu'une minute de 
 - Envois réels par Apple : île app fermée, notifications, relance avant huit heures.
 - Face ID, retour haptique, gestes et fluidité sous un vrai doigt.
 - Trousseau partagé entre l'app et ses extensions, qui demande une app signée.
+- Installation avec un compte Apple gratuit, et compilation avec Xcode 27.

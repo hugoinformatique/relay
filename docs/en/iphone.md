@@ -84,7 +84,8 @@ A request settled in under three seconds notifies no one. A task under twenty se
 
 ## Build
 
-You need a Mac with Xcode 26.4 or later. `apps/ios/Relay.xcodeproj` opens as is.
+You need a Mac with Xcode 26.4 or later, and Xcode 27 for an iPhone running iOS 27. The app was compiled with
+Xcode 26.6; with Xcode 27, it is still to be proven. `apps/ios/Relay.xcodeproj` opens as is.
 
 For a real iPhone, create `apps/ios/Config/Local.xcconfig`, ignored by Git:
 
@@ -95,6 +96,25 @@ RELAY_BUNDLE_ID = your.identifier
 
 The identifier and the app group `group.<identifier>` must exist in your account. Xcode creates them on the first
 run with automatic signing. Publishing: [publishing.md](publishing.md#iphone-app).
+
+### With a free Apple account, or one not approved yet
+
+Apple does not open its pushes to free accounts: Xcode would refuse to sign the app as is. Write this in
+`Local.xcconfig` instead:
+
+```
+RELAY_BUNDLE_ID = your.identifier.trial
+RELAY_APP_ENTITLEMENTS = Config/Extension.entitlements
+```
+
+1. In Xcode, *Settings → Accounts*: add your Apple account.
+2. *Relay* project, *Signing & Capabilities* tab: choose your team for *Relay*, *RelayIsland* and *RelayNotice*.
+3. Plug in the iPhone, turn on *Settings → Privacy & Security → Developer Mode*, then run the app.
+4. On the first launch, trust your account in *Settings → General → VPN & Device Management*.
+
+The app expires after seven days: run it again from Xcode. The island and notifications only live while the app is open.
+The trial identifier keeps the real one free for the paid account. Once that account is approved, remove both lines,
+choose the new team and link the server again.
 
 ```bash
 apps/ios/scripts/test-kit.sh              # Swift core, on Linux (Docker)
@@ -124,3 +144,4 @@ commit message only runs that test.
 - Real pushes through Apple: island with the app closed, notifications, restart before eight hours.
 - Face ID, haptics, gestures and smoothness under a real finger.
 - Keychain shared between the app and its extensions, which requires a signed app.
+- Installing with a free Apple account, and compiling with Xcode 27.

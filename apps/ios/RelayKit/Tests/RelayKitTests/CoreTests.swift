@@ -2,6 +2,21 @@ import Foundation
 import Testing
 @testable import RelayKit
 
+@Suite struct PushProfileTests {
+  /// Un vrai profil est un plist entouré d'octets de signature qui ne sont pas du texte.
+  func profile(_ rights: String) -> Data { Data([0x30, 0x82, 0xFF, 0xFE]) + Data("<key>Entitlements</key><dict>\(rights)</dict>".utf8) + Data([0xA0, 0x80]) }
+
+  @Test func followsTheSignature() {
+    #expect(PushEnvironment.allowed(byProfile: nil) == .production)
+    #expect(PushEnvironment.allowed(byProfile: profile("<key>aps-environment</key>\n\t\t<string>development</string>")) == .sandbox)
+    #expect(PushEnvironment.allowed(byProfile: profile("<key>aps-environment</key><string>production</string>")) == .production)
+  }
+
+  @Test func aFreeAccountHasNoPush() {
+    #expect(PushEnvironment.allowed(byProfile: profile("<key>application-identifier</key><string>ABCDE12345.exemple</string>")) == nil)
+  }
+}
+
 @Suite struct PairingTests {
   let print = String(repeating: "ab", count: 32)
   func link(_ host: String = "100.64.0.9", _ more: String = "") -> String {

@@ -1,9 +1,12 @@
 // Identité de l'app. Pour signer avec votre compte, créez Config/Local.xcconfig (ignoré par Git) :
 //   DEVELOPMENT_TEAM = votre Team ID
 //   RELAY_BUNDLE_ID = votre identifiant, s'il diffère
+// Un compte Apple gratuit, ou pas encore validé, n'a pas droit aux envois d'Apple. L'app s'en passe avec :
+//   RELAY_APP_ENTITLEMENTS = Config/Extension.entitlements
 DEVELOPMENT_TEAM =
 RELAY_BUNDLE_ID = fr.hugoinformatique.relay.ios
 RELAY_GROUP = group.$(RELAY_BUNDLE_ID)
+RELAY_APP_ENTITLEMENTS = Config/App.entitlements
 MARKETING_VERSION = 0.1.0
 CURRENT_PROJECT_VERSION = 1
 
