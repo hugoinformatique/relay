@@ -86,6 +86,10 @@ password=yes
 cat "$machine/etc/ssh/sshd_config.d/"* 2>/dev/null | grep -q '^PasswordAuthentication no' && password=no
 printf 'listenaddress 0.0.0.0:22\npermitrootlogin yes\nauthenticationmethods any\npasswordauthentication %s\nkbdinteractiveauthentication %s\n' $password $password
 FAUX
+# Le vrai `ss` verrait le `sshd` qu'un autre test lance en même temps, sur un autre port.
+fake ss <<'FAUX'
+echo 'LISTEN 0 128 0.0.0.0:22 0.0.0.0:* users:(("sshd",pid=1,fd=3))'
+FAUX
 fake passwd <<'FAUX'
 echo "$2 L"
 FAUX
