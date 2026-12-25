@@ -133,7 +133,8 @@ import XCTest
     message.typeText("Ouvrir le samedi matin")
     settle()
     shoot("98 message du commit")
-    app.buttons["Enregistrer 2 fichiers"].tap()
+    // Le nombre et son mot sont liés par une espace insécable.
+    app.buttons["Enregistrer 2\u{a0}fichiers"].tap()
     expect(find("Enregistré dans le commit"), "le commit")
     settle()
     shoot("99 enregistré")

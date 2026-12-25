@@ -51,7 +51,8 @@ struct ReviewView: View {
     .toolbarTitleDisplayMode(.inline)
     .toolbarVisibility(.hidden, for: .tabBar)
     .scrollDismissesKeyboard(.interactively)
-    .safeAreaInset(edge: .bottom) { if let changes, !changes.files.isEmpty, !changes.unfinished { bar(changes) } }
+    .scrollEdgeEffectStyle(.hard, for: .top)
+    .safeAreaBar(edge: .bottom) { if let changes, !changes.files.isEmpty, !changes.unfinished { bar(changes) } }
     .refreshable { await read() }
     .task { if changes == nil { await read() } }
   }
