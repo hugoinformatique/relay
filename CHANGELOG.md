@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.0, 25/12/2026
+
 ### Ajouté / Added
 
 - Images dans le chat, sur le Mac et l'iPhone : bouton, collage, dépôt ou appareil photo, dix par message. Sur le Mac,
