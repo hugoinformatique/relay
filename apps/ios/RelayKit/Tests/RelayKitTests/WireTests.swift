@@ -35,8 +35,16 @@ import Testing
     let events = try await api.events()
     guard case .text(let text) = try await events.receive() else { throw Failure("invalid_response") }
     #expect(text.contains("sessions"))
+    // Comme dans l'app : on écoute pendant l'appel, et sans réponse on coupe plutôt que d'attendre sans fin.
+    let listening = Task { while (try? await events.receive()) != nil {} }
+    let limit = Task {
+      try await Task.sleep(for: .seconds(8))
+      events.close()
+    }
     try await events.ping()
+    limit.cancel()
     events.close()
+    await listening.value
     try await reachesAnApp(RelayAPI(PinnedWire(host: link.host, port: link.port, fingerprint: link.fingerprint, token: access.token, connections: 32)))
     do { _ = try await first.sessions() } catch let failure as Failure { #expect(failure.code == "unauthorized") }
   }

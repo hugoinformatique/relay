@@ -124,7 +124,9 @@ enum SiteMemory {
     return bytes.withUnsafeBufferPointer { NSUUID(uuidBytes: $0.baseAddress) as UUID }
   }
 
-  static func forget(_ server: String) async {
+  @MainActor static func forget(_ server: String) async {
+    // WebKit fait planter l'app si on lui demande ses données avant de l'avoir éveillé.
+    _ = WKWebsiteDataStore.default()
     let mine = mark(server)
     for id in await WKWebsiteDataStore.allDataStoreIdentifiers where withUnsafeBytes(of: id.uuid, { Array($0.prefix(8)) }) == mine {
       try? await WKWebsiteDataStore.remove(forIdentifier: id)

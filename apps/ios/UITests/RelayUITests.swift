@@ -126,6 +126,8 @@ import XCTest
     review()
     let leave = app.buttons["Enregistrer creneaux.ts"]
     for _ in 0..<6 where !(leave.exists && leave.isHittable) { app.swipeUp() }
+    // Un toucher pendant que la liste glisse encore ne fait que l'arrêter.
+    settle()
     leave.tap()
     expect(find("2 fichiers sur 3"), "un fichier laissé de côté")
     let message = app.textViews["Message du commit"].exists ? app.textViews["Message du commit"] : app.textFields["Message du commit"]
@@ -608,7 +610,11 @@ import XCTest
   func test8Acces() throws {
     openDemo()
     audit("agents")
-    app.cells.containing(NSPredicate(format: "label CONTAINS 'Page d’accueil'")).firstMatch.tap()
+    // Pendant l'audit, la session a pu finir son travail et passer plus bas.
+    let cell = app.cells.containing(NSPredicate(format: "label CONTAINS 'Page d’accueil'")).firstMatch
+    for _ in 0..<4 where !(cell.exists && cell.isHittable) { app.swipeUp() }
+    settle()
+    cell.tap()
     settle(1.5)
     audit("conversation")
     app.navigationBars.buttons.element(boundBy: 0).tap()
