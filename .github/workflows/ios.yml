@@ -1,0 +1,79 @@
+# App iPhone : tests du noyau, compilation, essai dans un simulateur. Un Mac de GitHub se paie dix fois
+# le prix d'une machine Linux : jamais lancé tout seul, seulement à la main ou en poussant une branche ci/ios….
+name: iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["ci/ios**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Le noyau et la version finale d'un côté, les essais dans un simulateur de l'autre, en clair et en sombre.
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Versions
+        run: xcodebuild -version && swift --version 2>&1 | head -2 && ls -d /Applications/Xcode*.app
+      - name: Compiler pour un iPhone, sans signature
+        run: bash apps/ios/scripts/build.sh iphone
+      - name: Noyau et liaison épinglée
+        if: ${{ !cancelled() }}
+        run: |
+          cd apps/ios
+          mkdir -p build/logs
+          node scripts/fake-agent.mjs 127.0.0.1 7411 build/link-kit > build/logs/faux-agent-noyau.log 2>&1 &
+          for _ in $(seq 50); do [ -s build/link-kit ] && break; sleep 0.1; done
+          RELAY_LINK="$(cat build/link-kit)" swift test --package-path RelayKit 2>&1 | tee build/logs/noyau.log | grep -E "error:|✘|Test run|recorded" | head -60
+          exit "${PIPESTATUS[0]}"
+      - name: Journaux
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iphone
+          path: apps/ios/build/logs
+          retention-days: 5
+
+  essais:
+    strategy:
+      fail-fast: false
+      matrix:
+        look: [light, dark]
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compiler pour le simulateur
+        run: bash apps/ios/scripts/build.sh simulateur
+      - name: Essayer
+        env:
+          LOOK: ${{ matrix.look }}
+        run: |
+          # « Essais : test4Ile test9Liaison » dans le message du commit n'essaie que ceux-là.
+          read -ra only <<< "$(git log -1 --format=%B | sed -n 's/^Essais : //p' | head -1)"
+          bash apps/ios/scripts/try.sh "$LOOK" ${only[@]+"${only[@]}"}
+      - name: Journaux et captures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: essais-${{ matrix.look }}
+          path: |
+            apps/ios/build/logs
+            apps/ios/build/captures
+          retention-days: 5

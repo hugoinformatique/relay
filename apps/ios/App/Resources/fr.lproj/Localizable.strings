@@ -1,0 +1,12 @@
+/* Textes de secours des envois du serveur : ce qu'Apple transporte ne dit rien de vos sessions. L'app
+   les remplace par le vrai contenu, déchiffré sur l'iPhone. */
+"push.ask.title" = "Un agent vous attend";
+"push.ask.body" = "Ouvrez Relay pour lui répondre.";
+"push.done.title" = "Un agent a terminé";
+"push.done.body" = "Ouvrez Relay pour lire son message.";
+"push.limit.title" = "Un compte a atteint sa limite";
+"push.limit.body" = "Ouvrez Relay pour continuer avec un autre.";
+"push.working.title" = "Un agent travaille";
+"push.working.body" = "Suivez-le depuis l’écran verrouillé.";
+"push.test.title" = "Les envois fonctionnent";
+"push.test.body" = "Votre serveur peut prévenir cet iPhone.";

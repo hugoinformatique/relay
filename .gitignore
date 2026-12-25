@@ -8,3 +8,7 @@ dist/
 !.env.example
 dist-bridge/
 test-results/
+apps/ios/build/
+apps/ios/Config/Local.xcconfig
+apps/ios/RelayKit/.build/
+xcuserdata/

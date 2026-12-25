@@ -67,6 +67,19 @@ jobs:
           path: apps/desktop/test-results
           retention-days: 3
 
+  # Le reste de l'app iPhone demande un Mac : voir ios.yml.
+  iphone:
+    name: Cœur de l'app iPhone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node apps/ios/scripts/types.mjs --check
+      - run: apps/ios/scripts/test-kit.sh
+
   shell:
     name: Coque Mac
     # Une minute de macOS en coûte dix sur un dépôt privé : seulement avant une fusion, ou à la main.

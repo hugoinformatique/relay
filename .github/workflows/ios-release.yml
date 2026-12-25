@@ -1,0 +1,62 @@
+# Envoie l'app iPhone à TestFlight. À la main seulement, une fois les secrets créés (docs/fr/publier.md).
+# La signature passe par Apple : aucun certificat ni profil n'est gardé ici.
+name: iOS TestFlight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-release
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  testflight:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+      KEY: ${{ secrets.APPLE_API_KEY }}
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      # Vide, l'identifiant du projet s'applique.
+      BUNDLE: ${{ vars.RELAY_IOS_BUNDLE_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Secrets présents
+        env:
+          PRIVATE: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+        run: |
+          missing=()
+          [ -n "$ISSUER" ] || missing+=(APPLE_API_ISSUER)
+          [ -n "$KEY" ] || missing+=(APPLE_API_KEY)
+          [ -n "$TEAM" ] || missing+=(APPLE_TEAM_ID)
+          [ -n "$PRIVATE" ] || missing+=(APPLE_API_PRIVATE_KEY)
+          if [ "${#missing[@]}" -gt 0 ]; then echo "::error::Secrets absents : ${missing[*]}"; exit 1; fi
+          umask 077
+          printf '%s' "$PRIVATE" > "$RUNNER_TEMP/AuthKey.p8"
+          { echo "DEVELOPMENT_TEAM = $TEAM"; [ -z "$BUNDLE" ] || echo "RELAY_BUNDLE_ID = $BUNDLE"; } > apps/ios/Config/Local.xcconfig
+      - name: Archiver
+        working-directory: apps/ios
+        run: |
+          xcodebuild archive -project Relay.xcodeproj -scheme Relay -configuration Release -destination "generic/platform=iOS" \
+            -archivePath build/Relay.xcarchive -derivedDataPath build/derived -skipPackagePluginValidation \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" -authenticationKeyID "$KEY" -authenticationKeyIssuerID "$ISSUER" \
+            | grep -E "error:|warning: .*(sign|provision)|ARCHIVE" || true
+          test -d build/Relay.xcarchive
+      - name: Envoyer à TestFlight
+        working-directory: apps/ios
+        run: |
+          xcodebuild -exportArchive -archivePath build/Relay.xcarchive -exportPath build/export -exportOptionsPlist Config/ExportOptions.plist \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" -authenticationKeyID "$KEY" -authenticationKeyIssuerID "$ISSUER"
+      - name: Effacer la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"

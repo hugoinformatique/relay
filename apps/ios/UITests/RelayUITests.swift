@@ -1,0 +1,375 @@
+import XCTest
+
+/// Parcourt l'app dans un simulateur, sur la démonstration puis sur un serveur au certificat épinglé.
+/// Chaque étape laisse une capture : les textes se vérifient ici, l'allure se juge à l'œil.
+@MainActor final class RelayUITests: XCTestCase {
+  private let app = XCUIApplication()
+  private let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+  override func setUp() async throws {
+    continueAfterFailure = false
+    app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
+  }
+
+  private func shoot(_ name: String) {
+    let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    (picture.name, picture.lifetime) = (name, .keepAlways)
+    add(picture)
+  }
+
+  private func settle(_ seconds: TimeInterval = 0.9) { Thread.sleep(forTimeInterval: seconds) }
+
+  /// Un élément dont le texte contient ces mots, quel que soit son type.
+  private func find(_ words: String, in root: XCUIElement? = nil) -> XCUIElement {
+    (root ?? app).descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", words)).firstMatch
+  }
+
+  private func expect(_ element: XCUIElement, _ why: String, within seconds: TimeInterval = 12, line: UInt = #line) {
+    guard !element.waitForExistence(timeout: seconds) else { return }
+    shoot("ECHEC \(why)")
+    XCTFail("\(why)\n\(app.debugDescription.prefix(6000))", line: line)
+  }
+
+  private func openDemo() {
+    app.launch()
+    let demo = app.buttons["Essayer la démonstration"]
+    if demo.waitForExistence(timeout: 8) {
+      shoot("01 accueil")
+      demo.tap()
+    }
+    expect(app.navigationBars.buttons["Nouvelle session"], "la démonstration s'ouvre")
+    settle(1.5)
+  }
+
+  func test1Agents() {
+    openDemo()
+    shoot("02 agents")
+    app.swipeUp()
+    settle()
+    shoot("03 agents, suite")
+    app.swipeDown()
+    settle()
+
+    let approve = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Autoriser'")).firstMatch
+    expect(approve, "une demande attend")
+    // Le geste : presque au cran, puis au-delà.
+    let from = approve.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: -40, dy: -70))
+    from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 210, dy: 0)), withVelocity: .slow, thenHoldForDuration: 0.1)
+    shoot("04 après le geste")
+    expect(find("2 réponses sont attendues"), "le geste a autorisé", within: 5)
+    settle(1.2)
+    shoot("05 question")
+    let option = app.buttons.matching(NSPredicate(format: "label CONTAINS '9h'")).firstMatch
+    expect(option, "la question propose ses options", within: 5)
+    option.tap()
+    settle()
+    shoot("06 option choisie")
+    app.buttons["Suivante"].tap()
+    settle()
+    app.buttons["Précédente"].tap()
+    settle()
+  }
+
+  /// La demande dans la conversation, son plan en entier, puis les boutons.
+  func test6Demandes() {
+    openDemo()
+    app.swipeUp()
+    let cell = app.cells.containing(NSPredicate(format: "label CONTAINS 'Refonte des tarifs'")).firstMatch
+    expect(cell, "la session du plan")
+    cell.tap()
+    settle(2)
+    shoot("40 plan proposé")
+    let read = app.buttons["Lire le plan en entier"]
+    expect(read, "la carte du plan")
+    XCTAssertTrue(read.isHittable, "la demande est visible à l'ouverture")
+    read.tap()
+    settle(1.2)
+    shoot("41 plan en entier")
+    app.navigationBars["Plan proposé"].buttons["Fermer"].tap()
+    settle()
+    app.navigationBars.buttons["Plus"].tap()
+    settle()
+    shoot("42 menu de la session")
+    app.buttons["Changer de compte"].tap()
+    settle(1.5)
+    shoot("43 changer de compte")
+  }
+
+  func test2Session() {
+    openDemo()
+    let cell = app.cells.containing(NSPredicate(format: "label CONTAINS 'Page d’accueil'")).firstMatch
+    expect(cell, "une session au travail")
+    cell.tap()
+    let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+    settle(2)
+    shoot("07 conversation")
+    let steps = app.buttons.matching(NSPredicate(format: "label CONTAINS 'étape' OR label BEGINSWITH 'Modifie' OR label BEGINSWITH 'Lit '")).firstMatch
+    if steps.waitForExistence(timeout: 3), steps.isHittable {
+      steps.tap()
+      settle()
+      shoot("08 étapes dépliées")
+      steps.tap()
+      settle()
+    }
+    if field.waitForExistence(timeout: 3), field.isEnabled {
+      field.tap()
+      settle(1.2)
+      field.typeText("Ajoute un test")
+      settle()
+      shoot("09 saisie")
+      app.buttons["Envoyer"].tap()
+      settle(1.5)
+      shoot("10 message envoyé")
+      XCTAssertFalse(app.buttons["Revenir en bas"].exists, "le fil suit la fin")
+    }
+    app.navigationBars.buttons["Terminal"].tap()
+    settle(2.5)
+    shoot("19 terminal")
+    XCTAssertFalse(app.buttons["Adapter ici"].exists, "le terminal est à la taille de cet écran")
+  }
+
+  func test3Autres() {
+    openDemo()
+    app.navigationBars.buttons["Nouvelle session"].tap()
+    settle(1.5)
+    shoot("10 nouvelle session")
+    app.navigationBars.buttons["Fermer"].firstMatch.tap()
+    settle()
+
+    app.tabBars.buttons["Projets"].tap()
+    settle(1.5)
+    shoot("11 projets")
+    app.cells.firstMatch.tap()
+    settle(1.5)
+    shoot("12 projet")
+    app.tabBars.buttons["Relectures"].tap()
+    settle(1.5)
+    shoot("13 relectures")
+    app.cells.containing(NSPredicate(format: "label CONTAINS 'Prévenir par SMS'")).firstMatch.tap()
+    settle(1.5)
+    shoot("14 pull request")
+    expect(app.navigationBars.buttons["Donner mon avis"], "la pull request s'ouvre", within: 4)
+    app.swipeUp(velocity: .fast)
+    app.swipeUp(velocity: .fast)
+    settle()
+    shoot("15 pull request, fin")
+    app.navigationBars.buttons.element(boundBy: 0).tap()
+    settle()
+    app.cells.containing(NSPredicate(format: "label CONTAINS 'Alléger les photos'")).firstMatch.tap()
+    let merge = app.buttons["Fusionner"]
+    for _ in 0..<4 where !merge.isHittable { app.swipeUp() }
+    expect(merge, "la pull request approuvée se fusionne", within: 4)
+    let knob = merge.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).withOffset(CGVector(dx: 30, dy: 0))
+    knob.press(forDuration: 0.1, thenDragTo: merge.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)), withVelocity: .slow, thenHoldForDuration: 0.1)
+    expect(find("Fusionnée dans"), "le glissement fusionne", within: 5)
+    settle()
+    shoot("34 pull request fusionnée")
+    app.tabBars.buttons["Consommation"].tap()
+    settle(1.5)
+    shoot("16 consommation")
+    app.swipeUp()
+    settle()
+    shoot("17 consommation, graphique")
+    // La barre s'est réduite en défilant : remonter la rouvre.
+    app.swipeDown(velocity: .fast)
+    settle()
+    app.tabBars.buttons["Agents"].tap()
+    app.navigationBars.buttons["Réglages"].tap()
+    settle()
+    shoot("18 réglages")
+    for (row, name) in [("État du serveur", "24 état du serveur"), ("Outils IA", "25 outils"), ("Appareils autorisés", "26 appareils")] {
+      app.buttons[row].firstMatch.tap()
+      settle(1.2)
+      shoot(name)
+      app.navigationBars.buttons.element(boundBy: 0).tap()
+      settle(0.7)
+    }
+    app.swipeUp()
+    settle()
+    shoot("27 réglages, suite")
+  }
+
+  func test4Ile() {
+    openDemo()
+    settle(2)
+    XCUIDevice.shared.press(.home)
+    settle(2.5)
+    shoot("20 île compacte")
+    let island = home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 32))
+    island.press(forDuration: 1.2)
+    settle(1.2)
+    shoot("21 île étendue")
+    let approve = home.buttons["Autoriser"].firstMatch
+    XCTAssertTrue(approve.waitForExistence(timeout: 3), "l'île propose d'autoriser")
+    approve.tap()
+    settle(2.5)
+    shoot("22 île après réponse")
+    XCTAssertNotEqual(app.state, .runningForeground, "la réponse part de l'île, sans ouvrir l'app")
+    XCUIDevice.shared.press(.home)
+    settle()
+    // Le centre de notifications montre l'activité telle que l'écran verrouillé.
+    let top = home.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.002))
+    top.press(forDuration: 0.1, thenDragTo: home.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.8)))
+    settle(2)
+    shoot("23 écran verrouillé")
+    XCUIDevice.shared.press(.home)
+    app.activate()
+    expect(find("2 réponses sont attendues"), "la réponse de l'île est arrivée", within: 6)
+  }
+
+  /// Avec Face ID avant d'autoriser, l'île ne garde que le refus et le chemin vers l'app.
+  func test4Protection() {
+    openDemo()
+    protect()
+    defer {
+      app.activate()
+      protect()
+    }
+    XCUIDevice.shared.press(.home)
+    settle(2.5)
+    home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 32)).press(forDuration: 1.2)
+    settle(1.2)
+    shoot("28 île protégée")
+    XCTAssertTrue(find("Lire et répondre", in: home).waitForExistence(timeout: 3), "l'île mène à l'app")
+    XCTAssertTrue(home.buttons["Refuser"].firstMatch.exists, "le refus reste possible")
+    XCTAssertFalse(home.buttons["Autoriser"].firstMatch.exists, "rien ne s'autorise hors de l'app")
+    XCUIDevice.shared.press(.home)
+  }
+
+  /// Bascule « Face ID avant d'autoriser », puis revient aux agents.
+  private func protect() {
+    app.navigationBars.buttons["Réglages"].tap()
+    settle()
+    let toggle = app.switches["Face ID avant d’autoriser"].firstMatch
+    if !toggle.isHittable { app.swipeUp() }
+    settle(0.6)
+    let was = toggle.value as? String
+    toggle.switches.firstMatch.exists ? toggle.switches.firstMatch.tap() : toggle.tap()
+    settle(0.6)
+    if toggle.value as? String == was { toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap() }
+    settle()
+    XCTAssertNotEqual(toggle.value as? String, was, "le réglage bascule")
+    app.navigationBars.buttons["Fermer"].firstMatch.tap()
+    settle()
+  }
+
+  /// La vraie liaison : TLS épinglé, code à usage unique, jeton, flux d'événements. L'app passe par ATS,
+  /// ce que les tests du noyau ne font pas. En dernier, car l'app reste ensuite sur ce serveur.
+  func test9Liaison() throws {
+    guard let text = ProcessInfo.processInfo.environment["RELAY_LINK"], let link = URL(string: text) else { throw XCTSkip("Pas de faux agent") }
+    app.launch()
+    settle(2)
+    app.open(link)
+    let join = app.buttons["Relier"]
+    expect(join, "le lien ouvre la confirmation", within: 20)
+    settle()
+    shoot("30 liaison")
+    join.tap()
+    let allow = home.buttons["Autoriser"]
+    if allow.waitForExistence(timeout: 8) { allow.tap() }
+    let server = find("Serveur d'essai, relié")
+    if !server.waitForExistence(timeout: 15), app.buttons["Détail technique"].exists {
+      app.buttons["Détail technique"].tap()
+      settle()
+    }
+    expect(server, "le serveur répond", within: 2)
+    settle(2)
+    shoot("31 serveur relié")
+    // Ici les widgets lisent le serveur eux-mêmes, avec le jeton du Trousseau partagé.
+    try? gallery(81)
+  }
+
+  /// Répond à tout, d'un geste puis par les boutons, et regarde l'île d'un serveur qui travaille.
+  func test5Travail() {
+    openDemo()
+    app.buttons["Refuser"].firstMatch.tap()
+    expect(find("2 réponses sont attendues"), "le refus est parti", within: 5)
+    app.buttons["Ne pas répondre"].firstMatch.tap()
+    expect(find("Une réponse est attendue"), "la question est passée", within: 5)
+    settle()
+    shoot("50 dernière demande")
+    app.buttons["Suivre"].firstMatch.tap()
+    expect(find("au travail"), "plus rien n'attend", within: 5)
+    settle(1.5)
+    shoot("51 tout est réglé")
+    XCUIDevice.shared.press(.home)
+    settle(2.5)
+    shoot("52 île au travail")
+    home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 32)).press(forDuration: 1.2)
+    settle(1.2)
+    shoot("53 île au travail, étendue")
+  }
+
+  /// Pose les widgets depuis l'écran d'accueil. Les mots sont ceux du simulateur, en anglais.
+  func test7Widgets() throws {
+    openDemo()
+    // Les widgets montrent ce que l'app a lu en dernier : comptes et limites compris.
+    app.tabBars.buttons["Consommation"].tap()
+    XCTAssertTrue(app.staticTexts["Atelier"].firstMatch.waitForExistence(timeout: 5))
+    settle(2)
+    try gallery(61)
+  }
+
+  /// L'audit d'Apple, puis de très grands caractères. Le compte rendu se lit dans le journal.
+  func test8Acces() throws {
+    openDemo()
+    audit("agents")
+    app.cells.containing(NSPredicate(format: "label CONTAINS 'Page d’accueil'")).firstMatch.tap()
+    settle(1.5)
+    audit("conversation")
+    app.navigationBars.buttons.element(boundBy: 0).tap()
+    settle()
+    for tab in ["Projets", "Relectures", "Consommation"] {
+      app.tabBars.buttons[tab].tap()
+      settle(1.2)
+      audit(tab)
+    }
+    app.terminate()
+    app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+    openDemo()
+    shoot("70 grands caractères")
+    app.swipeUp()
+    settle()
+    shoot("71 grands caractères, suite")
+    app.tabBars.buttons.element(boundBy: 0).tap()
+    app.swipeDown(velocity: .fast)
+    settle()
+    app.tabBars.buttons["Consommation"].tap()
+    settle(1.2)
+    shoot("72 grands caractères, consommation")
+  }
+
+  /// Photographie chaque format de widget dans la galerie d'iOS.
+  private func gallery(_ first: Int) throws {
+    XCUIDevice.shared.press(.home)
+    // Juste après une liaison, un premier appui peut se perdre.
+    if !app.wait(for: .runningBackground, timeout: 3) { XCUIDevice.shared.press(.home) }
+    settle(1.5)
+    home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55)).press(forDuration: 2)
+    let edit = home.buttons["Edit"]
+    guard edit.waitForExistence(timeout: 5) else { shoot("ECHEC édition"); throw XCTSkip("L'écran d'accueil a changé") }
+    edit.tap()
+    home.buttons["Add Widget"].firstMatch.tap()
+    settle(2)
+    let search = home.searchFields.firstMatch
+    guard search.waitForExistence(timeout: 5) else { shoot("ECHEC galerie"); throw XCTSkip("La galerie a changé") }
+    search.tap()
+    search.typeText("Relay")
+    settle(2)
+    home.descendants(matching: .any).matching(NSPredicate(format: "label == 'Relay' AND (elementType == 9 OR elementType == 75 OR elementType == 48)")).allElementsBoundByIndex.last?
+      .coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    settle(2)
+    for page in first..<first + 4 {
+      shoot("\(page) widget")
+      home.swipeLeft()
+      settle(1.2)
+    }
+  }
+
+  private func audit(_ screen: String) {
+    try? app.performAccessibilityAudit { issue in
+      print("AUDIT \(screen) : \(issue.compactDescription) | \(issue.element?.label.prefix(80) ?? "sans élément") | \(issue.element?.frame ?? .zero)")
+      return true
+    }
+  }
+}

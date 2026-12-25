@@ -1,0 +1,10 @@
+// Identité de l'app. Pour signer avec votre compte, créez Config/Local.xcconfig (ignoré par Git) :
+//   DEVELOPMENT_TEAM = votre Team ID
+//   RELAY_BUNDLE_ID = votre identifiant, s'il diffère
+DEVELOPMENT_TEAM =
+RELAY_BUNDLE_ID = fr.hugoinformatique.relay.ios
+RELAY_GROUP = group.$(RELAY_BUNDLE_ID)
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+#include? "Local.xcconfig"

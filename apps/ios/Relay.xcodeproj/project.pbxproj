@@ -1,0 +1,697 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		7E1A00000000000000000012 /* RelayKit */ = {
+			isa = PBXBuildFile;
+			productRef = 7E1A00000000000000000011 /* RelayKit */;
+		};
+		7E1A00000000000000000014 /* SwiftTerm */ = {
+			isa = PBXBuildFile;
+			productRef = 7E1A00000000000000000013 /* SwiftTerm */;
+		};
+		7E1A00000000000000000016 /* RelayKit */ = {
+			isa = PBXBuildFile;
+			productRef = 7E1A00000000000000000015 /* RelayKit */;
+		};
+		7E1A00000000000000000018 /* RelayKit */ = {
+			isa = PBXBuildFile;
+			productRef = 7E1A00000000000000000017 /* RelayKit */;
+		};
+		7E1A00000000000000000019 /* Demo */ = {
+			isa = PBXBuildFile;
+			fileRef = 7E1A00000000000000000006 /* Demo */;
+		};
+		7E1A0000000000000000001A /* RelayIsland */ = {
+			isa = PBXBuildFile;
+			fileRef = 7E1A0000000000000000000A /* RelayIsland.appex */;
+			settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); };
+		};
+		7E1A0000000000000000001B /* RelayNotice */ = {
+			isa = PBXBuildFile;
+			fileRef = 7E1A0000000000000000000B /* RelayNotice.appex */;
+			settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); };
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7E1A00000000000000000028 /* RelayIsland */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7E1A00000000000000000026 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7E1A00000000000000000027;
+			remoteInfo = RelayIsland;
+		};
+		7E1A0000000000000000002B /* RelayNotice */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7E1A00000000000000000026 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7E1A0000000000000000002A;
+			remoteInfo = RelayNotice;
+		};
+		7E1A00000000000000000040 /* Relay */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7E1A00000000000000000026 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7E1A0000000000000000002D;
+			remoteInfo = Relay;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		7E1A0000000000000000001C /* Embed Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7E1A0000000000000000001A /* RelayIsland */,
+				7E1A0000000000000000001B /* RelayNotice */,
+			);
+			name = "Embed Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		7E1A00000000000000000006 /* Demo */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder;
+			path = Demo;
+			sourceTree = "<group>";
+		};
+		7E1A00000000000000000007 /* Config */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder;
+			path = Config;
+			sourceTree = "<group>";
+		};
+		7E1A00000000000000000008 /* Relay.xcconfig */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xcconfig;
+			name = Relay.xcconfig;
+			path = Config/Relay.xcconfig;
+			sourceTree = "<group>";
+		};
+		7E1A00000000000000000009 /* Relay.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Relay.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		7E1A0000000000000000000A /* RelayIsland.appex */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = RelayIsland.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		7E1A0000000000000000000B /* RelayNotice.appex */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = RelayNotice.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		7E1A0000000000000000000C /* RelayUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = RelayUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		7E1A00000000000000000001 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		7E1A00000000000000000002 /* Island */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Island;
+			sourceTree = "<group>";
+		};
+		7E1A00000000000000000003 /* Notice */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Notice;
+			sourceTree = "<group>";
+		};
+		7E1A00000000000000000004 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		7E1A00000000000000000005 /* UITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7E1A00000000000000000024 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E1A00000000000000000012 /* RelayKit */,
+				7E1A00000000000000000014 /* SwiftTerm */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E1A00000000000000000032 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E1A00000000000000000016 /* RelayKit */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E1A00000000000000000038 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E1A00000000000000000018 /* RelayKit */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E1A0000000000000000003E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		7E1A0000000000000000000D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7E1A00000000000000000009 /* Relay.app */,
+				7E1A0000000000000000000A /* RelayIsland.appex */,
+				7E1A0000000000000000000B /* RelayNotice.appex */,
+				7E1A0000000000000000000C /* RelayUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7E1A0000000000000000000E /* Relay iOS */ = {
+			isa = PBXGroup;
+			children = (
+				7E1A00000000000000000001 /* App */,
+				7E1A00000000000000000002 /* Island */,
+				7E1A00000000000000000003 /* Notice */,
+				7E1A00000000000000000004 /* Shared */,
+				7E1A00000000000000000005 /* UITests */,
+				7E1A00000000000000000008 /* Relay.xcconfig */,
+				7E1A00000000000000000007 /* Config */,
+				7E1A00000000000000000006 /* Demo */,
+				7E1A0000000000000000000D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7E1A0000000000000000002D /* Relay */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E1A00000000000000000022 /* Configurations */;
+			buildPhases = (
+				7E1A00000000000000000023 /* Sources */,
+				7E1A00000000000000000024 /* Frameworks */,
+				7E1A00000000000000000025 /* Resources */,
+				7E1A0000000000000000001C /* Embed Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7E1A00000000000000000029 /* RelayIsland */,
+				7E1A0000000000000000002C /* RelayNotice */,
+			);
+			fileSystemSynchronizedGroups = (
+				7E1A00000000000000000001 /* App */,
+				7E1A00000000000000000004 /* Shared */,
+			);
+			name = Relay;
+			packageProductDependencies = (
+				7E1A00000000000000000011 /* RelayKit */,
+				7E1A00000000000000000013 /* SwiftTerm */,
+			);
+			productName = Relay;
+			productReference = 7E1A00000000000000000009 /* Relay.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7E1A00000000000000000027 /* RelayIsland */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E1A00000000000000000030 /* Configurations */;
+			buildPhases = (
+				7E1A00000000000000000031 /* Sources */,
+				7E1A00000000000000000032 /* Frameworks */,
+				7E1A00000000000000000033 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7E1A00000000000000000002 /* Island */,
+				7E1A00000000000000000004 /* Shared */,
+			);
+			name = RelayIsland;
+			packageProductDependencies = (
+				7E1A00000000000000000015 /* RelayKit */,
+			);
+			productName = RelayIsland;
+			productReference = 7E1A0000000000000000000A /* RelayIsland.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		7E1A0000000000000000002A /* RelayNotice */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E1A00000000000000000036 /* Configurations */;
+			buildPhases = (
+				7E1A00000000000000000037 /* Sources */,
+				7E1A00000000000000000038 /* Frameworks */,
+				7E1A00000000000000000039 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7E1A00000000000000000003 /* Notice */,
+				7E1A00000000000000000004 /* Shared */,
+			);
+			name = RelayNotice;
+			packageProductDependencies = (
+				7E1A00000000000000000017 /* RelayKit */,
+			);
+			productName = RelayNotice;
+			productReference = 7E1A0000000000000000000B /* RelayNotice.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		7E1A00000000000000000042 /* RelayUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E1A0000000000000000003C /* Configurations */;
+			buildPhases = (
+				7E1A0000000000000000003D /* Sources */,
+				7E1A0000000000000000003E /* Frameworks */,
+				7E1A0000000000000000003F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7E1A00000000000000000041 /* Relay */,
+			);
+			fileSystemSynchronizedGroups = (
+				7E1A00000000000000000005 /* UITests */,
+			);
+			name = RelayUITests;
+			packageProductDependencies = (
+			);
+			productName = RelayUITests;
+			productReference = 7E1A0000000000000000000C /* RelayUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7E1A00000000000000000026 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2610;
+				LastUpgradeCheck = 2610;
+				TargetAttributes = {
+					7E1A00000000000000000042 = {
+						TestTargetID = 7E1A0000000000000000002D;
+					};
+				};
+			};
+			buildConfigurationList = 7E1A0000000000000000001F /* Configurations */;
+			developmentRegion = fr;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				fr,
+				Base,
+			);
+			mainGroup = 7E1A0000000000000000000E /* Relay iOS */;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7E1A0000000000000000000F /* RelayKit */,
+				7E1A00000000000000000010 /* SwiftTerm */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 7E1A0000000000000000000D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7E1A0000000000000000002D /* Relay */,
+				7E1A00000000000000000027 /* RelayIsland */,
+				7E1A0000000000000000002A /* RelayNotice */,
+				7E1A00000000000000000042 /* RelayUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7E1A00000000000000000025 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E1A00000000000000000019 /* Demo */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E1A00000000000000000033 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E1A00000000000000000039 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E1A0000000000000000003F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7E1A00000000000000000023 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E1A00000000000000000031 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E1A00000000000000000037 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E1A0000000000000000003D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7E1A00000000000000000029 /* RelayIsland */ = {
+			isa = PBXTargetDependency;
+			target = 7E1A00000000000000000027 /* RelayIsland */;
+			targetProxy = 7E1A00000000000000000028 /* RelayIsland */;
+		};
+		7E1A0000000000000000002C /* RelayNotice */ = {
+			isa = PBXTargetDependency;
+			target = 7E1A0000000000000000002A /* RelayNotice */;
+			targetProxy = 7E1A0000000000000000002B /* RelayNotice */;
+		};
+		7E1A00000000000000000041 /* Relay */ = {
+			isa = PBXTargetDependency;
+			target = 7E1A0000000000000000002D /* Relay */;
+			targetProxy = 7E1A00000000000000000040 /* Relay */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		7E1A0000000000000000001D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7E1A00000000000000000008 /* Relay.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_LANGUAGE = fr;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		7E1A0000000000000000001E /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7E1A00000000000000000008 /* Relay.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_LANGUAGE = fr;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		7E1A00000000000000000020 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Relay;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+			};
+			name = Debug;
+		};
+		7E1A00000000000000000021 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Relay;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+			};
+			name = Release;
+		};
+		7E1A0000000000000000002E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/Extension.entitlements;
+				INFOPLIST_FILE = "Config/Island-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Relay;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID).island";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		7E1A0000000000000000002F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/Extension.entitlements;
+				INFOPLIST_FILE = "Config/Island-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Relay;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID).island";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		7E1A00000000000000000034 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/Extension.entitlements;
+				INFOPLIST_FILE = "Config/Notice-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Relay;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID).notice";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		7E1A00000000000000000035 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/Extension.entitlements;
+				INFOPLIST_FILE = "Config/Notice-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Relay;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID).notice";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		7E1A0000000000000000003A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID).uitests";
+				TEST_TARGET_NAME = Relay;
+			};
+			name = Debug;
+		};
+		7E1A0000000000000000003B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID).uitests";
+				TEST_TARGET_NAME = Relay;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7E1A0000000000000000001F /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E1A0000000000000000001D /* Debug */,
+				7E1A0000000000000000001E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E1A00000000000000000022 /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E1A00000000000000000020 /* Debug */,
+				7E1A00000000000000000021 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E1A00000000000000000030 /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E1A0000000000000000002E /* Debug */,
+				7E1A0000000000000000002F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E1A00000000000000000036 /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E1A00000000000000000034 /* Debug */,
+				7E1A00000000000000000035 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E1A0000000000000000003C /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E1A0000000000000000003A /* Debug */,
+				7E1A0000000000000000003B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		7E1A0000000000000000000F /* RelayKit */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = RelayKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		7E1A00000000000000000010 /* SwiftTerm */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/migueldeicaza/SwiftTerm";
+			requirement = {
+				kind = exactVersion;
+				version = 1.21.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7E1A00000000000000000011 /* RelayKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7E1A0000000000000000000F /* RelayKit */;
+			productName = RelayKit;
+		};
+		7E1A00000000000000000013 /* SwiftTerm */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7E1A00000000000000000010 /* SwiftTerm */;
+			productName = SwiftTerm;
+		};
+		7E1A00000000000000000015 /* RelayKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7E1A0000000000000000000F /* RelayKit */;
+			productName = RelayKit;
+		};
+		7E1A00000000000000000017 /* RelayKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7E1A0000000000000000000F /* RelayKit */;
+			productName = RelayKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 7E1A00000000000000000026 /* Project object */;
+}
