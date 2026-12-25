@@ -22,6 +22,7 @@ use crate::events::Events;
 use crate::images;
 use crate::paths::Paths;
 use crate::sessions::Sessions;
+use crate::team;
 use crate::util::{create_private_dir, now_ms, random_hex, read_json, write_json};
 
 const TICK: Duration = Duration::from_secs(1);
@@ -380,6 +381,24 @@ impl Lines {
             }
             Ok(line.queue())
         })
+    }
+
+    /// Avis de Relay à une session qui dirige une équipe. Ceux qui attendent n'en font qu'un.
+    pub fn notify(&self, app: &App, id: &str, text: &str) -> ApiResult<()> {
+        app.sessions.get(id)?;
+        let joined = self.change(&app.sessions, id, |line| {
+            let leaving = line.sending && line.items.len() == 1;
+            let last = line.items.last_mut().filter(|last| last.text.starts_with(team::NOTICE));
+            let Some(last) = last.filter(|_| !leaving) else { return Ok(false) };
+            last.text.push('\n');
+            last.text.push_str(text);
+            Ok(true)
+        })?;
+        if !joined {
+            let text = format!("{}{text}", team::NOTICE);
+            self.add(app, id, AddToQueue { text, images: Vec::new(), resume: false })?;
+        }
+        Ok(())
     }
 
     pub fn remove(&self, sessions: &Sessions, id: &str, item: &str) -> ApiResult<Queue> {

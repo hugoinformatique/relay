@@ -137,9 +137,9 @@ conversation revient, pas un programme en cours d'exécution.
   processus par le numéro de la prise, puis au projet par son dossier de départ. Une seule question HTTP par
   écoute ; ce qui ne parle pas HTTP n'est jamais montré. Le Mac ouvre ces ports par SSH ; l'iPhone, qui n'a pas SSH, par un
   WebSocket de l'agent (3.17).
-- Écriture, limitée à deux cas : créer un dossier de projet et cloner un dépôt. Sans cela, un
-  client au VPS vide arriverait sur un dashboard sans rien pouvoir y faire. Pas de commit, de push
-  ni de changement de branche depuis l'app en V1 : le terminal est là pour ça.
+- Écriture, limitée à trois cas : créer un dossier de projet, cloner un dépôt, ajouter ou retirer une copie de travail
+  (3.18). Sans les deux premiers, un client au VPS vide arriverait sur un dashboard sans rien pouvoir y faire. Pas de commit,
+  de push ni de changement de branche depuis l'app : le terminal est là pour ça.
 
 ### 3.5 Terminaux IA et comptes
 
@@ -466,6 +466,23 @@ conséquence est écrite dans la documentation : la clé vient du compte qui a s
 - iOS reprend les ports d'une app endormie : ils se ferment au départ et se rouvrent au retour, sur le même numéro.
 - Toutes ces apps s'appellent `localhost` : chaque projet a son propre stockage web, effacé avec le serveur (`SiteMemory`).
 
+### 3.18 Copies de travail et équipes
+
+- Une copie est un `git worktree` ordinaire dans `~/worktrees` (`git/copies.rs`). Une session y garde `project_path`, le même
+  dossier dans le dépôt principal : c'est lui qui la range sous son projet. Une branche créée par Relay porte la marque
+  `branch.<nom>.relaycopy` dans la configuration du dépôt : elle seule peut être supprimée, une fois réunie.
+- Retirer ne perd rien : refus si une session y est ouverte, si du travail n'est pas enregistré ou si des commits ne sont sur
+  aucune branche.
+- Une équipe passe par un serveur MCP propre à la session qui dirige (`team.rs`) : `relay-agent team`, lancé par l'outil,
+  relaie chaque appel à l'agent par sa socket locale. Cinq outils : `start_agent`, `list_agents`, `read_agent`,
+  `message_agent`, `close_agent`. Il est donné au lancement (`--mcp-config` pour Claude Code, `-c mcp_servers.relay` pour
+  Codex) : rien n'est écrit dans la configuration de l'utilisateur. **Constaté** : les consignes du serveur arrivent au
+  modèle avec les deux outils.
+- Des sessions entières plutôt que les sous-agents de l'outil : l'utilisateur voit chacune, y répond et l'arrête. Un membre
+  n'a pas les outils d'équipe, il ne peut donc pas en lancer d'autres. Six au plus.
+- La fin d'un membre s'ajoute aux demandes à la suite (3.16) de celle qui dirige, après cinq secondes de repos : aucune
+  attente active, et rien ne se perd si elle travaille encore.
+
 ## 4. API /v1
 
 Règles de stabilité :
@@ -482,7 +499,7 @@ Règles de stabilité :
 |---|---|
 | `GET /v1/health` | version, uptime, CPU, RAM, disque, `capabilities` |
 | `GET /v1/events` (WS) | changements : sessions, projets, conso, jobs, mise à jour |
-| `GET, POST /v1/sessions` | lister, créer (`shell`, `claude`, `codex`, `assistant` ; dossier ; compte) |
+| `GET, POST /v1/sessions` | lister, créer (`shell`, `claude`, `codex`, `assistant` ; dossier ; compte ; copie de travail ; équipe) |
 | `GET, PATCH, DELETE /v1/sessions/{id}` | détail, renommer, fermer |
 | `POST /v1/sessions/{id}/reopen` | rouvrir une session interrompue, ou dont l'outil est quitté et le shell au repos |
 | `POST /v1/sessions/{id}/account` | continuer la même conversation sous un autre compte du même outil |
@@ -499,9 +516,10 @@ Règles de stabilité :
 | `GET /v1/sessions/{id}/chat/commands` | commandes « / » de l'outil |
 | `GET, PUT /v1/roots` | dossiers racines |
 | `GET, POST /v1/projects` | lister ; créer ou cloner |
-| `GET /v1/projects/{id}` | statut Git et worktrees |
+| `GET /v1/projects/{id}?folder=` | statut Git et worktrees ; `folder` : depuis une copie de travail |
+| `DELETE /v1/projects/{id}/copies?path=` | retirer une copie de travail ; rend sa branche si elle est gardée |
 | `GET /v1/projects/{id}/branches`, `/commits` | branches, derniers commits |
-| `GET /v1/projects/{id}/graph?limit=` | commits avec leurs parents et leurs branches, pour le dessin |
+| `GET /v1/projects/{id}/graph?limit=&folder=` | commits avec leurs parents et leurs branches, pour le dessin |
 | `GET /v1/pulls?fresh=` | pull requests ouvertes de tous les projets, ou ce qui manque pour les lire |
 | `GET /v1/projects/{id}/pulls/{number}` | détail : vérifications, relectures, fichiers, discussion |
 | `POST /v1/projects/{id}/pulls/{number}/reviews`, `/merge` | publier un avis ; fusionner, puis relire l'état |
@@ -575,6 +593,8 @@ Un jeton valide donne un terminal, donc tous les droits de l'utilisateur sur le 
 | Contenu hostile affiché dans un terminal | aucun secret dans l'interface, CSP stricte, liens ouverts après contrôle du schéma, écriture dans le presse-papiers par le terminal désactivée, caractères de contrôle retirés des collages ; l'interface ne peut pas demander de jeton |
 | Texte hostile dans une réponse du chat | Markdown rendu en éléments, jamais en HTML ; liens http et https seulement ; caractères de contrôle retirés des messages envoyés |
 | Autorisation donnée par erreur | la demande affichée porte un identifiant, une réponse arrivée après coup est refusée ; une demande qui vient d'apparaître ignore les touches pendant 450 ms |
+| Agent qui en lance d'autres sans fin | six par équipe, un membre ne peut pas en lancer ; chacun demande ses autorisations à l'utilisateur, comme une session ordinaire |
+| Autre programme qui se dit membre d'une équipe | outils d'équipe servis par la socket locale, que seul le même utilisateur du VPS peut ouvrir ; ils n'ouvrent que des sessions du même projet |
 | Injection de commande | programmes lancés avec une liste d'arguments, jamais par une chaîne shell construite |
 | Dépôt cloné hostile (filtres Git, nom de dossier piégé, tube ou périphérique à la place d'un fichier) | filtres et hooks neutralisés, noms jamais interprétés par tmux, lectures limitées aux fichiers ordinaires et bornées |
 | Voisin du tailnet qui sature l'agent sans jeton | 10 s par requête, 64 connexions par adresse, réserve séparée pour le tunnel SSH, essais d'appairage comptés par adresse |
@@ -755,6 +775,8 @@ liaison avec chacun. Changer de serveur remonte l'écran entier : rien d'un serv
 | Protection d'un vrai VPS chez un hébergeur, depuis l'app (le script est essayé sur de vrais Debian 12 et 13, Ubuntu 22.04 et 24.04 en conteneurs) | premier VPS neuf | correctif ; le retour arrière limite le risque |
 | iOS accepte le certificat épinglé à travers le vrai tunnel de Tailscale (prouvé dans un simulateur, vers une adresse de sa plage) | premier iPhone | exception réseau plus large, l'empreinte reste exigée |
 | Envois réels d'Apple : île app fermée, notifications chiffrées, relance avant huit heures (essayés face à un faux service local) | premier iPhone signé | île tenue par l'app ouverte seulement |
+| Une équipe de vrais agents, du partage à la réunion des branches (outils et consignes reçus par les vrais Claude Code et Codex, face à un modèle simulé) | premier essai | consignes revues |
+| Une session d'équipe Codex rouverte retrouve ses outils | premier essai | nouvelle session |
 | Une app en développement sur un vrai iPhone, en réseau mobile (essayée dans un simulateur, à travers un faux agent) | premier essai | plusieurs connexions par WebSocket |
 | Le groupe d'apps partage le Trousseau avec les extensions | premier iPhone signé | groupe de Trousseau déclaré |
 | Signature et envoi à TestFlight par `ios-release.yml` | premier lancement du workflow | Xcode Cloud, qui marche |

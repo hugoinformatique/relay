@@ -20,6 +20,10 @@
   fermée ou non. À la limite du compte, le travail reprend tout seul à son retour.
   / Follow-up requests, on the Mac (⌘Enter) and the iPhone: they leave one by one once the agent is done with the previous
   one, app open or not. When the account hits its limit, the work resumes by itself when it is back.
+- Une copie de travail par agent, sur le Mac et l'iPhone : une session s'ouvre dans son propre worktree, sur sa branche. Et des
+  équipes : un agent en lance d'autres, chacun dans sa copie, puis relit et réunit leur travail.
+  / One working copy per agent, on the Mac and the iPhone: a session opens in its own worktree, on its own branch. And teams:
+  an agent starts others, each in its own copy, then reviews their work and brings it together.
 - iPhone : l'app qu'un agent est en train de coder s'ouvre depuis sa conversation ou son projet, sans la rendre publique.
   Une capture de la page se joint au message d'un toucher.
   / iPhone: the app an agent is building opens from its conversation or its project, without making it public. A capture of

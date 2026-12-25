@@ -4,7 +4,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use relay_protocol::ports::Port;
 use relay_protocol::projects::{
-    Branch, Commit, CreateProject, Graph, Project, ProjectDetail, Roots,
+    Branch, Commit, CreateProject, Graph, Project, ProjectDetail, RemovedCopy, Roots,
 };
 use relay_protocol::system::{Job, Topic};
 use serde::Deserialize;
@@ -122,13 +122,48 @@ pub async fn create(
     Ok((StatusCode::ACCEPTED, created(Some(job))))
 }
 
+#[derive(Debug, Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct FolderQuery {
+    /// Copie de travail du projet à regarder, ou un dossier qu'elle contient. Par défaut, le dossier
+    /// principal. Un agent sans la capacité `projects.copies` ignore ce choix.
+    folder: Option<String>,
+}
+
 /// Détail d'un projet : fichiers modifiés et worktrees.
-#[utoipa::path(get, path = "/v1/projects/{id}", params(("id" = String, Path)), responses((status = 200, body = ProjectDetail)), security(("token" = [])))]
+#[utoipa::path(get, path = "/v1/projects/{id}", params(("id" = String, Path), FolderQuery), responses((status = 200, body = ProjectDetail)), security(("token" = [])))]
 pub async fn get(
     State(app): Shared,
     Path(id): Path<String>,
+    Query(query): Query<FolderQuery>,
 ) -> ApiResult<axum::Json<ProjectDetail>> {
-    git::detail(&app.project_path(&id).await?).await.map(axum::Json)
+    let folder = app.project_folder(&id, query.folder.as_deref()).await?;
+    let mut detail = git::detail(&folder).await?;
+    // Une copie n'est pas un projet de plus : son identifiant ne mènerait nulle part.
+    detail.project.id = id;
+    Ok(axum::Json(detail))
+}
+
+#[derive(Debug, Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct CopyQuery {
+    /// Dossier de la copie, ou un dossier qu'elle contient.
+    path: String,
+}
+
+/// Retire une copie de travail. Refusé si une session y est ouverte ou si elle contient du travail
+/// non enregistré.
+#[utoipa::path(delete, path = "/v1/projects/{id}/copies", params(("id" = String, Path), CopyQuery), responses((status = 200, body = RemovedCopy)), security(("token" = [])))]
+pub async fn remove_copy(
+    State(app): Shared,
+    Path(id): Path<String>,
+    Query(query): Query<CopyQuery>,
+) -> ApiResult<axum::Json<RemovedCopy>> {
+    let project = app.project_path(&id).await?;
+    let removing =
+        tokio::spawn(async move { app.remove_copy(&project, FilePath::new(&query.path)).await });
+    let kept = removing.await.map_err(|error| ApiError::internal("the copy was kept", error))??;
+    Ok(axum::Json(RemovedCopy { kept_branch: kept }))
 }
 
 #[utoipa::path(get, path = "/v1/projects/{id}/branches", params(("id" = String, Path)), responses((status = 200, body = Vec<Branch>)), security(("token" = [])))]
@@ -157,13 +192,14 @@ pub async fn commits(
 }
 
 /// Branches récentes et leurs liens, de quoi les dessiner.
-#[utoipa::path(get, path = "/v1/projects/{id}/graph", params(("id" = String, Path), CommitsQuery), responses((status = 200, body = Graph)), security(("token" = [])))]
+#[utoipa::path(get, path = "/v1/projects/{id}/graph", params(("id" = String, Path), CommitsQuery, FolderQuery), responses((status = 200, body = Graph)), security(("token" = [])))]
 pub async fn graph(
     State(app): Shared,
     Path(id): Path<String>,
     Query(query): Query<CommitsQuery>,
+    Query(place): Query<FolderQuery>,
 ) -> ApiResult<axum::Json<Graph>> {
-    let path = app.project_path(&id).await?;
+    let path = app.project_folder(&id, place.folder.as_deref()).await?;
     git::graph(&path, query.limit.unwrap_or(30)).await.map(axum::Json)
 }
 

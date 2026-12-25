@@ -37,6 +37,7 @@ pub mod service;
 pub mod sessions;
 pub mod sockets;
 pub mod system;
+pub mod team;
 pub mod tls;
 pub mod tmux;
 pub mod tools;

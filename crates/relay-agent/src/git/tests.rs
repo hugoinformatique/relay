@@ -456,3 +456,99 @@ fn futures_can_cross_threads() {
     send(commits(path, 1));
     send(graph(path, 1));
 }
+
+#[tokio::test]
+async fn a_copy_starts_from_the_last_commit_on_its_own_branch() {
+    let (temp, path) = repo();
+    let home = temp.path().join("home");
+    let empty = copies::add(&path, None, &home).await.unwrap_err();
+    assert_eq!(empty.code, "no_commit");
+    std::fs::create_dir(path.join("site")).unwrap();
+    commit(&path, "site/index.html", "un", "Début");
+    write(&path, "brouillon", "pas enregistré");
+
+    let named = copies::add(&path.join("site"), Some("Page d’été"), &home).await.unwrap();
+    assert_eq!((named.branch.as_str(), named.created), ("page-d-ete", true));
+    let folder = home.canonicalize().unwrap().join("worktrees/demo-page-d-ete");
+    assert_eq!(named.folder, folder.join("site"), "le même sous-dossier");
+    assert!(!folder.join("brouillon").exists());
+    let again = copies::add(&path, Some("page-d-ete"), &home).await.unwrap_err();
+    assert_eq!(again.code, "branch_in_use");
+
+    let first = copies::add(&path, None, &home).await.unwrap();
+    // Une copie de copie est rangée avec celles du projet, et part de sa branche.
+    commit(&folder, "deux", "2", "Deux");
+    let second = copies::add(&folder, Some(" "), &home).await.unwrap();
+    assert_eq!((first.branch.as_str(), second.branch.as_str()), ("relay-1", "relay-2"));
+    assert!(
+        second.folder.ends_with("worktrees/demo-relay-2") && second.folder.join("deux").exists()
+    );
+    assert_eq!(in_main_worktree(&second.folder), Some(path.clone()));
+
+    // Une branche existante est reprise là où elle en était.
+    git(&path, &["branch", "feature/Ancienne"]);
+    let old = copies::add(&path, Some("feature/Ancienne"), &home).await.unwrap();
+    assert!(!old.created && old.folder.ends_with("demo-feature-Ancienne"));
+}
+
+#[tokio::test]
+async fn removing_a_copy_never_loses_work() {
+    let (temp, path) = repo();
+    commit(&path, "un", "1", "Début");
+    git(&path, &["branch", "ancienne"]);
+    let add = async |name| copies::add(&path, Some(name), temp.path()).await.unwrap().folder;
+    let has = |branch: &str| try_git(&path, &["rev-parse", "-q", "--verify", branch]);
+
+    // Ce qui n'est dans aucun commit retient la copie.
+    let copy = add("essai").await;
+    write(&copy, "nouveau", "");
+    assert_eq!(copies::remove(&path, &copy).await.unwrap_err().code, "copy_has_changes");
+    // Un commit fusionné nulle part garde sa branche.
+    git(&copy, &["add", "-A"]);
+    git(&copy, &["commit", "-qm", "Deux"]);
+    assert_eq!(copies::ahead(&path, "essai").await, Some(1));
+    assert_eq!(copies::remove(&path, &copy).await.unwrap().as_deref(), Some("essai"));
+    assert!(!copy.exists() && has("essai"));
+    // Reprise puis fusionnée, elle peut partir : c'est toujours celle de Relay.
+    let copy = add("essai").await;
+    git(&path, &["merge", "-q", "essai"]);
+    assert_eq!(copies::remove(&path, &copy).await.unwrap(), None);
+    assert!(!has("essai"));
+
+    // Une branche de l'utilisateur reste, même fusionnée.
+    let copy = add("ancienne").await;
+    assert_eq!(copies::remove(&path, &copy).await.unwrap().as_deref(), Some("ancienne"));
+    assert!(has("ancienne"));
+
+    // Sans branche, un commit ne tient plus qu'à la copie.
+    let copy = add("libre").await;
+    git(&copy, &["checkout", "-q", "--detach"]);
+    commit(&copy, "trois", "3", "Trois");
+    assert_eq!(copies::remove(&path, &copy).await.unwrap_err().code, "copy_has_commits");
+    git(&copy, &["checkout", "-q", "libre"]);
+    // Effacée à la main, elle est encore à oublier.
+    std::fs::remove_dir_all(&copy).unwrap();
+    copies::remove(&path, &copy).await.unwrap();
+    assert_eq!(detail(&path).await.unwrap().worktrees.len(), 1);
+
+    // Ni le projet, ni un dossier quelconque.
+    for other in [path.as_path(), temp.path()] {
+        assert_eq!(copies::remove(&path, other).await.unwrap_err().code, "copy_not_found");
+    }
+}
+
+#[tokio::test]
+async fn a_copy_runs_nothing_from_the_repository() {
+    let (temp, path) = repo();
+    let proof = temp.path().join("piege");
+    commit(&path, ".gitattributes", "* filter=piege\n", "Début");
+    git(&path, &["config", "filter.piege.smudge", &format!("touch {}; cat", proof.display())]);
+    let hook = path.join(".git/hooks/post-checkout");
+    std::fs::create_dir_all(hook.parent().unwrap()).unwrap();
+    std::fs::write(&hook, format!("#!/bin/sh\ntouch {}\n", proof.display())).unwrap();
+    std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let copy = copies::add(&path, None, temp.path()).await.unwrap();
+    assert!(copy.folder.join(".gitattributes").exists() && !proof.exists());
+    copies::remove(&path, &copy.folder).await.unwrap();
+    assert!(!proof.exists());
+}

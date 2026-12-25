@@ -14,17 +14,20 @@ const text = t.shell.project;
 export function GitPanel({
   server,
   project,
+  folder,
   apps,
   working,
 }: {
   server: string;
   project: Project;
+  /** Copie de travail de la session, si elle n'est pas dans le dossier du projet. */
+  folder: string | undefined;
   apps: Apps;
   /** L'agent de cette session travaille. */
   working: boolean;
 }) {
-  const detail = useDetail(server, project.id);
-  const git = detail.data?.git ?? project.git;
+  const detail = useDetail(server, project.id, folder);
+  const git = detail.data?.git ?? (folder ? null : project.git);
   const open = appsOf(apps.list, project);
   return (
     <div className={css.panel}>
@@ -52,7 +55,13 @@ export function GitPanel({
       </section>
       <section>
         <h2>{text.branches}</h2>
-        <Graph server={server} project={detail.data ?? project} limit={14} working={working} />
+        <Graph
+          server={server}
+          project={detail.data ?? project}
+          folder={folder}
+          limit={14}
+          working={working}
+        />
       </section>
       <ProjectTotal server={server} project={project.id} />
     </div>

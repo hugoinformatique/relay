@@ -244,6 +244,11 @@
   margin: 0 0 6px 20px;
 }
 
+/* L'équipe d'une session, en retrait sous elle comme les sessions sous leur projet. */
+.team {
+  margin-left: 16px;
+}
+
 /* Une app en développement, sous son projet comme les sessions. */
 .apps {
   margin-left: 20px;
@@ -751,6 +756,17 @@
 .form {
   display: grid;
   gap: 16px;
+}
+
+.place {
+  display: grid;
+  gap: 8px;
+}
+
+.place > p {
+  margin: 0;
+  font-size: var(--text-s);
+  color: var(--ink-2);
 }
 
 .choices {

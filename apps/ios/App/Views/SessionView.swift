@@ -33,10 +33,10 @@ struct SessionView: View {
           Button("Renommer") { Task { await model.attempt { _ = try await store.api.rename(id, to: name); await store.read(.sessions) } } }
         }
         .confirmationDialog("Terminer cette session ?", isPresented: $isClosing, titleVisibility: .visible) {
-          Button("Terminer la session", role: .destructive) {
-            Task { if await model.attempt({ try await store.close(session) }) != nil { dismiss() } }
+          ClosingChoices(session: session) { copy in
+            Task { if await model.attempt({ try await store.close(session, withCopy: copy) }) != nil { dismiss() } }
           }
-        } message: { Text("Ce qui tourne dedans s’arrête. La conversation reste sur le serveur.") }
+        } message: { ClosingChoices.message(session) }
         .sheet(isPresented: $isMoving) { AccountSheet(session: session).environment(store).environment(model) }
       } else {
         FailureView(failure: Failure("session_not_found")).padding().frame(maxHeight: .infinity, alignment: .top)
@@ -55,7 +55,7 @@ struct SessionView: View {
     case .working: line?.step?.sentence ?? "Au travail"
     case .asking: "Vous attend"
     case .limited: "Limite du compte atteinte"
-    default: "\(Format.name(of: session.cwd)), \(session.toolLabel(store.assistants))"
+    default: "\(session.place), \(session.toolLabel(store.assistants))"
     }
   }
 

@@ -27,7 +27,7 @@ use crate::tmux::server::{NewSession, Tmux};
 use crate::upkeep::Target;
 use crate::usage::{SESSION_VARIABLE, SessionLink, forget_link, linked_conversation};
 use crate::util::{expand_home, now_ms, random_hex, read_json, uuid, write_json};
-use crate::{github, images, launch, needs, process, tools};
+use crate::{git, github, images, launch, needs, process, team, tools};
 
 const PREFIX: &str = "r-";
 const DEFAULT_SIZE: (u16, u16) = (120, 32);
@@ -54,6 +54,19 @@ struct Record {
     #[serde(default)]
     assistant: Option<String>,
     cwd: PathBuf,
+    /// Même dossier dans le dépôt principal, si `cwd` est dans une copie de travail. Noté à
+    /// l'ouverture : la copie peut disparaître avant la session.
+    #[serde(default)]
+    project: Option<PathBuf>,
+    /// Session qui dirige celle-ci.
+    #[serde(default)]
+    lead: Option<String>,
+    /// Cette session dirige une équipe.
+    #[serde(default)]
+    team: bool,
+    /// Celle qui la dirige attend d'apprendre qu'elle a fini.
+    #[serde(default)]
+    owes: bool,
     account_id: Option<String>,
     /// Dossier du compte, gardé pour rouvrir la session même si le compte a été oublié.
     config_dir: Option<PathBuf>,
@@ -228,6 +241,8 @@ impl Sessions {
         let same_server = server.is_some() && server == saved.server;
         let mut state = self.lock();
         for mut record in saved.sessions {
+            // Session d'un agent qui ne le notait pas encore.
+            record.project = record.project.or_else(|| git::in_main_worktree(&record.cwd));
             if let Some(index) = live.iter().position(|session| session.name == record.id) {
                 let found = live.swap_remove(index);
                 (record.cols, record.rows) = (found.cols, found.rows);
@@ -248,6 +263,10 @@ impl Sessions {
                 kind: SessionKind::Shell,
                 assistant: None,
                 cwd: self.paths.home.clone(),
+                project: None,
+                lead: None,
+                team: false,
+                owes: false,
                 account_id: None,
                 config_dir: None,
                 conversation_id: None,
@@ -512,6 +531,29 @@ impl Sessions {
         self.events.changed(Topic::Sessions, Some(id.to_owned()));
     }
 
+    /// Vrai si une session, même interrompue, est ouverte dans ce dossier.
+    pub fn inside(&self, folder: &Path) -> bool {
+        self.lock().entries.values().any(|entry| entry.record.cwd.starts_with(folder))
+    }
+
+    /// Celle qui dirige `id` attend, ou n'attend plus, d'apprendre qu'elle a fini.
+    pub fn set_owes(&self, id: &str, owes: bool) {
+        let mut state = self.lock();
+        let Some(entry) = state.entries.get_mut(id).filter(|entry| entry.record.owes != owes)
+        else {
+            return;
+        };
+        entry.record.owes = owes;
+        self.save(&state);
+    }
+
+    /// Sessions d'une équipe dont on attend la fin. Vrai : leur outil a quitté le terminal.
+    pub fn owing(&self) -> Vec<(Session, bool)> {
+        let state = self.lock();
+        let owing = state.entries.values().filter(|entry| entry.record.owes);
+        owing.map(|entry| (describe(entry), entry.record.quit)).collect()
+    }
+
     pub fn hub(&self, id: &str) -> ApiResult<Arc<Hub>> {
         let state = self.lock();
         let entry = state.entries.get(id).ok_or_else(unknown)?;
@@ -533,12 +575,14 @@ impl Sessions {
         state.entries.values().filter_map(link).collect()
     }
 
-    /// « Claude Code », puis « Claude Code 2 » dans le même dossier.
-    fn free_name(&self, base: &str, cwd: &Path) -> String {
+    /// « Claude Code », puis « Claude Code 2 » dans le même projet, copies comprises.
+    fn free_name(&self, base: &str, folder: &Path) -> String {
         let state = self.lock();
         let taken = |name: &str| {
             let mut records = state.entries.values().map(|entry| &entry.record);
-            records.any(|record| record.cwd == cwd && record.name == name)
+            records.any(|record| {
+                record.project.as_ref().unwrap_or(&record.cwd) == folder && record.name == name
+            })
         };
         let numbered = (2..).map(|number| format!("{base} {number}"));
         let mut names = std::iter::once(base.to_owned()).chain(numbered);
@@ -549,8 +593,13 @@ impl Sessions {
         &self,
         request: &CreateSession,
         account: Option<AccountRef>,
+        lead: Option<String>,
     ) -> ApiResult<Session> {
+        if request.team && !matches!(request.kind, SessionKind::Claude | SessionKind::Codex) {
+            return Err(ApiError::invalid("team_unavailable", "this tool cannot lead a team"));
+        }
         let cwd = self.folder(request.cwd.as_deref())?;
+        let project = git::in_main_worktree(&cwd);
         let assistant = match (request.kind, request.assistant.as_deref()) {
             (SessionKind::Assistant, id) => Some(catalogued(id)?.id.clone()),
             _ => None,
@@ -565,10 +614,14 @@ impl Sessions {
         let record = Record {
             id,
             named: name.is_some(),
-            name: name.unwrap_or_else(|| self.free_name(known, &cwd)),
+            name: name.unwrap_or_else(|| self.free_name(known, project.as_ref().unwrap_or(&cwd))),
             kind: request.kind,
             assistant,
             cwd,
+            project,
+            lead,
+            team: request.team,
+            owes: false,
             account_id: account.as_ref().map(|account| account.id.clone()),
             config_dir: account.as_ref().map(|account| account.config_dir.clone()),
             conversation_id: conversation,
@@ -627,6 +680,10 @@ impl Sessions {
             kind: SessionKind::Shell,
             assistant: None,
             cwd: self.paths.home.clone(),
+            project: None,
+            lead: None,
+            team: false,
+            owes: false,
             account_id: account.map(|account| account.id.clone()),
             config_dir: account.map(|account| account.config_dir.clone()),
             conversation_id: None,
@@ -736,7 +793,13 @@ impl Sessions {
             SessionKind::Shell => Ok(launch::shell(&shell)),
             SessionKind::Claude => {
                 let program = self.program(ToolId::Claude)?;
-                let mut args = vec!["--settings".to_owned(), self.claude_settings()];
+                let mut args = Vec::new();
+                if record.team {
+                    let tools = team::server(&self.paths, &record.id).for_claude();
+                    // `--mcp-config` prend tout ce qui le suit jusqu'à l'option suivante.
+                    args.extend(["--mcp-config".to_owned(), tools]);
+                }
+                args.extend(["--settings".to_owned(), self.claude_settings(record.team)]);
                 if let Some(id) = conversation {
                     // Une conversation sans message n'a pas de journal, et ne peut pas être reprise.
                     let resumable = reopening
@@ -753,9 +816,13 @@ impl Sessions {
             }
             SessionKind::Codex => {
                 let program = self.program(ToolId::Codex)?;
-                let args =
-                    conversation.filter(|_| reopening).map(|id| vec!["resume".to_owned(), id]);
-                let args = args.unwrap_or_default();
+                let mut args = Vec::new();
+                if record.team {
+                    args.extend(team::server(&self.paths, &record.id).for_codex());
+                }
+                if let Some(id) = conversation.filter(|_| reopening) {
+                    args.extend(["resume".to_owned(), id]);
+                }
                 Ok(self.codex_command(&shell, &record.id, &program, args))
             }
             SessionKind::Assistant => {
@@ -789,7 +856,7 @@ impl Sessions {
 
     /// Ligne d'état et hooks ajoutés pour cette seule session, sans toucher aux réglages de
     /// l'utilisateur : ses propres hooks continuent de s'exécuter.
-    fn claude_settings(&self) -> String {
+    fn claude_settings(&self, team: bool) -> String {
         let binary = self.paths.binary().to_string_lossy().replace('\'', r"'\''");
         let statusline = format!("'{binary}' statusline");
         // Un hook qui échoue avec le code 2 bloque l'outil : un agent d'une autre version ne doit
@@ -805,14 +872,18 @@ impl Sessions {
             quick.map(|event| (event.to_owned(), hook(5))).into_iter().collect();
         // Une demande peut attendre toute une nuit.
         hooks.insert(crate::chat::hook::PERMISSION.to_owned(), hook(86_400));
-        serde_json::json!({
+        let mut settings = serde_json::json!({
             "statusLine": { "type": "command", "command": statusline },
             "hooks": hooks,
-        })
-        .to_string()
+        });
+        if team {
+            // S'ajoute aux autorisations de l'utilisateur, et ne couvre que les outils d'équipe.
+            settings["permissions"] = serde_json::json!({ "allow": [team::PERMISSION] });
+        }
+        settings.to_string()
     }
 
-    fn folder(&self, requested: Option<&str>) -> ApiResult<PathBuf> {
+    pub fn folder(&self, requested: Option<&str>) -> ApiResult<PathBuf> {
         let path = requested
             .map_or_else(|| self.paths.home.clone(), |path| expand_home(path, &self.paths.home));
         let path = path.canonicalize().ok().filter(|path| path.is_dir());
@@ -1040,6 +1111,9 @@ fn describe(entry: &Entry) -> Session {
         assistant: record.assistant.clone(),
         state: if hub.is_some() { SessionState::Running } else { SessionState::Interrupted },
         cwd: record.cwd.to_string_lossy().into_owned(),
+        project_path: record.project.as_ref().map(|path| path.to_string_lossy().into_owned()),
+        lead: record.lead.clone(),
+        team: record.team,
         account_id: record.account_id.clone(),
         conversation_id: record.conversation_id.clone(),
         foreground: hub.and_then(|hub| hub.foreground()),

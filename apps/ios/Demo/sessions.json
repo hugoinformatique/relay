@@ -37,7 +37,10 @@
   "rows": 32,
   "viewers": 0,
   "created_at_ms": 1798156062527,
-  "last_activity_ms": 1798156063546
+  "last_activity_ms": 1798156063546,
+  "project_path": null,
+  "lead": null,
+  "team": false
  },
  {
   "id": "demo-2",
@@ -60,7 +63,10 @@
   "rows": 32,
   "viewers": 0,
   "created_at_ms": 1798156063695,
-  "last_activity_ms": 1798156064816
+  "last_activity_ms": 1798156064816,
+  "project_path": "/home/demo/projets/atelier-velo",
+  "lead": null,
+  "team": false
  },
  {
   "id": "demo-3",
@@ -100,7 +106,10 @@
   "rows": 32,
   "viewers": 0,
   "created_at_ms": 1798156065115,
-  "last_activity_ms": 1798156066004
+  "last_activity_ms": 1798156066004,
+  "project_path": null,
+  "lead": null,
+  "team": false
  },
  {
   "id": "demo-4",
@@ -123,7 +132,10 @@
   "rows": 32,
   "viewers": 0,
   "created_at_ms": 1798156066276,
-  "last_activity_ms": 1798156067817
+  "last_activity_ms": 1798156067817,
+  "project_path": null,
+  "lead": null,
+  "team": false
  },
  {
   "id": "demo-5",
@@ -146,6 +158,9 @@
   "rows": 32,
   "viewers": 0,
   "created_at_ms": 1798156068032,
-  "last_activity_ms": null
+  "last_activity_ms": null,
+  "project_path": null,
+  "lead": null,
+  "team": false
  }
 ]

@@ -196,7 +196,13 @@ fn assemble(
         let memo = memos.entry(session.id.clone()).or_default();
         let Some(mood) = memo.settle(mood(session), now) else { continue };
         let active = matches!(mood, LiveMood::Working | LiveMood::Asking);
-        let folder = session.cwd.rsplit('/').find(|part| !part.is_empty());
+        // Une copie de travail porte le nom de son projet.
+        let folder = session
+            .project_path
+            .as_ref()
+            .unwrap_or(&session.cwd)
+            .rsplit('/')
+            .find(|part| !part.is_empty());
         let running = session.agents.iter().filter(|agent| agent.state == ToolState::Running);
         lines.push(LiveLine {
             session: session.id.clone(),
@@ -319,7 +325,10 @@ mod tests {
             kind: SessionKind::Claude,
             assistant: None,
             state: SessionState::Running,
-            cwd: "/home/x/projets/boutique".into(),
+            cwd: "/home/x/worktrees/boutique-tarifs".into(),
+            project_path: Some("/home/x/projets/boutique".into()),
+            lead: None,
+            team: false,
             account_id: None,
             conversation_id: None,
             foreground: None,

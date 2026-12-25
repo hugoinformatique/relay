@@ -3,8 +3,9 @@
 // journal au format réel, appelle les hooks reçus par `--settings` et garde un affichage de terminal.
 // Selon le message : « question », « autorisation », « plan », « longue » (conversation de
 // 212 000 tokens), « limite » (le compte refuse, limite de 5 heures atteinte), « relectures » (les
-// sous-agents rendent leur travail), sinon une courte réponse diffusée. Avec `~/.demo/ask-folder`, il
-// demande d'abord d'approuver chaque dossier.
+// sous-agents rendent leur travail), « équipe » (deux agents ouverts par les outils que Relay donne à
+// celle qui dirige), sinon une courte réponse diffusée. Avec `~/.demo/ask-folder`, il demande d'abord
+// d'approuver chaque dossier.
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
@@ -305,6 +306,30 @@ function converse() {
     await hook("StopFailure", { error: "rate_limit", last_assistant_message: message });
   }
 
+  // Passe par le vrai serveur MCP reçu au lancement, comme Claude Code.
+  async function team() {
+    const server = JSON.parse(option("--mcp-config") || "{}").mcpServers?.relay;
+    if (!server) return stream("Je n'ai pas d'équipe dans cette session.");
+    await stream("Je confie chaque page à un agent.");
+    const child = spawn(server.command, server.args, { stdio: ["pipe", "pipe", "ignore"] });
+    const answers = require("node:readline").createInterface({ input: child.stdout })[Symbol.asyncIterator]();
+    const call = async (id, method, params) => {
+      child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id, method, params })}\n`);
+      return JSON.parse((await answers.next()).value).result;
+    };
+    await call(0, "initialize", { protocolVersion: "2025-06-18" });
+    const tasks = { "Page des tarifs": "autorisation", "Page de contact": "Écris la page de contact" };
+    for (const [at, [name, task]] of Object.entries(tasks).entries()) {
+      const input = { name, task };
+      const id = use("mcp__relay__start_agent", input);
+      const { content } = await call(at + 1, "tools/call", { name: "start_agent", arguments: input });
+      result(id, content, content);
+      finishLines(`relay, start_agent (${name})`, content[0].text);
+    }
+    child.kill();
+    await stream("Deux agents travaillent. Je relis leur branche dès qu'ils ont fini.");
+  }
+
   function finishLines(title, detail) {
     log(`\n${g}●${r} ${title}\n  ${d}${detail}${r}`);
   }
@@ -325,7 +350,8 @@ function converse() {
     await hook("UserPromptSubmit", { prompt: line });
     out(spinner);
     await sleep(PACE * 2);
-    const word = line.trim().toLowerCase();
+    // Une consigne d'équipe ajoute son mode d'emploi à la suite.
+    const word = line.trim().split("\n")[0].toLowerCase();
     if (working.stopped) return;
     if (word === "limite") return limit();
     if (word === "relectures") {
@@ -338,6 +364,7 @@ function converse() {
     if (word === "question") await question();
     else if (word === "autorisation") await approval();
     else if (word === "plan") await plan();
+    else if (word === "équipe") await team();
     else if (word === "longue") block({ type: "text", text: "Nous en avons déjà beaucoup parlé." }, undefined, { input_tokens: 40, cache_read_input_tokens: 211_800, cache_creation_input_tokens: 160, output_tokens: 90 });
     else await stream(`Reçu : ${line.trim()}\n\nJe regarde cela dans le projet, sans rien modifier pour l'instant.`);
     if (working.stopped) return;

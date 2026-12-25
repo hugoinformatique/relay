@@ -71,6 +71,13 @@ pub struct Worktree {
     pub main: bool,
 }
 
+/// Copie de travail retirée : `DELETE /v1/projects/{id}/copies`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct RemovedCopy {
+    /// Branche gardée : ses commits ne sont pas tous ailleurs, ou Relay ne l'a pas créée.
+    pub kept_branch: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct Branch {
     pub name: String,

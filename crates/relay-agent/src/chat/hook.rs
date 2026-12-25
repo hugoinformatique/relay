@@ -70,17 +70,22 @@ pub fn run() {
 }
 
 /// Corps d'une réponse complète. `None` si la liaison a été perdue avant.
-fn exchange(mut stream: UnixStream, call: &HookCall, waits: bool) -> Option<Vec<u8>> {
+fn exchange(stream: UnixStream, call: &HookCall, waits: bool) -> Option<Vec<u8>> {
     stream.set_write_timeout(Some(SHORT)).ok()?;
     stream.set_read_timeout((!waits).then_some(SHORT)).ok()?;
-    let body = serde_json::to_vec(call).ok()?;
+    post(stream, ROUTE, &serde_json::to_vec(call).ok()?)
+}
+
+/// Envoie du JSON à l'agent par sa socket locale. `None` si la liaison a été perdue avant la fin de
+/// la réponse ; vide si l'agent a refusé.
+pub fn post(mut stream: UnixStream, route: &str, body: &[u8]) -> Option<Vec<u8>> {
     let head = format!(
-        "POST {ROUTE} HTTP/1.1\r\nhost: relay\r\nconnection: close\r\n\
+        "POST {route} HTTP/1.1\r\nhost: relay\r\nconnection: close\r\n\
          content-type: application/json\r\ncontent-length: {}\r\n\r\n",
         body.len()
     );
     stream.write_all(head.as_bytes()).ok()?;
-    stream.write_all(&body).ok()?;
+    stream.write_all(body).ok()?;
     let mut answer = Vec::new();
     stream.read_to_end(&mut answer).ok()?;
     parse(&answer)

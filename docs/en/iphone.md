@@ -75,6 +75,10 @@ shared setting.
 it, iPhone on or off. Tap "…" on a request to edit it, send it now or remove it:
 [the same rules as on the Mac](app.md#line-up-requests).
 
+**A copy, or a team.** In a new session, "Façon de travailler" (way of working) gives the agent its own copy of the project, or
+lets it lead other agents that each have theirs: [as on the Mac](app.md#work-in-a-copy-or-as-a-team). The project page lists
+the team under the one that leads it. To remove a copy, swipe it left.
+
 **See the app being built.** When an agent starts the site or app it is coding, a button opens it from its conversation, and
 the project page lists all the ones that are running. You browse it as in Safari, live reload included. A page that calls
 its API through `localhost` finds it too, if the API was started from the same folder. **Montrer à l'agent** (show the

@@ -151,6 +151,9 @@ public struct RelayAPI: Sendable {
 
   public func projects() async throws -> [Project] { try await get("/v1/projects") }
   public func project(_ id: String) async throws -> ProjectDetail { try await get("/v1/projects/\(Self.segment(id))") }
+  public func removeCopy(_ project: String, _ path: String) async throws -> RemovedCopy {
+    try Self.decode(from: await wire.send(WireRequest("DELETE", "/v1/projects/\(Self.segment(project))/copies", query: ["path": path], timeout: 60)))
+  }
   public func branches(_ id: String) async throws -> [Branch] { try await get("/v1/projects/\(Self.segment(id))/branches") }
   public func graph(_ id: String, limit: Int = 60) async throws -> Graph {
     try await get("/v1/projects/\(Self.segment(id))/graph", ["limit": String(limit)])

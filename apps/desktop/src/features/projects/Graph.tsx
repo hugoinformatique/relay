@@ -20,11 +20,14 @@ const ROOM = 76;
 export function Graph({
   server,
   project,
+  folder,
   limit,
   working = false,
 }: {
   server: string;
   project: Project;
+  /** Copie de travail d'où regarder les branches. */
+  folder?: string;
   limit: number;
   /** Un agent travaille dans ce dossier. */
   working?: boolean;
@@ -32,7 +35,7 @@ export function Graph({
   const { data, error } = useApi<Schemas["Graph"]>(
     server,
     "projects",
-    `/v1/projects/${project.id}/graph?limit=${limit}`,
+    `/v1/projects/${project.id}/graph?limit=${limit}${folder ? `&folder=${encodeURIComponent(folder)}` : ""}`,
     // Git ne prévient pas l'agent : tant que le dessin est visible, on relit.
     { refetchInterval: 5000 },
   );

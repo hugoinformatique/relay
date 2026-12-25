@@ -10,7 +10,7 @@ use relay_agent::paths::Paths;
 use relay_agent::service::Service;
 use relay_agent::update::{self, SelfCheck};
 use relay_agent::util::create_private_dir;
-use relay_agent::{http, install, launch, pair, serve, tls, usage};
+use relay_agent::{http, install, launch, pair, serve, team, tls, usage};
 use relay_protocol::system::{ServiceMode, UpdatePhase};
 use tokio::signal::unix::{SignalKind, signal};
 use tokio_rustls::TlsAcceptor;
@@ -76,6 +76,14 @@ enum Command {
         #[arg(last = true, required = true)]
         program: Vec<String>,
     },
+    /// Give the tools of a team to the session that leads it (MCP server)
+    #[command(hide = true, name = team::COMMAND)]
+    Team {
+        #[arg(long)]
+        socket: PathBuf,
+        #[arg(long)]
+        session: String,
+    },
     /// Hand a terminal over to the shell once its tool has left
     #[command(hide = true)]
     ToShell { shell: PathBuf },
@@ -98,6 +106,9 @@ fn main() -> ExitCode {
     // Le terminal est à Codex : aucun journal.
     if let Command::CodexBridge { state, session, program } = &command {
         return bridge::run(state, session, program);
+    }
+    if let Command::Team { socket, session } = &command {
+        return team::run(socket, session);
     }
     if let Command::ToShell { shell } = &command {
         return launch::to_shell(shell);
@@ -150,7 +161,10 @@ async fn execute(command: Command) -> Result<(), String> {
         }),
         Command::Openapi => print(&http::openapi()),
         // Traité avant tout le reste.
-        Command::Hook | Command::CodexBridge { .. } | Command::ToShell { .. } => Ok(()),
+        Command::Hook
+        | Command::CodexBridge { .. }
+        | Command::Team { .. }
+        | Command::ToShell { .. } => Ok(()),
         Command::Statusline => {
             let directory = std::env::var_os("CLAUDE_CONFIG_DIR")
                 .map_or_else(|| paths.home.join(".claude"), PathBuf::from);

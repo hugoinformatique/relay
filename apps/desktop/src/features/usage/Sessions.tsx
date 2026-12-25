@@ -1,4 +1,4 @@
-import { labelOf, projectOf } from "@/app/layout";
+import { homeOf, labelOf } from "@/app/layout";
 import type { Project, Schemas, Session } from "@/lib/api";
 import { count, percent } from "@/lib/format";
 import { t } from "@/lib/text";
@@ -33,7 +33,7 @@ export function Sessions({
     <ul className={css.rows}>
       {rows.map(({ entry, session }) => {
         const name = session ? labelOf(session) : text.unnamed;
-        const project = session && projectOf(session.cwd, projects)?.name;
+        const project = session && homeOf(session, projects)?.name;
         const model = entry.model ?? `${text.model} ${text.noData}`;
         const context = entry.context_used_percent;
         return (

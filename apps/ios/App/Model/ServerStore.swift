@@ -290,10 +290,20 @@ struct Ask: Identifiable, Hashable {
     return session
   }
 
-  func close(_ session: Session) async throws {
+  func close(_ session: Session, withCopy: Bool = false) async throws {
+    let project = self.project(of: session)
     try await api.close(session.id)
     withAnimation(.snappy) { sessions?.removeAll { $0.id == session.id } }
+    // L'agent garde de lui-même une copie qui contient du travail non enregistré.
+    if withCopy, let project { _ = try? await api.removeCopy(project.id, session.cwd) }
   }
+
+  /// Projet d'une session : le plus profond de ceux qui la contiennent.
+  func project(of session: Session) -> Project? {
+    projects?.filter { session.belongs(to: $0.path) }.max { $0.path.count < $1.path.count }
+  }
+
+  func can(_ capability: String) -> Bool { health?.capabilities.contains(capability) == true }
 
   // MARK: Apps en développement
 
@@ -303,7 +313,7 @@ struct Ask: Identifiable, Hashable {
     if projects == nil { Task { await read(.projects) } }
     while !Task.isCancelled {
       // Un agent plus ancien les liste, sans savoir les ouvrir d'ici.
-      if health?.capabilities.contains("ports.stream") == true {
+      if can("ports.stream") {
         if let found = try? await api.sites(), found != sites { withAnimation(.snappy) { sites = found } }
       } else { sites = [] }
       try? await Task.sleep(for: .seconds(health == nil ? 1 : 8))
@@ -313,7 +323,7 @@ struct Ask: Identifiable, Hashable {
   /// Celles d'une session : les pages avant les API, son propre dossier avant le reste du projet.
   func sites(of session: Session) -> [Site] {
     let own = sites.filter { session.isInside($0.folder) }.max { $0.folder.count < $1.folder.count }
-    let project = own?.projectId ?? projects?.first { session.isInside($0.path) }?.id
+    let project = own?.projectId ?? self.project(of: session)?.id
     let mine = sites.filter { $0.projectId == project }
     let rank = { (site: Site) in (site.page ? 0 : 2) + (site.folder == own?.folder ? 0 : 1) }
     return mine.sorted { rank($0) == rank($1) ? $0.port < $1.port : rank($0) < rank($1) }
@@ -341,10 +351,6 @@ struct Ask: Identifiable, Hashable {
   }
 
   func weight(of session: String) -> SessionUsage? { usage?.sessions.first { $0.sessionId == session } }
-}
-
-extension Session {
-  func isInside(_ folder: String) -> Bool { cwd == folder || cwd.hasPrefix(folder + "/") }
 }
 
 /// Serveur dont l'accès a disparu du Trousseau.

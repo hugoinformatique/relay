@@ -52,8 +52,8 @@ struct AgentsView: View {
       Button("Renommer") { Task { await model.attempt { _ = try await store.api.rename(session.id, to: name); await store.read(.sessions) } } }
     }
     .confirmationDialog("Terminer « \(closing?.name ?? "") » ?", isPresented: Binding { closing != nil } set: { if !$0 { closing = nil } }, titleVisibility: .visible, presenting: closing) { session in
-      Button("Terminer la session", role: .destructive) { Task { await model.attempt { try await store.close(session) } } }
-    } message: { _ in Text("Ce qui tourne dedans s’arrête. La conversation reste sur le serveur.") }
+      ClosingChoices(session: session) { copy in Task { await model.attempt { try await store.close(session, withCopy: copy) } } }
+    } message: { ClosingChoices.message($0) }
   }
 
   private var offline: Failure? { if case .offline(let failure) = store.link { failure } else { nil } }
@@ -180,7 +180,7 @@ struct SessionRow: View {
             time(.trailing)
           }
         }
-        Text("\(Format.name(of: session.cwd)), \(session.toolLabel(store.assistants))").font(.subheadline).foregroundStyle(Ink.soft).lineLimit(lines)
+        Text(whereabouts).font(.subheadline).foregroundStyle(Ink.soft).lineLimit(lines)
         if isLarge { time(.leading) }
         if let doing { Text(doing).font(.subheadline).foregroundStyle(session.mood == .limited ? Ink.danger : .primary).lineLimit(lines).truncationMode(.tail).contentTransition(.opacity) }
         if let tasks = line?.tasks, session.mood == .working { TaskBar(done: tasks.done, total: tasks.total).padding(.top, 4) }
@@ -189,6 +189,13 @@ struct SessionRow: View {
     .padding(.vertical, 4)
     .accessibilityElement(children: .combine)
     .accessibilityValue(session.mood.words)
+  }
+
+  /// Le projet, puis ce qui distingue cette session des autres : son équipe, sa copie ou son outil.
+  private var whereabouts: String {
+    if let lead = session.lead.flatMap(store.session) { return "\(session.place), équipe de \(lead.name)" }
+    let copy = session.projectPath == nil ? "" : ", copie"
+    return "\(session.place)\(copy), \(session.toolLabel(store.assistants))"
   }
 
   /// En très grands caractères, l'heure passe à la ligne et laisse sa place au nom.
@@ -214,6 +221,23 @@ struct SessionRow: View {
     case .limited: return "Limite du compte atteinte"
     default: return nil
     }
+  }
+}
+
+/// Terminer une session, et sa copie de travail si elle en a une.
+struct ClosingChoices: View {
+  @Environment(ServerStore.self) private var store
+  var session: Session
+  var close: (_ withCopy: Bool) -> Void
+
+  var body: some View {
+    Button("Terminer la session", role: .destructive) { close(false) }
+    if session.projectPath != nil, store.can("projects.copies") { Button("Terminer et retirer sa copie", role: .destructive) { close(true) } }
+  }
+
+  static func message(_ session: Session) -> Text {
+    let copy = session.projectPath == nil ? "" : " Sa copie de travail n’est pas retirée si elle contient du travail non enregistré."
+    return Text("Ce qui tourne dedans s’arrête. La conversation reste sur le serveur.\(copy)")
   }
 }
 

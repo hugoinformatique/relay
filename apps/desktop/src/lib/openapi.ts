@@ -693,6 +693,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{id}/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Retire une copie de travail. Refusé si une session y est ouverte ou si elle contient du travail
+         *     non enregistré.
+         */
+        delete: operations["delete_projects_id_copies"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{id}/graph": {
         parameters: {
             query?: never;
@@ -914,7 +934,7 @@ export interface paths {
         /** Terminaux connus, y compris ceux que le redémarrage du VPS a interrompus. */
         get: operations["get_sessions"];
         put?: never;
-        /** Ouvre un terminal. */
+        /** Ouvre un terminal, dans une copie du projet si la demande en contient une. */
         post: operations["post_sessions"];
         delete?: never;
         options?: never;
@@ -1598,6 +1618,7 @@ export interface components {
             assistant?: string | null;
             /** Format: int32 */
             cols?: number | null;
+            copy?: components["schemas"]["NewCopy"] | null;
             /** @description Dossier de départ. Par défaut, le home. */
             cwd?: string | null;
             kind: components["schemas"]["SessionKind"];
@@ -1605,6 +1626,8 @@ export interface components {
             name?: string | null;
             /** Format: int32 */
             rows?: number | null;
+            /** @description Diriger une équipe. Claude et Codex seulement, avec la capacité `team`. */
+            team?: boolean;
         };
         /** @description Résultat d'une création : le projet, ou l'opération de clonage à suivre. */
         CreatedProject: {
@@ -2125,6 +2148,14 @@ export interface components {
             command?: string | null;
             missing: components["schemas"]["Need"][];
         };
+        /** @description Copie de travail : un worktree Git, sur sa propre branche, à partir du dernier commit. */
+        NewCopy: {
+            /**
+             * @description Écrit librement, l'agent en fait un nom de branche. Une branche de ce nom est reprise si elle
+             *     existe. Par défaut, `relay-1`, `relay-2` et ainsi de suite.
+             */
+            name?: string | null;
+        };
         /** @enum {string} */
         NoticeKind: "command" | "output" | "compacted" | "interrupted" | "error";
         /**
@@ -2482,6 +2513,11 @@ export interface components {
             observed_at_ms: number;
             source: components["schemas"]["UsageSource"];
         };
+        /** @description Copie de travail retirée : `DELETE /v1/projects/{id}/copies`. */
+        RemovedCopy: {
+            /** @description Branche gardée : ses commits ne sont pas tous ailleurs, ou Relay ne l'a pas créée. */
+            kept_branch?: string | null;
+        };
         RenameSession: {
             name: string;
         };
@@ -2628,9 +2664,13 @@ export interface components {
             kind: components["schemas"]["SessionKind"];
             /** Format: int64 */
             last_activity_ms?: number | null;
+            /** @description Session qui dirige celle-ci, quand elle fait partie d'une équipe. */
+            lead?: string | null;
             /** @description Le compte a refusé la dernière demande : sa limite d'utilisation est atteinte. */
             limited?: boolean;
             name: string;
+            /** @description Même dossier dans le dépôt principal, quand la session travaille dans une copie du projet. */
+            project_path?: string | null;
             queue_hold?: components["schemas"]["QueueHold"] | null;
             /**
              * Format: int32
@@ -2640,6 +2680,8 @@ export interface components {
             /** Format: int32 */
             rows: number;
             state: components["schemas"]["SessionState"];
+            /** @description Peut lancer d'autres agents, chacun dans sa copie du projet. */
+            team?: boolean;
             /**
              * @description Tâche en cours, annoncée par Claude Code ou Codex dans le titre du terminal.
              *     Absent si l'utilisateur a choisi le nom de la session.
@@ -3761,7 +3803,13 @@ export interface operations {
     };
     get_projects_id: {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description Copie de travail du projet à regarder, ou un dossier qu'elle contient. Par défaut, le dossier
+                 *     principal. Un agent sans la capacité `projects.copies` ignore ce choix.
+                 */
+                folder?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -3825,11 +3873,40 @@ export interface operations {
             };
         };
     };
+    delete_projects_id_copies: {
+        parameters: {
+            query: {
+                /** @description Dossier de la copie, ou un dossier qu'elle contient. */
+                path: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemovedCopy"];
+                };
+            };
+        };
+    };
     get_projects_id_graph: {
         parameters: {
             query?: {
                 /** @description Nombre de commits, 30 par défaut et 200 au plus. */
                 limit?: number;
+                /**
+                 * @description Copie de travail du projet à regarder, ou un dossier qu'elle contient. Par défaut, le dossier
+                 *     principal. Un agent sans la capacité `projects.copies` ignore ce choix.
+                 */
+                folder?: string;
             };
             header?: never;
             path: {

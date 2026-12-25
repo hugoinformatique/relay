@@ -1,4 +1,4 @@
-import { Plus } from "@phosphor-icons/react";
+import { GitFork, Plus } from "@phosphor-icons/react";
 import { useState } from "react";
 import { prepare } from "@/features/chat/Composer";
 import { useAssistants } from "@/features/tools/Assistants";
@@ -11,19 +11,26 @@ import { nameOf, useQuotas, why } from "@/features/usage/quotas";
 import type { Project, Session, SessionKind } from "@/lib/api";
 import { api, useAction, useLink } from "@/lib/server";
 import { t } from "@/lib/text";
-import { Button, Dialog, FailureNotice, MenuItem, Notice, Segments, Select } from "@/ui";
+import { Button, Dialog, FailureNotice, Field, MenuItem, Notice, Segments, Select } from "@/ui";
 import { Drop } from "@/ui/Water";
+import { useHealth } from "./data";
 import { chats, type Mode } from "./layout";
 import css from "./shell.module.css";
 
 const text = t.shell.session;
 const KINDS = ["claude", "codex"] as const;
 
+/** Dans le dossier du projet, dans une copie à elle, ou à la tête d'agents qui ont chacun la leur. */
+export type Place = "here" | "copy" | "team";
+
 export interface Launch {
   kind: SessionKind;
   /** Outil du catalogue, pour le genre `assistant`. */
   assistant?: string;
   cwd?: string;
+  place?: Place;
+  /** Nom de la copie, qui donne celui de sa branche. */
+  copy?: string;
   account?: string;
   /** Affichage choisi au lancement ; sinon, le dernier utilisé. */
   mode?: Mode;
@@ -48,11 +55,14 @@ export function useLaunch(
   server: string,
   onOpen: (session: Session, mode: Mode | undefined) => void,
 ) {
-  return useAction(async ({ kind, assistant, cwd, account, mode, draft }: Launch) => {
+  return useAction(async (wanted: Launch) => {
+    const { kind, assistant, cwd, place, copy, account, mode, draft } = wanted;
     const session = await api<Session>(server, "POST", "/v1/sessions", {
       kind,
       assistant: assistant ?? null,
       cwd: cwd ?? null,
+      copy: place === "copy" ? { name: copy ?? null } : null,
+      team: place === "team",
       account_id: account ?? null,
     });
     if (draft) prepare(session.id, draft);
@@ -112,18 +122,32 @@ export function useChoices(server: string): Choice[] {
   ];
 }
 
+/** Un agent plus ancien ignorerait ce choix et ouvrirait la session dans le dossier. */
+function usePlaces(server: string): Place[] {
+  const known = useHealth(server).data?.capabilities ?? [];
+  return [
+    "here",
+    ...(known.includes("projects.copies") ? (["copy"] as const) : []),
+    ...(known.includes("team") ? (["team"] as const) : []),
+  ];
+}
+
 export function NewSessionItems({
   server,
   cwd,
   launch,
   onInstall,
+  onApart,
 }: {
   server: string;
   cwd: string | undefined;
   launch: (launch: Launch) => void;
   onInstall: () => void;
+  /** Absent si ce dossier ne peut pas être copié. */
+  onApart: (() => void) | undefined;
 }) {
   const choices = useChoices(server);
+  const copies = usePlaces(server).includes("copy");
   return (
     <>
       {choices.map((choice) => (
@@ -146,6 +170,11 @@ export function NewSessionItems({
           {choice.advice && <small className={css.advised}> {t.usage.quota.advised}</small>}
         </MenuItem>
       ))}
+      {onApart && copies && (
+        <MenuItem icon={<GitFork size={16} aria-hidden="true" />} onSelect={onApart}>
+          {text.apart}
+        </MenuItem>
+      )}
       <MenuItem icon={<Plus size={16} aria-hidden="true" />} onSelect={onInstall}>
         {text.otherTool}
       </MenuItem>
@@ -157,6 +186,7 @@ export function NewSessionDialog({
   server,
   projects,
   project,
+  apart = false,
   mode,
   launch,
   onInstall,
@@ -165,6 +195,8 @@ export function NewSessionDialog({
   server: string;
   projects: Project[];
   project: Project | undefined;
+  /** Ouverte pour travailler dans une copie. */
+  apart?: boolean;
   mode: Mode;
   launch: ReturnType<typeof useLaunch>;
   onInstall: () => void;
@@ -174,8 +206,19 @@ export function NewSessionDialog({
   const [where, setWhere] = useState(project?.path ?? "");
   const [picked, setPicked] = useState<string>();
   const [shown, setShown] = useState(mode);
+  const [wished, setWished] = useState<Place>(apart ? "copy" : "here");
+  const [copy, setCopy] = useState("");
+  const places = usePlaces(server);
   const offline = useLink(server).state === "offline";
   const chosen = choices.find((choice) => choice.key === picked) ?? choices[0];
+  // Une copie part du dernier commit : sans commit, il n'y a rien à copier.
+  const git = projects.find((item) => item.path === where)?.git;
+  const possible = places.filter(
+    (place) =>
+      place === "here" || (git?.head && (place === "copy" || (chosen && chats(chosen.kind)))),
+  );
+  const place = possible.includes(wished) ? wished : "here";
+  const changes = git ? git.modified + git.staged + git.untracked + git.conflicted : 0;
   // Les barres et la phrase suivent la même heure que le classement.
   const { now } = useQuotas(server, true);
   const move = (step: number) => {
@@ -220,6 +263,8 @@ export function NewSessionDialog({
               kind: chosen.kind,
               assistant: chosen.assistant,
               cwd: where || undefined,
+              place,
+              copy,
               account: chosen.account,
               mode: chats(chosen.kind) ? shown : undefined,
             },
@@ -302,6 +347,25 @@ export function NewSessionDialog({
             </option>
           ))}
         </Select>
+        {possible.length > 1 && (
+          <div className={css.place}>
+            <Segments
+              label={text.place}
+              value={place}
+              options={possible.map((value) => ({ value, label: text.places[value] }))}
+              onChange={setWished}
+            />
+            <p role="status">{text.placeHint[place](changes)}</p>
+            {place === "copy" && (
+              <Field
+                label={text.copyName}
+                placeholder={text.copyExample}
+                value={copy}
+                onChange={(event) => setCopy(event.target.value)}
+              />
+            )}
+          </div>
+        )}
         {offline ? (
           <Notice tone="warn" title={t.shell.link.offlineTitle}>
             {t.shell.link.offlineNew}

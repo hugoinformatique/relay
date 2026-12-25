@@ -18,7 +18,7 @@ import { PullView } from "@/features/pulls/PullView";
 import { ServicesView } from "@/features/services/ServicesView";
 import { SettingsView } from "@/features/settings/SettingsView";
 import { UsageView } from "@/features/usage/UsageView";
-import type { Server, Session } from "@/lib/api";
+import type { Project, Server, Session } from "@/lib/api";
 import { api, client, useAction, useLink } from "@/lib/server";
 import { useMedia } from "@/lib/media";
 import { isAppShortcut } from "@/lib/shortcuts";
@@ -33,8 +33,8 @@ import {
   inChat,
   isActive,
   closeTab,
+  homeOf,
   modeOf,
-  projectOf,
   setMode,
   show,
   stepTab,
@@ -115,6 +115,12 @@ export function Shell({
   const reopen = useAction((session: Session) =>
     api<Session>(server.id, "POST", `/v1/sessions/${session.id}/reopen`).then(restarted),
   );
+  // Projet dont une copie est demandée depuis un menu.
+  const [apart, setApart] = useState<Project>();
+  const openApart = (project: Project) => {
+    setApart(project);
+    setOverlay("session");
+  };
   const [switching, setSwitching] = useState<{ id: string; account?: string }>();
   const moving = sessions.find((item) => item.id === switching?.id);
 
@@ -133,7 +139,7 @@ export function Shell({
   const project =
     view.kind === "project"
       ? projects.find((item) => item.id === view.id)
-      : session && projectOf(session.cwd, projects);
+      : session && homeOf(session, projects);
   const pullProject =
     view.kind === "pull" ? projects.find((item) => item.id === view.project) : undefined;
   const openPull = (project: string, number: number) => go({ kind: "pull", project, number });
@@ -252,6 +258,7 @@ export function Shell({
             change((now) => inChat(show(now, { kind: "session", id }), id));
           }}
           onLaunch={launch.mutate}
+          onApart={openApart}
           onInstall={install}
           onReopen={reopen.mutate}
           onSwitch={({ id }) => setSwitching({ id })}
@@ -341,7 +348,7 @@ export function Shell({
                 <SessionStage
                   server={server.id}
                   session={tab}
-                  project={projectOf(tab.cwd, projects)?.name}
+                  project={homeOf(tab, projects)?.name}
                   active={tab === session}
                   mode={modeOf(layout, tab)}
                   waking={tab.id === waking}
@@ -362,12 +369,11 @@ export function Shell({
                     key={project.id}
                     server={server.id}
                     project={project}
-                    sessions={sessions.filter(
-                      (item) => projectOf(item.cwd, projects)?.id === project.id,
-                    )}
+                    sessions={sessions.filter((item) => homeOf(item, projects)?.id === project.id)}
                     apps={apps}
                     onShow={go}
                     onLaunch={launch.mutate}
+                    onApart={openApart}
                     onInstall={install}
                     onPull={openPull}
                   />
@@ -462,6 +468,7 @@ export function Shell({
                 <GitPanel
                   server={server.id}
                   project={project}
+                  folder={session?.project_path ? session.cwd : undefined}
                   apps={apps}
                   working={session !== undefined && isActive(session)}
                 />
@@ -490,7 +497,8 @@ export function Shell({
         <NewSessionDialog
           server={server.id}
           projects={projects}
-          project={project}
+          project={apart ?? project}
+          apart={apart !== undefined}
           mode={layout.mode}
           launch={launch}
           onInstall={() => {
@@ -499,6 +507,7 @@ export function Shell({
           }}
           onClose={() => {
             setOverlay(undefined);
+            setApart(undefined);
             launch.reset();
           }}
         />

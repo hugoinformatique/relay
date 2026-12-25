@@ -124,6 +124,29 @@ export function projectOf(path: string, projects: Project[] | undefined): Projec
     .sort((left, right) => right.path.length - left.path.length)[0];
 }
 
+/** Projet d'une session. Une copie de travail est rangée ailleurs, mais compte pour son projet. */
+export function homeOf(
+  session: Pick<Session, "cwd" | "project_path">,
+  projects: Project[] | undefined,
+): Project | undefined {
+  const source = session.project_path ? projectOf(session.project_path, projects) : undefined;
+  return source ?? projectOf(session.cwd, projects);
+}
+
+export interface Family {
+  session: Session;
+  /** Les agents qu'elle dirige. */
+  team: Session[];
+}
+
+/** Chaque session avec son équipe. Un agent dont la tête est fermée ou ailleurs se lit seul. */
+export function families(sessions: Session[]): Family[] {
+  const known = new Set(sessions.map((session) => session.id));
+  return sessions
+    .filter(({ lead }) => !lead || !known.has(lead))
+    .map((session) => ({ session, team: sessions.filter(({ lead }) => lead === session.id) }));
+}
+
 /** Une sortie récente vaut activité. L'agent relève l'activité toutes les quelques secondes. */
 export function isActive(session: Session, now = Date.now()): boolean {
   return (

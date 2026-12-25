@@ -241,6 +241,46 @@ const failures: Record<string, { what: string; fix: string }> = {
     what: "Dix images au plus par message",
     fix: "Envoyez les suivantes dans un autre message.",
   },
+  not_a_git_repository: {
+    what: "Ce projet n’est pas suivi par Git",
+    fix: "Une copie de travail a besoin d’un dépôt Git avec au moins un commit.",
+  },
+  no_commit: {
+    what: "Ce projet n’a encore aucun commit",
+    fix: "Enregistrez un premier commit, ou travaillez sur place.",
+  },
+  invalid_copy_name: {
+    what: "Ce nom ne convient pas à une copie",
+    fix: "Il faut au moins une lettre ou un chiffre.",
+  },
+  branch_in_use: {
+    what: "Cette branche est déjà ouverte dans un autre dossier",
+    fix: "Choisissez un autre nom pour la copie.",
+  },
+  copy_failed: {
+    what: "Git a refusé l’opération",
+    fix: "Le détail ci-dessous vient de Git.",
+  },
+  copy_not_found: {
+    what: "Cette copie n’existe plus",
+    fix: "La liste se met à jour dans un instant.",
+  },
+  copy_in_use: {
+    what: "Une session est ouverte dans cette copie",
+    fix: "Terminez-la, puis réessayez.",
+  },
+  copy_has_changes: {
+    what: "Cette copie contient du travail non enregistré",
+    fix: "Enregistrez-le dans un commit ou annulez-le, puis réessayez.",
+  },
+  copy_has_commits: {
+    what: "Cette copie contient des commits qui ne sont sur aucune branche",
+    fix: "Créez une branche à cet endroit, puis réessayez.",
+  },
+  team_unavailable: {
+    what: "Cet outil ne peut pas diriger une équipe",
+    fix: "Choisissez Claude Code ou Codex.",
+  },
   queue_full: {
     what: "Trop de demandes à la suite",
     fix: "Retirez-en, ou attendez que les premières soient parties.",

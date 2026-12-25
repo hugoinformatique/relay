@@ -10,6 +10,8 @@ struct NewSessionView: View {
   @State var message: String
   @AppStorage("lastTool") private var tool = "claude"
   @State private var account: String?
+  @State private var wished = Place.here
+  @State private var copy = ""
   @State private var isStarting = false
   @State private var failure: Failure?
   @FocusState private var isWriting: Bool
@@ -18,6 +20,17 @@ struct NewSessionView: View {
     switch tool { case "claude": .claude; case "codex": .codex; case "shell": .shell; default: .assistant }
   }
   private var talks: Bool { kind.talks }
+
+  /// Dans le dossier du projet, dans une copie à elle, ou à la tête d'agents qui ont chacun la leur.
+  private enum Place { case here, copy, team }
+  /// Une copie part du dernier commit : sans commit, il n'y a rien à copier. Un agent plus ancien
+  /// ignorerait ce choix et ouvrirait la session dans le dossier.
+  private var places: [Place] {
+    guard git?.head != nil else { return [.here] }
+    return [.here] + (store.can("projects.copies") ? [.copy] : []) + (talks && store.can("team") ? [.team] : [])
+  }
+  private var place: Place { places.contains(wished) ? wished : .here }
+  private var git: GitSummary? { store.projects?.first { $0.path == folder }?.git }
 
   var body: some View {
     NavigationStack {
@@ -46,6 +59,17 @@ struct NewSessionView: View {
           }
         } footer: { if let why { Note(why) } }
           .listRowBackground(Ink.card)
+        if places.count > 1 {
+          Section {
+            Picker("Façon de travailler", selection: Binding { place } set: { wished = $0 }) {
+              ForEach(places, id: \.self) { Text(words(of: $0)).tag($0) }
+            }
+            if place == .copy {
+              TextField("Nom de la copie", text: $copy, prompt: .hint("Nom de la copie, facultatif")).accessibilityLabel("Nom de la copie, facultatif")
+            }
+          } footer: { Note(hint) }
+            .listRowBackground(Ink.card)
+        }
         if let failure { Section { FailureView(failure: failure) }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
       }
       .page()
@@ -71,6 +95,17 @@ struct NewSessionView: View {
     .onChange(of: tool) { propose() }
   }
 
+  private func words(of place: Place) -> String {
+    switch place { case .here: "Sur place"; case .copy: "Dans une copie"; case .team: "En équipe" }
+  }
+  private var hint: String {
+    switch place {
+    case .here: "L’agent modifie directement les fichiers du projet."
+    case .copy: "L’agent a ses propres fichiers et sa branche, à partir du dernier commit.\((git?.changes ?? 0) > 0 ? " Vos modifications en cours n’y sont pas." : "")"
+    case .team: "L’agent peut en lancer d’autres, chacun dans sa copie, puis relire et réunir leur travail."
+    }
+  }
+
   private var choices: [(id: String, name: String)] {
     let known = (store.tools ?? []).filter(\.installed).map { (id: $0.id.rawValue, name: $0.name) }
     let others = (store.assistants ?? []).filter(\.installed).map { (id: $0.id, name: $0.name) }
@@ -80,7 +115,7 @@ struct NewSessionView: View {
 
   /// Les projets où l'on a travaillé le plus récemment d'abord.
   private var recent: [Project] {
-    let used = Dictionary((store.sessions ?? []).map { ($0.cwd, $0.lastActivityMs ?? $0.createdAtMs) }, uniquingKeysWith: max)
+    let used = Dictionary((store.sessions ?? []).map { ($0.projectPath ?? $0.cwd, $0.lastActivityMs ?? $0.createdAtMs) }, uniquingKeysWith: max)
     return (store.projects ?? []).sorted { one, two in
       let (first, second) = (used[one.path] ?? 0, used[two.path] ?? 0)
       return first == second ? one.name.localizedStandardCompare(two.name) == .orderedAscending : first > second
@@ -104,7 +139,7 @@ struct NewSessionView: View {
       (isStarting, failure) = (true, nil)
       defer { isStarting = false }
       do {
-        let request = CreateSession(accountId: talks ? account : nil, assistant: kind == .assistant ? tool : nil, cwd: folder, kind: kind)
+        let request = CreateSession(accountId: talks ? account : nil, assistant: kind == .assistant ? tool : nil, copy: place == .copy ? NewCopy(name: copy) : nil, cwd: folder, kind: kind, team: place == .team)
         let session = try await store.create(request, message: talks ? message.trimmingCharacters(in: .whitespacesAndNewlines) : "")
         Haptics.drop()
         dismiss()

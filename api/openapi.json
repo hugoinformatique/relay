@@ -1189,6 +1189,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "folder",
+            "in": "query",
+            "description": "Copie de travail du projet à regarder, ou un dossier qu'elle contient. Par défaut, le dossier\nprincipal. Un agent sans la capacité `projects.copies` ignore ce choix.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1288,6 +1297,47 @@
         ]
       }
     },
+    "/v1/projects/{id}/copies": {
+      "delete": {
+        "summary": "Retire une copie de travail. Refusé si une session y est ouverte ou si elle contient du travail\nnon enregistré.",
+        "operationId": "delete_projects_id_copies",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "description": "Dossier de la copie, ou un dossier qu'elle contient.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovedCopy"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
     "/v1/projects/{id}/graph": {
       "get": {
         "summary": "Branches récentes et leurs liens, de quoi les dessiner.",
@@ -1310,6 +1360,15 @@
               "type": "integer",
               "format": "int32",
               "minimum": 0
+            }
+          },
+          {
+            "name": "folder",
+            "in": "query",
+            "description": "Copie de travail du projet à regarder, ou un dossier qu'elle contient. Par défaut, le dossier\nprincipal. Un agent sans la capacité `projects.copies` ignore ce choix.",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -1771,7 +1830,7 @@
         ]
       },
       "post": {
-        "summary": "Ouvre un terminal.",
+        "summary": "Ouvre un terminal, dans une copie du projet si la demande en contient une.",
         "operationId": "post_sessions",
         "requestBody": {
           "content": {
@@ -4016,6 +4075,17 @@
             "format": "int32",
             "minimum": 0
           },
+          "copy": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NewCopy",
+                "description": "Travailler dans une copie de ce dossier plutôt que dans le dossier lui-même. Demande la\ncapacité `projects.copies` : un agent plus ancien ouvrirait la session dans le dossier."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cwd": {
             "type": [
               "string",
@@ -4040,6 +4110,10 @@
             ],
             "format": "int32",
             "minimum": 0
+          },
+          "team": {
+            "type": "boolean",
+            "description": "Diriger une équipe. Claude et Codex seulement, avec la capacité `team`."
           }
         }
       },
@@ -5704,6 +5778,19 @@
           }
         }
       },
+      "NewCopy": {
+        "type": "object",
+        "description": "Copie de travail : un worktree Git, sur sa propre branche, à partir du dernier commit.",
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Écrit librement, l'agent en fait un nom de branche. Une branche de ce nom est reprise si elle\nexiste. Par défaut, `relay-1`, `relay-2` et ainsi de suite."
+          }
+        }
+      },
       "NoticeKind": {
         "type": "string",
         "enum": [
@@ -6819,6 +6906,19 @@
           }
         }
       },
+      "RemovedCopy": {
+        "type": "object",
+        "description": "Copie de travail retirée : `DELETE /v1/projects/{id}/copies`.",
+        "properties": {
+          "kept_branch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Branche gardée : ses commits ne sont pas tous ailleurs, ou Relay ne l'a pas créée."
+          }
+        }
+      },
       "RenameSession": {
         "type": "object",
         "required": [
@@ -7359,12 +7459,26 @@
             ],
             "format": "int64"
           },
+          "lead": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Session qui dirige celle-ci, quand elle fait partie d'une équipe."
+          },
           "limited": {
             "type": "boolean",
             "description": "Le compte a refusé la dernière demande : sa limite d'utilisation est atteinte."
           },
           "name": {
             "type": "string"
+          },
+          "project_path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Même dossier dans le dépôt principal, quand la session travaille dans une copie du projet."
           },
           "queue_hold": {
             "oneOf": [
@@ -7390,6 +7504,10 @@
           },
           "state": {
             "$ref": "#/components/schemas/SessionState"
+          },
+          "team": {
+            "type": "boolean",
+            "description": "Peut lancer d'autres agents, chacun dans sa copie du projet."
           },
           "title": {
             "type": [

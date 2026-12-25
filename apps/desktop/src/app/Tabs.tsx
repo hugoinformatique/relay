@@ -4,7 +4,7 @@ import { KindIcon } from "@/features/tools/icons";
 import type { Project, Session } from "@/lib/api";
 import { t } from "@/lib/text";
 import { Drop } from "@/ui/Water";
-import { labelOf, projectOf } from "./layout";
+import { homeOf, labelOf } from "./layout";
 import css from "./shell.module.css";
 
 const text = t.shell.session;
@@ -52,7 +52,7 @@ export function Tabs({
       >
         <Drop selector="[data-selected]" />
         {sessions.map((session) => {
-          const project = projectOf(session.cwd, projects);
+          const project = homeOf(session, projects);
           return (
             <div
               key={session.id}

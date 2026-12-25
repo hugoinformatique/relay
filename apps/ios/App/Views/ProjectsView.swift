@@ -24,7 +24,7 @@ struct ProjectsView: View {
     .task { await store.read(.projects) }
   }
 
-  private func working(in project: Project) -> Int { (store.sessions ?? []).count { $0.mood == .working && $0.isInside(project.path) } }
+  private func working(in project: Project) -> Int { (store.sessions ?? []).count { $0.mood == .working && $0.belongs(to: project.path) } }
 
   /// Le travail le plus récent d'abord.
   private func sorted(_ projects: [Project]) -> [Project] {
@@ -73,6 +73,7 @@ struct ProjectView: View {
   @State private var graph: Graph?
   @State private var branches: [Branch]?
   @State private var visit: SiteVisit?
+  @State private var removing: Worktree?
 
   var body: some View {
     List {
@@ -84,9 +85,14 @@ struct ProjectView: View {
             ForEach(sites, id: \.port) { site in Button { visit = SiteVisit(site, store: store) } label: { SiteRow(site: site) }.buttonStyle(.plain).rowCard() }
           } header: { SectionTitle("Apps en développement") }
         }
-        let sessions = (store.sessions ?? []).filter { $0.isInside(project.path) }
+        let sessions = (store.sessions ?? []).filter { $0.belongs(to: project.path) }.byTeam
         if !sessions.isEmpty {
-          Section { ForEach(sessions) { session in NavigationLink(value: Route.session(session.id)) { SessionRow(session: session, line: store.line(session.id)) }.rowCard() } } header: { SectionTitle("Sessions ici") }
+          Section {
+            ForEach(sessions) { session in
+              NavigationLink(value: Route.session(session.id)) { SessionRow(session: session, line: store.line(session.id)) }
+                .padding(.leading, sessions.contains { $0.id == session.lead } ? 22 : 0).rowCard()
+            }
+          } header: { SectionTitle("Sessions ici") }
         }
         if !project.files.isEmpty {
           Section {
@@ -108,7 +114,8 @@ struct ProjectView: View {
                 Text(copy.path).font(.caption).foregroundStyle(Ink.soft).lineLimit(1).truncationMode(.head)
               }
               .rowCard()
-              .swipeActions { Button("Session ici", systemImage: "plus") { model.sheet = .newSession(folder: copy.path, draft: "") }.tint(Ink.accent) }
+              .swipeActions { actions(copy, tint: true) }
+              .contextMenu { actions(copy, tint: false) }
             }
           } header: { SectionTitle("Copies de travail") }
         }
@@ -126,6 +133,25 @@ struct ProjectView: View {
     .task { await store.followSites() }
     .fullScreenCover(item: $visit) { SiteView(visit: $0) }
     .onChange(of: store.projects) { Task { await read() } }
+    .confirmationDialog("Retirer la copie « \(removing.map(name) ?? "") » ?", isPresented: Binding { removing != nil } set: { if !$0 { removing = nil } }, titleVisibility: .visible, presenting: removing) { copy in
+      Button("Retirer la copie", role: .destructive) { remove(copy) }
+    } message: { _ in Text("Son dossier est effacé du serveur, avec les fichiers que Git ignore. Rien n’est retiré si elle contient du travail non enregistré, et sa branche reste si elle n’est pas fusionnée.") }
+  }
+
+  private func name(_ copy: Worktree) -> String { copy.branch ?? Format.name(of: copy.path) }
+
+  @ViewBuilder private func actions(_ copy: Worktree, tint: Bool) -> some View {
+    Button("Session ici", systemImage: "plus") { model.sheet = .newSession(folder: copy.path, draft: "") }.tint(tint ? Ink.accent : nil)
+    if !copy.main, store.can("projects.copies") {
+      Button("Retirer", systemImage: "trash", role: tint ? nil : .destructive) { removing = copy }.tint(tint ? Ink.danger : nil)
+    }
+  }
+
+  private func remove(_ copy: Worktree) {
+    Task {
+      await model.attempt { _ = try await store.api.removeCopy(id, copy.path) }
+      await read()
+    }
   }
 
   private func read() async {

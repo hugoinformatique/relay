@@ -179,6 +179,31 @@ réessaie toutes les 30 minutes. Un changement de compte relance la suite sans a
 Cinquante demandes au plus par session. Un sous-agent encore annoncé au travail 30 minutes après la réponse de l'agent ne
 retient plus la suite. Essayé avec un outil simulé ; la reprise après une vraie limite reste à prouver.
 
+### Travailler dans une copie, ou en équipe
+
+Deux agents dans le même dossier écrivent dans les mêmes fichiers. Le menu « + » d'un projet propose « Dans une copie ou en
+équipe… » pour l'éviter. Il faut un projet Git avec au moins un commit.
+
+- **Dans une copie.** L'agent reçoit son propre dossier (`git worktree`) et sa propre branche, à partir du dernier commit.
+  Donnez-lui un nom, « Page de réservation » par exemple, et la branche s'appelle `page-de-reservation`. Le nom d'une
+  branche qui existe la reprend. Sans nom, Relay en choisit un.
+- **En équipe.** L'agent qui dirige en lance d'autres, jusqu'à six, chacun dans sa copie. Il est prévenu quand l'un d'eux a
+  fini, relit sa branche, demande des corrections, puis réunit le travail. Décrivez-lui le résultat voulu, il répartit.
+  Ses agents se rangent sous lui dans la barre latérale : ouvrez leur conversation et écrivez-leur à tout moment. Un
+  membre qui attend une autorisation vous la demande à vous. Avec Claude Code et Codex.
+
+Les copies sont dans `~/worktrees`, au nom du projet et de la branche. À savoir :
+
+- vos modifications pas encore enregistrées n'y sont pas, ni les fichiers que Git ignore : `.env`, `node_modules`. L'agent
+  réinstalle les dépendances s'il en a besoin ;
+- chaque agent d'une équipe consomme sur votre compte, comme une session que vous auriez ouverte.
+
+**Retirer une copie** : en terminant sa session, ou depuis la page du projet. Relay refuse si elle contient du travail non
+enregistré ou si une session y est ouverte. Sa branche part avec elle seulement si Relay l'a créée et qu'elle est déjà
+réunie ailleurs.
+
+Essayé avec des outils simulés ; une équipe de vrais agents reste à prouver.
+
 ### Approuver un dossier
 
 Claude Code et Codex demandent une fois par dossier s'ils peuvent y travailler. La question s'affiche dans

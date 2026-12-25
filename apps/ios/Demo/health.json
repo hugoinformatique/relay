@@ -13,6 +13,7 @@
   "sessions.trust",
   "projects",
   "projects.graph",
+  "projects.copies",
   "projects.create",
   "pulls",
   "tools",
@@ -29,6 +30,7 @@
   "devices.pairing",
   "live",
   "push",
+  "team",
   "agent.update"
  ],
  "started_at_ms": 1798156062219,

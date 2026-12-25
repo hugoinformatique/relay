@@ -19,12 +19,12 @@
 }
 
 .rows > li > svg,
-.rows > li > button > svg {
+.rows > li > button:first-child > svg {
   flex: none;
   color: var(--ink-2);
 }
 
-.rows > li > button {
+.rows > li > button:first-child {
   flex: 1;
   display: flex;
   align-items: center;
@@ -41,7 +41,7 @@
 }
 
 @media (hover: hover) {
-  .rows > li > button:hover {
+  .rows > li > button:first-child:hover {
     background: var(--hover);
   }
 }

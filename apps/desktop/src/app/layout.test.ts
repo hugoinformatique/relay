@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Project } from "@/lib/api";
-import { closeTab, projectOf, show, stepTab, type Layout } from "./layout";
+import type { Project, Session } from "@/lib/api";
+import { closeTab, families, homeOf, projectOf, show, stepTab, type Layout } from "./layout";
 
 const layout = (tabs: string[], id?: string): Layout => ({
   tabs,
@@ -39,5 +39,33 @@ describe("projet d'une session", () => {
     expect(projectOf("/h/p/sous/src", projects)?.path).toBe("/h/p/sous");
     expect(projectOf("/h/p-autre", projects)?.path).toBe("/h/p-autre");
     expect(projectOf("/h", projects)).toBeUndefined();
+  });
+
+  it("range une copie avec le projet d'où elle vient", () => {
+    const projects = [project("/h/p"), project("/h/p/sous")];
+    const copy = "/h/worktrees/p-tarifs";
+    expect(homeOf({ cwd: copy, project_path: "/h/p/sous" }, projects)?.path).toBe("/h/p/sous");
+    expect(homeOf({ cwd: copy, project_path: null }, projects)).toBeUndefined();
+    // Projet retiré de la liste : le dossier de travail décide.
+    expect(homeOf({ cwd: "/h/p", project_path: "/ailleurs" }, projects)?.path).toBe("/h/p");
+  });
+});
+
+describe("équipe d'une session", () => {
+  const session = (id: string, lead: string | null = null) => ({ id, lead }) as Session;
+  const read = (sessions: Session[]) =>
+    families(sessions).map(({ session: { id }, team }) => [id, team.map((member) => member.id)]);
+
+  it("range chaque agent sous celle qui le dirige", () => {
+    expect(
+      read([session("a", "tete"), session("tete"), session("seule"), session("b", "tete")]),
+    ).toEqual([
+      ["tete", ["a", "b"]],
+      ["seule", []],
+    ]);
+  });
+
+  it("montre seul un agent dont la tête est fermée", () => {
+    expect(read([session("a", "partie")])).toEqual([["a", []]]);
   });
 });

@@ -354,6 +354,36 @@ import Testing
     #expect(try await api.sessions().first { $0.id == id }?.queued == 0)
   }
 
+  @Test func opensASessionInItsOwnCopy() async throws {
+    let project = try #require(try await api.projects().first)
+    let one = try await api.create(CreateSession(copy: NewCopy(name: "Page d’été"), cwd: project.path, kind: .claude))
+    #expect(one.name == "Page d’été" && one.projectPath == project.path && one.place == project.name)
+    #expect(one.belongs(to: project.path) && !one.isInside(project.path) && !one.belongs(to: project.path + "-autre"))
+    #expect(try await api.project(project.id).worktrees.contains { $0.path == one.cwd && $0.branch == "page-d-ete" })
+    await #expect(throws: Failure("copy_in_use")) { try await api.removeCopy(project.id, one.cwd) }
+    try await api.close(one.id)
+    _ = try await api.removeCopy(project.id, one.cwd)
+    #expect(try await !api.project(project.id).worktrees.contains { $0.path == one.cwd })
+  }
+
+  @Test func gathersATeamAroundItsLead() async throws {
+    let project = try #require(try await api.projects().first)
+    let lead = try await api.create(CreateSession(cwd: project.path, kind: .claude, team: true))
+    try await api.say(lead.id, "Refais le site")
+    try await until { try await api.sessions().count { $0.lead == lead.id } == 2 }
+    // Celle qui dirige est prévenue sans rien demander.
+    try await until {
+      let said = try await api.chat(lead.id).items.compactMap { if case .user(let said) = $0.content { said.text } else { nil } }
+      return said.contains("Relay : « Page des tarifs » a rendu la main (branche page-des-tarifs).") && said.count == 3
+    }
+    let order = try await api.sessions().byTeam
+    let at = try #require(order.firstIndex { $0.id == lead.id })
+    #expect(order.dropFirst(at + 1).prefix(2).allSatisfy { $0.lead == lead.id } && order.count == 10)
+    // Sa tête fermée, un agent reste dans la liste.
+    try await api.close(lead.id)
+    #expect(try await api.sessions().byTeam.count { $0.lead == lead.id } == 2)
+  }
+
   @Test func remembersTheVoiceServiceButNotItsKey() async throws {
     #expect(try await api.voice().voice == nil)
     let kept = try await api.set(voice: SetVoice(key: "secret", language: "fr", service: .openai)).voice

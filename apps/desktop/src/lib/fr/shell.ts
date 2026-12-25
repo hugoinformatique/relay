@@ -61,6 +61,19 @@ export const shell = {
     what: "Ouvrir avec",
     where: "Dans le projet",
     noProject: "Dossier personnel",
+    apart: "Dans une copie ou en équipe…",
+    place: "Façon de travailler",
+    places: { here: "Sur place", copy: "Dans une copie", team: "En équipe" },
+    placeHint: {
+      here: () => "L’agent modifie directement les fichiers du projet.",
+      copy: (changes: number) =>
+        `L’agent a ses propres fichiers et sa branche, à partir du dernier commit.${changes ? " Vos modifications en cours n’y sont pas." : ""}`,
+      team: () =>
+        "L’agent peut en lancer d’autres, chacun dans sa copie, puis relire et réunir leur travail.",
+    },
+    copyName: "Nom de la copie, facultatif",
+    copyExample: "Page de réservation",
+    team: (name: string) => `Équipe de ${name}`,
     account: "Compte",
     toInstall: "à installer",
     open: "Ouvrir la session",
@@ -74,6 +87,9 @@ export const shell = {
     endTitle: (name: string) => `Terminer « ${name} » ?`,
     endBody:
       "Le programme en cours s’arrête sur le serveur. Une conversation Claude Code ou Codex reste dans l’historique de l’outil.",
+    endCopy: "Retirer aussi sa copie de travail",
+    endCopyBody:
+      "Son dossier est effacé, avec les fichiers que Git ignore. La copie reste si elle contient du travail non enregistré, et sa branche si elle n’est pas fusionnée.",
     endHint: "Pour garder la session active, fermez seulement son onglet.",
     inspector: "Modifications du projet",
     mode: "Affichage de la session",
@@ -137,6 +153,11 @@ export const shell = {
       count === 1 ? "1 autre branche, plus ancienne" : `${count} autres branches, plus anciennes`,
     branches: "Branches",
     worktrees: "Copies de travail",
+    removeCopy: (branch: string) => `Retirer la copie ${branch}`,
+    removeCopyTitle: (branch: string) => `Retirer la copie « ${branch} » ?`,
+    removeCopyBody:
+      "Son dossier est effacé du serveur, avec les fichiers que Git ignore. Rien n’est retiré si elle contient du travail non enregistré, et sa branche reste si elle n’est pas fusionnée.",
+    removeCopyAction: "Retirer la copie",
     clean: "Aucune modification en cours",
     noCommit: "Aucun commit",
     truncated: "Liste limitée aux premiers fichiers.",

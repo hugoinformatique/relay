@@ -43,6 +43,14 @@ impl Repo {
     }
 
     async fn run(&self, args: &[&str]) -> Result<Output, RunError> {
+        self.run_within(args, TIMEOUT).await
+    }
+
+    pub(super) async fn run_within(
+        &self,
+        args: &[&str],
+        limit: Duration,
+    ) -> Result<Output, RunError> {
         let mut command = run::command("git");
         command
             .args(["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"])
@@ -80,7 +88,12 @@ impl Repo {
                 command.env(format!("GIT_CONFIG_VALUE_{index}"), value);
             }
         }
-        run::capture(&mut command, TIMEOUT).await
+        run::capture(&mut command, limit).await
+    }
+
+    /// Vrai si la commande réussit.
+    pub(super) async fn succeeds(&self, args: &[&str]) -> bool {
+        self.run(args).await.is_ok_and(|output| output.success)
     }
 
     /// Sortie d'une commande qui doit réussir.
@@ -180,6 +193,6 @@ impl Repo {
     }
 }
 
-fn failure(error: RunError) -> ApiError {
+pub(super) fn failure(error: RunError) -> ApiError {
     ApiError::internal("git could not be run", error)
 }

@@ -26,7 +26,7 @@ import { Button, IconButton, Menu } from "@/ui";
 import { Shore } from "@/ui/Water";
 import { AccountLine } from "./AccountLine";
 import { Agents } from "./Agents";
-import { isActive, labelOf, projectOf, type View } from "./layout";
+import { families, homeOf, isActive, labelOf, type View } from "./layout";
 import { NewSessionItems, type Launch } from "./NewSession";
 import { ServerSwitch } from "./Servers";
 import { SessionMenu } from "./SessionMenu";
@@ -46,6 +46,7 @@ export function Sidebar({
   onShow,
   onAgent,
   onLaunch,
+  onApart,
   onInstall,
   onReopen,
   onSwitch,
@@ -65,6 +66,8 @@ export function Sidebar({
   onShow: (view: View) => void;
   onAgent: (session: Session, agent: string | undefined) => void;
   onLaunch: (launch: Launch) => void;
+  /** Ouvrir une session dans une copie du projet, ou à la tête d'une équipe. */
+  onApart: (project: Project) => void;
   onInstall: () => void;
   onReopen: (session: Session) => void;
   onSwitch: (session: Session) => void;
@@ -88,7 +91,7 @@ export function Sidebar({
   const inside = new Map<string, Session[]>();
   const outside: Session[] = [];
   for (const session of sessions) {
-    const project = projectOf(session.cwd, projects);
+    const project = homeOf(session, projects);
     if (project) inside.set(project.id, [...(inside.get(project.id) ?? []), session]);
     else outside.push(session);
   }
@@ -103,7 +106,7 @@ export function Sidebar({
     )
     .sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
   const rest = projects.length - shown.length;
-  const row = (session: Session) => (
+  const row = (session: Session, team: Session[] = [], lead?: Session) => (
     <SessionRow
       key={session.id}
       server={server.id}
@@ -114,11 +117,19 @@ export function Sidebar({
       onAgent={(agent) => onAgent(session, agent)}
       onShow={() => onShow({ kind: "session", id: session.id })}
       onReopen={() => onReopen(session)}
-      quotas={quotas}
+      // Le compte d'une équipe se lit une fois, sur celle qui la dirige.
+      quotas={lead && lead.account_id === session.account_id ? undefined : quotas}
       onSwitch={() => onSwitch(session)}
       onUsage={() => onShow({ kind: "usage" })}
-    />
+    >
+      {team.length > 0 && (
+        <ul className={css.team} aria-label={text.session.team(labelOf(session))}>
+          {team.map((member) => row(member, [], session))}
+        </ul>
+      )}
+    </SessionRow>
   );
+  const rows = (list: Session[]) => families(list).map(({ session, team }) => row(session, team));
 
   return (
     <nav className={css.sidebar} aria-label={text.nav.label}>
@@ -166,13 +177,14 @@ export function Sidebar({
                       cwd={project.path}
                       launch={onLaunch}
                       onInstall={onInstall}
+                      onApart={project.git?.head ? () => onApart(project) : undefined}
                     />
                   </Menu>
                 </span>
               </div>
               <PortRows className={css.apps} apps={apps} list={appsOf(apps.list, project)} />
               {inside.has(project.id) && (
-                <ul className={css.sessions}>{inside.get(project.id)?.map(row)}</ul>
+                <ul className={css.sessions}>{rows(inside.get(project.id) ?? [])}</ul>
               )}
             </li>
           ))}
@@ -187,7 +199,7 @@ export function Sidebar({
             <div className={css.group}>
               <h2>{text.nav.outside}</h2>
             </div>
-            <ul>{outside.map(row)}</ul>
+            <ul>{rows(outside)}</ul>
           </>
         )}
       </div>
@@ -281,6 +293,7 @@ function SessionRow({
   quotas,
   onSwitch,
   onUsage,
+  children,
 }: {
   server: string;
   session: Session;
@@ -291,9 +304,11 @@ function SessionRow({
   onShow: () => void;
   onAgent: (agent: string | undefined) => void;
   onReopen: () => void;
-  quotas: Quotas;
+  quotas: Quotas | undefined;
   onSwitch: () => void;
   onUsage: () => void;
+  /** Son équipe. */
+  children: ReactNode;
 }) {
   const interrupted = session.state === "interrupted";
   const live = isActive(session);
@@ -357,12 +372,15 @@ function SessionRow({
           />
         </span>
       </div>
-      <AccountLine session={session} quotas={quotas} onSwitch={onSwitch} onUsage={onUsage} />
+      {quotas && (
+        <AccountLine session={session} quotas={quotas} onSwitch={onSwitch} onUsage={onUsage} />
+      )}
       <Agents
         agents={session.agents ?? []}
         reading={current ? reading : undefined}
         onOpen={onAgent}
       />
+      {children}
     </li>
   );
 }

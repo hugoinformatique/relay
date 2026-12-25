@@ -32,6 +32,15 @@ pub struct Session {
     pub assistant: Option<String>,
     pub state: SessionState,
     pub cwd: String,
+    /// Même dossier dans le dépôt principal, quand la session travaille dans une copie du projet.
+    #[serde(default)]
+    pub project_path: Option<String>,
+    /// Session qui dirige celle-ci, quand elle fait partie d'une équipe.
+    #[serde(default)]
+    pub lead: Option<String>,
+    /// Peut lancer d'autres agents, chacun dans sa copie du projet.
+    #[serde(default)]
+    pub team: bool,
     pub account_id: Option<String>,
     /// Identifiant de conversation Claude ou Codex, quand il est connu avec certitude.
     pub conversation_id: Option<String>,
@@ -88,10 +97,26 @@ pub struct CreateSession {
     pub name: Option<String>,
     /// Dossier de départ. Par défaut, le home.
     pub cwd: Option<String>,
+    /// Travailler dans une copie de ce dossier plutôt que dans le dossier lui-même. Demande la
+    /// capacité `projects.copies` : un agent plus ancien ouvrirait la session dans le dossier.
+    #[serde(default)]
+    pub copy: Option<NewCopy>,
+    /// Diriger une équipe. Claude et Codex seulement, avec la capacité `team`.
+    #[serde(default)]
+    pub team: bool,
     /// Compte à utiliser pour Claude ou Codex. Par défaut, celui de la CLI.
     pub account_id: Option<String>,
     pub cols: Option<u16>,
     pub rows: Option<u16>,
+}
+
+/// Copie de travail : un worktree Git, sur sa propre branche, à partir du dernier commit.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, ToSchema)]
+pub struct NewCopy {
+    /// Écrit librement, l'agent en fait un nom de branche. Une branche de ce nom est reprise si elle
+    /// existe. Par défaut, `relay-1`, `relay-2` et ainsi de suite.
+    #[serde(default)]
+    pub name: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]

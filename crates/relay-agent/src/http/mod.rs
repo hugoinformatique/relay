@@ -34,6 +34,7 @@ use utoipa_axum::routes;
 use crate::app::App;
 use crate::chat::hook;
 use crate::error::{ApiError, ApiResult};
+use crate::team;
 
 type Shared = State<Arc<App>>;
 
@@ -113,6 +114,7 @@ fn routes() -> OpenApiRouter<Arc<App>> {
         .routes(routes!(projects::roots, projects::set_roots))
         .routes(routes!(projects::list, projects::create))
         .routes(routes!(projects::get))
+        .routes(routes!(projects::remove_copy))
         .routes(routes!(projects::branches))
         .routes(routes!(projects::commits))
         .routes(routes!(projects::graph))
@@ -209,6 +211,7 @@ pub fn admin(app: Arc<App>) -> Router {
     let (all, _) = routes().split_for_parts();
     all.route("/admin/state", get(system::admin_state))
         .route(hook::ROUTE, post(chat::hook).layer(DefaultBodyLimit::max(2 * hook::MAX_INPUT)))
+        .route(team::ROUTE, post(sessions::team))
         .layer(middleware::from_fn(|mut request: Request, next: Next| async {
             request.extensions_mut().insert(Caller(None));
             next.run(request).await

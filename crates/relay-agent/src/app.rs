@@ -2,14 +2,14 @@
 
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use relay_protocol::API_VERSION;
 use relay_protocol::projects::Project;
-use relay_protocol::sessions::{Session, SessionKind};
+use relay_protocol::sessions::{CreateSession, Session, SessionKind};
 use relay_protocol::system::{Health, Needs, ServiceInfo, ServiceMode, TmuxInfo, Topic};
 use relay_protocol::tools::ToolId;
 use tokio::sync::Notify;
@@ -39,10 +39,10 @@ use crate::upkeep::{self, Busy};
 use crate::usage::UsageIndex;
 use crate::util::{now_ms, path_id, sha256_hex};
 use crate::voice::Dictation;
-use crate::{aiconfig, git, github, handover, library, needs};
+use crate::{aiconfig, git, github, handover, library, needs, team};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-const CAPABILITIES: [&str; 31] = [
+const CAPABILITIES: [&str; 33] = [
     "sessions",
     "sessions.reopen",
     "sessions.account",
@@ -53,9 +53,11 @@ const CAPABILITIES: [&str; 31] = [
     "sessions.images",
     "sessions.queue",
     "sessions.trust",
+    "team",
     "projects",
     "projects.graph",
     "projects.create",
+    "projects.copies",
     "pulls",
     "tools",
     "assistants",
@@ -89,6 +91,8 @@ pub struct App {
     pub jobs: Jobs,
     pub logins: Logins,
     switching: tokio::sync::Mutex<()>,
+    /// Une copie de travail à la fois : deux noms libres seraient sinon le même.
+    copying: tokio::sync::Mutex<()>,
     pub latest: Latest,
     pub assistants: Versions,
     /// Réveille la mise à jour automatique des outils.
@@ -137,6 +141,7 @@ impl App {
             jobs: Jobs::new(events.clone()),
             logins: Logins::default(),
             switching: tokio::sync::Mutex::default(),
+            copying: tokio::sync::Mutex::default(),
             latest: Latest::default(),
             assistants: Versions::default(),
             upkeep: Arc::default(),
@@ -170,6 +175,7 @@ impl App {
         tokio::spawn(Self::watch_projects(Arc::downgrade(&app)));
         tokio::spawn(upkeep::watch(Arc::downgrade(&app)));
         tokio::spawn(queue::watch(Arc::downgrade(&app)));
+        tokio::spawn(team::watch(Arc::downgrade(&app)));
         tokio::spawn(phones::watch(Arc::downgrade(&app)));
         push::start(&app);
         Ok(app)
@@ -246,6 +252,67 @@ impl App {
             return Err(ApiError::invalid("wrong_account", "this account belongs to another tool"));
         }
         Ok(Some(account))
+    }
+
+    /// Ouvre une session, dans une copie de travail neuve si elle est demandée. Rend alors aussi la
+    /// copie.
+    pub async fn open_session(
+        &self,
+        mut request: CreateSession,
+        lead: Option<String>,
+    ) -> ApiResult<(Session, Option<git::copies::Copy>)> {
+        upkeep::ready(self, request.kind, request.assistant.as_deref())?;
+        let account = self.session_account(request.kind, request.account_id.as_deref())?;
+        let Some(wanted) = request.copy.take() else {
+            return Ok((self.sessions.create(&request, account, lead).await?, None));
+        };
+        let folder = self.sessions.folder(request.cwd.as_deref())?;
+        let _guard = self.copying.lock().await;
+        let copy = git::copies::add(&folder, wanted.name.as_deref(), &self.paths.home).await?;
+        request.cwd = Some(copy.folder.to_string_lossy().into_owned());
+        // Le nom choisi dit déjà ce que la session fait.
+        request.name = request.name.or(wanted.name);
+        match self.sessions.create(&request, account, lead).await {
+            Ok(session) => {
+                self.events.changed(Topic::Projects, None);
+                Ok((session, Some(copy)))
+            }
+            Err(error) => {
+                copy.undo().await;
+                Err(error)
+            }
+        }
+    }
+
+    /// Retire la copie d'un projet qui contient `copy`, si personne n'y travaille. Rend sa branche si
+    /// elle est gardée.
+    pub async fn remove_copy(&self, project: &Path, copy: &Path) -> ApiResult<Option<String>> {
+        let _guard = self.copying.lock().await;
+        // Effacée à la main, elle n'a plus que son chemin.
+        let folder = copy.canonicalize().unwrap_or_else(|_| copy.to_path_buf());
+        let top = git::top(&folder).filter(|_| folder.is_dir());
+        let folder = top.map(Path::to_path_buf).unwrap_or(folder);
+        if self.sessions.inside(&folder) {
+            return Err(ApiError::conflict("copy_in_use", "a session is open in this copy"));
+        }
+        let kept = git::copies::remove(project, &folder).await?;
+        self.events.changed(Topic::Projects, None);
+        Ok(kept)
+    }
+
+    /// Dossier d'un projet, ou celui de ses worktrees qui contient `folder`.
+    pub async fn project_folder(&self, id: &str, folder: Option<&str>) -> ApiResult<PathBuf> {
+        let project = self.project_path(id).await?;
+        let Some(folder) = folder.map(Path::new) else { return Ok(project) };
+        let folder = folder.canonicalize().ok();
+        let top = folder.and_then(|folder| Some(git::top(&folder)?.to_path_buf()));
+        let known = |top: &PathBuf| {
+            let main = git::in_main_worktree(top).unwrap_or_else(|| top.clone());
+            project.canonicalize().is_ok_and(|path| path == main)
+        };
+        top.filter(known).ok_or_else(|| {
+            ApiError::not_found("copy_not_found", "this is not a copy of the project")
+        })
     }
 
     /// Continue la conversation d'une session avec un autre compte du même outil. Si quoi que ce soit

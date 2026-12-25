@@ -75,6 +75,10 @@ service dans **Réglages**, **Dictée** : [les mêmes que sur le Mac](app.md#dic
 l'enverra, iPhone éteint ou non. Touchez « … » sur une demande pour la modifier, l'envoyer maintenant ou la retirer :
 [les mêmes règles que sur le Mac](app.md#mettre-des-demandes-à-la-suite).
 
+**Une copie, ou une équipe.** Dans une nouvelle session, « Façon de travailler » donne à l'agent sa propre copie du projet, ou
+le laisse diriger d'autres agents qui ont chacun la leur : [comme sur le Mac](app.md#travailler-dans-une-copie-ou-en-équipe).
+La page du projet range l'équipe sous celle qui la dirige. Pour retirer une copie, glissez-la vers la gauche.
+
 **Voir l'app en cours.** Quand un agent lance le site ou l'app qu'il code, un bouton l'ouvre depuis sa conversation, et la
 page du projet liste toutes celles qui tournent. Vous la parcourez comme dans Safari, avec son rechargement à chaud. Une
 page qui appelle son API par `localhost` la trouve aussi, si l'API est lancée depuis le même dossier. **Montrer à l'agent**

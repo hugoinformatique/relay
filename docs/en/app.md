@@ -176,6 +176,30 @@ Relay tries again every 30 minutes. Changing account restarts the line right awa
 Fifty requests at most per session. A subagent still marked as running 30 minutes after the agent's answer no longer holds
 the line. Tried with a simulated tool; resuming after a real limit is still to be proven.
 
+### Work in a copy, or as a team
+
+Two agents in the same folder write to the same files. The "+" menu of a project offers "Dans une copie ou en équipe…" (in a
+copy or as a team) to avoid that. It takes a Git project with at least one commit.
+
+- **In a copy** ("Dans une copie"). The agent gets its own folder (`git worktree`) and its own branch, from the last commit.
+  Give it a name, "Page de réservation" for example, and the branch is called `page-de-reservation`. The name of an existing
+  branch picks it up again. Without a name, Relay chooses one.
+- **As a team** ("En équipe"). The agent in charge starts others, up to six, each in its own copy. It is told when one of
+  them is done, reviews its branch, asks for corrections, then brings the work together. Describe the result you want, it
+  shares out the work. Its agents show under it in the sidebar: open their conversation and write to them at any time. A
+  member waiting for a permission asks you. With Claude Code and Codex.
+
+Copies live in `~/worktrees`, named after the project and the branch. Good to know:
+
+- your changes that are not committed yet are not in there, nor are the files Git ignores: `.env`, `node_modules`. The agent
+  installs the dependencies again if it needs them;
+- each agent of a team uses your account, like a session you would have opened yourself.
+
+**Remove a copy**: when ending its session, or from the project page. Relay refuses if it holds work that is not committed or
+if a session is open in it. Its branch goes with it only if Relay created it and it has already been merged.
+
+Tried with simulated tools; a team of real agents is still to be proven.
+
 ### Approve a folder
 
 Claude Code and Codex ask once per folder whether they may work in it. The question shows in the chat, with

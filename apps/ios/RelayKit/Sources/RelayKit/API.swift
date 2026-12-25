@@ -752,31 +752,51 @@ public struct CreateSession: Codable, Hashable, Sendable {
   /// Outil à ouvrir, pour le genre `assistant`.
   public var assistant: String?
   public var cols: Int?
+  public var copy: NewCopy?
   /// Dossier de départ. Par défaut, le home.
   public var cwd: String?
   public var kind: SessionKind
   /// Nom affiché. Par défaut, celui de l'outil, numéroté s'il est déjà pris dans ce dossier.
   public var name: String?
   public var rows: Int?
+  /// Diriger une équipe. Claude et Codex seulement, avec la capacité `team`.
+  public var team: Bool
 
-  public init(accountId: String? = nil, assistant: String? = nil, cols: Int? = nil, cwd: String? = nil, kind: SessionKind, name: String? = nil, rows: Int? = nil) {
+  public init(accountId: String? = nil, assistant: String? = nil, cols: Int? = nil, copy: NewCopy? = nil, cwd: String? = nil, kind: SessionKind, name: String? = nil, rows: Int? = nil, team: Bool = false) {
     self.accountId = accountId
     self.assistant = assistant
     self.cols = cols
+    self.copy = copy
     self.cwd = cwd
     self.kind = kind
     self.name = name
     self.rows = rows
+    self.team = team
   }
 
   enum CodingKeys: String, CodingKey {
     case accountId = "account_id"
     case assistant
     case cols
+    case copy
     case cwd
     case kind
     case name
     case rows
+    case team
+  }
+
+  public init(from decoder: any Decoder) throws {
+    let box = try decoder.container(keyedBy: CodingKeys.self)
+    accountId = try box.decodeIfPresent(String.self, forKey: .accountId)
+    assistant = try box.decodeIfPresent(String.self, forKey: .assistant)
+    cols = try box.decodeIfPresent(Int.self, forKey: .cols)
+    copy = try box.decodeIfPresent(NewCopy.self, forKey: .copy)
+    cwd = try box.decodeIfPresent(String.self, forKey: .cwd)
+    kind = try box.decode(SessionKind.self, forKey: .kind)
+    name = try box.decodeIfPresent(String.self, forKey: .name)
+    rows = try box.decodeIfPresent(Int.self, forKey: .rows)
+    team = try box.decodeIfPresent(Bool.self, forKey: .team) ?? false
   }
 }
 
@@ -1515,6 +1535,17 @@ public struct Merged: Codable, Hashable, Sendable {
   public init(pending: Bool, state: PullState) {
     self.pending = pending
     self.state = state
+  }
+}
+
+/// Copie de travail : un worktree Git, sur sa propre branche, à partir du dernier commit.
+public struct NewCopy: Codable, Hashable, Sendable {
+  /// Écrit librement, l'agent en fait un nom de branche. Une branche de ce nom est reprise si elle
+  /// existe. Par défaut, `relay-1`, `relay-2` et ainsi de suite.
+  public var name: String?
+
+  public init(name: String? = nil) {
+    self.name = name
   }
 }
 
@@ -2291,6 +2322,20 @@ public struct RateLimits: Codable, Hashable, Sendable {
   }
 }
 
+/// Copie de travail retirée : `DELETE /v1/projects/{id}/copies`.
+public struct RemovedCopy: Codable, Hashable, Sendable {
+  /// Branche gardée : ses commits ne sont pas tous ailleurs, ou Relay ne l'a pas créée.
+  public var keptBranch: String?
+
+  public init(keptBranch: String? = nil) {
+    self.keptBranch = keptBranch
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case keptBranch = "kept_branch"
+  }
+}
+
 public struct RenameSession: Codable, Hashable, Sendable {
   public var name: String
 
@@ -2636,14 +2681,20 @@ public struct Session: Codable, Hashable, Sendable, Identifiable {
   public var id: String
   public var kind: SessionKind
   public var lastActivityMs: Int?
+  /// Session qui dirige celle-ci, quand elle fait partie d'une équipe.
+  public var lead: String?
   /// Le compte a refusé la dernière demande : sa limite d'utilisation est atteinte.
   public var limited: Bool
   public var name: String
+  /// Même dossier dans le dépôt principal, quand la session travaille dans une copie du projet.
+  public var projectPath: String?
   public var queueHold: QueueHold?
   /// Demandes à la suite, celle qui part comprise.
   public var queued: Int
   public var rows: Int
   public var state: SessionState
+  /// Peut lancer d'autres agents, chacun dans sa copie du projet.
+  public var team: Bool
   /// Tâche en cours, annoncée par Claude Code ou Codex dans le titre du terminal.
   /// Absent si l'utilisateur a choisi le nom de la session.
   public var title: String?
@@ -2655,7 +2706,7 @@ public struct Session: Codable, Hashable, Sendable, Identifiable {
   /// catalogue, session que l'agent vient de retrouver.
   public var working: Bool?
 
-  public init(accountId: String? = nil, agents: [SessionAgent] = [], assistant: String? = nil, cols: Int, conversationId: String? = nil, createdAtMs: Int, cwd: String, foreground: String? = nil, id: String, kind: SessionKind, lastActivityMs: Int? = nil, limited: Bool = false, name: String, queueHold: QueueHold? = nil, queued: Int = 0, rows: Int, state: SessionState, title: String? = nil, viewers: Int, waiting: Bool = false, working: Bool? = nil) {
+  public init(accountId: String? = nil, agents: [SessionAgent] = [], assistant: String? = nil, cols: Int, conversationId: String? = nil, createdAtMs: Int, cwd: String, foreground: String? = nil, id: String, kind: SessionKind, lastActivityMs: Int? = nil, lead: String? = nil, limited: Bool = false, name: String, projectPath: String? = nil, queueHold: QueueHold? = nil, queued: Int = 0, rows: Int, state: SessionState, team: Bool = false, title: String? = nil, viewers: Int, waiting: Bool = false, working: Bool? = nil) {
     self.accountId = accountId
     self.agents = agents
     self.assistant = assistant
@@ -2667,12 +2718,15 @@ public struct Session: Codable, Hashable, Sendable, Identifiable {
     self.id = id
     self.kind = kind
     self.lastActivityMs = lastActivityMs
+    self.lead = lead
     self.limited = limited
     self.name = name
+    self.projectPath = projectPath
     self.queueHold = queueHold
     self.queued = queued
     self.rows = rows
     self.state = state
+    self.team = team
     self.title = title
     self.viewers = viewers
     self.waiting = waiting
@@ -2691,12 +2745,15 @@ public struct Session: Codable, Hashable, Sendable, Identifiable {
     case id
     case kind
     case lastActivityMs = "last_activity_ms"
+    case lead
     case limited
     case name
+    case projectPath = "project_path"
     case queueHold = "queue_hold"
     case queued
     case rows
     case state
+    case team
     case title
     case viewers
     case waiting
@@ -2716,12 +2773,15 @@ public struct Session: Codable, Hashable, Sendable, Identifiable {
     id = try box.decode(String.self, forKey: .id)
     kind = try box.decode(SessionKind.self, forKey: .kind)
     lastActivityMs = try box.decodeIfPresent(Int.self, forKey: .lastActivityMs)
+    lead = try box.decodeIfPresent(String.self, forKey: .lead)
     limited = try box.decodeIfPresent(Bool.self, forKey: .limited) ?? false
     name = try box.decode(String.self, forKey: .name)
+    projectPath = try box.decodeIfPresent(String.self, forKey: .projectPath)
     queueHold = try box.decodeIfPresent(QueueHold.self, forKey: .queueHold)
     queued = try box.decodeIfPresent(Int.self, forKey: .queued) ?? 0
     rows = try box.decode(Int.self, forKey: .rows)
     state = try box.decode(SessionState.self, forKey: .state)
+    team = try box.decodeIfPresent(Bool.self, forKey: .team) ?? false
     title = try box.decodeIfPresent(String.self, forKey: .title)
     viewers = try box.decode(Int.self, forKey: .viewers)
     waiting = try box.decodeIfPresent(Bool.self, forKey: .waiting) ?? false

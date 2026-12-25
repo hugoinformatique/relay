@@ -792,3 +792,148 @@ fn a_hook_without_an_agent_says_nothing() {
         assert!(output.status.success() && output.stdout.is_empty() && output.stderr.is_empty());
     }
 }
+
+/// Ce que Claude ou Codex ferait du serveur d'équipe de sa session.
+struct Tools {
+    child: Child,
+    output: std::io::BufReader<std::process::ChildStdout>,
+}
+
+impl Tools {
+    fn open(stage: &Stage, session: &str) -> Self {
+        let mut command = stage.command(BINARY);
+        command.args(["team", "--session", session, "--socket"]).arg(stage.paths.admin_socket());
+        let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        let output = std::io::BufReader::new(child.stdout.take().unwrap());
+        Self { child, output }
+    }
+
+    fn request(&mut self, method: &str, params: &Value) -> Value {
+        use std::io::{BufRead, Write};
+        let message = json!({ "jsonrpc": "2.0", "id": 7, "method": method, "params": params });
+        let input = self.child.stdin.as_mut().unwrap();
+        // Une annonce, puis la demande : seule la seconde reçoit une réponse.
+        writeln!(input, r#"{{"jsonrpc":"2.0","method":"notifications/initialized"}}"#).unwrap();
+        writeln!(input, "{message}").unwrap();
+        let mut line = String::new();
+        self.output.read_line(&mut line).unwrap();
+        let answer: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(answer["id"], 7, "{answer}");
+        answer
+    }
+
+    /// Texte rendu par un outil ; `Err` s'il a refusé.
+    fn call(&mut self, name: &str, arguments: Value) -> Result<String, String> {
+        let answer = self.request("tools/call", &json!({ "name": name, "arguments": arguments }));
+        let result = &answer["result"];
+        let text = result["content"][0]["text"].as_str().unwrap().to_owned();
+        if result["isError"] == true { Err(text) } else { Ok(text) }
+    }
+}
+
+impl Drop for Tools {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_team_works_in_copies_and_its_lead_is_told() {
+    let mut stage = Stage::new();
+    let project = stage.paths.home.join("repos/atelier-velo");
+    std::fs::create_dir_all(&project).unwrap();
+    let home = stage.paths.home.clone();
+    let git = |folder: &Path, args: &[&str]| {
+        let mut command = Command::new("git");
+        command.env_clear().env("HOME", &home).env("PATH", "/usr/bin:/bin");
+        command.args(["-c", "user.name=Essai", "-c", "user.email=essai@example.com"]).args(args);
+        assert!(command.current_dir(folder).status().unwrap().success(), "git {args:?}");
+    };
+    git(&project, &["init", "-q", "-b", "main"]);
+    std::fs::write(project.join("index.html"), "un").unwrap();
+    git(&project, &["add", "-A"]);
+    git(&project, &["commit", "-qm", "Début"]);
+    std::fs::write(project.join("brouillon"), "").unwrap();
+    stage.start().await;
+    let open = async |more: Value| {
+        let mut request = json!({ "kind": "claude", "cwd": project });
+        request.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        let (status, session) = stage.call(Method::POST, "/v1/sessions", Some(request)).await;
+        assert_eq!(status, StatusCode::CREATED, "{session}");
+        session
+    };
+
+    // Une session seule dans sa copie se rattache toujours au projet.
+    let alone = open(json!({ "copy": { "name": "Page d’accueil" } })).await;
+    let copy = stage.paths.home.join("worktrees/atelier-velo-page-d-accueil");
+    assert_eq!(
+        (&alone["cwd"], &alone["project_path"], &alone["name"]),
+        (&json!(copy), &json!(project), &json!("Page d’accueil"))
+    );
+    let (_, projects) = stage.call(Method::GET, "/v1/projects", None).await;
+    let id = projects[0]["id"].as_str().unwrap().to_owned();
+    let removal = format!("/v1/projects/{id}/copies?path={}", copy.display());
+    let (status, refused) = stage.call(Method::DELETE, &removal, None).await;
+    assert_eq!((status, &refused["error"]["code"]), (StatusCode::CONFLICT, &json!("copy_in_use")));
+    let session = format!("/v1/sessions/{}", alone["id"].as_str().unwrap());
+    assert!(
+        Tools::open(&stage, alone["id"].as_str().unwrap()).call("list_agents", json!({})).is_err()
+    );
+    stage.call(Method::DELETE, &session, None).await;
+    let detail = format!("/v1/projects/{id}?folder={}", copy.display());
+    let (_, shown) = stage.call(Method::GET, &detail, None).await;
+    assert_eq!((&shown["git"]["branch"], &shown["files"]), (&json!("page-d-accueil"), &json!([])));
+    let (status, removed) = stage.call(Method::DELETE, &removal, None).await;
+    assert_eq!((status, &removed["kept_branch"]), (StatusCode::OK, &Value::Null));
+    let (status, _) = stage.call(Method::GET, &detail, None).await;
+    assert_eq!((status, copy.exists()), (StatusCode::NOT_FOUND, false));
+
+    let lead = open(json!({ "team": true })).await;
+    let lead = lead["id"].as_str().unwrap();
+    // Le faux outil commence avec un sous-agent au travail, que la file attendrait.
+    stage.chat(lead, "démarrage", |chat| chat["state"] == "ready").await;
+    assert!(stage.send(lead, "relectures").await.0.is_success());
+    let mut tools = Tools::open(&stage, lead);
+    let hello = tools.request("initialize", &json!({ "protocolVersion": "2025-03-26" }));
+    assert_eq!(hello["result"]["protocolVersion"], "2025-03-26");
+    assert!(hello["result"]["instructions"].as_str().unwrap().contains("start_agent"));
+    assert_eq!(tools.request("server/discover", &json!({}))["error"]["code"], -32601);
+    let listed = tools.request("tools/list", &json!({}));
+    assert_eq!(listed["result"]["tools"].as_array().unwrap().len(), 5);
+
+    let task = json!({ "name": "Tarifs", "task": "Écris la page des tarifs" });
+    let started = tools.call("start_agent", task.clone()).unwrap();
+    assert!(started.contains("branche tarifs") && started.contains("1 fichier(s)"), "{started}");
+    assert!(tools.call("start_agent", task).unwrap_err().contains("existe déjà"));
+    let (_, sessions) = stage.call(Method::GET, "/v1/sessions", None).await;
+    let member = sessions.as_array().unwrap().iter().find(|one| one["lead"] == lead).unwrap();
+    let folder = Path::new(member["cwd"].as_str().unwrap());
+    assert_eq!((&member["name"], &member["project_path"]), (&json!("Tarifs"), &json!(project)));
+
+    // Celle qui dirige est prévenue sans avoir rien demandé.
+    let told = |chat: &Value| chat.to_string().contains("Relay : « Tarifs » a rendu la main");
+    stage.chat(lead, "avis de fin", told).await;
+    let said = tools.call("read_agent", json!({ "agent": "tarifs" })).unwrap();
+    assert!(said.starts_with("« Tarifs » : a rendu la main. Sa réponse :"), "{said}");
+
+    std::fs::write(folder.join("tarifs.html"), "").unwrap();
+    git(folder, &["add", "-A"]);
+    git(folder, &["commit", "-qm", "Tarifs"]);
+    let state = tools.call("list_agents", json!({})).unwrap();
+    assert!(state.contains("Branche tarifs, 1 commit(s) à réunir"), "{state}");
+    git(&project, &["merge", "-q", "tarifs"]);
+    let closed = tools.call("close_agent", json!({ "agent": "Tarifs" })).unwrap();
+    assert!(closed.contains("sont retirées") && !folder.exists(), "{closed}");
+
+    // Fermé avant d'avoir fini, par l'utilisateur.
+    let long = json!({ "name": "Contact", "task": "autorisation" });
+    tools.call("start_agent", long).unwrap();
+    let (_, sessions) = stage.call(Method::GET, "/v1/sessions", None).await;
+    let member = sessions.as_array().unwrap().iter().find(|one| one["lead"] == lead).unwrap();
+    let path = format!("/v1/sessions/{}", member["id"].as_str().unwrap());
+    stage.call(Method::DELETE, &path, None).await;
+    let told =
+        |chat: &Value| chat.to_string().contains("« Contact » a été fermé par l'utilisateur");
+    stage.chat(lead, "avis de fermeture", told).await;
+}

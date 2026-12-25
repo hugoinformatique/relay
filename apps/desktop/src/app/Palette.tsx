@@ -19,7 +19,7 @@ import type { Project, Server, Session } from "@/lib/api";
 import { t } from "@/lib/text";
 import { Popup } from "@/ui";
 import ui from "@/ui/ui.module.css";
-import { labelOf, projectOf, type View } from "./layout";
+import { homeOf, labelOf, type View } from "./layout";
 import { useChoices, type Launch } from "./NewSession";
 import css from "./shell.module.css";
 
@@ -82,13 +82,13 @@ export function Palette({
                       keywords={[
                         labelOf(session),
                         session.name,
-                        projectOf(session.cwd, projects)?.name ?? "",
+                        homeOf(session, projects)?.name ?? "",
                       ]}
                       onSelect={run(() => onShow({ kind: "session", id: session.id }))}
                     >
                       <KindIcon of={session} />
                       <span className={css.name}>{labelOf(session)}</span>
-                      <span className={css.meta}>{projectOf(session.cwd, projects)?.name}</span>
+                      <span className={css.meta}>{homeOf(session, projects)?.name}</span>
                     </Command.Item>
                   ))}
                 </Command.Group>

@@ -1,5 +1,6 @@
 //! Projets et dépôts Git : découverte et lecture, plus la préparation d'une création.
 
+pub mod copies;
 mod discover;
 mod exec;
 mod parse;
@@ -31,7 +32,8 @@ pub fn in_main_worktree(folder: &Path) -> Option<PathBuf> {
     // Le premier `.git` rencontré est celui du dépôt qui contient le dossier.
     let top = top(folder)?;
     let main = discover::main_git_dir(top)?;
-    Some(main.parent()?.join(folder.strip_prefix(top).ok()?))
+    // Recomposé : joindre un chemin vide laisserait une barre à la fin.
+    Some(main.parent()?.join(folder.strip_prefix(top).ok()?).components().collect())
 }
 
 /// Racine du dépôt ou du worktree qui contient ce dossier.

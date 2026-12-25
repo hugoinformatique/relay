@@ -1,10 +1,13 @@
 import { ArrowCounterClockwise, PencilSimple, Stop, UserSwitch } from "@phosphor-icons/react";
 import { useState, type ReactElement } from "react";
+import { removeCopy } from "@/features/projects/git";
+import { Toggle } from "@/features/settings/Toggle";
 import { useAccounts } from "@/features/tools/signIn";
 import type { Session } from "@/lib/api";
 import { api, useAction } from "@/lib/server";
 import { t } from "@/lib/text";
-import { labelOf } from "./layout";
+import { useProjects } from "./data";
+import { homeOf, labelOf } from "./layout";
 import { Button, Dialog, FailureNotice, Field, Menu, MenuItem, MenuSeparator } from "@/ui";
 
 const text = t.shell.session;
@@ -100,7 +103,14 @@ function Rename({ server, session, onClose }: DialogProps) {
 }
 
 function End({ server, session, onClose }: DialogProps) {
-  const end = useAction(() => api(server, "DELETE", `/v1/sessions/${session.id}`));
+  const project = homeOf(session, useProjects(server).data);
+  const copied = session.project_path ? project : undefined;
+  const [copy, setCopy] = useState(false);
+  const end = useAction(async () => {
+    await api(server, "DELETE", `/v1/sessions/${session.id}`);
+    // L'agent garde de lui-même une copie qui contient du travail non enregistré.
+    if (copied && copy) await removeCopy(server, copied.id, session.cwd).catch(() => undefined);
+  });
   return (
     <Dialog
       open
@@ -123,6 +133,15 @@ function End({ server, session, onClose }: DialogProps) {
     >
       <p>{text.endBody}</p>
       <p>{text.endHint}</p>
+      {copied && (
+        <Toggle
+          label={text.endCopy}
+          body={text.endCopyBody}
+          checked={copy}
+          error={null}
+          onChange={setCopy}
+        />
+      )}
       {end.error && <FailureNotice failure={end.error} />}
     </Dialog>
   );

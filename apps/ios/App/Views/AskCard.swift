@@ -26,7 +26,7 @@ struct AskCard: View {
           HStack(spacing: 8) {
             DropMark(mood: .asking, size: 22)
             Text(ask.session.name).font(.subheadline.weight(.semibold)).lineLimit(typeSize.isAccessibilitySize ? 2 : 1).layoutPriority(1)
-            if !typeSize.isAccessibilitySize { Text(Format.name(of: ask.session.cwd)).font(.subheadline).foregroundStyle(Ink.soft).lineLimit(1) }
+            if !typeSize.isAccessibilitySize { Text(ask.session.place).font(.subheadline).foregroundStyle(Ink.soft).lineLimit(1) }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
           }

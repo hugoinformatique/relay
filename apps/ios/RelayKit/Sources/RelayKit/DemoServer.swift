@@ -14,6 +14,9 @@ public actor DemoServer: Wire {
   private var queues: [String: Queue] = [:]
   private var typed: [String: String] = [:]
   private var merged: Set<Int> = []
+  /// Copies de travail ouvertes pendant la visite, et celles qui ont été retirées.
+  private var copies: [Worktree] = []
+  private var removed: Set<String> = []
   private var push = PushStatus(activity: false, registered: false)
   private var voice = VoiceStatus()
   private var listeners: [Int: AsyncStream<WireMessage>.Continuation] = [:]
@@ -222,6 +225,9 @@ public actor DemoServer: Wire {
     }
     _ = Task {
       try await Task.sleep(for: pace)
+      if let lead = sessions.first(where: { $0.id == id }), lead.team, !sessions.contains(where: { $0.lead == id }) {
+        return try await gather(around: lead)
+      }
       let order = (chats[id]?.items.last?.order ?? 0) + 1
       count += 1
       step[id] = LiveStep(action: .read, text: "README.md")
@@ -269,7 +275,7 @@ public actor DemoServer: Wire {
         tasks = LiveTasks(current: list.first { $0.state == .active }?.label, done: list.count { $0.state == .done }, total: list.count)
       }
       return LiveLine(
-        agents: session.agents.count { $0.state == .running }, folder: Format.name(of: session.cwd), kind: session.kind, mood: mood,
+        agents: session.agents.count { $0.state == .running }, folder: session.place, kind: session.kind, mood: mood,
         name: session.name, session: session.id, sinceMs: since[session.id] ?? now, step: mood == .done ? nil : step[session.id],
         tasks: tasks, workedMs: mood == .done ? 48_000 : nil)
     }
@@ -303,7 +309,17 @@ public actor DemoServer: Wire {
     case ("POST", "sessions", 1): return try answer(open(body(CreateSession.self)))
     case (_, "sessions", _): return try session(request, id, Array(path.dropFirst(2)))
     case ("GET", "projects", 1): return try recorded("projects")
-    case ("GET", "projects", 2): return try recorded("project-\(id.dropFirst(7))")
+    case ("GET", "projects", 2):
+      var project = try load("project-\(id.dropFirst(7))", ProjectDetail.self)
+      project.worktrees += copies.filter { $0.path.hasPrefix("\(Self.shelf)/\(project.name)-") }
+      project.worktrees.removeAll { removed.contains($0.path) }
+      return try answer(project)
+    case ("DELETE", "projects", 3):
+      let copy = request.query["path"] ?? ""
+      guard !sessions.contains(where: { $0.isInside(copy) }) else { throw Failure("copy_in_use") }
+      removed.insert(copy)
+      announce(.projects)
+      return try answer(RemovedCopy())
     case ("GET", "projects", 3): return try recorded("\(path[2])-\(id.dropFirst(7))")
     case ("GET", "projects", 4):
       guard let number = Int(path[3]), merged.contains(number) else { return try recorded("pull-\(path[3])") }
@@ -422,6 +438,12 @@ public actor DemoServer: Wire {
     session.name = request.name ?? request.kind.toolName
     (session.kind, session.assistant, session.accountId) = (request.kind, request.assistant, request.accountId)
     session.cwd = request.cwd ?? "/home/demo"
+    (session.projectPath, session.lead, session.team) = (nil, nil, request.team)
+    if let copy = request.copy {
+      let written = copy.name?.trimmingCharacters(in: .whitespaces) ?? ""
+      settle(&session, in: written.isEmpty ? "relay-\(count)" : written)
+      if !written.isEmpty { session.name = written }
+    }
     (session.state, session.working, session.waiting, session.agents) = (.running, request.kind.talks ? false : nil, false, [])
     (session.createdAtMs, session.lastActivityMs, session.title) = (now, now, nil)
     sessions.insert(session, at: 0)
@@ -431,6 +453,50 @@ public actor DemoServer: Wire {
     }
     announce(.sessions, session.id)
     return session
+  }
+
+  // MARK: Copies et équipe
+
+  private static let shelf = "/home/demo/worktrees"
+
+  /// Donne à la session sa copie du projet où elle devait s'ouvrir. Rend la branche.
+  @discardableResult private func settle(_ session: inout Session, in name: String) -> String {
+    let plain = name.lowercased().folding(options: .diacriticInsensitive, locale: nil)
+    let branch = plain.split { !$0.isLetter && !$0.isNumber }.joined(separator: "-")
+    let project = session.projectPath ?? session.cwd
+    session.projectPath = project
+    session.cwd = "\(Self.shelf)/\(Format.name(of: project))-\(branch)"
+    copies.append(Worktree(branch: branch, main: false, path: session.cwd))
+    announce(.projects)
+    return branch
+  }
+
+  /// Celle qui dirige confie deux pages, puis apprend que chacune est finie.
+  private func gather(around lead: Session) async throws {
+    for (index, name) in ["Page des tarifs", "Page de contact"].enumerated() {
+      var member = lead
+      (member.id, member.name, member.lead, member.team) = ("\(lead.id)-\(index)", name, lead.id, false)
+      (member.working, member.waiting, member.queued, member.createdAtMs, member.lastActivityMs) = (true, false, 0, now, now)
+      let branch = settle(&member, in: name)
+      chats[member.id] = Chat(agents: [], busy: true, epoch: "demo", full: true, hasEarlier: false, items: [
+        item(1, .user(.init(images: 0, text: "Écris la \(name.lowercased())."))),
+        item(2, .tool(tool(.edit, "Edit", "src/pages/\(name.split(separator: " ").last ?? "page").astro", .running))),
+      ], removed: [], requests: [], revision: 1, state: .ready)
+      (since[member.id], step[member.id]) = (now, LiveStep(action: .edit, text: name))
+      sessions.append(member)
+      announce(.sessions, member.id)
+      let id = member.id
+      _ = Task {
+        try await Task.sleep(for: pace * (12 + 8 * index))
+        finish(id, "La \(name.lowercased()) est prête, dans un commit de sa branche.")
+        try await Task.sleep(for: pace * 2)
+        guard chats[lead.id] != nil else { return }
+        let notice = QueuedMessage(atMs: now, id: "\(id)-fin", text: "Relay : « \(name) » a rendu la main (branche \(branch)).")
+        line(lead.id) { $0.items.append(notice) }
+        next(lead.id)
+      }
+    }
+    try await speak(lead.id, "Je confie deux pages à deux agents, chacun dans sa copie du projet. Je relis leur travail dès qu’ils ont fini.")
   }
 
   /// Un second compte, pour que le conseil ait un choix à faire.
