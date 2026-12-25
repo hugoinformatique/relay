@@ -5,9 +5,9 @@
 Le workflow `release.yml` produit un `.dmg` pour Apple Silicon et Intel. Une étiquette `v…` le dépose dans l'onglet Releases avec un fichier `SHA256SUMS`, et avec la mise à jour que lisent les apps installées si la clé existe. Lancé à la main, il garde seulement un artefact.
 
 ```bash
-scripts/version.sh 0.2.0        # change la version partout
+scripts/version.sh 1.2.3        # change la version partout
 # compléter CHANGELOG.md, relire .github/release-notes.md, puis commit
-git tag v0.2.0 && git push origin main v0.2.0
+git tag v1.2.3 && git push origin main v1.2.3
 ```
 
 ## Signature Apple (facultative)
@@ -51,8 +51,8 @@ ne peuvent plus être mises à jour ; avec elle, n'importe qui peut signer une v
 Sans ces réglages, le `.dmg` est produit quand même et l'app ne cherche aucune mise à jour. Une version
 compilée sans la clé doit être remplacée une fois à la main.
 
-Le workflow vérifie la signature avant d'écrire `latest.json`. Le remplacement réel d'une version par la
-suivante n'a pas encore été essayé.
+Le workflow vérifie la signature avant d'écrire `latest.json`. Le passage d'une version à la
+suivante a été essayé sur un Mac, de la 0.1.0 à la 0.2.1.
 
 ## App iPhone
 

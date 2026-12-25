@@ -151,7 +151,6 @@ Not checked yet:
 - signing in to a real account with the other AI tools, and a full MCP server sign-in
 - the app's chat against a real Claude Code or Codex, end to end
 - opening a downloaded `.dmg`
-- updating the app itself
 - the menu bar icon on a real Mac
 - the outage notice during a real incident: it is tested with a past incident, replayed
 - the agent on an ARM64 machine

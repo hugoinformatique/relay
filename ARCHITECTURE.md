@@ -682,7 +682,6 @@ des versions livrées, et applique la même politique de contenu (CSP) qu'elles.
 | `claude auth login` et `codex login --device-auth` aboutissent depuis un terminal de l'app | premier essai du Mac | connexion guidée dans un terminal SSH ordinaire |
 | Agent et tmux aarch64 : compilés, jamais exécutés faute de machine ARM | premier VPS ARM | correctif |
 | La coque Mac se compile, démarre et range ses secrets dans le Trousseau (seul `clippy` est passé) | premier essai du Mac | correctif |
-| Mise à jour réelle de l'app : téléchargement, signature, remplacement | deuxième version publiée, dépôt public | correctif |
 | Signature et notarisation automatiques dès que les secrets existent | premier compte Apple | sans effet sur la version non signée |
 | Connexion réelle à un compte Codex derrière le relais, et compte Codex autre que celui par défaut | premier essai du Mac | Codex lancé seul pour la connexion |
 | Service de Codex quand l'agent tourne sous systemd | premier VPS systemd avec Codex | Codex lancé seul |

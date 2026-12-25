@@ -152,7 +152,6 @@ Pas encore vérifié :
 - le chat de l'app face à un vrai Claude Code ou Codex, de bout en bout
 - le passage d'une conversation entre deux vrais abonnements
 - l'ouverture d'un `.dmg` téléchargé
-- la mise à jour de l'app elle-même
 - l'icône de la barre de menus sur un vrai Mac
 - l'annonce d'une panne pendant un vrai incident : elle est essayée avec un incident passé, rejoué
 - l'agent sur une machine ARM64

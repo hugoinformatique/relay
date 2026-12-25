@@ -2,12 +2,21 @@
 
 ## Unreleased
 
+## 0.3.0, 25/12/2026
+
 ### Ajouté / Added
 
 - iPhone : le serveur se présente de lui-même sur l'écran d'accueil, par Tailscale. Un toucher suffit pour le relier.
   / iPhone: the server introduces itself on the welcome screen, through Tailscale. One tap connects it.
 - iPhone : une nouvelle version s'annonce à l'ouverture de l'app et ouvre TestFlight.
   / iPhone: a new version is announced when the app opens, and opens TestFlight.
+
+### Changé / Changed
+
+- Mac : une recherche de mise à jour sans réponse dit mieux pourquoi. La configuration d'un serveur se termine en
+  rappelant l'app iPhone.
+  / Mac: an update check without an answer explains why more clearly. Setting up a server now ends with a reminder about
+  the iPhone app.
 
 ## 0.2.1, 25/12/2026
 
