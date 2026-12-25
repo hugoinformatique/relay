@@ -2,9 +2,11 @@
 
 ## Unreleased
 
-## 0.2.0, 25/12/2026
+## 0.2.1, 25/12/2026
 
-Première version à télécharger dans les Releases. / First version to download from the Releases.
+Première version à télécharger dans les Releases. La 0.2.0 n'a jamais été publiée : sa compilation s'arrêtait avant la
+signature des mises à jour. / First version to download from the Releases. 0.2.0 was never published: its build stopped
+before signing the updates.
 
 ### Ajouté / Added
 

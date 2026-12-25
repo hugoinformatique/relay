@@ -47,7 +47,8 @@ if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
   for name in RELAY_UPDATE_URL RELAY_UPDATE_PUBKEY RELAY_DOWNLOAD_URL; do
     [ -n "${!name:-}" ] || { echo "Clé de mise à jour présente, mais $name est vide."; exit 1; }
   done
-  options=(--config '{"bundle":{"createUpdaterArtifacts":true}}')
+  config="$(scripts/updater-config.sh)"
+  options=(--config "$config")
 elif [ -n "${RELAY_UPDATE_URL:-}" ] && [ -z "${RELAY_UPDATE_PUBKEY:-}" ]; then
   echo "RELAY_UPDATE_URL est renseignée sans RELAY_UPDATE_PUBKEY : l'app refuserait toute mise à jour."
   exit 1

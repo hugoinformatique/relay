@@ -33,6 +33,12 @@ done
 head -c 300000 /dev/urandom >"$work/Relay.app.tar.gz"
 TAURI_SIGNING_PRIVATE_KEY="$(cat "$work/mine")" TAURI_SIGNING_PRIVATE_KEY_PASSWORD=essai \
     "$tauri" signer sign --app-version 0.2.0 "$work/Relay.app.tar.gz" >/dev/null 2>&1
+check "clé publique donnée à Tauri pour signer" "true $(cat "$work/mine.pub")" "$(
+    RELAY_UPDATE_PUBKEY="$(cat "$work/mine.pub")" scripts/updater-config.sh | node -p "
+        const { bundle, plugins } = JSON.parse(fs.readFileSync(0));
+        bundle.createUpdaterArtifacts + ' ' + plugins.updater.pubkey")"
+check "clé publique absente" "RELAY_UPDATE_PUBKEY est vide ou illisible." \
+    "$(RELAY_UPDATE_PUBKEY= scripts/updater-config.sh 2>&1 || true)"
 manifest() { # clé publique, options
     local key="$1"; shift
     RELAY_UPDATE_PUBKEY="$(cat "$work/$key.pub")" node scripts/update-manifest.mjs --version 0.2.0 \
