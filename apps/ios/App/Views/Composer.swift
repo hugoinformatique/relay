@@ -14,13 +14,17 @@ struct Composer: View {
 
   private var text: String { conversation.draft.trimmingCharacters(in: .whitespacesAndNewlines) }
   private var pictures: [Picture] { conversation.pictures }
+  private var isUploading: Bool { pictures.contains { $0.saved == nil } }
   private var isEmpty: Bool { text.isEmpty && pictures.isEmpty }
   private var isBusy: Bool { conversation.chat?.busy == true }
+  /// Il y a de quoi attendre : un travail en cours, une suite déjà commencée ou un compte à sa limite.
+  private var follows: Bool { conversation.queue.map { isBusy || !$0.items.isEmpty || session.limited } ?? false }
   private var isBlocked: Bool { conversation.chat?.requests.isEmpty == false }
 
   var body: some View {
     VStack(spacing: 8) {
       if !matches.isEmpty { suggestions }
+      WaitingList(conversation: conversation, session: session)
       GlassEffectContainer(spacing: 8) {
         if dictation.isActive {
           DictationBar(dictation: dictation, glass: glass) { dictation.finish(store, write: add) } retry: { dictation.transcribe(store, write: add) }
@@ -31,6 +35,7 @@ struct Composer: View {
     .animation(.snappy(duration: 0.25), value: isEmpty)
     .animation(.snappy(duration: 0.25), value: pictures.map(\.id))
     .animation(.snappy(duration: 0.25), value: isBusy)
+    .animation(.snappy(duration: 0.25), value: conversation.queue)
     .animation(.snappy(duration: 0.25), value: dictation.step)
     .task(id: conversation.draft.hasPrefix("/")) { if conversation.draft.hasPrefix("/") { await conversation.loadCommands() } }
     // Hors de l'écran, un micro ouvert ne se voit plus : ce qui est dit rejoint le brouillon.
@@ -57,11 +62,17 @@ struct Composer: View {
             .padding(.leading, 18).padding(.vertical, 13)
             .frame(minHeight: 50)
             .accessibilityLabel("Message à \(session.kind.toolName)")
-          Button {
-            isWriting = false
-            dictation.start(store, write: add)
-          } label: { Image(systemName: "mic").font(.body.weight(.medium)).frame(width: 48, height: 50).contentShape(.rect) }
-            .buttonStyle(.plain).disabled(isBlocked).accessibilityLabel("Dicter")
+          // Un seul bouton dans le champ : la dictée quand il est vide, la suite quand il y a de quoi attendre.
+          if follows, !isEmpty {
+            Button { queue() } label: { Image(systemName: "text.append").font(.body.weight(.medium)).frame(width: 48, height: 50).contentShape(.rect) }
+              .buttonStyle(.plain).disabled(isBlocked || isUploading).accessibilityLabel("Mettre à la suite")
+          } else {
+            Button {
+              isWriting = false
+              dictation.start(store, write: add)
+            } label: { Image(systemName: "mic").font(.body.weight(.medium)).frame(width: 48, height: 50).contentShape(.rect) }
+              .buttonStyle(.plain).disabled(isBlocked).accessibilityLabel("Dicter un message")
+          }
         }
       }
       .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 25))
@@ -69,7 +80,7 @@ struct Composer: View {
       if isBusy, isEmpty {
         action("Arrêter", "stop.fill", nil) { stop() }
       } else if !isEmpty {
-        action("Envoyer", "arrow.up", Ink.accent) { send() }.disabled(isBlocked || pictures.contains { $0.saved == nil })
+        action("Envoyer", "arrow.up", Ink.accent) { send() }.disabled(isBlocked || isUploading)
       }
     }
   }
@@ -115,6 +126,13 @@ struct Composer: View {
     conversation.draft = ""
     Haptics.drop()
     Task { if await model.attempt({ try await conversation.send(message) }) == nil, conversation.draft.isEmpty { conversation.draft = message } }
+  }
+
+  private func queue() {
+    let message = text
+    conversation.draft = ""
+    Haptics.drop()
+    Task { if await model.attempt({ try await conversation.enqueue(message) }) == nil, conversation.draft.isEmpty { conversation.draft = message } }
   }
 
   private func stop() {

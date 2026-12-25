@@ -113,6 +113,31 @@ import XCTest
       settle()
     }
     if field.waitForExistence(timeout: 3), field.isEnabled {
+      // L'outil travaille : la demande peut attendre son tour.
+      for text in ["Relis la page des tarifs", "Corrige la page contact"] {
+        field.tap()
+        field.typeText(text)
+        expect(app.buttons["Mettre à la suite"], "le bouton de mise à la suite")
+        if text.hasPrefix("Relis") { shoot("08 mettre à la suite") }
+        app.buttons["Mettre à la suite"].tap()
+        expect(app.staticTexts[text], "la demande dans la suite")
+      }
+      settle()
+      app.buttons["Mettre en pause"].tap()
+      expect(app.staticTexts["Suite en pause"], "la pause")
+      shoot("08 suite")
+      app.buttons["Actions sur la demande 2"].tap()
+      settle()
+      shoot("08 actions sur une demande")
+      app.buttons["Modifier"].tap()
+      expect(app.buttons["Envoyer"], "la demande revenue dans le champ")
+      XCTAssertEqual(field.value as? String, "Corrige la page contact")
+      field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 24))
+      app.buttons["Actions sur la demande 1"].tap()
+      app.buttons["Retirer de la suite"].tap()
+      settle()
+      XCTAssertFalse(app.staticTexts["Suite en pause"].exists, "la suite est vide")
+
       field.tap()
       settle(1.2)
       field.typeText("Ajoute un test")
@@ -141,7 +166,7 @@ import XCTest
       shoot("10 image envoyée")
       XCTAssertFalse(app.buttons["Retirer l’image 1"].exists, "le message emporte l’image")
 
-      app.buttons["Dicter"].tap()
+      app.buttons["Dicter un message"].tap()
       expect(app.buttons["Terminer la dictée"], "l’enregistrement")
       settle(2)
       shoot("10 dictée")

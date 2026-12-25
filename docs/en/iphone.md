@@ -58,7 +58,7 @@ To do without the Mac from the start, [install the agent by hand](agent.md#comma
 | Where | What you can do |
 |---|---|
 | **Agents** | see who works and at which step, answer, open, rename, stop, reopen or end a session |
-| **Conversation** | read and write, attach images, dictate, unfold the steps and changed files, `/` commands, follow a subagent, change account |
+| **Conversation** | read and write, attach images, dictate, line up requests, unfold the steps and changed files, `/` commands, follow a subagent, change account |
 | **Terminal** | the same session, with Esc, Tab, Ctrl, the useful signs and a joystick for the arrows; pinch changes the size |
 | **Projets** | Git state, changed files, commits, branches, worktrees, new session in this folder |
 | **Relectures** | pull requests: checks, files, discussion, review, merge, review by an AI |
@@ -70,6 +70,10 @@ Installing a tool, adding an account or protecting the server still happens on t
 its own. By default the iPhone transcribes by itself, sending nothing to Apple. To recognise technical words better, choose
 a service in **Réglages** (settings), **Dictée** (dictation): [the same as on the Mac](app.md#dictate-a-message), with a
 shared setting.
+
+**Line up.** While the agent works, the button at the end of the field keeps your request for later. Your server will send
+it, iPhone on or off. Tap "…" on a request to edit it, send it now or remove it:
+[the same rules as on the Mac](app.md#line-up-requests).
 
 A terminal has a single size, that of the last screen that opened it. Opening it on the iPhone also shrinks it on
 the Mac. The app says so when the other screen has taken over, and offers to fit the terminal again.

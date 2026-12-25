@@ -16,6 +16,10 @@
   Whisper. Sans service, l'iPhone transcrit seul.
   / Dictation, on the Mac (⌘D) and the iPhone: your voice becomes text to review, through OpenAI, Groq, Wispr Flow or your
   own Whisper. Without a service, the iPhone transcribes by itself.
+- Demandes à la suite, sur le Mac (⌘Entrée) et l'iPhone : elles partent une à une quand l'agent a fini la précédente, app
+  fermée ou non. À la limite du compte, le travail reprend tout seul à son retour.
+  / Follow-up requests, on the Mac (⌘Enter) and the iPhone: they leave one by one once the agent is done with the previous
+  one, app open or not. When the account hits its limit, the work resumes by itself when it is back.
 
 ## 0.3.0, 25/12/2026
 

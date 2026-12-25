@@ -1,4 +1,12 @@
-import { ArrowUp, Microphone, Paperclip, Stop, X } from "@phosphor-icons/react";
+import {
+  ArrowUp,
+  ImageSquare,
+  ListPlus,
+  Microphone,
+  Paperclip,
+  Stop,
+  X,
+} from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { insert, useDictation, useVoice } from "@/features/voice/dictation";
 import { VoiceBar } from "@/features/voice/VoiceBar";
@@ -11,6 +19,7 @@ import { claimFocus } from "@/ui/focus";
 import css from "./chat.module.css";
 import { useCommands } from "./data";
 import { pictures, useTray, type Attachment } from "./images";
+import { Comeback, Waiting, type Line, type Queued } from "./Queue";
 
 const text = t.chat.composer;
 const TALLEST = 200;
@@ -42,6 +51,8 @@ export function Composer({
   tool,
   active,
   busy,
+  line,
+  limit,
   onSend,
   onInterrupt,
   onTerminal,
@@ -51,7 +62,12 @@ export function Composer({
   tool: string;
   active: boolean;
   busy: boolean;
-  onSend: (message: { text: string; images: Attachment[] }) => Promise<void>;
+  /** Demandes à la suite. */
+  line: Line;
+  /** Limite du compte atteinte, et l'heure de son retour si elle est connue. */
+  limit: { until: number | null } | undefined;
+  /** `later` : à la suite, plutôt que tout de suite. */
+  onSend: (message: { text: string; images: Attachment[]; later: boolean }) => Promise<void>;
   onInterrupt: () => Promise<unknown>;
   onTerminal: () => void;
 }) {
@@ -72,6 +88,8 @@ export function Composer({
   const sending = images.some((image) => !image.id);
   const nothing = !value.trim() && images.length === 0;
   const recall = useRef(-1);
+  const waiting = line.queue?.items.length ?? 0;
+  const follows = line.queue !== undefined && (busy || waiting > 0 || limit !== undefined);
 
   const write = (next: string) => {
     setValue(next);
@@ -130,7 +148,19 @@ export function Composer({
     spoke.current = speaking;
   }, [speaking, active, value]);
 
-  const submit = (message = value) => {
+  /** Un envoi manqué revient dans la saisie. */
+  const deliver = (
+    message: { text: string; images: Attachment[]; later: boolean },
+    onSuccess?: () => void,
+  ) =>
+    send.mutate(message, {
+      onSuccess,
+      onError: () => {
+        setValue((now) => now || message.text);
+        tray.restore(message.images);
+      },
+    });
+  const submit = (message = value, later = false) => {
     const content = message.trim();
     if ((!content && images.length === 0) || sending || offline) return;
     const command = commands?.find(({ name }) => content.split(/\s/)[0] === `/${name}`);
@@ -140,17 +170,14 @@ export function Composer({
       past.set(session, [content, ...(past.get(session) ?? []).filter((old) => old !== content)]);
     }
     const attached = tray.take();
-    send.mutate(
-      { text: content, images: attached },
-      {
-        // Un menu du terminal ne se traduit pas : on y va avec la commande.
-        onSuccess: () => command?.terminal && onTerminal(),
-        onError: () => {
-          setValue((now) => now || content);
-          tray.restore(attached);
-        },
-      },
-    );
+    // Un menu du terminal ne se traduit pas : on y va avec la commande.
+    const next = command?.terminal && !later ? onTerminal : undefined;
+    deliver({ text: content, images: attached, later }, next);
+  };
+  const edit = (item: Queued) => {
+    write([item.text, value].filter((part) => part.trim()).join("\n\n"));
+    tray.restore(tray.known(item.images));
+    field.current?.focus();
   };
   const complete = (command: ChatCommand) => {
     if (command.argument_hint) write(`/${command.name} `);
@@ -182,7 +209,7 @@ export function Composer({
     }
     if (event.key === "Enter" && !event.shiftKey && !event.altKey) {
       event.preventDefault();
-      submit();
+      submit(value, follows && (event.metaKey || event.ctrlKey));
     } else if (event.key === "Escape" && busy) {
       event.preventDefault();
       stop.mutate(undefined);
@@ -226,6 +253,15 @@ export function Composer({
           {found.length === 0 && <li className={css.faint}>{text.noCommand}</li>}
         </ul>
       )}
+      <Waiting
+        line={line}
+        tool={tool}
+        onEdit={edit}
+        onSend={(item) =>
+          deliver({ text: item.text, images: tray.known(item.images), later: false })
+        }
+      />
+      {limit && <Comeback line={line} until={limit.until} />}
       {failure && <FailureNotice failure={failure} />}
       {speech.step === "failed" && (
         <FailureNotice
@@ -247,7 +283,11 @@ export function Composer({
         <ul className={css.tray} aria-label={text.images}>
           {images.map(({ key, thumb, id }, index) => (
             <li key={key} data-sending={!id || undefined}>
-              <img src={thumb} alt={text.image(index + 1)} />
+              {thumb ? (
+                <img src={thumb} alt={text.image(index + 1)} />
+              ) : (
+                <ImageSquare size={26} role="img" aria-label={text.image(index + 1)} />
+              )}
               {!id && <Spinner />}
               <button
                 type="button"
@@ -317,6 +357,17 @@ export function Composer({
             onClick={dictate}
           >
             <Microphone size={17} />
+          </IconButton>
+        )}
+        {!speaking && follows && !nothing && (
+          <IconButton
+            label={t.chat.queue.add}
+            combo="mod+enter"
+            side="top"
+            disabled={sending || offline}
+            onClick={() => submit(value, true)}
+          >
+            <ListPlus size={18} />
           </IconButton>
         )}
         {speaking ? null : busy && nothing ? (

@@ -108,6 +108,8 @@ extension Session {
     if state == .interrupted { return .unknown }
     if waiting { return .asking }
     if working == true || agents.contains(where: { $0.state == .running }) { return .working }
+    // Entre deux demandes à la suite, rien n'est fini.
+    if queued > 0, queueHold == nil { return .working }
     if limited { return .limited }
     return kind.talks ? .done : .unknown
   }

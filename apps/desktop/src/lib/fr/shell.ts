@@ -50,6 +50,8 @@ export const shell = {
     active: "actif",
     waiting: "à répondre",
     waitingHint: "Attend votre réponse",
+    queued: (count: number) => plural(count, "demande à la suite", "demandes à la suite"),
+    held: { paused: "en pause", failed: "en pause", limit: "limite", closed: "", question: "" },
     interrupted: "interrompue",
     tabs: "Sessions ouvertes",
     closeTab: (name: string) => `Fermer l’onglet ${name}`,

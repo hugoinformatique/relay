@@ -341,6 +341,14 @@ impl UsageIndex {
         let projects = projects::group(folders, projects);
         Usage { days, indexing, accounts, sessions, projects }
     }
+
+    /// Limites en cours d'un compte, sans recompter sa consommation.
+    #[must_use]
+    pub fn limits(&self, account: &AccountRef) -> Vec<RateLimit> {
+        let state = self.inner.lock();
+        let (limits, ..) = limits_of(account, &state, util::now_ms());
+        limits.map(|limits| limits.limits).unwrap_or_default()
+    }
 }
 
 /// Reprend un index d'une version précédente, sans dossiers ou sans relectures : les journaux encore là sont relus, les totaux et les limites de
@@ -420,22 +428,7 @@ fn account_usage(
         })
     });
 
-    let (rate_limits, renewed_minutes, plan) = match account.tool {
-        ToolId::Claude => {
-            let (limits, renewed) =
-                statusline::account_limits(&state.statusline, &account.config_dir, now);
-            (limits, renewed, None)
-        }
-        ToolId::Codex => {
-            match moves::latest_limits(&state.index, &state.moves, &account.config_dir) {
-                Some((limits, plan)) => {
-                    let (limits, renewed) = current(limits, UsageSource::Transcript, now);
-                    (limits, renewed, plan.map(str::to_owned))
-                }
-                None => (None, Vec::new(), None),
-            }
-        }
-    };
+    let (rate_limits, renewed_minutes, plan) = limits_of(account, state, now);
 
     AccountUsage {
         account_id: account.id.clone(),
@@ -452,6 +445,30 @@ fn account_usage(
         rate_limits,
         renewed_minutes,
         plan,
+    }
+}
+
+/// Fenêtres en cours, durées de celles qui sont arrivées à échéance, abonnement.
+fn limits_of(
+    account: &AccountRef,
+    state: &State,
+    now: i64,
+) -> (Option<RateLimits>, Vec<u32>, Option<String>) {
+    match account.tool {
+        ToolId::Claude => {
+            let (limits, renewed) =
+                statusline::account_limits(&state.statusline, &account.config_dir, now);
+            (limits, renewed, None)
+        }
+        ToolId::Codex => {
+            match moves::latest_limits(&state.index, &state.moves, &account.config_dir) {
+                Some((limits, plan)) => {
+                    let (limits, renewed) = current(limits, UsageSource::Transcript, now);
+                    (limits, renewed, plan.map(str::to_owned))
+                }
+                None => (None, Vec::new(), None),
+            }
+        }
     }
 }
 

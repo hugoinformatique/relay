@@ -100,6 +100,30 @@ export const chat = {
     removeImage: (index: number) => `Retirer l’image ${index}`,
   },
 
+  queue: {
+    title: "À la suite",
+    add: "Mettre à la suite",
+    next: (tool: string) => `Part quand ${tool} a fini`,
+    limit: (at: string | undefined) =>
+      at ? `Limite atteinte, reprise ${at}` : "Limite atteinte, reprise au retour du compte",
+    holds: {
+      paused: "Suite en pause",
+      closed: "La suite attend la réouverture",
+      question: "La suite attend votre réponse",
+      failed: "Dernier envoi incertain : vérifiez la conversation, puis reprenez",
+    },
+    pause: "Mettre en pause",
+    resume: "Reprendre",
+    resumed: "Reprendre le travail arrêté",
+    edit: "Modifier",
+    sendNow: "Envoyer maintenant",
+    remove: "Retirer de la suite",
+    images: (count: number) => plural(count, "image", "images"),
+    reached: "Limite du compte atteinte",
+    comeBack: "Reprendre au retour du compte",
+    comeBackAt: (at: string) => `Reprendre ${at}`,
+  },
+
   request: {
     position: (at: number, total: number) => `${at} sur ${total}`,
     approve: {

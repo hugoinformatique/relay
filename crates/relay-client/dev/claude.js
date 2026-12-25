@@ -2,8 +2,9 @@
 // Faux Claude Code pour la démonstration et les tests : aucun modèle, aucune requête. Il écrit un
 // journal au format réel, appelle les hooks reçus par `--settings` et garde un affichage de terminal.
 // Selon le message : « question », « autorisation », « plan », « longue » (conversation de
-// 212 000 tokens), « limite » (le compte refuse, limite de 5 heures atteinte), sinon une courte réponse diffusée. Avec `~/.demo/ask-folder`, il demande d'abord
-// d'approuver chaque dossier.
+// 212 000 tokens), « limite » (le compte refuse, limite de 5 heures atteinte), « relectures » (les
+// sous-agents rendent leur travail), sinon une courte réponse diffusée. Avec `~/.demo/ask-folder`, il
+// demande d'abord d'approuver chaque dossier.
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
@@ -299,8 +300,8 @@ function converse() {
     }
     const message = "You've hit your session limit";
     record("assistant", { message: { id: randomUUID(), role: "assistant", model: "<synthetic>", content: [{ type: "text", text: message }] }, isApiErrorMessage: true, error: "rate_limit" });
-    out("\r\x1b[2K");
     finishLines("Limite atteinte", message);
+    out("\r\x1b[2K");
     await hook("StopFailure", { error: "rate_limit", last_assistant_message: message });
   }
 
@@ -327,6 +328,13 @@ function converse() {
     const word = line.trim().toLowerCase();
     if (working.stopped) return;
     if (word === "limite") return limit();
+    if (word === "relectures") {
+      const agents = path.join(folder, "subagents");
+      for (const name of fs.readdirSync(agents).filter((name) => name.endsWith(".meta.json"))) {
+        const meta = JSON.parse(fs.readFileSync(path.join(agents, name), "utf8"));
+        fs.writeFileSync(path.join(agents, name), JSON.stringify({ ...meta, finished: true }));
+      }
+    }
     if (word === "question") await question();
     else if (word === "autorisation") await approval();
     else if (word === "plan") await plan();

@@ -1059,6 +1059,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sessions/{id}/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Demandes à la suite d'une session. */
+        get: operations["get_sessions_id_queue"];
+        /** Met la suite en pause, ou la reprend. */
+        put: operations["put_sessions_id_queue"];
+        /** Met une demande à la suite. Elle part quand l'outil a fini les précédentes, app fermée ou non. */
+        post: operations["post_sessions_id_queue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{id}/queue/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Retire une demande qui n'est pas encore partie. */
+        delete: operations["delete_sessions_id_queue_item"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sessions/{id}/reopen": {
         parameters: {
             query?: never;
@@ -1261,6 +1297,13 @@ export interface components {
             config_dir?: string | null;
             label: string;
             tool: components["schemas"]["ToolId"];
+        };
+        AddToQueue: {
+            images?: string[];
+            /** @description Voir `QueuedMessage::resume`. */
+            resume?: boolean;
+            /** @description Peut être vide si une image est jointe. */
+            text: string;
         };
         Advice: {
             findings: components["schemas"]["Finding"][];
@@ -2376,6 +2419,31 @@ export interface components {
             /** @description Aperçu en texte ou en Markdown proposé avec l'option. */
             preview?: string | null;
         };
+        Queue: {
+            hold?: components["schemas"]["QueueHold"] | null;
+            /** @description Dans l'ordre d'envoi. */
+            items: components["schemas"]["QueuedMessage"][];
+            /**
+             * Format: int64
+             * @description Prochain envoi, quand la limite du compte le retient.
+             */
+            resumes_at_ms?: number | null;
+        };
+        /**
+         * @description Ce qui retient la demande suivante. Rien, quand l'outil travaille encore.
+         * @enum {string}
+         */
+        QueueHold: "paused" | "limit" | "closed" | "question" | "failed";
+        QueuedMessage: {
+            /** Format: int64 */
+            at_ms: number;
+            id: string;
+            /** @description Images déposées par `POST /v1/sessions/{id}/images`, dans l'ordre. */
+            images?: string[];
+            /** @description Reprend le travail arrêté par la limite du compte. Il n'y en a qu'une, en tête. */
+            resume?: boolean;
+            text: string;
+        };
         /** @description Limite d'un compte sur une fenêtre de temps. */
         RateLimit: {
             /** Format: int64 */
@@ -2543,6 +2611,12 @@ export interface components {
             /** @description Le compte a refusé la dernière demande : sa limite d'utilisation est atteinte. */
             limited?: boolean;
             name: string;
+            queue_hold?: components["schemas"]["QueueHold"] | null;
+            /**
+             * Format: int32
+             * @description Demandes à la suite, celle qui part comprise.
+             */
+            queued?: number;
             /** Format: int32 */
             rows: number;
             state: components["schemas"]["SessionState"];
@@ -2606,6 +2680,9 @@ export interface components {
             observed_at_ms?: number | null;
             session_id: string;
             tokens?: components["schemas"]["TokenUsage"] | null;
+        };
+        SetQueue: {
+            paused: boolean;
         };
         SetVoice: {
             /** @description Absente : garder celle déjà enregistrée pour ce même service. */
@@ -4338,6 +4415,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SavedImage"];
+                };
+            };
+        };
+    };
+    get_sessions_id_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Queue"];
+                };
+            };
+        };
+    };
+    put_sessions_id_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetQueue"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Queue"];
+                };
+            };
+        };
+    };
+    post_sessions_id_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddToQueue"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Queue"];
+                };
+            };
+        };
+    };
+    delete_sessions_id_queue_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                item: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Queue"];
                 };
             };
         };

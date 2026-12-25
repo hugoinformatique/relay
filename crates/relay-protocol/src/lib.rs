@@ -15,6 +15,7 @@ pub mod ports;
 pub mod projects;
 pub mod pulls;
 pub mod push;
+pub mod queue;
 pub mod security;
 pub mod sessions;
 pub mod stream;

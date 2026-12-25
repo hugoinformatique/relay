@@ -7,6 +7,8 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { limitOf } from "@/features/usage/advice";
+import { accountOf, useQuotas } from "@/features/usage/quotas";
 import type { Chat, ChatAgent, Session } from "@/lib/api";
 import { t } from "@/lib/text";
 import { Button, Empty, FailureNotice, IconButton, Notice, Popover, Spinner } from "@/ui";
@@ -16,6 +18,7 @@ import css from "./chat.module.css";
 import { Composer } from "./Composer";
 import { useAgentThread, useConversation } from "./data";
 import { pictures, useTray } from "./images";
+import { useQueue, Waiting } from "./Queue";
 import { Request } from "./Request";
 import { Thread } from "./Thread";
 import { Weight } from "./Weight";
@@ -137,6 +140,12 @@ export function ChatView({
   const { chat, failure, outgoing, reader } = useConversation(server, session.id);
   const tool = t.shell.session.kinds[session.kind];
   const { tray } = useTray(server, session.id);
+  const line = useQueue(server, session);
+  const quotas = useQuotas(server);
+  const account = accountOf(session, quotas.accounts);
+  const limit = session.limited
+    ? ((account && limitOf(quotas.reading(account.id), true)) ?? { until: null })
+    : undefined;
   const [dropping, setDropping] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
   const dock = useRef<HTMLDivElement>(null);
@@ -193,34 +202,40 @@ export function ChatView({
     }
     if (chat?.state === "interrupted" || session.state === "interrupted") {
       return (
-        <Notice
-          tone="warn"
-          title={text.status.interruptedTitle}
-          action={
-            <Button variant="primary" onClick={onReopen}>
-              {t.shell.session.reopen}
-            </Button>
-          }
-        >
-          {text.status.interruptedBody}
-        </Notice>
+        <>
+          <Waiting line={line} tool={tool} />
+          <Notice
+            tone="warn"
+            title={text.status.interruptedTitle}
+            action={
+              <Button variant="primary" onClick={onReopen}>
+                {t.shell.session.reopen}
+              </Button>
+            }
+          >
+            {text.status.interruptedBody}
+          </Notice>
+        </>
       );
     }
     if (chat?.state === "closed") {
       return (
-        <Notice
-          title={text.status.closedTitle(tool)}
-          action={
-            <>
-              {terminal}
-              <Button variant="primary" onClick={onReopen}>
-                {t.shell.session.reopen}
-              </Button>
-            </>
-          }
-        >
-          {text.status.closedBody}
-        </Notice>
+        <>
+          <Waiting line={line} tool={tool} />
+          <Notice
+            title={text.status.closedTitle(tool)}
+            action={
+              <>
+                {terminal}
+                <Button variant="primary" onClick={onReopen}>
+                  {t.shell.session.reopen}
+                </Button>
+              </>
+            }
+          >
+            {text.status.closedBody}
+          </Notice>
+        </>
       );
     }
     if (chat?.state === "tool_too_old") {
@@ -266,7 +281,13 @@ export function ChatView({
           tool={tool}
           active={active}
           busy={busy}
-          onSend={async ({ text: message, images }) => {
+          line={line}
+          limit={limit}
+          onSend={async ({ text: message, images, later }) => {
+            if (later) {
+              await line.add({ text: message, images: images.flatMap(({ id }) => id ?? []) });
+              return;
+            }
             toBottom();
             await reader.send(message, images);
           }}

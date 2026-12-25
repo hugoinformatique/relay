@@ -270,6 +270,8 @@ Recherche du 25/12/2026, avant le premier code de ces quatre écrans.
 - **Serveurs** : un seul endroit, le nom du serveur affiché. Ce qui attend ailleurs s'y compte ; le reste ne se signale pas.
 - **Dictée** : l'enregistrement prend la place du champ, avec trois éléments, annuler, l'onde, valider. L'onde suit la vraie
   voix : plate, elle dit que le micro n'entend rien. Le texte arrive dans le champ, jamais envoyé.
+- **Suite** : posée sur la saisie, dans le même verre, une ligne par demande. L'état tient en une phrase, qui dit ce que la
+  suite attend. Les actions d'une ligne n'apparaissent qu'au survol ou au clavier ; sur iPhone, un menu.
 
 ## Les deux directions étudiées
 

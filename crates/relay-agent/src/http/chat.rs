@@ -71,6 +71,8 @@ pub async fn add_image(
 #[utoipa::path(post, path = "/v1/sessions/{id}/chat/interrupt", params(("id" = String, Path)), responses((status = 202)), security(("token" = [])))]
 pub async fn interrupt(State(app): Shared, Path(id): Path<String>) -> ApiResult<StatusCode> {
     app.chats.interrupt(&id).await?;
+    // La suite partirait aussitôt, alors que quelque chose ne va pas.
+    app.queue.hold_back(&app.sessions, &id);
     Ok(StatusCode::ACCEPTED)
 }
 

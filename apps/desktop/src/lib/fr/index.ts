@@ -241,6 +241,18 @@ const failures: Record<string, { what: string; fix: string }> = {
     what: "Dix images au plus par message",
     fix: "Envoyez les suivantes dans un autre message.",
   },
+  queue_full: {
+    what: "Trop de demandes à la suite",
+    fix: "Retirez-en, ou attendez que les premières soient parties.",
+  },
+  queue_sending: {
+    what: "Cette demande est en train de partir",
+    fix: "Elle apparaît dans la conversation dans un instant.",
+  },
+  queued_message_not_found: {
+    what: "Cette demande est déjà partie",
+    fix: "Regardez la conversation : elle y apparaît.",
+  },
   image_not_found: {
     what: "Une image jointe n’est plus sur le serveur",
     fix: "Retirez-la, puis joignez-la de nouveau.",

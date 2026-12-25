@@ -123,6 +123,11 @@ public struct RelayAPI: Sendable {
   public func say(_ id: String, _ text: String, images: [String] = []) async throws {
     _ = try await call("POST", "/v1/sessions/\(id)/chat/messages", SendMessage(images: images, text: text), timeout: 30)
   }
+  /// Demandes à la suite. Un agent plus ancien répond `route_not_found`.
+  public func queue(_ id: String) async throws -> Queue { try await get("/v1/sessions/\(id)/queue") }
+  public func enqueue(_ id: String, _ message: AddToQueue) async throws -> Queue { try Self.decode(from: await call("POST", "/v1/sessions/\(id)/queue", message)) }
+  public func unqueue(_ id: String, _ item: String) async throws -> Queue { try Self.decode(from: await call("DELETE", "/v1/sessions/\(id)/queue/\(Self.segment(item))")) }
+  public func pauseQueue(_ id: String, _ paused: Bool) async throws -> Queue { try Self.decode(from: await call("PUT", "/v1/sessions/\(id)/queue", SetQueue(paused: paused))) }
   /// Dépose une image pour le prochain message. Elle attend sur le serveur.
   public func add(image: Data, to id: String) async throws -> SavedImage {
     try Self.decode(from: await wire.send(WireRequest("POST", "/v1/sessions/\(id)/images", body: image, type: "application/octet-stream", timeout: 60)))

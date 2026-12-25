@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
+use relay_protocol::queue::QueueHold;
 use relay_protocol::sessions::{CreateSession, Session, SessionAgent, SessionKind, SessionState};
 use relay_protocol::system::Topic;
 use relay_protocol::tools::ToolId;
@@ -96,6 +97,8 @@ struct Entry {
     limited: bool,
     /// Sous-agents montrés sous la session.
     agents: Vec<SessionAgent>,
+    /// Demandes à la suite, et ce qui les retient.
+    queue: (u32, Option<QueueHold>),
     /// Processus de départ du terminal, le même tant que la session vit.
     root: Option<u32>,
 }
@@ -109,6 +112,7 @@ impl Entry {
             working: None,
             limited: false,
             agents: Vec::new(),
+            queue: (0, None),
             root: None,
         }
     }
@@ -473,6 +477,15 @@ impl Sessions {
             return;
         };
         entry.waiting = waiting;
+        drop(state);
+        self.events.changed(Topic::Sessions, Some(id.to_owned()));
+    }
+
+    pub fn set_queue(&self, id: &str, count: u32, hold: Option<QueueHold>) {
+        let mut state = self.lock();
+        let changed = |entry: &&mut Entry| entry.queue != (count, hold);
+        let Some(entry) = state.entries.get_mut(id).filter(changed) else { return };
+        entry.queue = (count, hold);
         drop(state);
         self.events.changed(Topic::Sessions, Some(id.to_owned()));
     }
@@ -1015,7 +1028,7 @@ fn task(record: &Record, title: String) -> Option<String> {
 }
 
 fn describe(entry: &Entry) -> Session {
-    let Entry { record, hub, waiting, working, limited, agents, .. } = entry;
+    let Entry { record, hub, waiting, working, limited, agents, queue, .. } = entry;
     let hub = hub.as_ref();
     // Sans outil au premier plan, plus rien ne travaille.
     let alive = hub.is_some() && !record.quit;
@@ -1035,6 +1048,8 @@ fn describe(entry: &Entry) -> Session {
         working: working.filter(|_| alive),
         limited: *limited,
         agents: if alive { agents.clone() } else { Vec::new() },
+        queued: queue.0,
+        queue_hold: queue.1,
         cols,
         rows,
         viewers: hub.map_or(0, |hub| hub.viewers()),

@@ -708,6 +708,105 @@ button.step {
   content: "";
 }
 
+.tray li > svg {
+  width: 60px;
+  height: 60px;
+  padding: 17px;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--ink-2);
+}
+
+/* --- Demandes à la suite : posées sur la saisie, dans le même verre */
+.queue {
+  display: grid;
+  padding: 8px 8px 0;
+  animation: settle 200ms var(--out);
+}
+
+.queue header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding-left: 14px;
+}
+
+.queue header p {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+}
+
+.queue header p[data-tone="warn"] {
+  color: var(--warn);
+}
+
+.queue ol {
+  max-height: 150px;
+  overflow: auto;
+  counter-reset: turn;
+}
+
+.queue li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 2px 0 14px;
+  border-radius: 18px;
+  counter-increment: turn;
+  animation: settle 200ms var(--out);
+}
+
+.queue li::before {
+  flex: none;
+  min-width: 1ch;
+  color: var(--ink-3);
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+  content: counter(turn);
+}
+
+.queue li > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.queue li > small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+}
+
+.queue li > div {
+  display: flex;
+  transition: opacity 120ms var(--out);
+}
+
+.queue li button {
+  width: 32px;
+  min-height: 32px;
+  color: var(--ink-2);
+}
+
+@media (hover: hover) {
+  .queue li:hover {
+    background: var(--hover);
+  }
+
+  .queue li:not(:hover, :focus-within) > div {
+    opacity: 0;
+  }
+}
+
 .pictures {
   display: flex;
   flex-wrap: wrap;

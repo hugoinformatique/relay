@@ -11,6 +11,7 @@ public actor DemoServer: Wire {
   private var chats: [String: Chat] = [:]
   private var step: [String: LiveStep] = [:]
   private var since: [String: Int] = [:]
+  private var queues: [String: Queue] = [:]
   private var typed: [String: String] = [:]
   private var merged: Set<Int> = []
   private var push = PushStatus(activity: false, registered: false)
@@ -167,6 +168,7 @@ public actor DemoServer: Wire {
       chat.busy = false
     }
     (step[id], since[id]) = (nil, now)
+    next(id)
   }
 
   /// Écrit la réponse par morceaux, comme un vrai modèle.
@@ -186,6 +188,27 @@ public actor DemoServer: Wire {
     }
     change(id) { $0.busy = false }
     (step[id], since[id]) = (nil, now)
+    next(id)
+  }
+
+  // MARK: À la suite
+
+  /// Envoie la demande suivante, quand rien ne travaille ni n'attend.
+  private func next(_ id: String) {
+    guard let chat = chats[id], !chat.busy, chat.requests.isEmpty, let queue = queues[id], queue.hold == nil, let item = queue.items.first else { return }
+    line(id) { $0.items.removeFirst() }
+    said(id, SendMessage(images: item.images, text: item.text))
+  }
+
+  @discardableResult private func line(_ id: String, _ body: (inout Queue) -> Void) -> Queue {
+    var queue = queues[id] ?? Queue(items: [])
+    body(&queue)
+    if queue.items.isEmpty { queue.hold = nil }
+    queues[id] = queue
+    if let index = sessions.firstIndex(where: { $0.id == id }) { (sessions[index].queued, sessions[index].queueHold) = (queue.items.count, queue.hold) }
+    announce(.chat, id)
+    announce(.sessions, id)
+    return queue
   }
 
   // MARK: Réactions
@@ -353,6 +376,22 @@ public actor DemoServer: Wire {
       return try answer(chat)
     case ("GET", "chat", 2): return try recorded("commands")
     case ("GET", "chat", 3): return try recorded("chat-\(id)-\(rest[2])")
+    case ("GET", "queue", 1): return try answer(queues[id] ?? Queue(items: []))
+    case ("POST", "queue", 1):
+      let message = try body(AddToQueue.self)
+      count += 1
+      let item = QueuedMessage(atMs: now, id: "demo-queued-\(count)", images: message.images, resume: message.resume, text: message.text)
+      let queue = line(id) { $0.items.insert(item, at: message.resume ? 0 : $0.items.count) }
+      next(id)
+      return try answer(queue)
+    case ("PUT", "queue", 1):
+      let paused = try body(SetQueue.self).paused
+      let queue = line(id) { $0.hold = paused ? .paused : nil }
+      next(id)
+      return try answer(queue)
+    case ("DELETE", "queue", 2):
+      guard queues[id]?.items.contains(where: { $0.id == rest[1] }) == true else { throw Failure("queued_message_not_found") }
+      return try answer(line(id) { $0.items.removeAll { $0.id == rest[1] } })
     case ("POST", "images", 1):
       count += 1
       return try answer(SavedImage(id: "demo-image-\(count)", path: ""))
@@ -364,6 +403,7 @@ public actor DemoServer: Wire {
           chat.items.append(self.item((chat.items.last?.order ?? 0) + 1, .notice(.init(kind: .interrupted))))
         }
         (step[id], since[id]) = (nil, now)
+        line(id) { $0.hold = .paused }
       }
       return Data()
     case ("POST", "chat", 3):

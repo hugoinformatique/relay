@@ -215,7 +215,7 @@ fn closed() -> ApiError {
 }
 
 /// Texte prêt à être collé : un caractère de contrôle sortirait du collage et agirait sur l'outil.
-fn pasteable(text: &str) -> ApiResult<String> {
+pub fn pasteable(text: &str) -> ApiResult<String> {
     let text = text.replace("\r\n", "\n").replace('\r', "\n");
     let text: String =
         text.chars().filter(|c| !c.is_control() || matches!(c, '\n' | '\t')).collect();

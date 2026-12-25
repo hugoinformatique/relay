@@ -320,6 +320,27 @@ import Testing
     #expect(said.last == .init(images: 2, text: "Comme sur ces captures"))
   }
 
+  @Test func sendsWhatWaitsOneByOne() async throws {
+    let id = try await api.create(CreateSession(cwd: "/home/demo", kind: .claude)).id
+    // En pause, rien ne part ; retirée, une demande ne part jamais.
+    try await api.say(id, "Première")
+    _ = try await api.enqueue(id, AddToQueue(text: "Deuxième"))
+    _ = try await api.pauseQueue(id, true)
+    let queue = try await api.enqueue(id, AddToQueue(text: "Retirée"))
+    #expect(queue.items.map(\.text).last == "Retirée")
+    #expect(try await api.unqueue(id, #require(queue.items.last).id).items.contains { $0.text == "Retirée" } == false)
+    await #expect(throws: Failure("queued_message_not_found")) { try await api.unqueue(id, "inconnue") }
+    _ = try await api.enqueue(id, AddToQueue(text: "Troisième"))
+    _ = try await api.pauseQueue(id, false)
+    try await until {
+      let chat = try await api.chat(id)
+      return try await api.queue(id).items.isEmpty && !chat.busy && chat.items.count >= 9
+    }
+    let said = try await api.chat(id).items.compactMap { if case .user(let said) = $0.content { said.text } else { nil } }
+    #expect(said == ["Première", "Deuxième", "Troisième"])
+    #expect(try await api.sessions().first { $0.id == id }?.queued == 0)
+  }
+
   @Test func remembersTheVoiceServiceButNotItsKey() async throws {
     #expect(try await api.voice().voice == nil)
     let kept = try await api.set(voice: SetVoice(key: "secret", language: "fr", service: .openai)).voice

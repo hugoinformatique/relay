@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use crate::chat::ToolState;
+use crate::queue::QueueHold;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
@@ -52,6 +53,12 @@ pub struct Session {
     /// Sous-agents au travail, et ceux qui viennent de finir. Du plus ancien au plus récent.
     #[serde(default)]
     pub agents: Vec<SessionAgent>,
+    /// Demandes à la suite, celle qui part comprise.
+    #[serde(default)]
+    pub queued: u32,
+    /// Ce qui retient la suivante.
+    #[serde(default)]
+    pub queue_hold: Option<QueueHold>,
     pub cols: u16,
     pub rows: u16,
     /// Clients reliés en ce moment au terminal.

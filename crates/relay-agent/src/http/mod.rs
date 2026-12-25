@@ -7,6 +7,7 @@ mod library;
 mod live;
 mod projects;
 mod pulls;
+mod queue;
 mod sessions;
 mod stream;
 mod system;
@@ -105,6 +106,8 @@ fn routes() -> OpenApiRouter<Arc<App>> {
         .routes(routes!(chat::interrupt))
         .routes(routes!(chat::reply))
         .routes(routes!(chat::commands))
+        .routes(routes!(queue::read, queue::add, queue::set))
+        .routes(routes!(queue::remove))
         .routes(routes!(stream::stream))
         .routes(routes!(projects::roots, projects::set_roots))
         .routes(routes!(projects::list, projects::create))

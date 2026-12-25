@@ -99,7 +99,7 @@ export function Thread({
           {message.images.length > 0 && (
             <span className={css.pictures}>
               {message.images.map(({ key, thumb }) => (
-                <img key={key} src={thumb} alt="" />
+                <img key={key} src={thumb} alt="" hidden={!thumb} />
               ))}
             </span>
           )}

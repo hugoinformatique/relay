@@ -34,7 +34,7 @@ danger, les terminaux restent ouverts et un nouvel appareil est autorisé.
 |---|---|
 | `~/.local/bin/relay-agent` | lien vers la version active |
 | `~/.local/share/relay/` | versions installées, tmux embarqué |
-| `~/.local/state/relay/` | sessions, relevés de consommation, sockets |
+| `~/.local/state/relay/` | sessions, demandes à la suite (`queue.json`), relevés de consommation, sockets |
 | `~/.config/relay/` | `config.json`, certificat, empreintes des jetons, service de dictée et sa clé (`voice.json`) |
 | `~/.config/systemd/user/relay-{agent,tmux}.service` | les deux services |
 

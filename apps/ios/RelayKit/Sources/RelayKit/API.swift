@@ -95,6 +95,33 @@ public struct Accounts: Codable, Hashable, Sendable {
   }
 }
 
+public struct AddToQueue: Codable, Hashable, Sendable {
+  public var images: [String]
+  /// Voir `QueuedMessage::resume`.
+  public var resume: Bool
+  /// Peut être vide si une image est jointe.
+  public var text: String
+
+  public init(images: [String] = [], resume: Bool = false, text: String) {
+    self.images = images
+    self.resume = resume
+    self.text = text
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case images
+    case resume
+    case text
+  }
+
+  public init(from decoder: any Decoder) throws {
+    let box = try decoder.container(keyedBy: CodingKeys.self)
+    images = try box.decodeIfPresent([String].self, forKey: .images) ?? []
+    resume = try box.decodeIfPresent(Bool.self, forKey: .resume) ?? false
+    text = try box.decode(String.self, forKey: .text)
+  }
+}
+
 public struct ApprovalChoice: Codable, Hashable, Sendable, Identifiable {
   public var effect: ChoiceEffect
   /// À renvoyer tel quel.
@@ -2156,6 +2183,76 @@ public struct QuestionOption: Codable, Hashable, Sendable {
   }
 }
 
+public struct Queue: Codable, Hashable, Sendable {
+  public var hold: QueueHold?
+  /// Dans l'ordre d'envoi.
+  public var items: [QueuedMessage]
+  /// Prochain envoi, quand la limite du compte le retient.
+  public var resumesAtMs: Int?
+
+  public init(hold: QueueHold? = nil, items: [QueuedMessage], resumesAtMs: Int? = nil) {
+    self.hold = hold
+    self.items = items
+    self.resumesAtMs = resumesAtMs
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case hold
+    case items
+    case resumesAtMs = "resumes_at_ms"
+  }
+}
+
+/// Ce qui retient la demande suivante. Rien, quand l'outil travaille encore.
+public enum QueueHold: String, Codable, Hashable, Sendable, CaseIterable {
+  case paused
+  case limit
+  case closed
+  case question
+  case failed
+  /// Valeur d'un agent plus récent.
+  case unknown
+
+  public init(from decoder: any Decoder) throws {
+    self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+  }
+}
+
+public struct QueuedMessage: Codable, Hashable, Sendable, Identifiable {
+  public var atMs: Int
+  public var id: String
+  /// Images déposées par `POST /v1/sessions/{id}/images`, dans l'ordre.
+  public var images: [String]
+  /// Reprend le travail arrêté par la limite du compte. Il n'y en a qu'une, en tête.
+  public var resume: Bool
+  public var text: String
+
+  public init(atMs: Int, id: String, images: [String] = [], resume: Bool = false, text: String) {
+    self.atMs = atMs
+    self.id = id
+    self.images = images
+    self.resume = resume
+    self.text = text
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case atMs = "at_ms"
+    case id
+    case images
+    case resume
+    case text
+  }
+
+  public init(from decoder: any Decoder) throws {
+    let box = try decoder.container(keyedBy: CodingKeys.self)
+    atMs = try box.decode(Int.self, forKey: .atMs)
+    id = try box.decode(String.self, forKey: .id)
+    images = try box.decodeIfPresent([String].self, forKey: .images) ?? []
+    resume = try box.decodeIfPresent(Bool.self, forKey: .resume) ?? false
+    text = try box.decode(String.self, forKey: .text)
+  }
+}
+
 /// Limite d'un compte sur une fenêtre de temps.
 public struct RateLimit: Codable, Hashable, Sendable {
   public var resetsAtMs: Int?
@@ -2542,6 +2639,9 @@ public struct Session: Codable, Hashable, Sendable, Identifiable {
   /// Le compte a refusé la dernière demande : sa limite d'utilisation est atteinte.
   public var limited: Bool
   public var name: String
+  public var queueHold: QueueHold?
+  /// Demandes à la suite, celle qui part comprise.
+  public var queued: Int
   public var rows: Int
   public var state: SessionState
   /// Tâche en cours, annoncée par Claude Code ou Codex dans le titre du terminal.
@@ -2555,7 +2655,7 @@ public struct Session: Codable, Hashable, Sendable, Identifiable {
   /// catalogue, session que l'agent vient de retrouver.
   public var working: Bool?
 
-  public init(accountId: String? = nil, agents: [SessionAgent] = [], assistant: String? = nil, cols: Int, conversationId: String? = nil, createdAtMs: Int, cwd: String, foreground: String? = nil, id: String, kind: SessionKind, lastActivityMs: Int? = nil, limited: Bool = false, name: String, rows: Int, state: SessionState, title: String? = nil, viewers: Int, waiting: Bool = false, working: Bool? = nil) {
+  public init(accountId: String? = nil, agents: [SessionAgent] = [], assistant: String? = nil, cols: Int, conversationId: String? = nil, createdAtMs: Int, cwd: String, foreground: String? = nil, id: String, kind: SessionKind, lastActivityMs: Int? = nil, limited: Bool = false, name: String, queueHold: QueueHold? = nil, queued: Int = 0, rows: Int, state: SessionState, title: String? = nil, viewers: Int, waiting: Bool = false, working: Bool? = nil) {
     self.accountId = accountId
     self.agents = agents
     self.assistant = assistant
@@ -2569,6 +2669,8 @@ public struct Session: Codable, Hashable, Sendable, Identifiable {
     self.lastActivityMs = lastActivityMs
     self.limited = limited
     self.name = name
+    self.queueHold = queueHold
+    self.queued = queued
     self.rows = rows
     self.state = state
     self.title = title
@@ -2591,6 +2693,8 @@ public struct Session: Codable, Hashable, Sendable, Identifiable {
     case lastActivityMs = "last_activity_ms"
     case limited
     case name
+    case queueHold = "queue_hold"
+    case queued
     case rows
     case state
     case title
@@ -2614,6 +2718,8 @@ public struct Session: Codable, Hashable, Sendable, Identifiable {
     lastActivityMs = try box.decodeIfPresent(Int.self, forKey: .lastActivityMs)
     limited = try box.decodeIfPresent(Bool.self, forKey: .limited) ?? false
     name = try box.decode(String.self, forKey: .name)
+    queueHold = try box.decodeIfPresent(QueueHold.self, forKey: .queueHold)
+    queued = try box.decodeIfPresent(Int.self, forKey: .queued) ?? 0
     rows = try box.decode(Int.self, forKey: .rows)
     state = try box.decode(SessionState.self, forKey: .state)
     title = try box.decodeIfPresent(String.self, forKey: .title)
@@ -2712,6 +2818,14 @@ public struct SessionUsage: Codable, Hashable, Sendable {
     case observedAtMs = "observed_at_ms"
     case sessionId = "session_id"
     case tokens
+  }
+}
+
+public struct SetQueue: Codable, Hashable, Sendable {
+  public var paused: Bool
+
+  public init(paused: Bool) {
+    self.paused = paused
   }
 }
 

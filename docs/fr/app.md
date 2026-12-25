@@ -159,6 +159,26 @@ macOS demande l'accès au micro la première fois. Avec une app non signée par 
 
 Essayé avec un micro simulé et de faux services ; avec de vrais comptes et sur un vrai Mac, cela reste à prouver.
 
+### Mettre des demandes à la suite
+
+Pendant que l'agent travaille, ⌘Entrée ou le bouton à côté d'« Envoyer » met votre message à la suite. Chaque demande part
+quand la précédente est finie, sous-agents compris. L'envoi est fait par votre serveur : fermez le Mac, la suite continue.
+
+La liste est au-dessus du champ. Pour chaque demande : modifier (elle revient dans le champ), envoyer maintenant, retirer.
+La suite s'arrête d'elle-même, et dit pourquoi, quand :
+
+- une question ou une autorisation attend votre réponse ;
+- vous arrêtez l'agent, ici ou dans le terminal ;
+- l'outil est fermé ou la session interrompue : elle continue après la réouverture ;
+- un envoi n'a pas de réponse sûre : Relay ne renvoie jamais une demande de lui-même.
+
+**À la limite du compte**, la suite attend l'heure de retour, puis Relay envoie « Continue » pour reprendre le travail
+arrêté, et le reste après. Sans suite en cours, le bouton « Reprendre à … » le programme. Si l'heure est inconnue, Relay
+réessaie toutes les 30 minutes. Un changement de compte relance la suite sans attendre.
+
+Cinquante demandes au plus par session. Un sous-agent encore annoncé au travail 30 minutes après la réponse de l'agent ne
+retient plus la suite. Essayé avec un outil simulé ; la reprise après une vraie limite reste à prouver.
+
 ### Approuver un dossier
 
 Claude Code et Codex demandent une fois par dossier s'ils peuvent y travailler. La question s'affiche dans
@@ -380,6 +400,7 @@ retire depuis « Installées ». Relay ne touche jamais à une skill qu'il n'a p
 | Barre latérale, modifications du projet | ⌘B, ⌘I |
 | Passer du chat au terminal | ⌘J |
 | Dicter un message, terminer la dictée | ⌘D |
+| Mettre le message à la suite | ⌘Entrée |
 | Réglages | ⌘, |
 | Aller à la ligne sans valider, avec Claude Code ou Codex | Maj+Entrée |
 

@@ -59,6 +59,8 @@ pub struct Board {
 
 fn works(session: &Session) -> bool {
     session.working == Some(true)
+        // Entre deux demandes à la suite, rien n'est fini.
+        || (session.queued > 0 && session.queue_hold.is_none())
         || session.agents.iter().any(|agent| agent.state == ToolState::Running)
 }
 
@@ -326,6 +328,8 @@ mod tests {
             working: Some(working),
             limited: false,
             agents: Vec::new(),
+            queued: 0,
+            queue_hold: None,
             cols: 80,
             rows: 24,
             viewers: 0,

@@ -10,13 +10,24 @@ struct ChatView: View {
   var body: some View {
     let conversation = store.conversation(session.id)
     ChatThread(conversation: conversation, session: session, tail: AnyView(tail(conversation)))
-      .safeAreaBar(edge: .bottom, spacing: 0) { if conversation.chat?.state == .ready || conversation.chat == nil { Composer(conversation: conversation, session: session) } }
+      .safeAreaBar(edge: .bottom, spacing: 0) {
+        if conversation.chat?.state == .ready || conversation.chat == nil { Composer(conversation: conversation, session: session) } else {
+          WaitingList(conversation: conversation, session: session, isOpen: false).padding(.horizontal, 12).padding(.vertical, 8)
+        }
+      }
+      .task(id: Waiting(count: session.queued, hold: session.queueHold)) { await conversation.readQueue() }
       .task(id: session.id) {
         await conversation.watch()
         // Le nettoyage attend la fin de la tâche : l'écran est parti.
         while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) }
         conversation.leave()
       }
+  }
+
+  /// Ce que la liste des sessions dit de la suite : un changement la fait relire.
+  private struct Waiting: Hashable {
+    var count: Int
+    var hold: QueueHold?
   }
 
   @ViewBuilder private func tail(_ conversation: Conversation) -> some View {

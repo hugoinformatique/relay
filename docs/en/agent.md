@@ -34,7 +34,7 @@ and one more device is authorized.
 |---|---|
 | `~/.local/bin/relay-agent` | link to the active version |
 | `~/.local/share/relay/` | installed versions, embedded tmux |
-| `~/.local/state/relay/` | sessions, usage readings, sockets |
+| `~/.local/state/relay/` | sessions, lined up requests (`queue.json`), usage readings, sockets |
 | `~/.config/relay/` | `config.json`, certificate, token hashes, dictation service and its key (`voice.json`) |
 | `~/.config/systemd/user/relay-{agent,tmux}.service` | the two services |
 

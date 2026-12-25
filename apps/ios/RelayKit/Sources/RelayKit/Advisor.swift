@@ -69,7 +69,7 @@ public enum Advisor {
   }
 
   /// `nil` : pas de limite atteinte. Sinon le retour du compte, quand il est connu.
-  static func limit(_ windows: [Window], refused: Bool) -> Int?? {
+  public static func limit(_ windows: [Window], refused: Bool) -> Int?? {
     let full = windows.filter { $0.used >= 100 }
     if full.isEmpty { return refused && !windows.contains { $0.renewed } ? .some(nil) : nil }
     let hours = full.compactMap(\.resetsAtMs)

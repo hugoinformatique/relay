@@ -443,6 +443,19 @@ conséquence est écrite dans la documentation : la clé vient du compte qui a s
 - L'iPhone se passe de service : reconnaissance d'Apple, `requiresOnDeviceRecognition` toujours vrai. S'il ne peut pas, il
   le dit au lieu d'envoyer la voix à Apple.
 
+### 3.16 Demandes à la suite
+
+- La suite vit dans l'agent (`queue.rs`, `state/queue.json`) : elle avance sans app. Une fonction pure décide à partir du
+  fil, chaque seconde ; l'envoi passe par le même chemin qu'un message ordinaire.
+- Une demande part au plus une fois. Elle est marquée avant l'envoi ; si l'agent s'arrête à ce moment, ou si l'outil ne
+  répond pas, la suite se met en pause au lieu de la renvoyer.
+- Elle part après trois secondes de repos, sous-agents finis. Un sous-agent disparu sans un mot ne la retient que 30
+  minutes.
+- Limite du compte : l'heure de retour vient des fenêtres pleines lues par `usage`, plus une minute. « Continue » passe
+  devant. Un menu laissé ouvert par l'outil est fermé par Échap avant l'envoi.
+- `Session.queued` et `queue_hold` le disent aux listes, à l'île et à la barre de menus : entre deux demandes, rien n'est
+  « terminé ».
+
 ## 4. API /v1
 
 Règles de stabilité :
@@ -467,6 +480,7 @@ Règles de stabilité :
 | `GET /v1/sessions/{id}/chat?epoch=&since=&before=` | fil du mode chat, ou seulement sa suite |
 | `GET /v1/sessions/{id}/chat/agents/{agent}` | fil d'un sous-agent |
 | `POST /v1/sessions/{id}/chat/messages`, `/chat/interrupt` | envoyer un message, arrêter |
+| `GET, POST, PUT /v1/sessions/{id}/queue`, `DELETE …/queue/{item}` | demandes à la suite : lire, ajouter, mettre en pause ou reprendre, retirer |
 | `POST /v1/sessions/{id}/chat/requests/{request}` | répondre à une question, une autorisation, un plan ou un dossier à approuver |
 | `GET, PUT /v1/folders/trust` | approuver sans demander les dossiers ouverts depuis Relay |
 | `POST /v1/sessions/{id}/images` | déposer une image, pour un message ou un terminal |
@@ -724,6 +738,7 @@ liaison avec chacun. Changer de serveur remonte l'écran entier : rien d'un serv
 | Le chat face à un vrai Claude Code et un vrai Codex, depuis l'app et non par l'API | premier essai du Mac | correctif |
 | Une image jointe, lue par un vrai Codex et un vrai modèle (Claude Code essayé face à un modèle simulé) | premier essai | correctif ; le chemin peut se taper à la main |
 | Dictée avec un vrai compte OpenAI, Groq ou Wispr Flow, et un vrai Whisper (essayée face à de faux services, d'après leur documentation) | premier essai | service corrigé ou retiré |
+| Reprise après une vraie limite atteinte, menu de l'outil compris (essayée avec un outil simulé) | première limite d'un vrai compte | reprise à la main |
 | Autorisation du micro par macOS pour l'app livrée | premier essai du Mac | enregistrement par le cœur Rust |
 | Protection d'un vrai VPS chez un hébergeur, depuis l'app (le script est essayé sur de vrais Debian 12 et 13, Ubuntu 22.04 et 24.04 en conteneurs) | premier VPS neuf | correctif ; le retour arrière limite le risque |
 | iOS accepte le certificat épinglé à travers le vrai tunnel de Tailscale (prouvé dans un simulateur, vers une adresse de sa plage) | premier iPhone | exception réseau plus large, l'empreinte reste exigée |

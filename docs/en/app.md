@@ -156,6 +156,26 @@ macOS asks for the microphone the first time. With an app that Apple has not sig
 
 Tried with a simulated microphone and fake services; real accounts and a real Mac are still to be proven.
 
+### Line up requests
+
+While the agent works, ⌘Enter or the button next to "Envoyer" (send) lines your message up. Each request leaves once the
+previous one is done, subagents included. Your server sends them: close the Mac, the line goes on.
+
+The list sits above the field. For each request: edit (it comes back to the field), send now, remove. The line stops by
+itself, and says why, when:
+
+- a question or a permission is waiting for your answer;
+- you stop the agent, here or in the terminal;
+- the tool is closed or the session interrupted: it goes on once reopened;
+- the outcome of a send is unknown: Relay never sends a request again on its own.
+
+**When the account hits its limit**, the line waits for it to come back, then Relay sends "Continue" to resume the stopped
+work, and the rest after it. Without a line, the "Reprendre à …" (resume at) button schedules it. If the time is unknown,
+Relay tries again every 30 minutes. Changing account restarts the line right away.
+
+Fifty requests at most per session. A subagent still marked as running 30 minutes after the agent's answer no longer holds
+the line. Tried with a simulated tool; resuming after a real limit is still to be proven.
+
 ### Approve a folder
 
 Claude Code and Codex ask once per folder whether they may work in it. The question shows in the chat, with
@@ -373,6 +393,7 @@ The skill is copied for all your Claude Code accounts, for Codex, or both. It is
 | Sidebar, project changes | ⌘B, ⌘I |
 | Switch between chat and terminal | ⌘J |
 | Dictate a message, finish dictating | ⌘D |
+| Line the message up | ⌘Enter |
 | Settings | ⌘, |
 | New line without sending, with Claude Code or Codex | Shift+Enter |
 

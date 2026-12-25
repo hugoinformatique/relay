@@ -11,7 +11,8 @@ export const MOST = 10;
 
 export interface Attachment {
   key: number;
-  thumb: string;
+  /** Absente pour une image jointe depuis un autre appareil. */
+  thumb: string | undefined;
   /** Absent tant que l'image n'est pas arrivée sur le serveur. */
   id: string | undefined;
 }
@@ -79,6 +80,9 @@ export async function sendImage(server: string, session: string, file: Blob) {
   return upload(server, session, await (await prepare(file)).data);
 }
 
+/** Vignettes des images déjà envoyées, pour les retrouver quand une demande à la suite est modifiée. */
+const thumbs = new Map<string, string>();
+
 interface Contents {
   images: Attachment[];
   failure: Failure | undefined;
@@ -120,6 +124,7 @@ export class Tray {
       const { thumb, data } = await prepare(file);
       this.set({ images: [...this.value.images, { key, thumb, id: undefined }] });
       const { id } = await upload(this.server, this.session, await data);
+      thumbs.set(id, thumb);
       this.set({
         images: this.value.images.map((image) => (image.key === key ? { ...image, id } : image)),
       });
@@ -138,6 +143,11 @@ export class Tray {
     const { images } = this.value;
     this.set({ images: [], failure: undefined });
     return images;
+  }
+
+  /** Images déjà sur le serveur, prêtes à repartir. */
+  known(ids: string[] = []): Attachment[] {
+    return ids.map((id) => ({ key: ++this.count, id, thumb: thumbs.get(id) }));
   }
 
   restore(images: Attachment[]) {

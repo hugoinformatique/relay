@@ -45,6 +45,7 @@ pub async fn rename(
 #[utoipa::path(delete, path = "/v1/sessions/{id}", params(("id" = String, Path)), responses((status = 204)), security(("token" = [])))]
 pub async fn close(State(app): Shared, Path(id): Path<String>) -> ApiResult<StatusCode> {
     app.sessions.close(&id).await?;
+    app.queue.forget(&id);
     Ok(StatusCode::NO_CONTENT)
 }
 

@@ -28,6 +28,7 @@ use crate::paths::Paths;
 use crate::phones::{self, Phones};
 use crate::ports::Ports;
 use crate::push::{self, Push};
+use crate::queue::{self, Lines};
 use crate::service::{self, Service};
 use crate::sessions::Sessions;
 use crate::system::{self, Cpu};
@@ -41,7 +42,7 @@ use crate::voice::Dictation;
 use crate::{aiconfig, git, github, handover, library, needs};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-const CAPABILITIES: [&str; 29] = [
+const CAPABILITIES: [&str; 30] = [
     "sessions",
     "sessions.reopen",
     "sessions.account",
@@ -49,6 +50,7 @@ const CAPABILITIES: [&str; 29] = [
     "security",
     "sessions.chat",
     "sessions.images",
+    "sessions.queue",
     "sessions.trust",
     "projects",
     "projects.graph",
@@ -81,6 +83,8 @@ pub struct App {
     pub events: Events,
     pub sessions: Arc<Sessions>,
     pub chats: Chats,
+    /// Demandes à la suite, par session.
+    pub queue: Lines,
     pub jobs: Jobs,
     pub logins: Logins,
     switching: tokio::sync::Mutex<()>,
@@ -146,6 +150,7 @@ impl App {
             phones: Arc::default(),
             dictation: Dictation::load(&paths)?,
             pulls: github::Store::default(),
+            queue: Lines::load(&paths, events.clone())?,
             build_id: build_id()?,
             listening: Mutex::default(),
             cpu: Cpu::start(),
@@ -163,6 +168,7 @@ impl App {
         tokio::spawn(Self::watch_usage(Arc::downgrade(&app)));
         tokio::spawn(Self::watch_projects(Arc::downgrade(&app)));
         tokio::spawn(upkeep::watch(Arc::downgrade(&app)));
+        tokio::spawn(queue::watch(Arc::downgrade(&app)));
         tokio::spawn(phones::watch(Arc::downgrade(&app)));
         push::start(&app);
         Ok(app)

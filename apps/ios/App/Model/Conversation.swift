@@ -18,6 +18,8 @@ import SwiftUI
   /// Envoyés, pas encore repris par l'outil.
   private(set) var outgoing: [Outgoing] = []
   private(set) var commands: [ChatCommand]?
+  /// Demandes à la suite. Absentes si l'agent est trop ancien pour les garder.
+  private(set) var queue: Queue?
   /// Images jointes au prochain message.
   private(set) var pictures: [Picture] = []
   var draft: String { didSet { Vault.shared.set(draft.isEmpty ? nil : draft, forKey: "draft.\(session)") } }
@@ -27,6 +29,8 @@ import SwiftUI
   @ObservationIgnored private var watchers = 0
   @ObservationIgnored private var isReading = false
   @ObservationIgnored private var again = false
+  /// Images des demandes à la suite, pour les retrouver si on les modifie.
+  @ObservationIgnored private var kept: [String: Picture] = [:]
   @ObservationIgnored private let api: RelayAPI
   @ObservationIgnored private let changed: () -> Void
 
@@ -64,6 +68,11 @@ import SwiftUI
         return
       }
     } while again
+    if queue?.items.isEmpty == false { await readQueue() }
+  }
+
+  func readQueue() async {
+    do { queue = try await api.queue(session) } catch let error as Failure where error.code == "route_not_found" || error.code == "not_found" { queue = nil } catch {}
   }
 
   private func adopt(_ next: Chat) {
@@ -83,13 +92,56 @@ import SwiftUI
 
   func send(_ text: String) async throws {
     let joined = pictures
-    let message = Outgoing(text: text, images: joined.count, after: chat?.lastUserOrder ?? -1)
     pictures = []
+    try await deliver(text, joined)
+  }
+
+  /// Un envoi manqué rend ses images au champ.
+  private func deliver(_ text: String, _ joined: [Picture]) async throws {
+    let message = Outgoing(text: text, images: joined.count, after: chat?.lastUserOrder ?? -1)
     outgoing.append(message)
     do { try await api.say(session, text, images: joined.compactMap(\.saved)) } catch {
       outgoing.removeAll { $0.id == message.id }
       pictures = joined + pictures
       throw error
+    }
+  }
+
+  // MARK: À la suite
+
+  /// L'agent l'enverra quand l'outil aura fini, iPhone éteint ou non.
+  func enqueue(_ text: String, resume: Bool = false) async throws {
+    let joined = resume ? [] : pictures
+    if !resume { pictures = [] }
+    for picture in joined { if let id = picture.saved { kept[id] = picture } }
+    do { queue = try await api.enqueue(session, AddToQueue(images: joined.compactMap(\.saved), resume: resume, text: text)) } catch {
+      pictures = joined + pictures
+      throw error
+    }
+  }
+
+  func pause(_ paused: Bool) async throws { queue = try await api.pauseQueue(session, paused) }
+  func unqueue(_ item: QueuedMessage) async throws { queue = try await api.unqueue(session, item.id) }
+
+  /// Revient dans le champ. Retirée d'abord : partie entre-temps, elle ne doit pas revenir.
+  func edit(_ item: QueuedMessage) async throws {
+    try await unqueue(item)
+    draft = [item.text, draft].filter { !$0.isEmpty }.joined(separator: "\n\n")
+    pictures = pictures(of: item) + pictures
+  }
+
+  func sendNow(_ item: QueuedMessage) async throws {
+    try await unqueue(item)
+    do { try await deliver(item.text, pictures(of: item)) } catch {
+      if draft.isEmpty { draft = item.text }
+      throw error
+    }
+  }
+
+  private func pictures(of item: QueuedMessage) -> [Picture] {
+    item.images.map { id in
+      // Jointe depuis un autre appareil, elle n'a pas de vignette ici.
+      kept[id] ?? Picture(thumb: UIImage(systemName: "photo") ?? UIImage(), saved: id)
     }
   }
 

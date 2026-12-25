@@ -2221,6 +2221,158 @@
         ]
       }
     },
+    "/v1/sessions/{id}/queue": {
+      "get": {
+        "summary": "Demandes à la suite d'une session.",
+        "operationId": "get_sessions_id_queue",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Queue"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Met la suite en pause, ou la reprend.",
+        "operationId": "put_sessions_id_queue",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetQueue"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Queue"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Met une demande à la suite. Elle part quand l'outil a fini les précédentes, app fermée ou non.",
+        "operationId": "post_sessions_id_queue",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddToQueue"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Queue"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/sessions/{id}/queue/{item}": {
+      "delete": {
+        "summary": "Retire une demande qui n'est pas encore partie.",
+        "operationId": "delete_sessions_id_queue_item",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Queue"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
     "/v1/sessions/{id}/reopen": {
       "post": {
         "summary": "Rouvre un terminal interrompu, en reprenant la conversation quand c'est possible.",
@@ -2782,6 +2934,28 @@
           },
           "tool": {
             "$ref": "#/components/schemas/ToolId"
+          }
+        }
+      },
+      "AddToQueue": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "resume": {
+            "type": "boolean",
+            "description": "Voir `QueuedMessage::resume`."
+          },
+          "text": {
+            "type": "string",
+            "description": "Peut être vide si une image est jointe."
           }
         }
       },
@@ -6492,6 +6666,81 @@
           }
         }
       },
+      "Queue": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "hold": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/QueueHold"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueuedMessage"
+            },
+            "description": "Dans l'ordre d'envoi."
+          },
+          "resumes_at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Prochain envoi, quand la limite du compte le retient."
+          }
+        }
+      },
+      "QueueHold": {
+        "type": "string",
+        "description": "Ce qui retient la demande suivante. Rien, quand l'outil travaille encore.",
+        "enum": [
+          "paused",
+          "limit",
+          "closed",
+          "question",
+          "failed"
+        ]
+      },
+      "QueuedMessage": {
+        "type": "object",
+        "required": [
+          "id",
+          "at_ms",
+          "text"
+        ],
+        "properties": {
+          "at_ms": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Images déposées par `POST /v1/sessions/{id}/images`, dans l'ordre."
+          },
+          "resume": {
+            "type": "boolean",
+            "description": "Reprend le travail arrêté par la limite du compte. Il n'y en a qu'une, en tête."
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
       "RateLimit": {
         "type": "object",
         "description": "Limite d'un compte sur une fenêtre de temps.",
@@ -7089,6 +7338,23 @@
           "name": {
             "type": "string"
           },
+          "queue_hold": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/QueueHold",
+                "description": "Ce qui retient la suivante."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "queued": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Demandes à la suite, celle qui part comprise.",
+            "minimum": 0
+          },
           "rows": {
             "type": "integer",
             "format": "int32",
@@ -7249,6 +7515,17 @@
                 "type": "null"
               }
             ]
+          }
+        }
+      },
+      "SetQueue": {
+        "type": "object",
+        "required": [
+          "paused"
+        ],
+        "properties": {
+          "paused": {
+            "type": "boolean"
           }
         }
       },

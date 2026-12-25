@@ -59,7 +59,7 @@ Pour se passer du Mac dès le départ, [installez l'agent à la main](agent.md#c
 | Où | Ce que vous pouvez faire |
 |---|---|
 | **Agents** | voir qui travaille et à quelle étape, répondre, ouvrir, renommer, arrêter, rouvrir ou terminer une session |
-| **Conversation** | lire et écrire, joindre des images, dicter, déplier les étapes et les fichiers modifiés, commandes `/`, suivre un sous-agent, changer de compte |
+| **Conversation** | lire et écrire, joindre des images, dicter, mettre des demandes à la suite, déplier les étapes et les fichiers modifiés, commandes `/`, suivre un sous-agent, changer de compte |
 | **Terminal** | la même session, avec Échap, Tab, Ctrl, les signes utiles et un joystick pour les flèches ; pincer change la taille |
 | **Projets** | état Git, fichiers modifiés, commits, branches, copies de travail, nouvelle session dans ce dossier |
 | **Relectures** | pull requests : vérifications, fichiers, discussion, avis, fusion, relecture par une IA |
@@ -70,6 +70,10 @@ Installer un outil, ajouter un compte ou protéger le serveur se fait toujours d
 **Dicter.** Touchez le micro du champ, parlez, puis la coche. Le texte rejoint votre brouillon et ne part jamais seul. Par
 défaut, l'iPhone transcrit lui-même, sans rien envoyer à Apple. Pour mieux reconnaître les mots techniques, choisissez un
 service dans **Réglages**, **Dictée** : [les mêmes que sur le Mac](app.md#dicter-un-message), avec un réglage partagé.
+
+**Mettre à la suite.** Quand l'agent travaille, le bouton au bout du champ garde votre demande pour après. Votre serveur
+l'enverra, iPhone éteint ou non. Touchez « … » sur une demande pour la modifier, l'envoyer maintenant ou la retirer :
+[les mêmes règles que sur le Mac](app.md#mettre-des-demandes-à-la-suite).
 
 Un terminal n'a qu'une taille, celle du dernier écran qui l'a ouvert. L'ouvrir sur l'iPhone le rétrécit aussi
 sur le Mac. L'app l'indique quand l'autre écran a repris la main, et propose d'adapter le terminal.

@@ -688,6 +688,93 @@ async fn a_session_stopped_by_its_limit_says_so_until_the_next_message() {
     }
 }
 
+/// Plusieurs demandes à la suite, une limite au milieu et un agent relancé : chacune part une seule
+/// fois, dans l'ordre, sans qu'aucune app ne soit ouverte.
+#[tokio::test(flavor = "multi_thread")]
+async fn queued_messages_leave_one_by_one() {
+    let mut stage = Stage::new();
+    stage.start().await;
+    let request = json!({ "kind": "claude", "cwd": "~/atelier-velo" });
+    let (_, session) = stage.call(Method::POST, "/v1/sessions", Some(request)).await;
+    let id = session["id"].as_str().unwrap().to_owned();
+    stage.chat(&id, "démarrage", |chat| chat["state"] == "ready").await;
+    assert!(stage.send(&id, "relectures").await.0.is_success());
+
+    let path = format!("/v1/sessions/{id}/queue");
+    let add = async |stage: &Stage, text: &str| {
+        let (status, queue) = stage.call(Method::POST, &path, Some(json!({ "text": text }))).await;
+        assert_eq!(status, StatusCode::CREATED, "{queue}");
+        queue
+    };
+    let until = async |stage: &Stage, what: &str, ready: &dyn Fn(&Value) -> bool| {
+        let start = Instant::now();
+        loop {
+            let (_, queue) = stage.call(Method::GET, &path, None).await;
+            if ready(&queue) {
+                return queue;
+            }
+            assert!(start.elapsed() < Duration::from_secs(40), "attente : {what}\n{queue:#}");
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+    };
+    add(&stage, "Première").await;
+    add(&stage, "limite").await;
+    add(&stage, "Retirée").await;
+    let queue = add(&stage, "Dernière").await;
+    let removed = queue["items"].as_array().unwrap().iter().find(|item| item["text"] == "Retirée");
+    let removed = format!("{path}/{}", removed.unwrap()["id"].as_str().unwrap());
+    assert_eq!(stage.call(Method::DELETE, &removed, None).await.0, StatusCode::OK);
+    assert_eq!(stage.call(Method::DELETE, &removed, None).await.0, StatusCode::NOT_FOUND);
+    let (_, listed) = stage.call(Method::GET, &format!("/v1/sessions/{id}"), None).await;
+    assert_eq!(listed["queued"], 3, "{listed}");
+
+    // La limite interrompt la deuxième : la reprise passe devant, à l'heure du compte.
+    let queue = until(&stage, "limite", &|queue| {
+        queue["hold"] == "limit"
+            && queue["resumes_at_ms"].as_i64().unwrap() > relay_agent::util::now_ms() + 3_600_000
+    })
+    .await;
+    let texts: Vec<&str> = queue["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| item["text"].as_str().unwrap())
+        .collect();
+    assert_eq!((texts, &queue["items"][0]["resume"]), (vec!["Continue", "Dernière"], &json!(true)));
+    let (_, listed) = stage.call(Method::GET, &format!("/v1/sessions/{id}"), None).await;
+    assert_eq!((&listed["queued"], &listed["queue_hold"]), (&json!(2), &json!("limit")));
+
+    // L'heure passe pendant que l'agent est relancé.
+    stage.kill();
+    let file = stage.paths.state().join("queue.json");
+    let mut saved: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+    saved[&id]["limit"]["until_ms"] = json!(1);
+    std::fs::write(&file, saved.to_string()).unwrap();
+    stage.start().await;
+    until(&stage, "fin de la suite", &|queue| queue["items"] == json!([])).await;
+    let chat = stage.chat(&id, "dernière réponse", |chat| says(chat, "Reçu : Dernière")).await;
+    let said = chat["items"].as_array().unwrap().iter().map(|item| &item["content"]);
+    let said: Vec<&str> = said
+        .filter(|content| content["type"] == "user")
+        .map(|content| content["text"].as_str().unwrap())
+        .collect();
+    assert_eq!(said[said.len() - 4..], ["Première", "limite", "Continue", "Dernière"]);
+
+    // Arrêter l'outil retient la suite, qui repart sur demande.
+    stage.idle(&id).await;
+    assert!(stage.send(&id, "question").await.0.is_success());
+    stage.chat(&id, "question", |chat| !requests(chat).is_empty()).await;
+    add(&stage, "Après la question").await;
+    until(&stage, "question", &|queue| queue["hold"] == "question").await;
+    let interrupt = format!("/v1/sessions/{id}/chat/interrupt");
+    assert!(stage.call(Method::POST, &interrupt, None).await.0.is_success());
+    stage.idle(&id).await;
+    until(&stage, "pause", &|queue| queue["hold"] == "paused").await;
+    let resumed = stage.call(Method::PUT, &path, Some(json!({ "paused": false }))).await;
+    assert_eq!((resumed.0, &resumed.1["hold"]), (StatusCode::OK, &Value::Null));
+    stage.chat(&id, "reprise", |chat| says(chat, "Reçu : Après la question")).await;
+}
+
 /// Un hook sans agent, ou hors d'une session Relay, sort en silence et sans échec.
 #[test]
 fn a_hook_without_an_agent_says_nothing() {

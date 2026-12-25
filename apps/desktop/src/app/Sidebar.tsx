@@ -297,13 +297,20 @@ function SessionRow({
 }) {
   const interrupted = session.state === "interrupted";
   const live = isActive(session);
+  const { queued = 0, queue_hold } = session;
+  const held = queued > 0 && queue_hold ? text.session.held[queue_hold] : "";
+  const activity = live
+    ? text.session.active
+    : session.last_activity_ms != null
+      ? ago(session.last_activity_ms)
+      : "";
   const meta = interrupted
     ? text.session.interrupted
     : session.waiting
       ? text.session.waiting
-      : live
-        ? text.session.active
-        : session.last_activity_ms && ago(session.last_activity_ms);
+      : queued > 0
+        ? `${held === "" ? activity : held} +${queued}`.trim()
+        : activity;
   return (
     <li>
       <div className={css.row}>
@@ -312,13 +319,19 @@ function SessionRow({
           <span className={css.name}>{labelOf(session)}</span>
           <span
             className={css.meta}
-            title={session.waiting ? text.session.waitingHint : undefined}
+            title={
+              session.waiting
+                ? text.session.waitingHint
+                : queued > 0
+                  ? text.session.queued(queued)
+                  : undefined
+            }
             data-tone={
               interrupted
                 ? "warn"
                 : session.waiting
                   ? "waiting"
-                  : live && known
+                  : live && known && !held
                     ? "live"
                     : undefined
             }
