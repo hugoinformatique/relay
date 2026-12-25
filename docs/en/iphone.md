@@ -99,7 +99,7 @@ A request settled in under three seconds notifies no one. A task under twenty se
 ## Build
 
 You need a Mac with Xcode 26.4 or later, and Xcode 27 for an iPhone running iOS 27. The app was compiled with
-Xcode 26.6; with Xcode 27, it is still to be proven. `apps/ios/Relay.xcodeproj` opens as is.
+Xcode 26.6, and archived with Xcode 27.3. `apps/ios/Relay.xcodeproj` opens as is.
 
 For a real iPhone, create `apps/ios/Config/Local.xcconfig`, ignored by Git:
 
@@ -130,6 +130,11 @@ need an active membership and admin rights on the GitHub repository.
 6. Edit the workflow: *Post-Actions → TestFlight Internal Testing*, with that group. Later builds arrive on their own; add
    the first one to the group by hand.
 7. On the iPhone, install TestFlight with the same Apple account.
+
+If the archive succeeds but the export fails (“Exporting for App Store Distribution failed”), a capability is missing at
+Apple, which Xcode Cloud does not always create by itself. On the *Identifiers* page of your developer account: the group
+`group.<identifier>`, selected under *App Groups* for the app, `.island` and `.notice`; *Push Notifications* and *Time
+Sensitive Notifications* for the app only. Then start the build again.
 
 `ci_scripts/ci_post_clone.sh` gives your team to the project and trusts SwiftTerm's plugin. Package versions are pinned in
 `Package.resolved`: keep this file in Git, Xcode Cloud stops without it.
@@ -181,5 +186,5 @@ commit message only runs that test.
 - Real pushes through Apple: island with the app closed, notifications, restart before eight hours.
 - Face ID, haptics, gestures and smoothness under a real finger.
 - Keychain shared between the app and its extensions, which requires a signed app.
-- Installing with a free Apple account, and compiling with Xcode 27.
+- Installing with a free Apple account.
 - Building with Xcode Cloud and sending to TestFlight.

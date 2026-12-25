@@ -101,7 +101,7 @@ lance pas d'activité.
 ## Compiler
 
 Il faut un Mac avec Xcode 26.4 ou plus récent, et Xcode 27 pour un iPhone passé à iOS 27. L'app a été compilée avec
-Xcode 26.6 ; avec Xcode 27, c'est à prouver. `apps/ios/Relay.xcodeproj` s'ouvre directement.
+Xcode 26.6, et archivée avec Xcode 27.3. `apps/ios/Relay.xcodeproj` s'ouvre directement.
 
 Pour un vrai iPhone, créez `apps/ios/Config/Local.xcconfig`, ignoré par Git :
 
@@ -133,6 +133,11 @@ faut une adhésion active et les droits d'administration du dépôt GitHub.
 6. Modifiez le workflow : *Post-Actions → TestFlight Internal Testing*, avec ce groupe. Les compilations suivantes arrivent
    seules ; ajoutez la première au groupe à la main.
 7. Sur l'iPhone, installez TestFlight avec le même compte Apple.
+
+Si l'archive réussit mais que l'export échoue (« Exporting for App Store Distribution failed »), il manque un droit chez
+Apple, que Xcode Cloud ne crée pas toujours seul. Sur la page *Identifiers* de votre compte développeur : le groupe
+`group.<identifiant>`, choisi dans *App Groups* pour l'app, `.island` et `.notice` ; *Push Notifications* et *Time Sensitive
+Notifications* pour l'app seule. Relancez ensuite la compilation.
 
 `ci_scripts/ci_post_clone.sh` donne votre équipe au projet et approuve le plugin de SwiftTerm. Les versions des paquets
 sont figées dans `Package.resolved` : gardez ce fichier dans Git, Xcode Cloud s'arrête sans lui.
@@ -185,5 +190,5 @@ cinq jours. Une minute de Mac chez GitHub compte dix fois plus qu'une minute de 
 - Envois réels par Apple : île app fermée, notifications, relance avant huit heures.
 - Face ID, retour haptique, gestes et fluidité sous un vrai doigt.
 - Trousseau partagé entre l'app et ses extensions, qui demande une app signée.
-- Installation avec un compte Apple gratuit, et compilation avec Xcode 27.
+- Installation avec un compte Apple gratuit.
 - Compilation par Xcode Cloud et envoi à TestFlight.
