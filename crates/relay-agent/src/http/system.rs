@@ -9,8 +9,8 @@ use axum::response::Response;
 use relay_protocol::security::{Secure, Security};
 use relay_protocol::sessions::Session;
 use relay_protocol::system::{
-    ClaimPairing, Device, DeviceCredentials, Event, Health, Job, Needs, PairingCode, Topic,
-    UpdateStatus,
+    ClaimPairing, Device, DeviceCredentials, Event, Health, Job, Needs, PairingCode, PhoneOffer,
+    Topic, UpdateStatus,
 };
 use serde::Deserialize;
 use tokio::sync::broadcast::error::RecvError;
@@ -19,6 +19,7 @@ use super::{Caller, Json, Peer, Shared};
 use crate::app::App;
 use crate::auth::PairingError;
 use crate::error::{ApiError, ApiResult};
+use crate::phones;
 use crate::security;
 use crate::update::AdminState;
 
@@ -165,7 +166,14 @@ pub async fn open_pairing(State(app): Shared) -> ApiResult<(StatusCode, axum::Js
         .devices
         .open_pairing()
         .map_err(|error| ApiError::internal("no random numbers available", error))?;
+    app.phones.seek();
     Ok((StatusCode::CREATED, axum::Json(code)))
+}
+
+/// iPhone à qui proposer ce serveur. L'app Mac leur remet le lien quand l'agent ne peut pas les joindre.
+#[utoipa::path(get, path = "/v1/pairing/phones", responses((status = 200, body = Vec<PhoneOffer>)), security(("token" = [])))]
+pub async fn phones(State(app): Shared) -> axum::Json<Vec<PhoneOffer>> {
+    axum::Json(phones::offers(&app).await)
 }
 
 /// Échange un code contre un jeton. Seule route accessible sans jeton.
@@ -185,6 +193,7 @@ pub async fn claim_pairing(
         .devices
         .add(&request.device_name)
         .map_err(|error| ApiError::internal("the device list could not be saved", error))?;
+    app.phones.rest();
     app.events.changed(Topic::Devices, Some(credentials.device_id.clone()));
     Ok((StatusCode::CREATED, axum::Json(credentials)))
 }

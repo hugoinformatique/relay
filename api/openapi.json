@@ -1035,6 +1035,31 @@
         }
       }
     },
+    "/v1/pairing/phones": {
+      "get": {
+        "summary": "iPhone à qui proposer ce serveur. L'app Mac leur remet le lien quand l'agent ne peut pas les joindre.",
+        "operationId": "get_pairing_phones",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PhoneOffer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
     "/v1/ports": {
       "get": {
         "summary": "Apps en développement ouvertes par l'utilisateur depuis un projet ou un de ses worktrees.",
@@ -5353,6 +5378,24 @@
           "expires_at_ms": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "PhoneOffer": {
+        "type": "object",
+        "description": "iPhone du même compte Tailscale, à qui proposer ce serveur.",
+        "required": [
+          "address",
+          "link"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Où l'app iPhone écoute, si elle attend un serveur."
+          },
+          "link": {
+            "type": "string",
+            "description": "Lien à usage unique, accepté seulement s'il revient de cette adresse."
           }
         }
       },

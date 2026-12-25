@@ -84,6 +84,7 @@ fn routes() -> OpenApiRouter<Arc<App>> {
         .routes(routes!(system::devices))
         .routes(routes!(system::revoke_device))
         .routes(routes!(system::open_pairing))
+        .routes(routes!(system::phones))
         .routes(routes!(system::update_status, system::update))
         .routes(routes!(live::live))
         .routes(routes!(live::status))
@@ -238,6 +239,9 @@ async fn hurry(request: Request, next: Next) -> ApiResult<Response> {
 async fn authenticate(State(app): Shared, mut request: Request, next: Next) -> ApiResult<Response> {
     let device = bearer(request.headers()).and_then(|token| app.devices.verify(token));
     let device = device.ok_or_else(ApiError::unauthorized)?;
+    if let Some(Peer(peer)) = request.extensions().get() {
+        app.phones.seen(&device, *peer);
+    }
     request.extensions_mut().insert(Caller(Some(device.clone())));
     // Une requête commencée avant la révocation ne doit pas aboutir après. L'ordre compte : un
     // appareil qui se révoque lui-même reçoit sa réponse.

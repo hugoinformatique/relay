@@ -406,7 +406,7 @@ const failures: Record<string, { what: string; fix: string }> = {
   },
   update_check_failed: {
     what: "Relay n’a pas pu chercher de mise à jour",
-    fix: "Votre version actuelle continue de fonctionner. Vérifiez la connexion du Mac, puis réessayez.",
+    fix: "GitHub ne répond pas, ou ne propose aucune version pour l’instant. La vôtre continue de fonctionner. Réessayez plus tard.",
   },
   update_failed: {
     what: "La mise à jour n’a pas pu être installée",
@@ -705,6 +705,8 @@ export const fr = {
       submit: "Lancer la vérification",
       done: "Votre serveur est prêt",
       doneBody: "La session a continué sans ce Mac et a repris à la ligne exacte.",
+      phone:
+        "Vous avez l’app iPhone de Relay ? Ouvrez-la avec Tailscale connecté au même compte : elle propose ce serveur toute seule.",
       finish: "Ouvrir Relay",
     },
   },

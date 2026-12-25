@@ -115,7 +115,7 @@ nonisolated extension Live {
 
 /// Cet iPhone.
 enum Phone {
-  static var isSimulator: Bool {
+  nonisolated static var isSimulator: Bool {
     #if targetEnvironment(simulator)
     true
     #else

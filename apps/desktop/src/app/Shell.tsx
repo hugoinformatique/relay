@@ -16,6 +16,7 @@ import { ProjectView } from "@/features/projects/ProjectView";
 import { PullsView } from "@/features/pulls/PullsView";
 import { PullView } from "@/features/pulls/PullView";
 import { ServicesView } from "@/features/services/ServicesView";
+import { CALM, useGreetPhones } from "@/features/settings/phones";
 import { SettingsView } from "@/features/settings/SettingsView";
 import { UsageView } from "@/features/usage/UsageView";
 import type { Server, Session } from "@/lib/api";
@@ -62,6 +63,7 @@ export function Shell({ server }: { server: Server }) {
   const [overlay, setOverlay] = useState<Overlay>();
   const appUpdate = useAppUpdate();
   const agentUpdate = useAgentUpdate(server.id);
+  useGreetPhones(server.id, CALM);
   const link = useLink(server.id);
   const narrow = useMedia("(max-width: 960px)");
   const list = useSessions(server.id);

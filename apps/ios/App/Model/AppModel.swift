@@ -15,6 +15,8 @@ enum Sheet: Identifiable, Hashable {
   case newSession(folder: String?, draft: String)
   case settings
   case pairing(PairingLink)
+  /// Un serveur qui s'est présenté de lui-même.
+  case found(PairingLink)
   case scanner
 
   var id: Int {
@@ -23,6 +25,7 @@ enum Sheet: Identifiable, Hashable {
     case .settings: 1
     case .pairing: 2
     case .scanner: 3
+    case .found: 4
     }
   }
 }
@@ -36,6 +39,8 @@ enum Sheet: Identifiable, Hashable {
   var tab = AppTab.agents
   var paths: [AppTab: [Route]] = [:]
   var sheet: Sheet?
+  let doorbell = Doorbell()
+  let update = UpdateWatch()
   /// Ce qui vient d'échouer, à dire en bas de l'écran.
   var trouble: Failure?
   /// L'app est verrouillée tant que Face ID n'a pas répondu.
@@ -69,6 +74,19 @@ enum Sheet: Identifiable, Hashable {
     servers = Vault.servers
     open(server)
     tab = .agents
+  }
+
+  /// L'app n'attend un serveur que si l'on en cherche un.
+  var isSeeking: Bool { !isLocked && (store == nil || sheet == .scanner) }
+
+  /// Un serveur s'est présenté : le proposer, sauf s'il est déjà relié, écarté, ou si l'on fait autre chose.
+  func offered() {
+    guard isSeeking, sheet == nil || sheet == .scanner else { return }
+    let known = Set(servers.map(\.fingerprint)).union(doorbell.declined)
+    if let link = doorbell.offers.first(where: { !known.contains($0.fingerprint) }) {
+      Haptics.notch()
+      sheet = .found(link)
+    }
   }
 
   func remove(_ server: Server) async {

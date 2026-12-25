@@ -16,6 +16,8 @@ use crate::paths::Paths;
 use crate::util::{now_ms, random_hex, read_json, sha256_hex, write_json};
 
 const PAIRING_LIFETIME: Duration = Duration::from_secs(300);
+/// Une offre faite à un téléphone est renouvelée quand il lui reste moins que cela.
+const OFFER_MARGIN: Duration = Duration::from_secs(90);
 const PAIRING_ATTEMPTS: u8 = 5;
 /// Adresses différentes au-delà desquelles le code est abandonné : 5 × 32 essais sur 2^40 codes.
 const PAIRING_PEERS: usize = 32;
@@ -41,12 +43,39 @@ struct Pairing {
     failures: HashMap<IpAddr, u8>,
 }
 
+impl Pairing {
+    fn new() -> io::Result<Self> {
+        Ok(Self {
+            code: random_hex(5)?.to_uppercase(),
+            expires: Instant::now() + PAIRING_LIFETIME,
+            failures: HashMap::new(),
+        })
+    }
+
+    fn check(&mut self, code: &str, peer: IpAddr) -> Result<(), PairingError> {
+        let failed = self.failures.get(&peer).copied().unwrap_or(0);
+        if Instant::now() >= self.expires
+            || self.failures.len() > PAIRING_PEERS
+            || failed >= PAIRING_ATTEMPTS
+        {
+            return Err(PairingError::Unavailable);
+        }
+        if bool::from(self.code.as_bytes().ct_eq(code.trim().to_uppercase().as_bytes())) {
+            return Ok(());
+        }
+        self.failures.insert(peer, failed + 1);
+        Err(PairingError::Wrong)
+    }
+}
+
 #[derive(Debug)]
 struct State {
     records: Vec<Record>,
     /// Date du fichier lu : `relay-agent install` peut y ajouter un appareil pendant que l'agent tourne.
     modified: Option<SystemTime>,
     pairing: Option<Pairing>,
+    /// Codes proposés à un téléphone précis, inutilisables depuis une autre adresse.
+    offers: HashMap<IpAddr, Pairing>,
 }
 
 #[derive(Debug)]
@@ -70,6 +99,7 @@ impl Devices {
             records: read_json(&path)?.unwrap_or_default(),
             modified: modified(&path),
             pairing: None,
+            offers: HashMap::new(),
         };
         Ok(Self { path, state: Mutex::new(state), revocations: watch::Sender::new(()) })
     }
@@ -177,6 +207,7 @@ impl Devices {
         if removed {
             // Un code demandé par cet appareil lui rendrait son accès.
             state.pairing = None;
+            state.offers.clear();
             self.save(&mut state)?;
             self.revocations.send_replace(());
         }
@@ -185,35 +216,39 @@ impl Devices {
 
     /// Crée un code à usage unique. Il remplace le précédent.
     pub fn open_pairing(&self) -> io::Result<PairingCode> {
-        let code = random_hex(5)?.to_uppercase();
+        let pairing = Pairing::new()?;
         let lifetime = i64::try_from(PAIRING_LIFETIME.as_millis()).unwrap_or(0);
-        self.lock().pairing = Some(Pairing {
-            code: code.clone(),
-            expires: Instant::now() + PAIRING_LIFETIME,
-            failures: HashMap::new(),
-        });
+        let code = pairing.code.clone();
+        self.lock().pairing = Some(pairing);
         Ok(PairingCode { code, expires_at_ms: now_ms() + lifetime })
+    }
+
+    /// Code réservé au téléphone qui a cette adresse. Le même tant qu'il reste valable : l'app le
+    /// reçoit plusieurs fois, et l'utilisateur peut hésiter.
+    pub fn offer(&self, phone: IpAddr) -> io::Result<String> {
+        let mut state = self.lock();
+        let now = Instant::now();
+        state.offers.retain(|_, offer| now < offer.expires);
+        if let Some(offer) = state.offers.get(&phone)
+            && offer.expires - now > OFFER_MARGIN
+        {
+            return Ok(offer.code.clone());
+        }
+        let offer = Pairing::new()?;
+        let code = offer.code.clone();
+        state.offers.insert(phone, offer);
+        Ok(code)
     }
 
     pub fn check_pairing(&self, code: &str, peer: IpAddr) -> Result<(), PairingError> {
         let mut state = self.lock();
-        let pairing = state
-            .pairing
-            .as_mut()
-            .filter(|pairing| {
-                Instant::now() < pairing.expires
-                    && pairing.failures.len() <= PAIRING_PEERS
-                    && pairing.failures.get(&peer).is_none_or(|count| *count < PAIRING_ATTEMPTS)
-            })
-            .ok_or(PairingError::Unavailable)?;
-        let code = code.trim().to_uppercase();
-        if bool::from(pairing.code.as_bytes().ct_eq(code.as_bytes())) {
-            state.pairing = None;
-            Ok(())
-        } else {
-            *pairing.failures.entry(peer).or_default() += 1;
-            Err(PairingError::Wrong)
+        if state.offers.get_mut(&peer).is_some_and(|offer| offer.check(code, peer).is_ok()) {
+            state.offers.remove(&peer);
+            return Ok(());
         }
+        state.pairing.as_mut().ok_or(PairingError::Unavailable)?.check(code, peer)?;
+        state.pairing = None;
+        Ok(())
     }
 }
 
@@ -252,6 +287,28 @@ mod tests {
         }
         assert_eq!(devices.check_pairing(&code, neighbour), Err(PairingError::Unavailable));
         assert_eq!(devices.check_pairing(&code, PEER), Ok(()));
+    }
+
+    #[test]
+    fn an_offer_only_serves_the_phone_that_received_it() {
+        let (_dir, _paths, devices) = devices();
+        let phone = IpAddr::from([100, 64, 0, 7]);
+        let neighbour = IpAddr::from([100, 64, 0, 9]);
+        let shown = devices.open_pairing().unwrap().code;
+        let offered = devices.offer(phone).unwrap();
+        assert_eq!(devices.offer(phone).unwrap(), offered, "le téléphone garde le même code");
+        assert_ne!(devices.offer(neighbour).unwrap(), offered);
+        assert_eq!(devices.check_pairing(&offered, PEER), Err(PairingError::Wrong));
+        assert_eq!(devices.check_pairing(&offered, neighbour), Err(PairingError::Wrong));
+        assert_eq!(devices.check_pairing(&offered, phone), Ok(()));
+        assert_eq!(devices.check_pairing(&offered, phone), Err(PairingError::Wrong));
+        // Le code affiché en même temps dans le QR code reste utilisable.
+        assert_eq!(devices.check_pairing(&shown, PEER), Ok(()));
+        // Une révocation annule aussi les offres.
+        let offered = devices.offer(phone).unwrap();
+        let mac = devices.add("Mac").unwrap().device_id;
+        assert!(devices.revoke(&mac).unwrap());
+        assert_eq!(devices.check_pairing(&offered, phone), Err(PairingError::Unavailable));
     }
 
     #[tokio::test]

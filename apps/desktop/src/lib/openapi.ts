@@ -572,6 +572,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/pairing/phones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** iPhone à qui proposer ce serveur. L'app Mac leur remet le lien quand l'agent ne peut pas les joindre. */
+        get: operations["get_pairing_phones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ports": {
         parameters: {
             query?: never;
@@ -2005,6 +2022,13 @@ export interface components {
             /** Format: int64 */
             expires_at_ms: number;
         };
+        /** @description iPhone du même compte Tailscale, à qui proposer ce serveur. */
+        PhoneOffer: {
+            /** @description Où l'app iPhone écoute, si elle attend un serveur. */
+            address: string;
+            /** @description Lien à usage unique, accepté seulement s'il revient de cette adresse. */
+            link: string;
+        };
         /** @description Skill conseillée à quelqu'un qui débute. */
         Pick: {
             name: string;
@@ -3435,6 +3459,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeviceCredentials"];
+                };
+            };
+        };
+    };
+    get_pairing_phones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneOffer"][];
                 };
             };
         };

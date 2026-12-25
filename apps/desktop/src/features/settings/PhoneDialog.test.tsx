@@ -16,13 +16,19 @@ const pairing = () => ({
 });
 
 let asked = 0;
+let greeted = 0;
 // jsdom ne fait pas défiler : une erreur dans une fenêtre le demande.
 Element.prototype.scrollIntoView = () => undefined;
 
 function serve(answer: () => Promise<unknown>) {
   asked = 0;
+  greeted = 0;
   setTransport({
     call: (name: string) => {
+      if (name === "greet_phones") {
+        greeted += 1;
+        return Promise.resolve(0);
+      }
       expect(name).toBe("pair_phone");
       asked += 1;
       return answer();
@@ -91,4 +97,17 @@ test("sans Tailscale, l'écran explique quoi faire et ne montre aucun code", asy
   render(view());
   expect(await screen.findByText(/Tailscale sur le serveur et sur l’iPhone/)).toBeTruthy();
   expect(code()).toBeNull();
+});
+
+test("tant que le code est montré, le serveur est proposé aux iPhone proches", async () => {
+  vi.useFakeTimers();
+  serve(() => Promise.resolve(pairing()));
+  const screenful = render(view());
+  await act(() => vi.advanceTimersByTimeAsync(50));
+  expect(greeted).toBe(1);
+  await act(() => vi.advanceTimersByTimeAsync(9_100));
+  expect(greeted).toBe(4);
+  screenful.rerender(view([mac, phone]));
+  await act(() => vi.advanceTimersByTimeAsync(9_000));
+  expect(greeted).toBe(4);
 });

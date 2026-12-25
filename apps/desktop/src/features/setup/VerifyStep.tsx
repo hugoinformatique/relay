@@ -35,6 +35,7 @@ export function VerifyStep({
     >
       <Checks items={STEPS.map((id) => ({ id, label: text.steps[id], state: check[id] }))} />
       {verify.error && <FailureNotice failure={verify.error} />}
+      {verify.isSuccess && <p className={css.note}>{text.phone}</p>}
       <div className={css.actions}>
         {verify.isSuccess ? (
           <Button variant="primary" size="large" onClick={onDone} autoFocus>

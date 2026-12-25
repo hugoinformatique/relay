@@ -99,6 +99,15 @@ pub struct PairingCode {
     pub expires_at_ms: i64,
 }
 
+/// iPhone du même compte Tailscale, à qui proposer ce serveur.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct PhoneOffer {
+    /// Où l'app iPhone écoute, si elle attend un serveur.
+    pub address: String,
+    /// Lien à usage unique, accepté seulement s'il revient de cette adresse.
+    pub link: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct ClaimPairing {
     pub code: String,

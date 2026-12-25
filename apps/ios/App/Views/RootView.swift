@@ -3,6 +3,7 @@ import SwiftUI
 
 struct RootView: View {
   @Environment(AppModel.self) private var model
+  @Environment(\.scenePhase) private var phase
   @Namespace private var space
 
   var body: some View {
@@ -15,7 +16,8 @@ struct RootView: View {
         switch sheet {
         case .newSession(let folder, let draft): NewSessionView(folder: folder, message: draft)
         case .settings: SettingsView()
-        case .pairing(let link): PairingView(link: link)
+        case .pairing(let link): PairingView(link: link, isFound: false)
+        case .found(let link): PairingView(link: link, isFound: true)
         case .scanner: ScannerView()
         }
       }
@@ -24,6 +26,27 @@ struct RootView: View {
       .modifier(WithStore(store: model.store))
     }
     .overlay(alignment: .top) { TroubleBanner() }
+    .task(id: phase == .active && model.isSeeking) { if phase == .active, model.isSeeking { await model.doorbell.listen() } }
+    .onChange(of: model.doorbell.offers) { model.offered() }
+    .task(id: phase) { if phase == .active { await model.update.look() } }
+    .modifier(UpdateAlert(update: model.update, isFree: model.sheet == nil && !model.isLocked))
+  }
+}
+
+/// Une version plus récente attend dans TestFlight.
+private struct UpdateAlert: ViewModifier {
+  @Bindable var update: UpdateWatch
+  /// Une fenêtre déjà ouverte passe d'abord.
+  var isFree: Bool
+
+  func body(content: Content) -> some View {
+    content.alert(
+      "Relay \(update.available?.version ?? "") est disponible",
+      isPresented: Binding { update.isAnnounced && isFree } set: { if !$0, isFree { update.isAnnounced = false } }
+    ) {
+      Button("Mettre à jour") { Task { await update.open() } }
+      Button("Plus tard", role: .cancel) { update.postpone() }
+    } message: { Text("Vous avez la \(UpdateWatch.installed). La mise à jour se fait dans TestFlight.") }
   }
 }
 

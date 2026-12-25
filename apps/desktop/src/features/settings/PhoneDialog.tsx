@@ -5,6 +5,7 @@ import { lasting } from "@/lib/format";
 import { t } from "@/lib/text";
 import { call, type Failure } from "@/lib/transport";
 import { Button, CopyButton, Dialog, FailureNotice, Spinner } from "@/ui";
+import { LOOKING, useGreetPhones } from "./phones";
 import css from "./settings.module.css";
 
 const text = t.shell.settings.phone;
@@ -39,6 +40,7 @@ export function PhoneDialog({
     gcTime: 0,
     retry: false,
   });
+  useGreetPhones(server, LOOKING, open && !arrived && pairing.isSuccess);
   return (
     <Dialog
       open={open}
@@ -87,6 +89,7 @@ function Code({ pairing, onRenew }: { pairing: PhonePairing; onRenew: () => void
   const side = size + 2 * QUIET;
   return (
     <div className={css.phone}>
+      <p>{text.near}</p>
       <svg
         className={css.qr}
         role="img"
@@ -102,7 +105,6 @@ function Code({ pairing, onRenew }: { pairing: PhonePairing; onRenew: () => void
         <CopyButton text={pairing.link} label={text.copy} />
       </div>
       <p className={css.quiet}>{text.remaining(lasting(left))}</p>
-      <p className={css.quiet}>{text.tailscale}</p>
     </div>
   );
 }

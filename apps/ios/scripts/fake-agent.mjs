@@ -5,6 +5,7 @@ import { createHash, randomBytes, X509Certificate } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:https";
+import { connect, createServer as createDoor } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -75,4 +76,21 @@ server.listen(Number(port), host, () => {
   const link = `relay://pair?v=1&host=${host}&port=${port}&fp=${fingerprint}&code=${code}&name=Serveur%20d%27essai`;
   if (output) writeFileSync(output, link);
   console.log("prêt", host, port);
+
+  // Se présente à l'app comme le fait l'agent, quand un essai le demande en ouvrant ce port.
+  let calls;
+  createDoor((asking) => {
+    asking.on("error", () => {}).end();
+    clearInterval(calls);
+    calls = setInterval(() => {
+      const phone = connect(7411, host);
+      phone.on("error", (error) => console.log("iPhone", error.code));
+      phone.once("data", (greeting) => {
+        if (greeting.toString() !== "relay-phone 1\n") return phone.destroy();
+        phone.end(`${link}\n`);
+        clearInterval(calls);
+        console.log("présenté à l'iPhone");
+      });
+    }, 1000);
+  }).listen(7412, host);
 });

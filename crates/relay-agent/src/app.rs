@@ -25,6 +25,7 @@ use crate::events::Events;
 use crate::jobs::Jobs;
 use crate::live::Board;
 use crate::paths::Paths;
+use crate::phones::{self, Phones};
 use crate::ports::Ports;
 use crate::push::{self, Push};
 use crate::service::{self, Service};
@@ -39,7 +40,7 @@ use crate::util::{now_ms, path_id, sha256_hex};
 use crate::{aiconfig, git, github, handover, library, needs};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-const CAPABILITIES: [&str; 26] = [
+const CAPABILITIES: [&str; 27] = [
     "sessions",
     "sessions.reopen",
     "sessions.account",
@@ -63,6 +64,7 @@ const CAPABILITIES: [&str; 26] = [
     "config.instructions",
     "library",
     "devices.pairing",
+    "devices.phones",
     "live",
     "push",
     "agent.update",
@@ -91,6 +93,7 @@ pub struct App {
     pub ports: Ports,
     pub live: Board,
     pub push: Push,
+    pub phones: Arc<Phones>,
     pub pulls: github::Store,
     pub service: Service,
     pub build_id: String,
@@ -136,6 +139,7 @@ impl App {
             ports: Ports::default(),
             live: Board::default(),
             push: Push::load(&paths)?,
+            phones: Arc::default(),
             pulls: github::Store::default(),
             build_id: build_id()?,
             listening: Mutex::default(),
@@ -154,6 +158,7 @@ impl App {
         tokio::spawn(Self::watch_usage(Arc::downgrade(&app)));
         tokio::spawn(Self::watch_projects(Arc::downgrade(&app)));
         tokio::spawn(upkeep::watch(Arc::downgrade(&app)));
+        tokio::spawn(phones::watch(Arc::downgrade(&app)));
         push::start(&app);
         Ok(app)
     }

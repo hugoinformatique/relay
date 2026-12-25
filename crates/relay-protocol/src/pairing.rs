@@ -1,7 +1,31 @@
-//! Lien qui relie un iPhone à l'agent. L'app Mac et `relay-agent pair` le montrent dans un QR code.
+//! Lien qui relie un iPhone à l'agent. L'app Mac et `relay-agent pair` le montrent dans un QR code ; un
+//! téléphone qui attend sur son écran d'accueil le reçoit directement, par Tailscale.
 
 use std::fmt::Write as _;
-use std::net::SocketAddr;
+use std::io::{self, Read, Write};
+use std::net::{SocketAddr, TcpStream};
+use std::time::Duration;
+
+/// Port où l'app iPhone attend qu'un serveur se signale. Fermé dès qu'elle quitte cet écran.
+pub const PHONE_PORT: u16 = 7411;
+/// Premiers mots de l'app iPhone : rien n'est envoyé à un programme qui ne les dit pas.
+pub const PHONE_GREETING: &[u8] = b"relay-phone 1\n";
+const PHONE_LIMIT: Duration = Duration::from_secs(2);
+
+/// Remet le lien à un téléphone qui l'attend. Bloquant, quelques secondes au plus.
+///
+/// `ConnectionRefused` : le téléphone est joignable, mais Relay n'y attend pas de serveur.
+pub fn hand_over(phone: SocketAddr, link: &str) -> io::Result<()> {
+    let mut stream = TcpStream::connect_timeout(&phone, PHONE_LIMIT)?;
+    stream.set_read_timeout(Some(PHONE_LIMIT))?;
+    stream.set_write_timeout(Some(PHONE_LIMIT))?;
+    let mut greeting = [0; PHONE_GREETING.len()];
+    stream.read_exact(&mut greeting)?;
+    if greeting != PHONE_GREETING {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "not the Relay app"));
+    }
+    stream.write_all(format!("{link}\n").as_bytes())
+}
 
 /// Première adresse de l'agent qu'un téléphone peut joindre : IPv4, hors de la machine elle-même.
 #[must_use]
@@ -34,7 +58,33 @@ fn encoded(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use std::net::TcpListener;
+
     use super::*;
+
+    /// Un programme qui dit `greeting` à qui l'appelle, et rend ce qu'il a reçu.
+    fn answering(greeting: &'static [u8]) -> (SocketAddr, std::thread::JoinHandle<String>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let received = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            stream.write_all(greeting).unwrap();
+            let mut text = String::new();
+            let _ = stream.read_to_string(&mut text);
+            text
+        });
+        (address, received)
+    }
+
+    #[test]
+    fn only_the_relay_app_receives_the_link() {
+        let (phone, received) = answering(PHONE_GREETING);
+        hand_over(phone, "relay://pair?v=1").unwrap();
+        assert_eq!(received.join().unwrap(), "relay://pair?v=1\n");
+        let (other, received) = answering(b"HTTP/1.1 400 Bad\r\n");
+        assert_eq!(hand_over(other, "secret").unwrap_err().kind(), io::ErrorKind::InvalidData);
+        assert_eq!(received.join().unwrap(), "");
+    }
 
     fn listening(addresses: &[&str]) -> Vec<String> {
         addresses.iter().map(ToString::to_string).collect()

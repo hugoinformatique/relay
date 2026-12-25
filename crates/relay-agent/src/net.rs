@@ -25,14 +25,20 @@ struct Own {
 
 /// Adresses Tailscale de cette machine, d'après Tailscale lui-même.
 pub async fn tailscale_ips() -> Vec<IpAddr> {
+    let status = tailscale(&["status", "--json", "--peers=false"]).await;
+    status.map(|status| parse_status(&status)).unwrap_or_default()
+}
+
+/// Réponse de l'outil `tailscale`, s'il est installé et répond.
+pub async fn tailscale(args: &[&str]) -> Option<Vec<u8>> {
     for program in ["tailscale", "/usr/bin/tailscale", "/usr/local/bin/tailscale"] {
         let mut command = run::command(program);
-        command.args(["status", "--json", "--peers=false"]);
+        command.args(args);
         if let Ok(output) = run::capture(&mut command, Duration::from_secs(5)).await {
-            return parse_status(&output.stdout);
+            return Some(output.stdout);
         }
     }
-    Vec::new()
+    None
 }
 
 fn parse_status(json: &[u8]) -> Vec<IpAddr> {

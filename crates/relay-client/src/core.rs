@@ -11,7 +11,9 @@ use std::time::Duration;
 use bytes::Bytes;
 use hyper::Method;
 use relay_protocol::pairing;
-use relay_protocol::system::{Event, Health, PairingCode, Topic, UpdatePhase, UpdateStatus};
+use relay_protocol::system::{
+    Event, Health, PairingCode, PhoneOffer, Topic, UpdatePhase, UpdateStatus,
+};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -278,6 +280,7 @@ impl Core {
                 }
                 self.link(&server)?.request(method, &path, body.as_ref()).await
             }
+            "greet_phones" => reply(self.greet_phones(&args::<ById>(value)?.server).await?),
             "pair_phone" => reply(self.pair_phone(&args::<ById>(value)?.server).await?),
             "port_open" => {
                 let OpenPort { server, host, port } = args(value)?;
@@ -734,6 +737,24 @@ impl Core {
         let url = pairing::link(address, link.fingerprint(), &code, &health.host.hostname);
         // Seul secret que l'interface reçoit : un code à usage unique, montré exprès à l'utilisateur.
         Ok(PhonePairing { qr: phone::draw(&url)?, link: url, code, expires_at_ms })
+    }
+
+    /// Propose le serveur aux iPhone qui cherchent le leur. L'agent les appelle lui-même, mais un
+    /// réseau Tailscale peut interdire à un serveur de joindre les appareils personnels, pas à ce Mac.
+    /// Rend le nombre de téléphones prévenus, sans leurs liens.
+    async fn greet_phones(&self, id: &str) -> Outcome<usize> {
+        let offers = self.link(id)?.request(Method::GET, "/v1/pairing/phones", None).await?;
+        let calls = args::<Vec<PhoneOffer>>(offers)?.into_iter().map(|offer| {
+            tokio::task::spawn_blocking(move || {
+                let address = offer.address.parse().ok()?;
+                pairing::hand_over(address, &offer.link).ok()
+            })
+        });
+        let mut greeted = 0;
+        for call in calls.collect::<Vec<_>>() {
+            greeted += usize::from(matches!(call.await, Ok(Some(()))));
+        }
+        Ok(greeted)
     }
 
     // --- Terminaux
