@@ -68,14 +68,16 @@ jobs:
           LOOK: ${{ matrix.look }}
           PART: ${{ matrix.part }}
         run: |
-          # « Essais : test4Ile test9Liaison » dans le message du commit n'essaie que ceux-là.
-          read -ra only <<< "$(git log -1 --format=%B | sed -n 's/^Essais : //p' | head -1)"
-          tests=apps/ios/UITests/RelayUITests.swift
+          # « Essais : test4Ile test9Liaison » dans le message du commit n'essaie que ceux-là. Une phrase qui
+          # commence pareil ne compte pas, et un nom inconnu échoue : ne rien essayer n'est pas une réussite.
+          all=$(sed -nE 's/^ *func (test[0-9]+[A-Za-z]*)\(.*/\1/p' apps/ios/UITests/RelayUITests.swift)
+          only=$(git log -1 --format=%B | grep -E '^Essais :( test[0-9]+[A-Za-z]*)+ *$' | head -1 | cut -d: -f2- || true)
+          for name in $only; do grep -qx "$name" <<< "$all" || { echo "Parcours inconnu : $name" >&2; exit 1; }; done
           part=()
-          for name in $(sed -nE 's/^ *func (test[0-9]+[A-Za-z]*)\(.*/\1/p' "$tests"); do
+          for name in $all; do
             case $name in test[12][A-Z]*) at=conversations ;; *) at=reste ;; esac
             [ "$at" = "$PART" ] || continue
-            [ ${#only[@]} -eq 0 ] || [[ " ${only[*]} " = *" $name "* ]] || continue
+            [ -z "$only" ] || [[ " $only " = *" $name "* ]] || continue
             part+=("$name")
           done
           echo "Parcours : ${part[*]:-aucun ici}"
