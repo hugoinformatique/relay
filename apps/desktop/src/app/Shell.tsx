@@ -15,6 +15,7 @@ import { GitPanel } from "@/features/projects/GitPanel";
 import { ProjectView } from "@/features/projects/ProjectView";
 import { PullsView } from "@/features/pulls/PullsView";
 import { PullView } from "@/features/pulls/PullView";
+import { ReviewView } from "@/features/review/ReviewView";
 import { ServicesView } from "@/features/services/ServicesView";
 import { SettingsView } from "@/features/settings/SettingsView";
 import { UsageView } from "@/features/usage/UsageView";
@@ -27,7 +28,7 @@ import { transport } from "@/lib/transport";
 import { Button, Empty, Ends, FailureNotice, IconButton } from "@/ui";
 import { Drop } from "@/ui/Water";
 import { Banner } from "./Banner";
-import { useProjects, useSessions } from "./data";
+import { useHealth, useProjects, useSessions } from "./data";
 import {
   chats,
   inChat,
@@ -140,6 +141,9 @@ export function Shell({
     view.kind === "project"
       ? projects.find((item) => item.id === view.id)
       : session && homeOf(session, projects);
+  const reviewed =
+    view.kind === "review" ? projects.find((item) => item.id === view.project) : undefined;
+  const canCommit = useHealth(server.id).data?.capabilities.includes("projects.commit");
   const pullProject =
     view.kind === "pull" ? projects.find((item) => item.id === view.project) : undefined;
   const openPull = (project: string, number: number) => go({ kind: "pull", project, number });
@@ -377,6 +381,22 @@ export function Shell({
                     onInstall={install}
                     onPull={openPull}
                   />
+                ) : view.kind === "review" && reviewed ? (
+                  <ReviewView
+                    key={`${reviewed.id} ${view.folder}`}
+                    server={server.id}
+                    project={reviewed}
+                    folder={view.folder}
+                    session={tabs.find((tab) => tab.id === view.session)}
+                    onBack={() =>
+                      go(
+                        tabs.some((tab) => tab.id === view.session)
+                          ? { kind: "session", id: view.session ?? "" }
+                          : { kind: "project", id: reviewed.id },
+                      )
+                    }
+                    onAsk={(id) => change((now) => inChat(show(now, { kind: "session", id }), id))}
+                  />
                 ) : view.kind === "pull" && pullProject ? (
                   <PullView
                     key={`${pullProject.id} ${view.number}`}
@@ -471,6 +491,17 @@ export function Shell({
                   folder={session?.project_path ? session.cwd : undefined}
                   apps={apps}
                   working={session !== undefined && isActive(session)}
+                  onReview={
+                    canCommit && session
+                      ? () =>
+                          go({
+                            kind: "review",
+                            project: project.id,
+                            session: session.id,
+                            ...(session.project_path && { folder: session.cwd }),
+                          })
+                      : undefined
+                  }
                 />
               </div>
             </aside>

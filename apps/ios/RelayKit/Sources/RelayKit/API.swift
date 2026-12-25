@@ -251,6 +251,27 @@ public struct ChangedFile: Codable, Hashable, Sendable {
   }
 }
 
+/// Travail pas encore enregistré, tel qu'il le serait : `GET /v1/projects/{id}/changes`.
+public struct Changes: Codable, Hashable, Sendable {
+  /// `null` si HEAD est détaché.
+  public var branch: String?
+  public var files: [UnsavedFile]
+  /// Commit d'où partent ces modifications. `null` dans un dépôt sans commit.
+  public var head: String?
+  /// Vrai si la liste des fichiers a été raccourcie.
+  public var truncated: Bool
+  /// Une fusion ou un déplacement de commits est à finir d'abord, dans le terminal.
+  public var unfinished: Bool
+
+  public init(branch: String? = nil, files: [UnsavedFile], head: String? = nil, truncated: Bool, unfinished: Bool) {
+    self.branch = branch
+    self.files = files
+    self.head = head
+    self.truncated = truncated
+    self.unfinished = unfinished
+  }
+}
+
 public struct Chat: Codable, Hashable, Sendable {
   /// Sous-agents de la conversation. Toujours complet.
   public var agents: [ChatAgent]
@@ -743,6 +764,21 @@ public enum ClientMessage: Codable, Hashable, Sendable {
       try value.encode(to: encoder)
     case .unknown: try box.encode("unknown", forKey: .type)
     }
+  }
+}
+
+/// `POST /v1/projects/{id}/commit`.
+public struct CommitChanges: Codable, Hashable, Sendable {
+  /// Fichiers à enregistrer, en entier. Les autres restent comme ils sont.
+  public var files: [ReadFile]
+  /// `head` de la relecture.
+  public var head: String?
+  public var message: String
+
+  public init(files: [ReadFile], head: String? = nil, message: String) {
+    self.files = files
+    self.head = head
+    self.message = message
   }
 }
 
@@ -2322,6 +2358,16 @@ public struct RateLimits: Codable, Hashable, Sendable {
   }
 }
 
+public struct ReadFile: Codable, Hashable, Sendable {
+  public var path: String
+  public var stamp: String
+
+  public init(path: String, stamp: String) {
+    self.path = path
+    self.stamp = stamp
+  }
+}
+
 /// Copie de travail retirée : `DELETE /v1/projects/{id}/copies`.
 public struct RemovedCopy: Codable, Hashable, Sendable {
   /// Branche gardée : ses commits ne sont pas tous ailleurs, ou Relay ne l'a pas créée.
@@ -3132,6 +3178,32 @@ public struct Transcript: Codable, Hashable, Sendable {
 
   public init(text: String) {
     self.text = text
+  }
+}
+
+public struct UnsavedFile: Codable, Hashable, Sendable {
+  public var added: Int
+  /// Morceaux au format unifié (`@@ … @@`, puis ` `, `+`, `-`), sans en-tête de fichier.
+  public var patch: String
+  /// Relatif au dossier de la session quand le fichier s'y trouve.
+  public var path: String
+  public var removed: Int
+  public var truncated: Bool
+  public var change: ChangeKind
+  /// Ancien chemin d'un fichier renommé.
+  public var from: String?
+  /// Change avec le contenu. À rendre dans `CommitChanges`, pour n'enregistrer que ce qui a été lu.
+  public var stamp: String
+
+  public init(added: Int, patch: String, path: String, removed: Int, truncated: Bool, change: ChangeKind, from: String? = nil, stamp: String) {
+    self.added = added
+    self.patch = patch
+    self.path = path
+    self.removed = removed
+    self.truncated = truncated
+    self.change = change
+    self.from = from
+    self.stamp = stamp
   }
 }
 

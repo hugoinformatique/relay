@@ -7,7 +7,14 @@ import {
   Stop,
   X,
 } from "@phosphor-icons/react";
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+} from "react";
 import { insert, useDictation, useVoice } from "@/features/voice/dictation";
 import { VoiceBar } from "@/features/voice/VoiceBar";
 import { VoiceDialog } from "@/features/voice/VoiceDialog";
@@ -27,10 +34,23 @@ const LISTED = 60;
 
 /** Brouillons et messages passés, le temps de la fenêtre. */
 const drafts = new Map<string, string>();
+const listeners = new Set<() => void>();
 const past = new Map<string, string[]>();
 
 /** Message déjà écrit dans une session qui s'ouvre. Il ne part que si on l'envoie. */
-export const prepare = (session: string, text: string) => drafts.set(session, text);
+export const prepare = (session: string, text: string) => {
+  drafts.set(session, text);
+  for (const listener of listeners) listener();
+};
+
+function listenDrafts(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** Ajoute à ce qui attend déjà d'être envoyé. */
+export const addDraft = (session: string, text: string) =>
+  prepare(session, [drafts.get(session)?.trim(), text].filter(Boolean).join("\n\n"));
 
 /** Vrai quand un message non envoyé attend déjà : on ne l'écrase pas. */
 export const drafted = (session: string) => Boolean(drafts.get(session)?.trim());
@@ -74,7 +94,8 @@ export function Composer({
   const field = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const { images, failure: refused, tray } = useTray(server, session);
-  const [value, setValue] = useState(() => drafts.get(session) ?? "");
+  // Un autre écran peut préparer un brouillon pendant que celui-ci est caché.
+  const value = useSyncExternalStore(listenDrafts, () => drafts.get(session) ?? "");
   const [picked, setPicked] = useState(0);
   const [closed, setClosed] = useState(false);
   const offline = useLink(server).state !== "online";
@@ -91,10 +112,7 @@ export function Composer({
   const waiting = line.queue?.items.length ?? 0;
   const follows = line.queue !== undefined && (busy || waiting > 0 || limit !== undefined);
 
-  const write = (next: string) => {
-    setValue(next);
-    drafts.set(session, next);
-  };
+  const write = (next: string) => prepare(session, next);
   useLayoutEffect(() => {
     const element = field.current;
     if (!element) return;
@@ -156,7 +174,7 @@ export function Composer({
     send.mutate(message, {
       onSuccess,
       onError: () => {
-        setValue((now) => now || message.text);
+        if (!drafts.get(session)) write(message.text);
         tray.restore(message.images);
       },
     });

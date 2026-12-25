@@ -158,6 +158,10 @@
 }
 
 /* --- Panneau à côté du terminal */
+.review {
+  justify-self: start;
+}
+
 .panel {
   display: grid;
   align-content: start;

@@ -884,8 +884,29 @@ async fn a_team_works_in_copies_and_its_lead_is_told() {
     let detail = format!("/v1/projects/{id}?folder={}", copy.display());
     let (_, shown) = stage.call(Method::GET, &detail, None).await;
     assert_eq!((&shown["git"]["branch"], &shown["files"]), (&json!("page-d-accueil"), &json!([])));
+
+    // Relu puis enregistré dans la copie, sans toucher au projet. Sa branche reste, avec ce travail.
+    std::fs::write(copy.join("index.html"), "deux").unwrap();
+    let changes = format!("/v1/projects/{id}/changes?folder={}", copy.display());
+    let (_, read) = stage.call(Method::GET, &changes, None).await;
+    assert_eq!(
+        (&read["branch"], &read["files"][0]["added"]),
+        (&json!("page-d-accueil"), &json!(1))
+    );
+    git(&project, &["config", "user.name", "Essai"]);
+    git(&project, &["config", "user.email", "essai@example.com"]);
+    let commit = format!("/v1/projects/{id}/commit?folder={}", copy.display());
+    let wanted = json!({ "message": "Accueil", "head": read["head"], "files": read["files"] });
+    let (status, made) = stage.call(Method::POST, &commit, Some(wanted)).await;
+    assert_eq!((status, &made["subject"]), (StatusCode::OK, &json!("Accueil")));
+    let (_, read) = stage.call(Method::GET, &changes, None).await;
+    assert_eq!((&read["head"], &read["files"]), (&made["hash"], &json!([])));
+    let project_changes = format!("/v1/projects/{id}/changes");
+    let (_, read) = stage.call(Method::GET, &project_changes, None).await;
+    assert_eq!(read["files"][0]["path"], "brouillon");
+
     let (status, removed) = stage.call(Method::DELETE, &removal, None).await;
-    assert_eq!((status, &removed["kept_branch"]), (StatusCode::OK, &Value::Null));
+    assert_eq!((status, &removed["kept_branch"]), (StatusCode::OK, &json!("page-d-accueil")));
     let (status, _) = stage.call(Method::GET, &detail, None).await;
     assert_eq!((status, copy.exists()), (StatusCode::NOT_FOUND, false));
 

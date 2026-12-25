@@ -3,7 +3,9 @@ use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use relay_protocol::projects::{ChangeKind, CreateProject, Project};
+use relay_protocol::projects::{
+    ChangeKind, Changes, CommitChanges, CreateProject, Project, ReadFile, UnsavedFile,
+};
 use tempfile::TempDir;
 
 use super::*;
@@ -222,7 +224,7 @@ async fn hostile_configuration_runs_nothing() {
     let path = root.join("piège");
     init(&path);
     commit(&path, "a", "contenu", "base");
-    commit(&path, ".gitattributes", "a filter=x=y\n", "attributs");
+    commit(&path, ".gitattributes", "a filter=x=y diff=piège\n", "attributs");
 
     let witness = temp.path().join("témoin");
     let script = temp.path().join("script.sh");
@@ -230,6 +232,9 @@ async fn hostile_configuration_runs_nothing() {
     std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
     let script = script.to_str().unwrap();
     for key in ["core.fsmonitor", "filter.x=y.clean", "filter.x=y.process", "gpg.program"] {
+        git(&path, &["config", key, script]);
+    }
+    for key in ["diff.external", "diff.piège.command", "diff.piège.textconv"] {
         git(&path, &["config", key, script]);
     }
     git(&path, &["config", "filter.x=y.required", "true"]);
@@ -244,6 +249,7 @@ async fn hostile_configuration_runs_nothing() {
     branches(&path).await.unwrap();
     commits(&path, 5).await.unwrap();
     graph(&path, 5).await.unwrap();
+    assert_eq!(review::changes(&path).await.unwrap().files[0].file.added, 1);
     assert!(!witness.exists());
     // Le fichier modifié a bien été relu : le filtre avait l'occasion de s'exécuter.
     assert_eq!(projects[0].git.as_ref().unwrap().modified, 1);
@@ -551,4 +557,196 @@ async fn a_copy_runs_nothing_from_the_repository() {
     assert!(copy.folder.join(".gitattributes").exists() && !proof.exists());
     copies::remove(&path, &copy.folder).await.unwrap();
     assert!(!proof.exists());
+}
+
+/// Tout ce qui a été lu, avec un message.
+fn everything(changes: &Changes, message: &str) -> CommitChanges {
+    let read =
+        |file: &UnsavedFile| ReadFile { path: file.file.path.clone(), stamp: file.stamp.clone() };
+    CommitChanges {
+        message: message.to_owned(),
+        head: changes.head.clone(),
+        files: changes.files.iter().map(read).collect(),
+    }
+}
+
+/// Dépôt où Git sait qui enregistre.
+fn signed_repo() -> (TempDir, PathBuf) {
+    let (temp, path) = repo();
+    git(&path, &["config", "user.name", "Test"]);
+    git(&path, &["config", "user.email", "test@example.com"]);
+    (temp, path)
+}
+
+fn output(dir: &Path, args: &[&str]) -> String {
+    let output = Command::new("git").arg("-C").arg(dir).args(args).output().unwrap();
+    String::from_utf8(output.stdout).unwrap()
+}
+
+#[tokio::test]
+async fn unsaved_work_is_read_with_its_content() {
+    let (_temp, path) = repo();
+    std::fs::create_dir(path.join("src")).unwrap();
+    for (name, content) in [
+        ("src/a b.rs", "un\ndeux\ntrois\n"),
+        ("parti", "adieu\n"),
+        ("ancien", "une\nligne\npuis\nune\nautre\n"),
+        ("image", "\0\u{1}"),
+        ("long", ""),
+        ("lien", "contenu\n"),
+    ] {
+        write(&path, name, content);
+    }
+    commit(&path, "reste", "là\n", "base");
+    write(&path, "src/a b.rs", "un\nDEUX\ntrois\n");
+    std::fs::remove_file(path.join("parti")).unwrap();
+    git(&path, &["mv", "ancien", "nouveau"]);
+    write(&path, "image", "\0\u{2}");
+    write(&path, "long", &"ligne\n".repeat(5_000));
+    std::fs::remove_file(path.join("lien")).unwrap();
+    symlink("reste", path.join("lien")).unwrap();
+    std::fs::create_dir(path.join("neuf")).unwrap();
+    // Une ligne de contenu qui ressemble à une en-tête ne coupe rien.
+    write(&path, "neuf/été.txt", "diff --git a/x b/x\nfin");
+    write(&path, "neuf/:(top)*", "à la lettre\n");
+
+    let changes = review::changes(&path).await.unwrap();
+    assert_eq!(changes.branch.as_deref(), Some("main"));
+    assert!(!changes.unfinished && !changes.truncated);
+    let seen: Vec<_> = changes
+        .files
+        .iter()
+        .map(|file| (file.file.path.as_str(), file.change, file.file.added, file.file.removed))
+        .collect();
+    use ChangeKind::*;
+    assert_eq!(
+        seen,
+        [
+            ("image", Modified, 0, 0),
+            ("lien", Modified, 1, 1),
+            ("long", Modified, 5_000, 0),
+            ("neuf/:(top)*", Untracked, 1, 0),
+            ("neuf/été.txt", Untracked, 2, 0),
+            ("nouveau", Renamed, 0, 0),
+            ("parti", Deleted, 0, 1),
+            ("src/a b.rs", Modified, 1, 1),
+        ]
+    );
+    let file = |name: &str| changes.files.iter().find(|file| file.file.path == name).unwrap();
+    assert_eq!(file("src/a b.rs").file.patch, "@@ -1,3 +1,3 @@\n un\n-deux\n+DEUX\n trois\n");
+    assert_eq!(file("parti").file.patch, "@@ -1 +0,0 @@\n-adieu\n");
+    assert_eq!(file("neuf/été.txt").file.patch, "@@ -0,0 +1,2 @@\n+diff --git a/x b/x\n+fin\n");
+    assert_eq!(file("nouveau").from.as_deref(), Some("ancien"));
+    for name in ["image", "lien", "long", "nouveau"] {
+        assert_eq!(file(name).file.patch, "", "{name}");
+    }
+    assert!(file("long").file.truncated && !file("image").file.truncated);
+}
+
+#[tokio::test]
+async fn only_what_was_read_is_saved() {
+    let (temp, path) = signed_repo();
+    write(&path, "parti", "adieu\n");
+    write(&path, "secret", "à ne plus suivre\n");
+    write(&path, "ancien", "une\nligne\npuis\nune\nautre\n");
+    commit(&path, "a", "1\n", "base");
+    // Préparé à la main par l'utilisateur, sans être choisi : reste préparé.
+    write(&path, "prêt", "plus tard\n");
+    git(&path, &["add", "prêt"]);
+    // Préparé, puis modifié encore : c'est la dernière version qui a été lue.
+    write(&path, "a", "1,5\n");
+    git(&path, &["add", "a"]);
+    write(&path, "a", "2\n");
+    write(&path, "neuf", "oui\n");
+    write(&path, "laissé", "non\n");
+    std::fs::remove_file(path.join("parti")).unwrap();
+    git(&path, &["mv", "ancien", "nouveau"]);
+    // Retiré du dépôt mais gardé sur le disque : le commit ne doit pas le remettre.
+    git(&path, &["rm", "-q", "--cached", "secret"]);
+    write(&path, ".git/info/exclude", "secret\n");
+
+    let changes = review::changes(&path).await.unwrap();
+    let mut wanted = everything(&changes, "  Un titre\n\n# détail  ");
+    wanted.files.retain(|file| !["prêt", "laissé"].contains(&file.path.as_str()));
+    let made = review::commit(&path, &wanted, temp.path()).await.unwrap();
+    assert_eq!(made.subject, "Un titre");
+    assert_eq!(output(&path, &["log", "-1", "--format=%B"]).trim(), "Un titre\n\n# détail");
+    let saved = output(&path, &["-c", "core.quotePath=false", "ls-tree", "--name-only", "HEAD"]);
+    assert_eq!(saved, "a\nneuf\nnouveau\n");
+    assert_eq!(output(&path, &["show", "HEAD:a"]), "2\n");
+    assert!(path.join("secret").exists());
+    let left = output(&path, &["-c", "core.quotePath=false", "status", "--porcelain"]);
+    assert_eq!(left, "A  prêt\n?? laissé\n");
+    assert!(!path.join(".git/relay-index").exists());
+
+    // Relu avant ce commit : plus rien ne correspond.
+    let error = review::commit(&path, &wanted, temp.path()).await.unwrap_err();
+    assert_eq!(error.code, "changes_moved");
+}
+
+#[tokio::test]
+async fn a_first_commit_can_be_made() {
+    let (temp, path) = signed_repo();
+    write(&path, "a", "1\n");
+    let changes = review::changes(&path).await.unwrap();
+    assert_eq!(changes.head, None);
+    review::commit(&path, &everything(&changes, "Début"), temp.path()).await.unwrap();
+    assert!(review::changes(&path).await.unwrap().files.is_empty());
+}
+
+#[tokio::test]
+async fn a_refused_commit_changes_nothing() {
+    let (temp, path) = signed_repo();
+    commit(&path, "a", "1\n", "base");
+    write(&path, "a", "2\n");
+    write(&path, "neuf", "oui\n");
+    let changes = review::changes(&path).await.unwrap();
+    let head = output(&path, &["rev-parse", "HEAD"]);
+    let status = output(&path, &["status", "--porcelain"]);
+    let refusal = async |wanted: &CommitChanges| {
+        let error = review::commit(&path, wanted, temp.path()).await.unwrap_err();
+        assert_eq!(output(&path, &["rev-parse", "HEAD"]), head);
+        assert_eq!(output(&path, &["status", "--porcelain"]), status);
+        assert!(!path.join(".git/relay-index").exists());
+        error
+    };
+
+    let wanted = everything(&changes, "Un essai");
+    assert_eq!(refusal(&everything(&changes, " \n")).await.code, "invalid_message");
+    assert_eq!(refusal(&CommitChanges { files: vec![], ..wanted.clone() }).await.code, "no_files");
+
+    // Le contrôle du projet parle, et c'est ce qu'on veut lire.
+    let hook = path.join(".git/hooks/pre-commit");
+    std::fs::create_dir_all(hook.parent().unwrap()).unwrap();
+    std::fs::write(&hook, "#!/bin/sh\necho 'lint : 2 erreurs'\nexit 1\n").unwrap();
+    std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let error = refusal(&wanted).await;
+    assert_eq!((error.code, error.message.as_str()), ("commit_refused", "lint : 2 erreurs"));
+    std::fs::remove_file(&hook).unwrap();
+
+    // Un agent écrit encore pendant la relecture, sans changer la taille du fichier.
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    write(&path, "a", "3\n");
+    assert_eq!(refusal(&wanted).await.code, "changes_moved");
+
+    git(&path, &["config", "user.name", ""]);
+    git(&path, &["config", "user.email", ""]);
+    let changes = review::changes(&path).await.unwrap();
+    assert_eq!(refusal(&everything(&changes, "Un essai")).await.code, "git_identity_missing");
+}
+
+#[tokio::test]
+async fn an_unfinished_merge_is_left_to_the_terminal() {
+    let (temp, path) = signed_repo();
+    commit(&path, "a", "1\n", "base");
+    git(&path, &["checkout", "-qb", "autre"]);
+    commit(&path, "a", "2\n", "autre");
+    git(&path, &["checkout", "-q", "main"]);
+    commit(&path, "a", "3\n", "main");
+    assert!(!try_git(&path, &["merge", "-q", "autre"]));
+    let changes = review::changes(&path).await.unwrap();
+    assert!(changes.unfinished);
+    assert_eq!(changes.files[0].change, ChangeKind::Conflicted);
+    let error = review::commit(&path, &everything(&changes, "Non"), temp.path()).await.unwrap_err();
+    assert_eq!(error.code, "merge_in_progress");
 }

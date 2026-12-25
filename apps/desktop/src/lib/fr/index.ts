@@ -5,6 +5,7 @@ import { chat } from "./chat";
 import { config } from "./config";
 import { library } from "./library";
 import { plural } from "./plural";
+import { review } from "./review";
 import { security } from "./security";
 import { pulls } from "./pulls";
 import { services } from "./services";
@@ -276,6 +277,34 @@ const failures: Record<string, { what: string; fix: string }> = {
   copy_has_commits: {
     what: "Cette copie contient des commits qui ne sont sur aucune branche",
     fix: "Créez une branche à cet endroit, puis réessayez.",
+  },
+  changes_moved: {
+    what: "Les fichiers ont changé depuis votre lecture",
+    fix: "Rien n’a été enregistré. Relisez-les, puis réessayez.",
+  },
+  commit_refused: {
+    what: "Le commit est refusé",
+    fix: "Rien n’a été enregistré. Voici ce que répond Git :",
+  },
+  commit_too_slow: {
+    what: "Le commit prend trop de temps",
+    fix: "Les contrôles du projet n’ont pas fini en cinq minutes. Rien n’a été enregistré.",
+  },
+  git_identity_missing: {
+    what: "Git ne sait pas à quel nom enregistrer",
+    fix: "Dans un terminal du serveur, lancez « git config --global user.name » suivi de votre nom, puis « git config --global user.email » suivi de votre adresse.",
+  },
+  invalid_message: {
+    what: "Le message du commit ne convient pas",
+    fix: "Écrivez une phrase sur ce que ces modifications changent.",
+  },
+  merge_in_progress: {
+    what: "Une fusion est à terminer",
+    fix: "Terminez-la dans le terminal, ou demandez-le à l’agent.",
+  },
+  no_files: {
+    what: "Aucun fichier choisi",
+    fix: "Cochez au moins un fichier à enregistrer.",
   },
   team_unavailable: {
     what: "Cet outil ne peut pas diriger une équipe",
@@ -937,6 +966,7 @@ export const fr = {
   library,
   security,
   pulls,
+  review,
   services,
   voice,
   plural,

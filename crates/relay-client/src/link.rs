@@ -34,6 +34,8 @@ use crate::tls;
 
 const DIRECT_LIMIT: Duration = Duration::from_secs(4);
 const REQUEST_LIMIT: Duration = Duration::from_secs(30);
+/// Un commit attend les contrôles du projet, une copie sort tous ses fichiers.
+const PATIENT_LIMIT: Duration = Duration::from_secs(330);
 const UPLOAD_LIMIT: Duration = Duration::from_secs(600);
 /// L'agent envoie un signe de vie toutes les 20 secondes.
 const SILENCE_LIMIT: Duration = Duration::from_secs(45);
@@ -354,7 +356,10 @@ impl Link {
         body: Option<&Value>,
     ) -> Outcome<Value> {
         let data = body.map(|body| Bytes::from(body.to_string())).unwrap_or_default();
-        self.send(method, path, "application/json", data, REQUEST_LIMIT).await
+        let place = path.split('?').next().unwrap_or(path);
+        let slow = place == "/v1/sessions" || place.ends_with("/commit");
+        let limit = if slow && method == Method::POST { PATIENT_LIMIT } else { REQUEST_LIMIT };
+        self.send(method, path, "application/json", data, limit).await
     }
 
     pub async fn upload(&self, path: &str, data: Bytes) -> Outcome<Value> {

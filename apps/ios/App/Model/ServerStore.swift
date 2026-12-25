@@ -52,6 +52,7 @@ struct Ask: Identifiable, Hashable {
   init(_ server: Server) {
     self.server = server
     api = Access.api(server) ?? RelayAPI(NoWire())
+    if server.isDemo { Vault.forgetDemo() }
   }
 
   // MARK: Connexion

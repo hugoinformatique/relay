@@ -677,6 +677,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fichiers pas encore enregistrés et leur contenu, pour les relire. */
+        get: operations["get_projects_id_changes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{id}/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enregistre dans un commit les fichiers relus. Refusé si l'un d'eux a changé depuis. Les hooks du
+         *     dépôt s'appliquent : la réponse peut prendre plusieurs minutes.
+         */
+        post: operations["post_projects_id_commit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{id}/commits": {
         parameters: {
             query?: never;
@@ -1425,6 +1462,18 @@ export interface components {
             path: string;
             staged: boolean;
         };
+        /** @description Travail pas encore enregistré, tel qu'il le serait : `GET /v1/projects/{id}/changes`. */
+        Changes: {
+            /** @description `null` si HEAD est détaché. */
+            branch?: string | null;
+            files: components["schemas"]["UnsavedFile"][];
+            /** @description Commit d'où partent ces modifications. `null` dans un dépôt sans commit. */
+            head?: string | null;
+            /** @description Vrai si la liste des fichiers a été raccourcie. */
+            truncated: boolean;
+            /** @description Une fusion ou un déplacement de commits est à finir d'abord, dans le terminal. */
+            unfinished: boolean;
+        };
         Chat: {
             /** @description Sous-agents de la conversation. Toujours complet. */
             agents: components["schemas"]["ChatAgent"][];
@@ -1597,6 +1646,14 @@ export interface components {
             hash: string;
             short_hash: string;
             subject: string;
+        };
+        /** @description `POST /v1/projects/{id}/commit`. */
+        CommitChanges: {
+            /** @description Fichiers à enregistrer, en entier. Les autres restent comme ils sont. */
+            files: components["schemas"]["ReadFile"][];
+            /** @description `head` de la relecture. */
+            head?: string | null;
+            message: string;
         };
         /** @description Fichier de configuration illisible : signalé plutôt qu'ignoré. */
         ConfigProblem: {
@@ -2513,6 +2570,10 @@ export interface components {
             observed_at_ms: number;
             source: components["schemas"]["UsageSource"];
         };
+        ReadFile: {
+            path: string;
+            stamp: string;
+        };
         /** @description Copie de travail retirée : `DELETE /v1/projects/{id}/copies`. */
         RemovedCopy: {
             /** @description Branche gardée : ses commits ne sont pas tous ailleurs, ou Relay ne l'a pas créée. */
@@ -2873,6 +2934,13 @@ export interface components {
              *     dossier. Les fichiers d'un dossier approuvé peuvent lancer du code.
              */
             enabled: boolean;
+        };
+        UnsavedFile: components["schemas"]["FileChange"] & {
+            change: components["schemas"]["ChangeKind"];
+            /** @description Ancien chemin d'un fichier renommé. */
+            from?: string | null;
+            /** @description Change avec le contenu. À rendre dans `CommitChanges`, pour n'enregistrer que ce qui a été lu. */
+            stamp: string;
         };
         /** @enum {string} */
         UpdatePhase: "idle" | "restarting" | "succeeded" | "rolled_back" | "failed";
@@ -3845,6 +3913,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Branch"][];
+                };
+            };
+        };
+    };
+    get_projects_id_changes: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Copie de travail du projet à regarder, ou un dossier qu'elle contient. Par défaut, le dossier
+                 *     principal. Un agent sans la capacité `projects.copies` ignore ce choix.
+                 */
+                folder?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Changes"];
+                };
+            };
+        };
+    };
+    post_projects_id_commit: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Copie de travail du projet à regarder, ou un dossier qu'elle contient. Par défaut, le dossier
+                 *     principal. Un agent sans la capacité `projects.copies` ignore ce choix.
+                 */
+                folder?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommitChanges"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Commit"];
                 };
             };
         };

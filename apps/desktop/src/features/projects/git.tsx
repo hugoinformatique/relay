@@ -62,6 +62,20 @@ export function BranchName({ git }: { git: Schemas["GitSummary"] }) {
   );
 }
 
+export function Kind({ of }: { of: Schemas["ChangeKind"] }) {
+  return (
+    <span
+      className={css.kind}
+      data-kind={of}
+      role="img"
+      aria-label={text.kinds[of]}
+      title={text.kinds[of]}
+    >
+      {LETTERS[of]}
+    </span>
+  );
+}
+
 export function Files({ detail }: { detail: ProjectDetail }) {
   if (detail.files.length === 0) return <p className={css.quiet}>{text.clean}</p>;
   return (
@@ -71,15 +85,7 @@ export function Files({ detail }: { detail: ProjectDetail }) {
           const cut = file.path.lastIndexOf("/") + 1;
           return (
             <li key={`${file.path} ${file.staged}`} title={file.path}>
-              <span
-                className={css.kind}
-                data-kind={file.change}
-                role="img"
-                aria-label={text.kinds[file.change]}
-                title={text.kinds[file.change]}
-              >
-                {LETTERS[file.change]}
-              </span>
+              <Kind of={file.change} />
               <span className={css.path}>
                 <span>{file.path.slice(0, cut)}</span>
                 <strong>{file.path.slice(cut)}</strong>

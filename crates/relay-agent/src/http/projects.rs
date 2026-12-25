@@ -4,7 +4,8 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use relay_protocol::ports::Port;
 use relay_protocol::projects::{
-    Branch, Commit, CreateProject, Graph, Project, ProjectDetail, RemovedCopy, Roots,
+    Branch, Changes, Commit, CommitChanges, CreateProject, Graph, Project, ProjectDetail,
+    RemovedCopy, Roots,
 };
 use relay_protocol::system::{Job, Topic};
 use serde::Deserialize;
@@ -164,6 +165,34 @@ pub async fn remove_copy(
         tokio::spawn(async move { app.remove_copy(&project, FilePath::new(&query.path)).await });
     let kept = removing.await.map_err(|error| ApiError::internal("the copy was kept", error))??;
     Ok(axum::Json(RemovedCopy { kept_branch: kept }))
+}
+
+/// Fichiers pas encore enregistrés et leur contenu, pour les relire.
+#[utoipa::path(get, path = "/v1/projects/{id}/changes", params(("id" = String, Path), FolderQuery), responses((status = 200, body = Changes)), security(("token" = [])))]
+pub async fn changes(
+    State(app): Shared,
+    Path(id): Path<String>,
+    Query(query): Query<FolderQuery>,
+) -> ApiResult<axum::Json<Changes>> {
+    let folder = app.project_folder(&id, query.folder.as_deref()).await?;
+    git::review::changes(&folder).await.map(axum::Json)
+}
+
+/// Enregistre dans un commit les fichiers relus. Refusé si l'un d'eux a changé depuis. Les hooks du
+/// dépôt s'appliquent : la réponse peut prendre plusieurs minutes.
+#[utoipa::path(post, path = "/v1/projects/{id}/commit", params(("id" = String, Path), FolderQuery), request_body = CommitChanges, responses((status = 200, body = Commit)), security(("token" = [])))]
+pub async fn commit(
+    State(app): Shared,
+    Path(id): Path<String>,
+    Query(query): Query<FolderQuery>,
+    Json(wanted): Json<CommitChanges>,
+) -> ApiResult<axum::Json<Commit>> {
+    let folder = app.project_folder(&id, query.folder.as_deref()).await?;
+    // Un appareil qui s'en va ne doit pas arrêter Git au milieu.
+    let saving = tokio::spawn(async move { app.commit(&folder, &wanted).await });
+    let commit =
+        saving.await.map_err(|error| ApiError::internal("no commit was made", error))??;
+    Ok(axum::Json(commit))
 }
 
 #[utoipa::path(get, path = "/v1/projects/{id}/branches", params(("id" = String, Path)), responses((status = 200, body = Vec<Branch>)), security(("token" = [])))]

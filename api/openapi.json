@@ -1252,6 +1252,98 @@
         ]
       }
     },
+    "/v1/projects/{id}/changes": {
+      "get": {
+        "summary": "Fichiers pas encore enregistrés et leur contenu, pour les relire.",
+        "operationId": "get_projects_id_changes",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "folder",
+            "in": "query",
+            "description": "Copie de travail du projet à regarder, ou un dossier qu'elle contient. Par défaut, le dossier\nprincipal. Un agent sans la capacité `projects.copies` ignore ce choix.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Changes"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/projects/{id}/commit": {
+      "post": {
+        "summary": "Enregistre dans un commit les fichiers relus. Refusé si l'un d'eux a changé depuis. Les hooks du\ndépôt s'appliquent : la réponse peut prendre plusieurs minutes.",
+        "operationId": "post_projects_id_commit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "folder",
+            "in": "query",
+            "description": "Copie de travail du projet à regarder, ou un dossier qu'elle contient. Par défaut, le dossier\nprincipal. Un agent sans la capacité `projects.copies` ignore ce choix.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitChanges"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Commit"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
     "/v1/projects/{id}/commits": {
       "get": {
         "operationId": "get_projects_id_commits",
@@ -3333,6 +3425,45 @@
           }
         }
       },
+      "Changes": {
+        "type": "object",
+        "description": "Travail pas encore enregistré, tel qu'il le serait : `GET /v1/projects/{id}/changes`.",
+        "required": [
+          "files",
+          "truncated",
+          "unfinished"
+        ],
+        "properties": {
+          "branch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`null` si HEAD est détaché."
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnsavedFile"
+            }
+          },
+          "head": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Commit d'où partent ces modifications. `null` dans un dépôt sans commit."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "Vrai si la liste des fichiers a été raccourcie."
+          },
+          "unfinished": {
+            "type": "boolean",
+            "description": "Une fusion ou un déplacement de commits est à finir d'abord, dans le terminal."
+          }
+        }
+      },
       "Chat": {
         "type": "object",
         "required": [
@@ -4001,6 +4132,33 @@
             "type": "string"
           },
           "subject": {
+            "type": "string"
+          }
+        }
+      },
+      "CommitChanges": {
+        "type": "object",
+        "description": "`POST /v1/projects/{id}/commit`.",
+        "required": [
+          "message",
+          "files"
+        ],
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadFile"
+            },
+            "description": "Fichiers à enregistrer, en entier. Les autres restent comme ils sont."
+          },
+          "head": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`head` de la relecture."
+          },
+          "message": {
             "type": "string"
           }
         }
@@ -6906,6 +7064,21 @@
           }
         }
       },
+      "ReadFile": {
+        "type": "object",
+        "required": [
+          "path",
+          "stamp"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "stamp": {
+            "type": "string"
+          }
+        }
+      },
       "RemovedCopy": {
         "type": "object",
         "description": "Copie de travail retirée : `DELETE /v1/projects/{id}/copies`.",
@@ -8115,6 +8288,37 @@
             "description": "Répondre oui à la place de l'utilisateur quand un outil demande s'il peut travailler dans un\ndossier. Les fichiers d'un dossier approuvé peuvent lancer du code."
           }
         }
+      },
+      "UnsavedFile": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/FileChange",
+            "description": "Sans `patch` pour un fichier binaire, vide, trop gros, ou renommé tel quel."
+          },
+          {
+            "type": "object",
+            "required": [
+              "change",
+              "stamp"
+            ],
+            "properties": {
+              "change": {
+                "$ref": "#/components/schemas/ChangeKind"
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Ancien chemin d'un fichier renommé."
+              },
+              "stamp": {
+                "type": "string",
+                "description": "Change avec le contenu. À rendre dans `CommitChanges`, pour n'enregistrer que ce qui a été lu."
+              }
+            }
+          }
+        ]
       },
       "UpdatePhase": {
         "type": "string",

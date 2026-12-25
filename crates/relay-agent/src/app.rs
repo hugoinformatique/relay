@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use relay_protocol::API_VERSION;
-use relay_protocol::projects::Project;
+use relay_protocol::projects::{Commit, CommitChanges, Project};
 use relay_protocol::sessions::{CreateSession, Session, SessionKind};
 use relay_protocol::system::{Health, Needs, ServiceInfo, ServiceMode, TmuxInfo, Topic};
 use relay_protocol::tools::ToolId;
@@ -42,7 +42,7 @@ use crate::voice::Dictation;
 use crate::{aiconfig, git, github, handover, library, needs, team};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-const CAPABILITIES: [&str; 33] = [
+const CAPABILITIES: [&str; 34] = [
     "sessions",
     "sessions.reopen",
     "sessions.account",
@@ -58,6 +58,7 @@ const CAPABILITIES: [&str; 33] = [
     "projects.graph",
     "projects.create",
     "projects.copies",
+    "projects.commit",
     "pulls",
     "tools",
     "assistants",
@@ -91,7 +92,8 @@ pub struct App {
     pub jobs: Jobs,
     pub logins: Logins,
     switching: tokio::sync::Mutex<()>,
-    /// Une copie de travail à la fois : deux noms libres seraient sinon le même.
+    /// Une copie ou un commit à la fois : deux noms libres seraient sinon le même, deux commits se
+    /// partageraient le même index.
     copying: tokio::sync::Mutex<()>,
     pub latest: Latest,
     pub assistants: Versions,
@@ -298,6 +300,14 @@ impl App {
         let kept = git::copies::remove(project, &folder).await?;
         self.events.changed(Topic::Projects, None);
         Ok(kept)
+    }
+
+    /// Enregistre les fichiers relus d'un projet ou d'une de ses copies.
+    pub async fn commit(&self, folder: &Path, wanted: &CommitChanges) -> ApiResult<Commit> {
+        let _guard = self.copying.lock().await;
+        let commit = git::review::commit(folder, wanted, &self.paths.home).await?;
+        self.events.changed(Topic::Projects, None);
+        Ok(commit)
     }
 
     /// Dossier d'un projet, ou celui de ses worktrees qui contient `folder`.

@@ -1,6 +1,6 @@
 //! Lecture des formats machine de git, séparés par des octets nuls.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::ffi::{OsStr, OsString};
 use std::os::unix::ffi::OsStrExt;
 
@@ -43,6 +43,10 @@ pub(super) struct Status {
 }
 
 impl Status {
+    pub(super) fn branch(&self) -> Option<&str> {
+        self.branch.as_deref()
+    }
+
     pub(super) fn summary(&self, last_commit: Option<Commit>) -> GitSummary {
         let abbreviated = || self.oid.as_deref().map(abbreviate);
         GitSummary {
@@ -135,6 +139,58 @@ pub(super) fn status(output: &[u8]) -> Status {
         }
     }
     status
+}
+
+/// Un fichier de `git diff --name-status -z` : sa lettre, son ancien chemin s'il est renommé, son chemin.
+pub(super) fn names(output: &[u8]) -> Vec<(u8, Option<String>, String)> {
+    let mut records = fields(output);
+    let mut names = Vec::new();
+    while let (Some([letter, ..]), Some(path)) = (records.next(), records.next()) {
+        let moved = matches!(letter, b'R' | b'C').then(|| records.next()).flatten();
+        names.push(match moved {
+            Some(new) => (*letter, Some(text(path)), text(new)),
+            None => (*letter, None, text(path)),
+        });
+    }
+    names
+}
+
+/// `git diff --numstat -z` : lignes ajoutées et retirées par chemin. Un fichier binaire n'y est pas.
+pub(super) fn sums(output: &[u8]) -> HashMap<String, (u32, u32)> {
+    let mut records = fields(output);
+    let mut sums = HashMap::new();
+    while let Some(record) = records.next() {
+        let mut columns = record.splitn(3, |byte| *byte == b'\t');
+        let (Some(added), Some(removed), Some(path)) =
+            (columns.next(), columns.next(), columns.next())
+        else {
+            continue;
+        };
+        // Renommé : le chemin est vide, l'ancien puis le nouveau suivent.
+        let path = if path.is_empty() { records.nth(1).unwrap_or_default() } else { path };
+        if let (Ok(added), Ok(removed)) = (text(added).parse(), text(removed).parse()) {
+            sums.insert(text(path), (added, removed));
+        }
+    }
+    sums
+}
+
+/// Coupe un différentiel en fichiers, sans leurs en-têtes. Une ligne de contenu commence toujours par
+/// ` `, `+`, `-` ou `\\` : seule une vraie en-tête peut commencer par `diff`.
+pub(super) fn patches(output: &[u8]) -> Vec<String> {
+    let mut patches: Vec<String> = Vec::new();
+    let mut inside = false;
+    for line in text(output).split_inclusive('\n') {
+        if line.starts_with("diff --git ") {
+            patches.push(String::new());
+            inside = false;
+        }
+        inside |= line.starts_with("@@ ");
+        if let Some(patch) = patches.last_mut().filter(|_| inside) {
+            patch.push_str(line);
+        }
+    }
+    patches
 }
 
 fn commit(hash: &[u8], short: &[u8], subject: &[u8], author: &[u8], date: &[u8]) -> Option<Commit> {

@@ -43,7 +43,9 @@ export function ProjectView({
   onPull: OpenPull;
 }) {
   const home = useHome(server);
-  const copies = useHealth(server).data?.capabilities.includes("projects.copies");
+  const { data: health } = useHealth(server);
+  const can = (capability: string) => health?.capabilities.includes(capability) ?? false;
+  const copies = can("projects.copies");
   const [removed, setRemoved] = useState<Schemas["Worktree"]>();
   const detail = useDetail(server, project.id);
   const git = detail.data?.git ?? project.git;
@@ -119,7 +121,17 @@ export function ProjectView({
       <ProjectUsage server={server} project={project.id} />
       {git ? (
         <>
-          <Section title={text.changes}>
+          <Section
+            title={text.changes}
+            actions={
+              can("projects.commit") &&
+              Boolean(detail.data?.files.length) && (
+                <Button onClick={() => onShow({ kind: "review", project: project.id })}>
+                  {t.review.open}
+                </Button>
+              )
+            }
+          >
             {detail.data ? <Files detail={detail.data} /> : !detail.error && <Spinner />}
           </Section>
           <Section title={text.history}>

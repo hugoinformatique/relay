@@ -115,6 +115,8 @@ fn routes() -> OpenApiRouter<Arc<App>> {
         .routes(routes!(projects::list, projects::create))
         .routes(routes!(projects::get))
         .routes(routes!(projects::remove_copy))
+        .routes(routes!(projects::changes))
+        .routes(routes!(projects::commit))
         .routes(routes!(projects::branches))
         .routes(routes!(projects::commits))
         .routes(routes!(projects::graph))

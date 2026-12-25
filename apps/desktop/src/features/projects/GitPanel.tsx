@@ -3,7 +3,7 @@ import { appsOf, type Apps } from "@/features/ports/ports";
 import { ProjectTotal } from "@/features/usage/Projects";
 import type { Project } from "@/lib/api";
 import { t } from "@/lib/text";
-import { FailureNotice, Spinner } from "@/ui";
+import { Button, FailureNotice, Spinner } from "@/ui";
 import { BranchName, Files, syncText, useDetail } from "./git";
 import { Graph } from "./Graph";
 import css from "./projects.module.css";
@@ -17,6 +17,7 @@ export function GitPanel({
   folder,
   apps,
   working,
+  onReview,
 }: {
   server: string;
   project: Project;
@@ -25,6 +26,8 @@ export function GitPanel({
   apps: Apps;
   /** L'agent de cette session travaille. */
   working: boolean;
+  /** Absent si le serveur ne sait pas enregistrer. */
+  onReview: (() => void) | undefined;
 }) {
   const detail = useDetail(server, project.id, folder);
   const git = detail.data?.git ?? (folder ? null : project.git);
@@ -46,7 +49,14 @@ export function GitPanel({
       <section>
         <h2>{text.changes}</h2>
         {detail.data ? (
-          <Files detail={detail.data} />
+          <>
+            <Files detail={detail.data} />
+            {onReview && detail.data.files.length > 0 && (
+              <Button className={css.review} onClick={onReview}>
+                {t.review.open}
+              </Button>
+            )}
+          </>
         ) : detail.error ? (
           <FailureNotice failure={detail.error} />
         ) : (

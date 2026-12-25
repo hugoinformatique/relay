@@ -5,6 +5,8 @@ export type View =
   | { kind: "home" }
   | { kind: "session"; id: string }
   | { kind: "project"; id: string }
+  /** Modifications à relire, dans le projet ou dans la copie d'une session. */
+  | { kind: "review"; project: string; folder?: string; session?: string }
   | { kind: "pulls" }
   | { kind: "pull"; project: string; number: number }
   | { kind: "usage" }

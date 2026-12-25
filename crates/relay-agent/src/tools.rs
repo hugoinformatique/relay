@@ -66,7 +66,7 @@ pub struct Plan {
 }
 
 /// Dossiers où chercher, du plus personnel au plus général.
-fn directories(home: &Path) -> Vec<PathBuf> {
+pub(crate) fn directories(home: &Path) -> Vec<PathBuf> {
     let mut directories: Vec<PathBuf> =
         [".local/bin", ".npm-global/bin", ".npm-packages/bin", ".bun/bin", ".volta/bin"]
             .map(|path| home.join(path))

@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
+use crate::chat::FileChange;
+
 /// Dossiers dans lesquels l'agent cherche des projets.
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct Roots {
@@ -61,6 +63,48 @@ pub struct ChangedFile {
     pub path: String,
     pub change: ChangeKind,
     pub staged: bool,
+}
+
+/// Travail pas encore enregistré, tel qu'il le serait : `GET /v1/projects/{id}/changes`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct Changes {
+    /// `null` si HEAD est détaché.
+    pub branch: Option<String>,
+    /// Commit d'où partent ces modifications. `null` dans un dépôt sans commit.
+    pub head: Option<String>,
+    pub files: Vec<UnsavedFile>,
+    /// Vrai si la liste des fichiers a été raccourcie.
+    pub truncated: bool,
+    /// Une fusion ou un déplacement de commits est à finir d'abord, dans le terminal.
+    pub unfinished: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct UnsavedFile {
+    /// Sans `patch` pour un fichier binaire, vide, trop gros, ou renommé tel quel.
+    #[serde(flatten)]
+    pub file: FileChange,
+    pub change: ChangeKind,
+    /// Ancien chemin d'un fichier renommé.
+    pub from: Option<String>,
+    /// Change avec le contenu. À rendre dans `CommitChanges`, pour n'enregistrer que ce qui a été lu.
+    pub stamp: String,
+}
+
+/// `POST /v1/projects/{id}/commit`.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct CommitChanges {
+    pub message: String,
+    /// `head` de la relecture.
+    pub head: Option<String>,
+    /// Fichiers à enregistrer, en entier. Les autres restent comme ils sont.
+    pub files: Vec<ReadFile>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct ReadFile {
+    pub path: String,
+    pub stamp: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]

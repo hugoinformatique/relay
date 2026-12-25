@@ -1,0 +1,168 @@
+.where {
+  margin-top: calc(-1 * var(--space-4));
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.where code {
+  padding: 1px 8px;
+  border-radius: var(--pill);
+  background: var(--fill);
+  font-size: var(--text-s);
+}
+
+.wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+.quiet {
+  color: var(--ink-2);
+}
+
+.files {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  padding: 5px 0;
+  border-radius: 22px;
+  background: var(--sunken);
+}
+
+.files li {
+  position: relative;
+}
+
+.files input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* À côté de la ligne et non dedans : cocher n'est pas déplier. */
+.files li > input {
+  position: absolute;
+  top: 11px;
+  left: 18px;
+  z-index: 1;
+}
+
+.all label {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 36px;
+  padding: 0 18px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.files summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 18px 4px 46px;
+  font-family: var(--mono);
+  font-size: var(--text-s);
+  cursor: pointer;
+  list-style: none;
+}
+
+.files[data-plain] summary {
+  padding-left: 18px;
+}
+
+.files summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (hover: hover) {
+  .files summary:hover {
+    background: var(--hover);
+  }
+}
+
+.files summary:focus-visible {
+  outline-offset: -3px;
+  border-radius: 17px;
+}
+
+.files summary code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.files li[data-left] summary code {
+  color: var(--ink-3);
+}
+
+.files details[open] > summary code {
+  font-weight: 600;
+}
+
+.files details > p {
+  padding: 2px 18px 10px 46px;
+}
+
+.files[data-plain] details > p {
+  padding-left: 18px;
+}
+
+.fix {
+  margin: 2px 18px 8px 32px;
+}
+
+/* Reste à portée pendant la lecture. Opaque : la page est masquée en haut, le verre n'y floute rien. */
+.save {
+  position: sticky;
+  bottom: 16px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 28px;
+  background: linear-gradient(var(--fill), var(--fill)), var(--terminal);
+  box-shadow: var(--lift);
+}
+
+.save label {
+  font-weight: 500;
+}
+
+.save textarea {
+  width: 100%;
+  max-height: 30vh;
+  padding: 9px 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-l);
+  background: var(--field);
+  line-height: 1.5;
+  resize: vertical;
+  user-select: text;
+  cursor: text;
+}
+
+.save textarea::placeholder {
+  color: var(--ink-3);
+}
+
+.save > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.save pre {
+  max-height: 24vh;
+}

@@ -34,6 +34,11 @@ nonisolated enum Vault {
     set { shared.set(try? JSONEncoder().encode(newValue), forKey: serversKey) }
   }
 
+  /// La démonstration repart de zéro à chaque ouverture, ses brouillons aussi.
+  static func forgetDemo() {
+    for key in shared.dictionaryRepresentation().keys where key.hasPrefix("draft.demo-") { shared.removeObject(forKey: key) }
+  }
+
   static func server(_ id: String) -> Server? { id == Server.demo.id ? .demo : servers.first { $0.id == id } }
 
   static func add(_ server: Server, _ secrets: Secrets) throws {

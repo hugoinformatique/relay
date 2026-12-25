@@ -51,19 +51,51 @@ impl Repo {
         args: &[&str],
         limit: Duration,
     ) -> Result<Output, RunError> {
-        let mut command = run::command("git");
+        let mut command = self.command();
         command
             .args(["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"])
-            .args(["-c", "protocol.ext.allow=never", "-C"])
-            .arg(&self.dir)
+            .args(["-c", "protocol.ext.allow=never"])
             .args(args)
             .env("GIT_OPTIONAL_LOCKS", "0")
-            .env("GIT_TERMINAL_PROMPT", "0")
-            .env("LC_ALL", "C")
             // Une lecture n'a jamais besoin du réseau : un clone partiel piégé ne doit pas
             // pouvoir déclencher un transport.
             .env("GIT_NO_LAZY_FETCH", "1")
             .env("GIT_ALLOW_PROTOCOL", "");
+        // Passés par l'environnement : un nom de filtre peut contenir `=`, que `-c` couperait.
+        if !self.overrides.is_empty() {
+            command.env("GIT_CONFIG_COUNT", self.overrides.len().to_string());
+            for (index, (key, value)) in self.overrides.iter().enumerate() {
+                command.env(format!("GIT_CONFIG_KEY_{index}"), key);
+                command.env(format!("GIT_CONFIG_VALUE_{index}"), value);
+            }
+        }
+        run::capture(&mut command, limit).await
+    }
+
+    /// Écrit au nom de l'utilisateur, comme s'il tapait la commande : les hooks et les filtres du dépôt
+    /// s'appliquent, sans quoi ses contrôles seraient contournés et ses gros fichiers mal enregistrés.
+    pub(super) async fn write(
+        &self,
+        args: &[&str],
+        home: &Path,
+        index: Option<&Path>,
+        limit: Duration,
+    ) -> Result<Output, RunError> {
+        let mut command = self.command();
+        if let Some(index) = index {
+            command.env("GIT_INDEX_FILE", index);
+        }
+        // Un hook appelle souvent Node, qu'un service ne trouve pas dans son `PATH`.
+        let path = std::env::join_paths(crate::tools::directories(home)).unwrap_or_default();
+        command.args(args).env("PATH", path).env("GIT_EDITOR", "true");
+        run::forget_ai_session(&mut command);
+        run::capture(&mut command, limit).await
+    }
+
+    /// Git dans ce dossier, sans rien hériter d'un autre dépôt.
+    fn command(&self) -> tokio::process::Command {
+        let mut command = run::command("git");
+        command.arg("-C").arg(&self.dir).env("GIT_TERMINAL_PROMPT", "0").env("LC_ALL", "C");
         for variable in [
             "GIT_DIR",
             "GIT_WORK_TREE",
@@ -80,15 +112,9 @@ impl Repo {
         if let Some(parent) = self.dir.parent() {
             command.env("GIT_CEILING_DIRECTORIES", parent);
         }
-        // Passés par l'environnement : un nom de filtre peut contenir `=`, que `-c` couperait.
-        if !self.overrides.is_empty() {
-            command.env("GIT_CONFIG_COUNT", self.overrides.len().to_string());
-            for (index, (key, value)) in self.overrides.iter().enumerate() {
-                command.env(format!("GIT_CONFIG_KEY_{index}"), key);
-                command.env(format!("GIT_CONFIG_VALUE_{index}"), value);
-            }
-        }
-        run::capture(&mut command, limit).await
+        // Un chemin commence parfois par un signe que Git interprète.
+        command.env("GIT_LITERAL_PATHSPECS", "1");
+        command
     }
 
     /// Vrai si la commande réussit.
