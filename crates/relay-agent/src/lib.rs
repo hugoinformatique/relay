@@ -14,6 +14,7 @@ pub mod git;
 pub mod github;
 pub mod handover;
 pub mod http;
+pub mod images;
 pub mod install;
 pub mod jobs;
 pub mod launch;

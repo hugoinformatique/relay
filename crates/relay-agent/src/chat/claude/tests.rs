@@ -129,6 +129,10 @@ fn tasks_queued_messages_and_refusals_are_followed() {
     else {
         panic!("{shown:#?}");
     };
+    assert_eq!(
+        super::without_marks("vois [Image #1] et [Image #12][Image #x] [Image #3]"),
+        ("vois et [Image #x]".to_owned(), 3)
+    );
     assert_eq!(update.tasks, [ChatTask { label: "Lire".into(), state: TaskState::Active }]);
     assert_eq!(refused.state, ToolState::Denied);
 

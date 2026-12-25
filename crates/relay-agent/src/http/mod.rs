@@ -100,6 +100,7 @@ fn routes() -> OpenApiRouter<Arc<App>> {
         .routes(routes!(chat::read))
         .routes(routes!(chat::agent))
         .routes(routes!(chat::send))
+        .routes(routes!(chat::add_image))
         .routes(routes!(chat::interrupt))
         .routes(routes!(chat::reply))
         .routes(routes!(chat::commands))

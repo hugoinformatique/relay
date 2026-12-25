@@ -216,21 +216,21 @@ pub struct UpdateQuery {
 pub async fn update(
     State(app): Shared,
     Query(query): Query<UpdateQuery>,
-    LargeBody(binary): LargeBody,
+    LargeBody(binary): LargeBody<MAX_BINARY>,
 ) -> ApiResult<(StatusCode, axum::Json<UpdateStatus>)> {
     let status = app.updates.receive(&app.paths, &app.service, &binary, &query.sha256).await?;
     app.events.changed(Topic::Update, None);
     Ok((StatusCode::ACCEPTED, axum::Json(status)))
 }
 
-/// Corps volumineux, pour cette seule route.
-pub struct LargeBody(pub Bytes);
+/// Corps volumineux, pour les seules routes qui en reçoivent un.
+pub struct LargeBody<const LIMIT: usize>(pub Bytes);
 
-impl<S: Send + Sync> axum::extract::FromRequest<S> for LargeBody {
+impl<const LIMIT: usize, S: Send + Sync> axum::extract::FromRequest<S> for LargeBody<LIMIT> {
     type Rejection = ApiError;
 
     async fn from_request(mut request: axum::extract::Request, state: &S) -> ApiResult<Self> {
-        DefaultBodyLimit::max(MAX_BINARY).apply(&mut request);
+        DefaultBodyLimit::max(LIMIT).apply(&mut request);
         Bytes::from_request(request, state)
             .await
             .map(Self)

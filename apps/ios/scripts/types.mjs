@@ -12,7 +12,7 @@ const { schemas } = JSON.parse(readFileSync(`${root}/api/openapi.json`, "utf8"))
 /** Ce que l'iPhone lit ou envoie. Le reste du contrat ne concerne que l'app Mac. */
 const roots = [
   "Health", "Live", "Session", "CreateSession", "RenameSession", "SwitchAccount", "Chat", "ChatCommand",
-  "SendMessage", "ChatReply", "ServerMessage", "ClientMessage", "Event", "Project", "ProjectDetail",
+  "SendMessage", "SavedImage", "ChatReply", "ServerMessage", "ClientMessage", "Event", "Project", "ProjectDetail",
   "Graph", "Branch", "Pulls", "PullDetail", "ReviewPull", "MergePull", "Merged", "Usage", "Accounts",
   "Tool", "Assistant", "Job", "Device", "ClaimPairing", "DeviceCredentials", "ErrorBody", "PushStatus",
   "PushKey", "PushDevice", "PushActivity", "PushOutcome",

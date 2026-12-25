@@ -35,6 +35,7 @@ use self::hook::HookCall;
 use crate::config::Config;
 use crate::error::{ApiError, ApiResult};
 use crate::events::Events;
+use crate::images;
 use crate::paths::Paths;
 use crate::sessions::{Sessions, Watched};
 use crate::tmux::server::Tmux;
@@ -657,7 +658,8 @@ impl Chats {
             .await
     }
 
-    pub async fn send(&self, id: &str, text: &str) -> ApiResult<()> {
+    /// `images` : identifiants d'images déjà déposées pour cette session.
+    pub async fn send(&self, id: &str, text: &str, images: &[String]) -> ApiResult<()> {
         let info = self.0.conversation(id)?;
         if info.hub.is_none() {
             return Err(interrupted());
@@ -665,7 +667,9 @@ impl Chats {
         if info.quit {
             return Err(quit());
         }
-        let text = pasteable(text)?;
+        let images = images::find(&self.0.paths, id, images)?;
+        let alone = !images.is_empty() && text.trim().is_empty();
+        let text = if alone { String::new() } else { pasteable(text)? };
         let _turn = self.0.sending.lock().await;
         if info.kind == SessionKind::Codex {
             let (follower, asked) = self.0.codex(id, &info, |view| {
@@ -675,9 +679,9 @@ impl Chats {
                 return Err(pending_request());
             }
             let follower = follower.ok_or_else(starting)?;
-            return match follower.0.send(&text).await? {
+            return match follower.0.send(&text, &images).await? {
                 Outgoing::Turn => Ok(()),
-                Outgoing::Terminal => self.paste(id, &info, &text).await,
+                Outgoing::Terminal => self.paste(id, &info, &text, &images).await,
             };
         }
         let watch = self.0.watch(id);
@@ -696,11 +700,18 @@ impl Chats {
         if screen(self.0.sessions.tmux(), id).await.is_some_and(|screen| screen.dialog) {
             return Err(pending_request());
         }
-        self.paste(id, &info, &text).await
+        self.paste(id, &info, &text, &images).await
     }
 
-    /// Saisit le texte dans le terminal, comme un collage suivi d'Entrée.
-    async fn paste(&self, id: &str, info: &Watched, text: &str) -> ApiResult<()> {
+    /// Saisit le texte dans le terminal, comme un collage suivi d'Entrée. L'outil joint une image
+    /// quand son chemin arrive seul dans un collage ; après le texte, qui peut commencer par « / ».
+    async fn paste(
+        &self,
+        id: &str,
+        info: &Watched,
+        text: &str,
+        images: &[String],
+    ) -> ApiResult<()> {
         let failed = || ApiError::internal("the message could not be sent", "tmux");
         let server = self.0.sessions.tmux().ok_or_else(failed)?;
         if info.hub.as_ref().is_none_or(|hub| hub.ended().is_some()) {
@@ -713,11 +724,16 @@ impl Chats {
         held().await?;
         let target = format!("={id}:");
         let buffer = format!("relay-{id}");
-        tmux(server, &["set-buffer", "-b", &buffer, "--", text]).await.ok_or_else(failed)?;
-        let paste = ["paste-buffer", "-p", "-d", "-b", &buffer, "-t", &target];
-        tmux(server, &paste).await.ok_or_else(failed)?;
-        tokio::time::sleep(PASTE_PAUSE).await;
-        held().await?;
+        for part in std::iter::once(text).chain(images.iter().map(String::as_str)) {
+            if part.is_empty() {
+                continue;
+            }
+            tmux(server, &["set-buffer", "-b", &buffer, "--", part]).await.ok_or_else(failed)?;
+            let paste = ["paste-buffer", "-p", "-d", "-b", &buffer, "-t", &target];
+            tmux(server, &paste).await.ok_or_else(failed)?;
+            tokio::time::sleep(PASTE_PAUSE).await;
+            held().await?;
+        }
         tmux(server, &["send-keys", "-t", &target, "Enter"]).await.ok_or_else(failed)?;
         Ok(())
     }

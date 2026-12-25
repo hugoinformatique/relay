@@ -2313,14 +2313,42 @@ public struct ReviewPull: Codable, Hashable, Sendable {
   }
 }
 
+/// Image déposée pour une session, gardée quelques jours.
+public struct SavedImage: Codable, Hashable, Sendable, Identifiable {
+  /// À citer dans le message.
+  public var id: String
+  /// Emplacement sur le serveur : collé dans un terminal, il joint l'image.
+  public var path: String
+
+  public init(id: String, path: String) {
+    self.id = id
+    self.path = path
+  }
+}
+
 /// Message envoyé : `POST /v1/sessions/{id}/chat/messages`.
 ///
 /// Erreur `request_pending` (409) tant qu'une demande attend : le texte y répondrait par accident.
 public struct SendMessage: Codable, Hashable, Sendable {
+  /// Images déposées par `POST /v1/sessions/{id}/images`, dans l'ordre.
+  public var images: [String]
+  /// Peut être vide si une image est jointe.
   public var text: String
 
-  public init(text: String) {
+  public init(images: [String] = [], text: String) {
+    self.images = images
     self.text = text
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case images
+    case text
+  }
+
+  public init(from decoder: any Decoder) throws {
+    let box = try decoder.container(keyedBy: CodingKeys.self)
+    images = try box.decodeIfPresent([String].self, forKey: .images) ?? []
+    text = try box.decode(String.self, forKey: .text)
   }
 }
 

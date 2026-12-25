@@ -5,10 +5,11 @@ public struct WireRequest: Sendable {
   public var path: String
   public var query: [String: String]
   public var body: Data?
+  public var type: String
   public var timeout: TimeInterval
 
-  public init(_ method: String, _ path: String, query: [String: String] = [:], body: Data? = nil, timeout: TimeInterval = 15) {
-    (self.method, self.path, self.query, self.body, self.timeout) = (method, path, query, body, timeout)
+  public init(_ method: String, _ path: String, query: [String: String] = [:], body: Data? = nil, type: String = "application/json", timeout: TimeInterval = 15) {
+    (self.method, self.path, self.query, self.body, self.type, self.timeout) = (method, path, query, body, type, timeout)
   }
 
   /// Chemin et paramètres, encodés.
@@ -119,8 +120,12 @@ public struct RelayAPI: Sendable {
     try await get("/v1/sessions/\(id)/chat/agents/\(Self.segment(agent))")
   }
   public func commands(_ id: String) async throws -> [ChatCommand] { try await get("/v1/sessions/\(id)/chat/commands") }
-  public func say(_ id: String, _ text: String) async throws {
-    _ = try await call("POST", "/v1/sessions/\(id)/chat/messages", SendMessage(text: text), timeout: 30)
+  public func say(_ id: String, _ text: String, images: [String] = []) async throws {
+    _ = try await call("POST", "/v1/sessions/\(id)/chat/messages", SendMessage(images: images, text: text), timeout: 30)
+  }
+  /// Dépose une image pour le prochain message. Elle attend sur le serveur.
+  public func add(image: Data, to id: String) async throws -> SavedImage {
+    try Self.decode(from: await wire.send(WireRequest("POST", "/v1/sessions/\(id)/images", body: image, type: "application/octet-stream", timeout: 60)))
   }
   public func interrupt(_ id: String) async throws { _ = try await call("POST", "/v1/sessions/\(id)/chat/interrupt") }
   public func reply(_ id: String, request: String, _ reply: ChatReply) async throws {

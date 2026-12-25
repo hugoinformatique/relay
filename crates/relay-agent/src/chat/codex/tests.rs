@@ -302,9 +302,11 @@ fn slash_commands_go_to_the_terminal_unless_the_protocol_has_them() {
     let skills = commands::skills(&json!({"data": [{"skills": [
         {"name": "relire", "description": "Relit", "path": "/s/relire", "enabled": true},
         {"name": "eteinte", "description": "", "path": "/s/e", "enabled": false}]}]}));
-    let input = commands::input("/relire ce fichier", &skills);
+    let input = commands::input("/relire ce fichier", &skills, &[]);
     assert_eq!(input[0]["text"], "$relire ce fichier");
     assert_eq!(input[1], json!({"type": "skill", "name": "relire", "path": "/s/relire"}));
+    let input = commands::input("", &skills, &["/i/a.png".to_owned()]);
+    assert_eq!(input, json!([{"type": "localImage", "path": "/i/a.png"}]));
     let listed = commands::list(skills);
     assert!(listed.iter().any(|c| c.name == "relire" && !c.terminal));
     assert!(listed.iter().any(|c| c.name == "model" && c.terminal));
@@ -350,7 +352,7 @@ async fn follow_a_real_codex() {
     for step in variable("RELAY_CODEX_STEPS").split(';') {
         let (what, argument) = step.split_once(':').unwrap_or((step, ""));
         match what {
-            "say" => println!("== envoi {argument} : {:?}", codex.send(argument).await),
+            "say" => println!("== envoi {argument} : {:?}", codex.send(argument, &[]).await),
             "wait" => tokio::time::sleep(Duration::from_millis(argument.parse().unwrap())).await,
             "stop" => println!("== arrêt : {:?}", codex.interrupt().await),
             "answer" => {

@@ -25,6 +25,71 @@ const start = async (page: Page, project: string) => {
   await expect(field(page)).toBeFocused({ timeout: 15_000 });
 };
 
+/** Une vraie image, dessinée par la page, puis collée ou déposée comme depuis le Mac. */
+const give = (page: Page, target: string, how: "paste" | "drop", count = 1) =>
+  page.evaluate(
+    async ({ target, how, count }) => {
+      const canvas = document.createElement("canvas");
+      [canvas.width, canvas.height] = [2600, 1600];
+      const context = canvas.getContext("2d")!;
+      const sky = context.createLinearGradient(0, 0, 2600, 1600);
+      sky.addColorStop(0, "#f3b27a");
+      sky.addColorStop(1, "#2f5070");
+      context.fillStyle = sky;
+      context.fillRect(0, 0, 2600, 1600);
+      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done));
+      const data = new DataTransfer();
+      for (let n = 0; n < count; n++)
+        data.items.add(new File([blob!], `${n}.png`, { type: "image/png" }));
+      const event =
+        how === "paste"
+          ? new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true })
+          : new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true });
+      document.querySelector(target)!.dispatchEvent(event);
+    },
+    { target, how, count },
+  );
+
+test("une image se joint au message, dans le chat comme au terminal", async ({ page, stage }) => {
+  await setup(page, stage, "done");
+  await start(page, "atelier-velo");
+  const tray = page.getByRole("list", { name: "Images à envoyer" });
+  await give(page, "textarea", "paste", 2);
+  await expect(tray.getByRole("img")).toHaveCount(2);
+  await tray.getByRole("button", { name: "Retirer l’image 1" }).click();
+  await expect(tray.getByRole("img")).toHaveCount(1);
+  await give(page, '[role="log"]', "drop");
+  await expect(tray.getByRole("img")).toHaveCount(2);
+  await field(page).fill("Reprends ces couleurs");
+  await shot(page, "9-images");
+  await field(page).press("Enter");
+  await expect(tray).toHaveCount(0);
+  await expect(thread(page)).toContainText("2 images jointes", { timeout: 15_000 });
+  await expect(thread(page)).not.toContainText("[Image #1]Vous");
+  await shot(page, "10-images-jointes");
+  await expect(thread(page)).toContainText("sans rien modifier pour l'instant.", {
+    timeout: 15_000,
+  });
+
+  // Sans texte, puis une image illisible.
+  await give(page, "textarea", "paste");
+  await expect(tray.getByRole("img")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Envoyer" })).not.toHaveAttribute("aria-disabled");
+  await field(page).press("Enter");
+  await expect(thread(page)).toContainText("1 image jointe", { timeout: 15_000 });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "faux.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("pas une image"),
+  });
+  await expect(page.getByText("Cette image ne peut pas être jointe")).toBeVisible();
+
+  await page.keyboard.press("Control+Shift+J");
+  await expectScreen(page, "Reçu : [Image #1]");
+  await give(page, ".xterm-helper-textarea", "paste");
+  await expectScreen(page, "images/r-");
+});
+
 test("une conversation se lit, se poursuit et se retrouve au terminal", async ({ page, stage }) => {
   await setup(page, stage, "done");
   await start(page, "atelier-velo");

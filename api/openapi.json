@@ -2174,6 +2174,53 @@
         ]
       }
     },
+    "/v1/sessions/{id}/images": {
+      "post": {
+        "summary": "Dépose une image (PNG, JPEG, GIF ou WebP, 5 Mo au plus) pour un prochain message de la session.",
+        "operationId": "post_sessions_id_images",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedImage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
     "/v1/sessions/{id}/reopen": {
       "post": {
         "summary": "Rouvre un terminal interrompu, en reprenant la conversation quand c'est possible.",
@@ -6542,6 +6589,24 @@
           }
         }
       },
+      "SavedImage": {
+        "type": "object",
+        "description": "Image déposée pour une session, gardée quelques jours.",
+        "required": [
+          "id",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "À citer dans le message."
+          },
+          "path": {
+            "type": "string",
+            "description": "Emplacement sur le serveur : collé dans un terminal, il joint l'image."
+          }
+        }
+      },
       "Scope": {
         "type": "string",
         "enum": [
@@ -6681,8 +6746,16 @@
           "text"
         ],
         "properties": {
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Images déposées par `POST /v1/sessions/{id}/images`, dans l'ordre."
+          },
           "text": {
-            "type": "string"
+            "type": "string",
+            "description": "Peut être vide si une image est jointe."
           }
         }
       },

@@ -132,7 +132,11 @@ pub(super) fn list(skills: Vec<(String, Option<String>, String)>) -> Vec<ChatCom
 
 /// L'entrée d'un tour : `/compétence` devient `$compétence`, comme dans le terminal, et chaque
 /// compétence citée est jointe.
-pub(super) fn input(text: &str, skills: &[(String, Option<String>, String)]) -> Value {
+pub(super) fn input(
+    text: &str,
+    skills: &[(String, Option<String>, String)],
+    images: &[String],
+) -> Value {
     let known = |name: &str| skills.iter().find(|(skill, ..)| skill == name);
     let text = match split(text) {
         Some((name, arguments)) if known(name).is_some() => {
@@ -140,7 +144,11 @@ pub(super) fn input(text: &str, skills: &[(String, Option<String>, String)]) -> 
         }
         _ => text.to_owned(),
     };
-    let mut input = vec![json!({"type": "text", "text": text})];
+    let mut input: Vec<_> =
+        images.iter().map(|path| json!({"type": "localImage", "path": path})).collect();
+    if !text.is_empty() {
+        input.push(json!({"type": "text", "text": text}));
+    }
     for word in text.split_whitespace() {
         if let Some((name, _, path)) = word.strip_prefix('$').and_then(known) {
             input.push(json!({"type": "skill", "name": name, "path": path}));

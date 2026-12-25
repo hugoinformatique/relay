@@ -2,11 +2,13 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { Chat, ChatCommand, ChatItem, ChatReply } from "@/lib/api";
 import { api, onChat } from "@/lib/server";
 import type { Failure } from "@/lib/transport";
+import type { Attachment } from "./images";
 import { useQuery } from "@tanstack/react-query";
 
 export interface Outgoing {
   id: number;
   text: string;
+  images: Attachment[];
   /** Dernier message de l'utilisateur connu au moment de l'envoi. */
   after: number;
 }
@@ -122,12 +124,15 @@ class Reader {
     });
   }
 
-  async send(text: string): Promise<void> {
+  async send(text: string, images: Attachment[] = []): Promise<void> {
     const id = ++this.count;
     const after = lastUser(this.value.chat?.items ?? []);
-    this.set({ outgoing: [...this.value.outgoing, { id, text, after }] });
+    this.set({ outgoing: [...this.value.outgoing, { id, text, images, after }] });
     try {
-      await api(this.server, "POST", this.path("/messages"), { text });
+      await api(this.server, "POST", this.path("/messages"), {
+        text,
+        images: images.flatMap((image) => image.id ?? []),
+      });
     } catch (failure) {
       this.set({ outgoing: this.value.outgoing.filter((message) => message.id !== id) });
       throw failure;

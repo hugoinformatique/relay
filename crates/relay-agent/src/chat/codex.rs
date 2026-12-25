@@ -45,7 +45,8 @@ const MAX_MESSAGE: usize = 64 * 1024 * 1024;
 type Reply<T> = oneshot::Sender<ApiResult<T>>;
 
 enum Ask {
-    Send(String, Reply<()>),
+    /// Texte, puis chemins des images jointes.
+    Send(String, Vec<String>, Reply<()>),
     Interrupt(Reply<()>),
     Answer(String, ChatReply, Reply<()>),
     Commands(Reply<Vec<ChatCommand>>),
@@ -56,7 +57,7 @@ impl Ask {
     fn refuse(self) {
         let error = || not_ready();
         match self {
-            Self::Send(_, reply) | Self::Interrupt(reply) => drop(reply.send(Err(error()))),
+            Self::Send(_, _, reply) | Self::Interrupt(reply) => drop(reply.send(Err(error()))),
             Self::Answer(_, _, reply) => drop(reply.send(Err(closed()))),
             // Sans le service, les commandes intégrées restent connues.
             Self::Commands(reply) => drop(reply.send(Ok(commands::list(Vec::new())))),
@@ -114,11 +115,11 @@ impl Codex {
     }
 
     /// `Outgoing::Terminal` : rien n'a été envoyé, le texte est à saisir dans le terminal.
-    pub async fn send(&self, text: &str) -> ApiResult<Outgoing> {
+    pub async fn send(&self, text: &str, images: &[String]) -> ApiResult<Outgoing> {
         if route(text) == Outgoing::Terminal {
             return Ok(Outgoing::Terminal);
         }
-        self.ask(|reply| Ask::Send(text.to_owned(), reply)).await?;
+        self.ask(|reply| Ask::Send(text.to_owned(), images.to_vec(), reply)).await?;
         Ok(Outgoing::Turn)
     }
 
@@ -551,7 +552,13 @@ impl Follower {
         link.call("skills/list", params).await.map(|r| commands::skills(&r)).unwrap_or_default()
     }
 
-    async fn submit(&mut self, link: &mut Link, stage: Stage, text: &str) -> ApiResult<()> {
+    async fn submit(
+        &mut self,
+        link: &mut Link,
+        stage: Stage,
+        text: &str,
+        images: &[String],
+    ) -> ApiResult<()> {
         if matches!(stage, Stage::Waiting { .. }) {
             return Err(not_ready());
         }
@@ -570,7 +577,8 @@ impl Follower {
             Vec::new()
         };
         // Pendant un tour, le service ajoute le message à ce tour, comme le terminal.
-        let params = json!({"threadId": thread_id, "input": commands::input(text, &skills)});
+        let params =
+            json!({"threadId": thread_id, "input": commands::input(text, &skills, images)});
         link.call("turn/start", params).await.map_err(Failure::api)?;
         Ok(())
     }
@@ -603,8 +611,8 @@ impl Follower {
 
     async fn serve(&mut self, link: &mut Link, stage: Stage, ask: Ask) {
         match ask {
-            Ask::Send(text, reply) => {
-                let _ = reply.send(self.submit(link, stage, &text).await);
+            Ask::Send(text, images, reply) => {
+                let _ = reply.send(self.submit(link, stage, &text, &images).await);
             }
             Ask::Interrupt(reply) => {
                 let result = match &self.conversation.turn {

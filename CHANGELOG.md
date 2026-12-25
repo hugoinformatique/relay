@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Ajouté / Added
+
+- Images dans le chat, sur le Mac et l'iPhone : bouton, collage, dépôt ou appareil photo, dix par message. Sur le Mac,
+  une image se colle aussi dans un terminal.
+  / Images in the chat, on the Mac and the iPhone: button, paste, drop or camera, ten per message. On the Mac, an image
+  can also be pasted into a terminal.
+
 ## 0.3.0, 25/12/2026
 
 ### Ajouté / Added

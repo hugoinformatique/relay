@@ -228,6 +228,22 @@ const failures: Record<string, { what: string; fix: string }> = {
     what: "Une question attend votre réponse",
     fix: "Répondez-y avant d’envoyer un nouveau message.",
   },
+  route_not_found: {
+    what: "L’agent de ce serveur ne sait pas encore faire cela",
+    fix: "Mettez-le à jour dans les réglages, puis réessayez.",
+  },
+  invalid_image: {
+    what: "Cette image ne peut pas être jointe",
+    fix: "Relay accepte les images PNG, JPEG, GIF et WebP.",
+  },
+  too_many_images: {
+    what: "Dix images au plus par message",
+    fix: "Envoyez les suivantes dans un autre message.",
+  },
+  image_not_found: {
+    what: "Une image jointe n’est plus sur le serveur",
+    fix: "Retirez-la, puis joignez-la de nouveau.",
+  },
   chat_unavailable: {
     what: "Le chat n’est pas disponible pour cette session",
     fix: "Continuez dans le terminal : la session y est intacte.",
@@ -443,6 +459,7 @@ export const fr = {
     title: "Configuration",
     thisMac: "Ce Mac",
     yourServer: "Votre serveur",
+    backTo: (server: string) => `Revenir à ${server}`,
     steps: {
       place: "Machine",
       server: "Connexion",

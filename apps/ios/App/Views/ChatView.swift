@@ -84,7 +84,7 @@ struct ChatThread: View {
           if chat.items.isEmpty, conversation.outgoing.isEmpty, chat.requests.isEmpty, chat.state == .ready { Welcome(tool: session.kind.toolName) }
           ForEach(conversation.passages) { PassageView(passage: $0, session: session, agents: chat.agents) }
           ForEach(conversation.outgoing) { message in
-            UserBubble(text: message.text, images: 0, isWaiting: true)
+            UserBubble(text: message.text, images: message.images, isWaiting: true)
           }
           let running = chat.agents.filter { $0.state == .running }
           if !running.isEmpty { Subagents(agents: running, session: session.id) }
@@ -201,7 +201,7 @@ private struct UserBubble: View {
     .frame(maxWidth: .infinity, alignment: .trailing)
     .padding(.leading, 44)
     .accessibilityElement(children: .combine)
-    .accessibilityLabel("Vous : \(text)")
+    .accessibilityLabel(images > 0 ? "Vous : \(text), \(Format.plural(images, "image jointe", "images jointes"))" : "Vous : \(text)")
   }
 }
 

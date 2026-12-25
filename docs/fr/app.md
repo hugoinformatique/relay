@@ -118,6 +118,9 @@ C'est la même session : ce qui part d'un côté se voit de l'autre.
 - **Chat** : messages, étapes, fichiers modifiés et sous-agents, dépliables. Les questions à choix, les
   autorisations et les plans se règlent sous la conversation, à la souris ou avec les touches 1 à 9.
   « / » propose les commandes de l'outil, ↑ rappelle les messages déjà envoyés.
+- **Images** : le trombone, ⌘V ou un fichier déposé sur la conversation, dix au plus par message. Relay les réduit à
+  2 000 pixels et retire leurs renseignements cachés, dont le lieu. Dans le terminal, ⌘V suffit. Elles sont
+  effacées du serveur quand vous terminez la session, au plus tard après sept jours.
 
 ### Approuver un dossier
 

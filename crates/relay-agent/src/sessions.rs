@@ -26,7 +26,7 @@ use crate::tmux::server::{NewSession, Tmux};
 use crate::upkeep::Target;
 use crate::usage::{SESSION_VARIABLE, SessionLink, forget_link, linked_conversation};
 use crate::util::{expand_home, now_ms, random_hex, read_json, uuid, write_json};
-use crate::{github, launch, needs, process, tools};
+use crate::{github, images, launch, needs, process, tools};
 
 const PREFIX: &str = "r-";
 const DEFAULT_SIZE: (u16, u16) = (120, 32);
@@ -290,6 +290,7 @@ impl Sessions {
                     state.entries.remove(&id);
                     forget_link(&sessions.paths.state(), &id);
                     bridge::forget(&sessions.paths.state(), &id);
+                    images::forget(&sessions.paths, &id);
                 }
                 Notice::Ended(Ended::Interrupted) => entry.hub = None,
                 Notice::Resized => {
@@ -915,6 +916,7 @@ impl Sessions {
         drop(state);
         forget_link(&self.paths.state(), id);
         bridge::forget(&self.paths.state(), id);
+        images::forget(&self.paths, id);
         self.events.changed(Topic::Sessions, Some(id.to_owned()));
         Ok(())
     }

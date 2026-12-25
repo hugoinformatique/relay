@@ -96,6 +96,13 @@ export function Thread({
       )}
       {outgoing.map((message) => (
         <div key={message.id} className={css.mine} data-pending>
+          {message.images.length > 0 && (
+            <span className={css.pictures}>
+              {message.images.map(({ key, thumb }) => (
+                <img key={key} src={thumb} alt="" />
+              ))}
+            </span>
+          )}
           {message.text}
           {busy && <small>{text.waiting}</small>}
         </div>

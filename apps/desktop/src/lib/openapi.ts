@@ -1042,6 +1042,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sessions/{id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dépose une image (PNG, JPEG, GIF ou WebP, 5 Mo au plus) pour un prochain message de la session. */
+        post: operations["post_sessions_id_images"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sessions/{id}/reopen": {
         parameters: {
             query?: never;
@@ -2377,6 +2394,13 @@ export interface components {
         Roots: {
             roots: string[];
         };
+        /** @description Image déposée pour une session, gardée quelques jours. */
+        SavedImage: {
+            /** @description À citer dans le message. */
+            id: string;
+            /** @description Emplacement sur le serveur : collé dans un terminal, il joint l'image. */
+            path: string;
+        };
         /** @enum {string} */
         Scope: "user" | "project" | "local" | "plugin";
         Secure: {
@@ -2419,6 +2443,9 @@ export interface components {
          *     Erreur `request_pending` (409) tant qu'une demande attend : le texte y répondrait par accident.
          */
         SendMessage: {
+            /** @description Images déposées par `POST /v1/sessions/{id}/images`, dans l'ordre. */
+            images?: string[];
+            /** @description Peut être vide si une image est jointe. */
             text: string;
         };
         ServerMessage: {
@@ -4223,6 +4250,31 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    post_sessions_id_images: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": number[];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedImage"];
+                };
             };
         };
     };

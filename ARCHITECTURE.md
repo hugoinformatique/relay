@@ -289,6 +289,12 @@ note l'identifiant de la conversation affichée dans `state/codex/<session>.link
 terminal, pas avec l'agent. S'il ne peut pas servir, Codex est lancé seul et le chat attend le premier
 message.
 
+**Images** (`images.rs`). L'app dépose l'image sur le serveur dès qu'elle est jointe, puis le message ne cite que
+son identifiant : le chemin n'est jamais choisi par l'app. Le type se lit dans les octets, 5 Mo au plus. Claude Code
+transforme en image un chemin collé seul (**constaté** avec 2.1.358, face à un modèle simulé) : le texte part d'abord, puis
+un collage par image. Codex reçoit le chemin dans `turn/start` (`localImage`, d'après son propre schéma). Les fichiers sont
+effacés à la fermeture de la session, au plus tard après sept jours.
+
 **Outil quitté.** Quitter l'outil laisse un shell dans le terminal, où un message du chat serait exécuté
 comme une commande. L'agent vérifie donc, avant le collage puis avant Entrée, que l'outil tient encore le
 terminal, d'après la commande du processus de départ. Dans le doute, il refuse (`tool_closed`). Entre
@@ -449,6 +455,7 @@ Règles de stabilité :
 | `POST /v1/sessions/{id}/chat/messages`, `/chat/interrupt` | envoyer un message, arrêter |
 | `POST /v1/sessions/{id}/chat/requests/{request}` | répondre à une question, une autorisation, un plan ou un dossier à approuver |
 | `GET, PUT /v1/folders/trust` | approuver sans demander les dossiers ouverts depuis Relay |
+| `POST /v1/sessions/{id}/images` | déposer une image, pour un message ou un terminal |
 | `GET /v1/sessions/{id}/chat/commands` | commandes « / » de l'outil |
 | `GET, PUT /v1/roots` | dossiers racines |
 | `GET, POST /v1/projects` | lister ; créer ou cloner |
@@ -695,6 +702,7 @@ des versions livrées, et applique la même politique de contenu (CSP) qu'elles.
 | Connexion à un vrai compte pour chaque outil du catalogue (installation et premier écran seulement) | au fil des essais | entrée corrigée ou retirée |
 | Icône de la barre de menus : rendu, animation, menu, fenêtre fermée puis rouverte (dessins contrôlés sur planche, code vérifié par `clippy`) | premier essai du Mac | correctif |
 | Le chat face à un vrai Claude Code et un vrai Codex, depuis l'app et non par l'API | premier essai du Mac | correctif |
+| Une image jointe, lue par un vrai Codex et un vrai modèle (Claude Code essayé face à un modèle simulé) | premier essai | correctif ; le chemin peut se taper à la main |
 | Protection d'un vrai VPS chez un hébergeur, depuis l'app (le script est essayé sur de vrais Debian 12 et 13, Ubuntu 22.04 et 24.04 en conteneurs) | premier VPS neuf | correctif ; le retour arrière limite le risque |
 | iOS accepte le certificat épinglé à travers le vrai tunnel de Tailscale (prouvé dans un simulateur, vers une adresse de sa plage) | premier iPhone | exception réseau plus large, l'empreinte reste exigée |
 | Envois réels d'Apple : île app fermée, notifications chiffrées, relance avant huit heures (essayés face à un faux service local) | premier iPhone signé | île tenue par l'app ouverte seulement |

@@ -122,6 +122,22 @@ import XCTest
       settle(1.5)
       shoot("10 message envoyé")
       XCTAssertFalse(app.buttons["Revenir en bas"].exists, "le fil suit la fin")
+
+      app.buttons["Joindre une image"].tap()
+      app.buttons["Choisir des photos"].tap()
+      let photo = app.scrollViews.images.matching(NSPredicate(format: "label CONTAINS 'Photo'")).firstMatch
+      expect(photo, "une photo du simulateur")
+      settle(1.5)
+      photo.tap()
+      shoot("10 choix d’une photo")
+      app.navigationBars.buttons.matching(NSPredicate(format: "label IN {'Ajouter', 'Terminé', 'OK', 'Add', 'Done'}")).firstMatch.tap()
+      expect(app.buttons["Retirer l’image 1"], "la vignette")
+      settle(1.5)
+      shoot("10 image jointe")
+      app.buttons["Envoyer"].tap()
+      settle(1.5)
+      shoot("10 image envoyée")
+      XCTAssertFalse(app.buttons["Retirer l’image 1"].exists, "le message emporte l’image")
     }
     app.navigationBars.buttons["Terminal"].tap()
     settle(2.5)

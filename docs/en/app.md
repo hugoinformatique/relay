@@ -117,6 +117,9 @@ same session: what is sent from one side shows on the other.
 - **Chat**: messages, steps, changed files and subagents, all expandable. Multiple-choice questions,
   approvals and plans are answered below the conversation, with the mouse or keys 1 to 9. "/" lists the
   tool's commands, ↑ brings back messages already sent.
+- **Images**: the paperclip, ⌘V or a file dropped on the conversation, ten per message at most. Relay scales them
+  down to 2,000 pixels and removes their hidden details, including the location. In the terminal, ⌘V is enough. They
+  are erased from the server when you end the session, after seven days at the latest.
 
 ### Approve a folder
 

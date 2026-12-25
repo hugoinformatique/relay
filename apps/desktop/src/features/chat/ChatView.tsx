@@ -15,6 +15,7 @@ import { Pulse, Stream } from "@/ui/Water";
 import css from "./chat.module.css";
 import { Composer } from "./Composer";
 import { useAgentThread, useConversation } from "./data";
+import { pictures, useTray } from "./images";
 import { Request } from "./Request";
 import { Thread } from "./Thread";
 import { Weight } from "./Weight";
@@ -135,6 +136,8 @@ export function ChatView({
 }) {
   const { chat, failure, outgoing, reader } = useConversation(server, session.id);
   const tool = t.shell.session.kinds[session.kind];
+  const { tray } = useTray(server, session.id);
+  const [dropping, setDropping] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
   const dock = useRef<HTMLDivElement>(null);
   const { scroller, away, toBottom, hold } = useBottom(agent ?? "", chat?.items[0]?.id);
@@ -263,9 +266,9 @@ export function ChatView({
           tool={tool}
           active={active}
           busy={busy}
-          onSend={async (message) => {
+          onSend={async ({ text: message, images }) => {
             toBottom();
-            await reader.send(message);
+            await reader.send(message, images);
           }}
           onInterrupt={reader.interrupt}
           onTerminal={onTerminal}
@@ -275,7 +278,25 @@ export function ChatView({
   };
 
   return (
-    <div ref={frame} className={css.frame}>
+    <div
+      ref={frame}
+      className={css.frame}
+      data-drop={dropping || undefined}
+      onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+        setDropping(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false);
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDropping(false);
+        void tray.add(pictures(event.dataTransfer));
+      }}
+    >
       <div ref={scroller} className={css.scroller} tabIndex={-1}>
         <div className={css.column} role="log" aria-label={text.thread} aria-live="off">
           {agent ? (

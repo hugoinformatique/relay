@@ -189,12 +189,12 @@ public actor DemoServer: Wire {
 
   // MARK: Réactions
 
-  private func said(_ id: String, _ text: String) {
+  private func said(_ id: String, _ message: SendMessage) {
     count += 1
     since[id] = now
     change(id) { chat in
       chat.busy = true
-      chat.items.append(self.item((chat.items.last?.order ?? 0) + 1, .user(.init(images: 0, text: text))))
+      chat.items.append(self.item((chat.items.last?.order ?? 0) + 1, .user(.init(images: message.images.count, text: message.text))))
     }
     _ = Task {
       try await Task.sleep(for: pace)
@@ -343,8 +343,11 @@ public actor DemoServer: Wire {
       return try answer(chat)
     case ("GET", "chat", 2): return try recorded("commands")
     case ("GET", "chat", 3): return try recorded("chat-\(id)-\(rest[2])")
+    case ("POST", "images", 1):
+      count += 1
+      return try answer(SavedImage(id: "demo-image-\(count)", path: ""))
     case ("POST", "chat", 2):
-      if rest[1] == "messages" { said(id, try body(SendMessage.self).text) } else {
+      if rest[1] == "messages" { said(id, try body(SendMessage.self)) } else {
         change(id) { chat in
           Self.settle(&chat, .stopped)
           chat.busy = false

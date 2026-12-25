@@ -34,7 +34,7 @@
 		</dict>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Pour scanner le code affiché par Relay sur votre Mac.</string>
+	<string>Pour scanner le code affiché par Relay, ou joindre une photo à un message.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Pour confirmer que c’est bien vous avant d’autoriser un agent.</string>
 	<key>NSLocalNetworkUsageDescription</key>

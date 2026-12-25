@@ -94,6 +94,10 @@ export const chat = {
     inTerminal: "dans le terminal",
     blocked: "Répondez d’abord à la question ci-dessus",
     offline: "Hors ligne. Votre message reste ici.",
+    attach: "Joindre une image",
+    images: "Images à envoyer",
+    image: (index: number) => `Image ${index}`,
+    removeImage: (index: number) => `Retirer l’image ${index}`,
   },
 
   request: {

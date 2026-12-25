@@ -131,6 +131,26 @@ fn written(text: &str) -> String {
     cut(out.trim(), TEXT_LIMIT).0
 }
 
+/// Texte sans les repères `[Image #1]` que l'outil y laisse, et leur nombre : le fil compte les
+/// images à part.
+fn without_marks(text: &str) -> (String, u32) {
+    let (mut out, mut rest, mut count) = (String::with_capacity(text.len()), text, 0);
+    while let Some(start) = rest.find("[Image #") {
+        let after = &rest[start + "[Image #".len()..];
+        let digits = after.bytes().take_while(u8::is_ascii_digit).count();
+        out.push_str(&rest[..start]);
+        if digits > 0 && after[digits..].starts_with(']') {
+            count += 1;
+            rest = after[digits + 1..].strip_prefix(' ').unwrap_or(&after[digits + 1..]);
+        } else {
+            out.push_str("[Image #");
+            rest = after;
+        }
+    }
+    out.push_str(rest);
+    (out.trim().to_owned(), count)
+}
+
 impl Parser {
     pub fn new(cwd: &Path) -> Self {
         Self {
@@ -256,7 +276,10 @@ impl Parser {
             return;
         }
         let images = blocks.iter().filter(|block| block["type"] == "image").count();
-        let text = written(&text);
+        let mut text = written(&text);
+        if images > 0 {
+            text = without_marks(&text).0;
+        }
         let Some(id) = record["uuid"].as_str() else { return };
         if text.is_empty() && images == 0 {
             return;
@@ -434,8 +457,9 @@ impl Parser {
             return;
         }
         let text = written(&tools::result_text(&attachment["prompt"]));
-        if let Some(id) = record["uuid"].as_str().filter(|_| !text.is_empty()) {
-            thread.put(id, at, ChatContent::User { text, images: 0 });
+        let (text, images) = without_marks(&text);
+        if let Some(id) = record["uuid"].as_str().filter(|_| !text.is_empty() || images > 0) {
+            thread.put(id, at, ChatContent::User { text, images });
         }
     }
 
@@ -447,8 +471,8 @@ impl Parser {
                 let Some(content) = content.filter(|text| !text.starts_with('<')) else { return };
                 self.queue_count += 1;
                 let id = format!("queued:{}", self.queue_count);
-                let text = written(content);
-                thread.put(&id, at, ChatContent::User { text, images: 0 });
+                let (text, images) = without_marks(&written(content));
+                thread.put(&id, at, ChatContent::User { text, images });
                 self.queued.push_back((id, content.to_owned()));
             }
             Some("remove" | "dequeue" | "popAll") => {

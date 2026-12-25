@@ -317,10 +317,10 @@ function converse() {
     finishLines(name, output);
   }
 
-  async function answer(line) {
+  async function answer(line, pictures) {
     if (line.startsWith("/")) return slash(line);
     working = { stopped: false };
-    said(line);
+    said(pictures.length ? [{ type: "text", text: line }, ...pictures] : line);
     await hook("UserPromptSubmit", { prompt: line });
     out(spinner);
     await sleep(PACE * 2);
@@ -348,14 +348,26 @@ function converse() {
 
   let queue = Promise.resolve();
   function submit() {
-    const line = typed;
+    const [line, pictures] = [typed, images];
     typed = "";
+    images = [];
     if (!line.trim()) return prompt();
     out("\n");
-    queue = queue.then(() => answer(line)).then(() => {
+    queue = queue.then(() => answer(line, pictures)).then(() => {
       working = null;
       prompt();
     });
+  }
+
+  // Comme la vraie commande : un collage qui n'est que le chemin d'une image la joint au message.
+  let images = [];
+  let pasted = 0;
+  function attach() {
+    const file = typed.slice(pasted);
+    const type = { ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp" }[path.extname(file)];
+    if (!type || !path.isAbsolute(file) || !fs.existsSync(file)) return;
+    images.push({ type: "image", source: { type: "base64", media_type: type, data: fs.readFileSync(file, "base64") } });
+    typed = `${typed.slice(0, pasted)}[Image #${images.length}]`;
   }
 
   let pasting = false;
@@ -365,6 +377,8 @@ function converse() {
       const marker = /^\x1b\[20([01])~/.exec(rest);
       if (marker) {
         pasting = marker[1] === "0";
+        if (pasting) pasted = typed.length;
+        else attach();
         rest = rest.slice(marker[0].length);
         continue;
       }

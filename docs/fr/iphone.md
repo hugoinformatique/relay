@@ -59,7 +59,7 @@ Pour se passer du Mac dès le départ, [installez l'agent à la main](agent.md#c
 | Où | Ce que vous pouvez faire |
 |---|---|
 | **Agents** | voir qui travaille et à quelle étape, répondre, ouvrir, renommer, arrêter, rouvrir ou terminer une session |
-| **Conversation** | lire et écrire, déplier les étapes et les fichiers modifiés, commandes `/`, suivre un sous-agent, changer de compte |
+| **Conversation** | lire et écrire, joindre des images, déplier les étapes et les fichiers modifiés, commandes `/`, suivre un sous-agent, changer de compte |
 | **Terminal** | la même session, avec Échap, Tab, Ctrl, les signes utiles et un joystick pour les flèches ; pincer change la taille |
 | **Projets** | état Git, fichiers modifiés, commits, branches, copies de travail, nouvelle session dans ce dossier |
 | **Relectures** | pull requests : vérifications, fichiers, discussion, avis, fusion, relecture par une IA |

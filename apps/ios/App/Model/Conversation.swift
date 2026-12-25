@@ -6,6 +6,7 @@ import SwiftUI
   struct Outgoing: Identifiable, Hashable {
     let id = UUID()
     var text: String
+    var images = 0
     /// Dernier message de l'utilisateur connu au moment de l'envoi.
     var after: Int
   }
@@ -17,6 +18,8 @@ import SwiftUI
   /// Envoyés, pas encore repris par l'outil.
   private(set) var outgoing: [Outgoing] = []
   private(set) var commands: [ChatCommand]?
+  /// Images jointes au prochain message.
+  private(set) var pictures: [Picture] = []
   var draft: String { didSet { Vault.shared.set(draft.isEmpty ? nil : draft, forKey: "draft.\(session)") } }
 
   /// Affichée, ou en attente d'une réponse : elle se relit à chaque changement.
@@ -79,13 +82,31 @@ import SwiftUI
   }
 
   func send(_ text: String) async throws {
-    let message = Outgoing(text: text, after: chat?.lastUserOrder ?? -1)
+    let joined = pictures
+    let message = Outgoing(text: text, images: joined.count, after: chat?.lastUserOrder ?? -1)
+    pictures = []
     outgoing.append(message)
-    do { try await api.say(session, text) } catch {
+    do { try await api.say(session, text, images: joined.compactMap(\.saved)) } catch {
       outgoing.removeAll { $0.id == message.id }
+      pictures = joined + pictures
       throw error
     }
   }
+
+  /// La vignette s'affiche tout de suite, l'envoi suit : écrire le message laisse le temps à l'image d'arriver.
+  func attach(_ data: Data) async throws {
+    let ready = try await PictureFile.prepare(data)
+    guard pictures.count < Picture.most else { throw Failure("too_many_images") }
+    let picture = Picture(thumb: ready.thumb)
+    pictures.append(picture)
+    Task {
+      let saved = await AppModel.shared.attempt { try await api.add(image: ready.data, to: session) }
+      guard let index = pictures.firstIndex(where: { $0.id == picture.id }) else { return }
+      if let saved { pictures[index].saved = saved.id } else { pictures.remove(at: index) }
+    }
+  }
+
+  func detach(_ id: Picture.ID) { pictures.removeAll { $0.id == id } }
 
   /// Première demande d'une session neuve : l'outil met quelques secondes à démarrer.
   func open(with text: String) {

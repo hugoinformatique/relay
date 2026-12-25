@@ -652,8 +652,72 @@ button.step {
 .write {
   display: flex;
   align-items: end;
+  gap: 6px;
+  padding: 7px;
+}
+
+.tray {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  padding: 7px 7px 7px 22px;
+  padding: 12px 14px 2px;
+}
+
+.tray li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  animation: settle 200ms var(--out);
+}
+
+.tray li > * {
+  grid-area: 1 / 1;
+}
+
+.tray img,
+.pictures img {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.tray [data-sending] img {
+  opacity: 0.45;
+}
+
+.tray button {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--thick);
+  cursor: pointer;
+}
+
+/* La cible dépasse le rond, trop petit pour un clic pressé. */
+.tray button::after {
+  position: absolute;
+  inset: -6px;
+  content: "";
+}
+
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 6px;
+}
+
+.frame[data-drop] .base {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .write textarea {
@@ -677,6 +741,9 @@ button.step {
 .write button {
   width: 36px;
   min-height: 36px;
+}
+
+.write textarea ~ button {
   color: var(--accent-ink);
 }
 

@@ -1,12 +1,13 @@
-import { ArrowUp, Stop } from "@phosphor-icons/react";
+import { ArrowUp, Paperclip, Stop, X } from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { ChatCommand } from "@/lib/api";
 import { useAction, useLink } from "@/lib/server";
 import { t } from "@/lib/text";
-import { FailureNotice, IconButton } from "@/ui";
+import { FailureNotice, IconButton, Spinner } from "@/ui";
 import { claimFocus } from "@/ui/focus";
 import css from "./chat.module.css";
 import { useCommands } from "./data";
+import { pictures, useTray, type Attachment } from "./images";
 
 const text = t.chat.composer;
 const TALLEST = 200;
@@ -47,11 +48,13 @@ export function Composer({
   tool: string;
   active: boolean;
   busy: boolean;
-  onSend: (text: string) => Promise<void>;
+  onSend: (message: { text: string; images: Attachment[] }) => Promise<void>;
   onInterrupt: () => Promise<unknown>;
   onTerminal: () => void;
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  const { images, failure: refused, tray } = useTray(server, session);
   const [value, setValue] = useState(() => drafts.get(session) ?? "");
   const [picked, setPicked] = useState(0);
   const [closed, setClosed] = useState(false);
@@ -62,7 +65,9 @@ export function Composer({
   const chosen = found?.[Math.min(picked, found.length - 1)];
   const send = useAction(onSend);
   const stop = useAction(onInterrupt);
-  const failure = send.error ?? stop.error;
+  const failure = send.error ?? stop.error ?? refused;
+  const sending = images.some((image) => !image.id);
+  const nothing = !value.trim() && images.length === 0;
   const recall = useRef(-1);
 
   const write = (next: string) => {
@@ -81,16 +86,25 @@ export function Composer({
 
   const submit = (message = value) => {
     const content = message.trim();
-    if (!content || offline) return;
+    if ((!content && images.length === 0) || sending || offline) return;
     const command = commands?.find(({ name }) => content.split(/\s/)[0] === `/${name}`);
     write("");
     recall.current = -1;
-    past.set(session, [content, ...(past.get(session) ?? []).filter((old) => old !== content)]);
-    send.mutate(content, {
-      // Un menu du terminal ne se traduit pas : on y va avec la commande.
-      onSuccess: () => command?.terminal && onTerminal(),
-      onError: () => setValue((now) => now || content),
-    });
+    if (content) {
+      past.set(session, [content, ...(past.get(session) ?? []).filter((old) => old !== content)]);
+    }
+    const attached = tray.take();
+    send.mutate(
+      { text: content, images: attached },
+      {
+        // Un menu du terminal ne se traduit pas : on y va avec la commande.
+        onSuccess: () => command?.terminal && onTerminal(),
+        onError: () => {
+          setValue((now) => now || content);
+          tray.restore(attached);
+        },
+      },
+    );
   };
   const complete = (command: ChatCommand) => {
     if (command.argument_hint) write(`/${command.name} `);
@@ -168,7 +182,42 @@ export function Composer({
       )}
       {failure && <FailureNotice failure={failure} />}
       {offline && value && <p className={css.faint}>{text.offline}</p>}
+      {images.length > 0 && (
+        <ul className={css.tray} aria-label={text.images}>
+          {images.map(({ key, thumb, id }, index) => (
+            <li key={key} data-sending={!id || undefined}>
+              <img src={thumb} alt={text.image(index + 1)} />
+              {!id && <Spinner />}
+              <button
+                type="button"
+                aria-label={text.removeImage(index + 1)}
+                onClick={() => {
+                  tray.remove(key);
+                  field.current?.focus();
+                }}
+              >
+                <X size={11} weight="bold" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className={css.write}>
+        <input
+          ref={picker}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(event) => {
+            void tray.add([...(event.target.files ?? [])]);
+            event.target.value = "";
+            field.current?.focus();
+          }}
+        />
+        <IconButton label={text.attach} side="top" onClick={() => picker.current?.click()}>
+          <Paperclip size={17} />
+        </IconButton>
         <textarea
           ref={field}
           rows={1}
@@ -186,8 +235,14 @@ export function Composer({
             write(event.target.value);
           }}
           onKeyDown={press}
+          onPaste={(event) => {
+            const files = pictures(event.clipboardData);
+            if (files.length === 0) return;
+            event.preventDefault();
+            void tray.add(files);
+          }}
         />
-        {busy && !value.trim() ? (
+        {busy && nothing ? (
           <IconButton
             label={text.stop}
             combo="esc"
@@ -204,7 +259,8 @@ export function Composer({
             combo="enter"
             side="top"
             variant="primary"
-            disabled={!value.trim() || offline}
+            busy={sending}
+            disabled={nothing || offline}
             onClick={() => submit()}
           >
             <ArrowUp size={16} weight="bold" />

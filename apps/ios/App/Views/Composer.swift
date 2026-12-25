@@ -11,6 +11,8 @@ struct Composer: View {
   @Namespace private var glass
 
   private var text: String { conversation.draft.trimmingCharacters(in: .whitespacesAndNewlines) }
+  private var pictures: [Picture] { conversation.pictures }
+  private var isEmpty: Bool { text.isEmpty && pictures.isEmpty }
   private var isBusy: Bool { conversation.chat?.busy == true }
   private var isBlocked: Bool { conversation.chat?.requests.isEmpty == false }
 
@@ -19,23 +21,30 @@ struct Composer: View {
       if !matches.isEmpty { suggestions }
       GlassEffectContainer(spacing: 8) {
         HStack(alignment: .bottom, spacing: 8) {
-          TextField("Message", text: $conversation.draft, prompt: .hint(isBlocked ? "Répondez d’abord à la demande" : "Écrire à \(session.kind.toolName)"), axis: .vertical)
-            .lineLimit(1...7).focused($isWriting).disabled(isBlocked)
-            .padding(.horizontal, 18).padding(.vertical, 13)
-            .frame(minHeight: 50)
-            .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 25))
-            .glassEffectID("field", in: glass)
-            .accessibilityLabel("Message à \(session.kind.toolName)")
-          if isBusy, text.isEmpty {
+          PictureMenu(conversation: conversation).disabled(isBlocked)
+            .glassEffect(.regular.interactive(), in: .circle)
+            .glassEffectID("join", in: glass)
+          VStack(alignment: .leading, spacing: 0) {
+            if !pictures.isEmpty { PictureRow(pictures: pictures) { conversation.detach($0) } }
+            TextField("Message", text: $conversation.draft, prompt: .hint(isBlocked ? "Répondez d’abord à la demande" : "Écrire à \(session.kind.toolName)"), axis: .vertical)
+              .lineLimit(1...7).focused($isWriting).disabled(isBlocked)
+              .padding(.horizontal, 18).padding(.vertical, 13)
+              .frame(minHeight: 50)
+              .accessibilityLabel("Message à \(session.kind.toolName)")
+          }
+          .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 25))
+          .glassEffectID("field", in: glass)
+          if isBusy, isEmpty {
             action("Arrêter", "stop.fill", nil) { stop() }
-          } else if !text.isEmpty {
-            action("Envoyer", "arrow.up", Ink.accent) { send() }.disabled(isBlocked)
+          } else if !isEmpty {
+            action("Envoyer", "arrow.up", Ink.accent) { send() }.disabled(isBlocked || pictures.contains { $0.saved == nil })
           }
         }
       }
     }
     .padding(.horizontal, 12).padding(.vertical, 8)
-    .animation(.snappy(duration: 0.25), value: text.isEmpty)
+    .animation(.snappy(duration: 0.25), value: isEmpty)
+    .animation(.snappy(duration: 0.25), value: pictures.map(\.id))
     .animation(.snappy(duration: 0.25), value: isBusy)
     .task(id: conversation.draft.hasPrefix("/")) { if conversation.draft.hasPrefix("/") { await conversation.loadCommands() } }
   }

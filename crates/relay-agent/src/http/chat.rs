@@ -1,12 +1,14 @@
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use relay_protocol::chat::{Chat, ChatCommand, ChatReply, SendMessage};
+use relay_protocol::chat::{Chat, ChatCommand, ChatReply, SavedImage, SendMessage};
 
-use super::{Json, Shared};
+use super::system::LargeBody;
+use super::{Json, Shared, blocking};
 use crate::chat::Position;
 use crate::chat::hook::HookCall;
 use crate::error::ApiResult;
+use crate::images::{self, MAX_IMAGE};
 
 /// Appel de `relay-agent hook`, sur la socket d'administration seulement. La réponse à une demande
 /// d'autorisation n'arrive qu'une fois la décision prise.
@@ -44,8 +46,25 @@ pub async fn send(
     Path(id): Path<String>,
     Json(message): Json<SendMessage>,
 ) -> ApiResult<StatusCode> {
-    app.chats.send(&id, &message.text).await?;
+    app.chats.send(&id, &message.text, &message.images).await?;
     Ok(StatusCode::ACCEPTED)
+}
+
+/// Dépose une image (PNG, JPEG, GIF ou WebP, 5 Mo au plus) pour un prochain message de la session.
+#[utoipa::path(post, path = "/v1/sessions/{id}/images", params(("id" = String, Path)), request_body(content = Vec<u8>, content_type = "application/octet-stream"), responses((status = 201, body = SavedImage)), security(("token" = [])))]
+pub async fn add_image(
+    State(app): Shared,
+    Path(id): Path<String>,
+    LargeBody(data): LargeBody<MAX_IMAGE>,
+) -> ApiResult<(StatusCode, axum::Json<SavedImage>)> {
+    let session = app.sessions.get(&id)?.id;
+    let paths = app.paths.clone();
+    let saved = blocking(move || {
+        images::sweep(&paths);
+        images::save(&paths, &session, &data)
+    })
+    .await??;
+    Ok((StatusCode::CREATED, axum::Json(saved)))
 }
 
 /// Arrête ce que l'outil est en train de faire.

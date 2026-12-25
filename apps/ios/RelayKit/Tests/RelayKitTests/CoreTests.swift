@@ -311,6 +311,15 @@ import Testing
     }
   }
 
+  @Test func sendsPictures() async throws {
+    let first = try await api.add(image: Data([1]), to: "demo-1")
+    let second = try await api.add(image: Data([2]), to: "demo-1")
+    #expect(first.id != second.id)
+    try await api.say("demo-1", "Comme sur ces captures", images: [first.id, second.id])
+    let said = try await api.chat("demo-1").items.compactMap { if case .user(let said) = $0.content { said } else { nil } }
+    #expect(said.last == .init(images: 2, text: "Comme sur ces captures"))
+  }
+
   @Test func mergesAPullRequest() async throws {
     let pull = try await api.pull("projet-atelier-velo", 15)
     _ = try await api.merge("projet-atelier-velo", 15, MergePull(head: pull.head, method: .squash))

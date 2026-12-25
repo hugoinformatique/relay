@@ -17,7 +17,7 @@ use std::sync::{Arc, Mutex};
 
 use axum::Json;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
-use axum::extract::{Path, Query, Request, State};
+use axum::extract::{DefaultBodyLimit, Path, Query, Request, State};
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
@@ -115,7 +115,8 @@ async fn main() {
         pulse,
     });
     let router = axum::Router::new()
-        .route("/call/{name}", post(call))
+        // Une image jointe au chat passe par ici, en base64.
+        .route("/call/{name}", post(call).layer(DefaultBodyLimit::max(16 << 20)))
         .route("/events", any(follow))
         .route("/terminal", any(terminal))
         .route("/app-update", get(app_update))

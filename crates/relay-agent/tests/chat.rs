@@ -105,16 +105,31 @@ impl Stage {
         path: &str,
         body: Option<Value>,
     ) -> Option<(StatusCode, Value)> {
+        let body = body.map(|body| body.to_string().into_bytes()).unwrap_or_default();
+        self.request(method, path, "application/json", body).await
+    }
+
+    async fn upload(&self, path: &str, data: &[u8]) -> (StatusCode, Value) {
+        let sent = self.request(Method::POST, path, "application/octet-stream", data.to_vec());
+        sent.await.expect("l'agent ne répond pas")
+    }
+
+    async fn request(
+        &self,
+        method: Method,
+        path: &str,
+        kind: &str,
+        body: Vec<u8>,
+    ) -> Option<(StatusCode, Value)> {
         let stream = UnixStream::connect(self.paths.admin_socket()).await.ok()?;
         let (mut sender, connection) =
             hyper::client::conn::http1::handshake(TokioIo::new(stream)).await.ok()?;
         tokio::spawn(connection);
-        let body = body.map(|body| body.to_string().into_bytes()).unwrap_or_default();
         let request = Request::builder()
             .method(method)
             .uri(path)
             .header("host", "relay")
-            .header("content-type", "application/json")
+            .header("content-type", kind)
             .body(Full::new(bytes::Bytes::from(body)))
             .unwrap();
         let response = sender.send_request(request).await.ok()?;
@@ -349,6 +364,38 @@ async fn a_conversation_is_read_and_answered_from_the_api() {
     });
     assert_eq!(answers.count(), 1, "le texte provisoire ne reste pas en double");
     stage.idle(&session).await;
+
+    // Une image, avec puis sans texte.
+    let png = b"\x89PNG\r\n\x1a\n....";
+    let folder = format!("/v1/sessions/{session}/images");
+    let (status, error) = stage.upload(&folder, b"pas une image").await;
+    assert_eq!(
+        (status, &error["error"]["code"]),
+        (StatusCode::UNPROCESSABLE_ENTITY, &json!("invalid_image"))
+    );
+    let (status, saved) = stage.upload(&folder, png).await;
+    assert_eq!(status, StatusCode::CREATED, "{saved}");
+    let path = format!("/v1/sessions/{session}/chat/messages");
+    for text in ["regarde", ""] {
+        let message = json!({ "text": text, "images": [saved["id"], saved["id"]] });
+        let (status, body) = stage.call(Method::POST, &path, Some(message)).await;
+        assert_eq!(status, StatusCode::ACCEPTED, "{body}");
+        stage
+            .chat(&session, "images jointes", |chat| {
+                let content = json!({ "type": "user", "text": text, "images": 2 });
+                chat["items"].as_array().unwrap().iter().any(|item| item["content"] == content)
+            })
+            .await;
+        stage.idle(&session).await;
+    }
+    let unknown = json!({ "text": "regarde", "images": ["../../sessions.json"] });
+    let (status, _) = stage.call(Method::POST, &path, Some(unknown)).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let empty = json!({ "text": " ", "images": [] });
+    assert_eq!(
+        stage.call(Method::POST, &path, Some(empty)).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
 
     // Une question, répondue d'ici.
     let request = stage.ask(&session, "question").await;

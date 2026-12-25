@@ -13,6 +13,7 @@ import { Failure, transport, type TerminalHandle } from "@/lib/transport";
 import { Button, IconButton, Spinner } from "@/ui";
 import { claimFocus } from "@/ui/focus";
 import { dark, palette, strong } from "./palette";
+import { pictures, sendImage } from "../chat/images";
 import { pasted } from "./paste";
 import css from "./terminal.module.css";
 
@@ -52,6 +53,8 @@ export function TerminalView({
   const [phase, setPhase] = useState<Phase>({ name: "opening" });
   const [shown, setShown] = useState(false);
   const [searching, setSearching] = useState(false);
+  /** Image collée que le serveur n'a pas prise. */
+  const [refused, setRefused] = useState<Failure>();
 
   useEffect(() => {
     const element = host.current;
@@ -84,8 +87,22 @@ export function TerminalView({
     const paste = (event: ClipboardEvent) => {
       event.preventDefault();
       event.stopPropagation();
+      const files = pictures(event.clipboardData);
       const text = event.clipboardData?.getData("text/plain");
-      if (text) terminal.paste(pasted(text));
+      if (files.length > 0) void attach(files);
+      else if (text) terminal.paste(pasted(text));
+    };
+    // Le chemin seul, un collage par image : c'est ainsi que les outils IA joignent un fichier.
+    const attach = async (files: File[]) => {
+      setRefused(undefined);
+      try {
+        for (const file of files) {
+          const { path } = await sendImage(server, session, file);
+          if (!gone) terminal.paste(path);
+        }
+      } catch (error) {
+        if (!gone) setRefused(Failure.from(error));
+      }
     };
     element.addEventListener("paste", paste, { capture: true });
     // WebGL dessine le texte hors de la page : les tests le lisent dans le terminal.
@@ -245,6 +262,12 @@ export function TerminalView({
         <div className={`glass ${css.strip}`} data-plain role="status">
           <Spinner />
           {t.terminal.reconnecting}
+        </div>
+      )}
+      {phase.name === "live" && refused && (
+        <div className={`glass ${css.strip}`} role="alert">
+          {t.failure(refused.code).what}
+          <Button onClick={() => setRefused(undefined)}>{t.common.close}</Button>
         </div>
       )}
       {phase.name === "ended" && (

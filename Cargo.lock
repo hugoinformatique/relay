@@ -1955,6 +1955,7 @@ name = "relay-client"
 version = "0.3.0"
 dependencies = [
  "axum",
+ "base64 0.22.1",
  "bytes",
  "futures-util",
  "getrandom 0.4.4",

@@ -41,7 +41,7 @@ public final class PinnedWire: Wire {
     if let token { prepared.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
     if let body = request.body {
       prepared.httpBody = body
-      prepared.setValue("application/json", forHTTPHeaderField: "Content-Type")
+      prepared.setValue(request.type, forHTTPHeaderField: "Content-Type")
     }
     return prepared
   }

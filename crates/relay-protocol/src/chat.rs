@@ -280,7 +280,20 @@ pub enum ChatReply {
 /// Erreur `request_pending` (409) tant qu'une demande attend : le texte y répondrait par accident.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 pub struct SendMessage {
+    /// Peut être vide si une image est jointe.
     pub text: String,
+    /// Images déposées par `POST /v1/sessions/{id}/images`, dans l'ordre.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub images: Vec<String>,
+}
+
+/// Image déposée pour une session, gardée quelques jours.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct SavedImage {
+    /// À citer dans le message.
+    pub id: String,
+    /// Emplacement sur le serveur : collé dans un terminal, il joint l'image.
+    pub path: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

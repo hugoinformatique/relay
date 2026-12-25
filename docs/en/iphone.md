@@ -58,7 +58,7 @@ To do without the Mac from the start, [install the agent by hand](agent.md#comma
 | Where | What you can do |
 |---|---|
 | **Agents** | see who works and at which step, answer, open, rename, stop, reopen or end a session |
-| **Conversation** | read and write, unfold the steps and changed files, `/` commands, follow a subagent, change account |
+| **Conversation** | read and write, attach images, unfold the steps and changed files, `/` commands, follow a subagent, change account |
 | **Terminal** | the same session, with Esc, Tab, Ctrl, the useful signs and a joystick for the arrows; pinch changes the size |
 | **Projets** | Git state, changed files, commits, branches, worktrees, new session in this folder |
 | **Relectures** | pull requests: checks, files, discussion, review, merge, review by an AI |

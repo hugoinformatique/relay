@@ -8,6 +8,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 use std::time::Duration;
 
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD as BASE64;
 use bytes::Bytes;
 use hyper::Method;
 use relay_protocol::pairing;
@@ -122,6 +124,14 @@ struct Call {
     method: String,
     path: String,
     body: Option<Value>,
+}
+
+#[derive(Deserialize)]
+struct Picture {
+    server: String,
+    session: String,
+    /// En base64 : le passage de l'interface au cœur se fait en JSON.
+    data: String,
 }
 
 #[derive(Deserialize)]
@@ -279,6 +289,17 @@ impl Core {
                     return Err(Failure::new("invalid_request"));
                 }
                 self.link(&server)?.request(method, &path, body.as_ref()).await
+            }
+            "image_send" => {
+                let Picture { server, session, data } = args(value)?;
+                let image =
+                    BASE64.decode(data).map_err(|error| Failure::with("invalid_image", error))?;
+                let plain = |byte: u8| byte.is_ascii_alphanumeric() || byte == b'-';
+                if session.is_empty() || !session.bytes().all(plain) {
+                    return Err(Failure::new("invalid_request"));
+                }
+                let path = format!("/v1/sessions/{session}/images");
+                self.link(&server)?.upload(&path, image.into()).await
             }
             "greet_phones" => reply(self.greet_phones(&args::<ById>(value)?.server).await?),
             "pair_phone" => reply(self.pair_phone(&args::<ById>(value)?.server).await?),
