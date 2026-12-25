@@ -30,6 +30,10 @@ Les sous-agents apparaissent sous leur session, et un dessin montre les branches
 
 Quand une app tourne en développement, un bouton avec son port l'ouvre dans votre navigateur, pour chaque projet et chaque copie de travail. Elle passe par SSH, sans rien exposer sur Internet.
 
+### Répondre depuis l'iPhone
+
+L'app iPhone montre qui travaille et ce qui attend. Une autorisation se donne d'un glissement, ou depuis la Dynamic Island sans ouvrir l'app. Vous retrouvez aussi la conversation, le terminal, les projets, les pull requests et la consommation. Elle est écrite et essayée dans un simulateur, pas encore publiée. [Ce qu'elle fait et ce qui reste à prouver](docs/fr/iphone.md).
+
 ### Savoir d'où vient une panne
 
 Quand Claude Code ou Codex ne répond plus, Relay dit si le fournisseur a annoncé un incident. Il lit les pages de statut officielles des outils que vous avez installés et vous prévient dans la session concernée. [Fournisseurs suivis](docs/fr/app.md#état-des-services).

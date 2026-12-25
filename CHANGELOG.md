@@ -44,6 +44,21 @@
   / Status of the services: the official status pages of the installed AI vendors and of GitHub, read by the
   app. A banner warns when the tool of the session on screen is affected by an incident.
 
+- App iPhone, pas encore publiée : suivre et gérer les sessions, conversation, terminal, projets, pull requests et
+  consommation. Une autorisation se donne ou se refuse d'un glissement.
+  / iPhone app, not published yet: follow and manage sessions, conversation, terminal, projects, pull requests and
+  usage. A permission is given or refused with a slide.
+- Dynamic Island, écran verrouillé, widgets, centre de contrôle et Siri : ce que font les agents, et la réponse à
+  une demande sans ouvrir l'app.
+  / Dynamic Island, Lock Screen, widgets, Control Center and Siri: what the agents are doing, and the answer to a
+  request without opening the app.
+- Le serveur prévient lui-même l'iPhone par Apple, avec un contenu chiffré qu'Apple ne peut pas lire. Il faut la
+  clé d'envoi d'un compte développeur.
+  / The server notifies the iPhone through Apple by itself, with encrypted content Apple cannot read. It needs the
+  push key of a developer account.
+- « Ajouter un iPhone » dans les appareils autorisés : un QR code à usage unique, valable cinq minutes.
+  / “Ajouter un iPhone” in the authorised devices: a single-use QR code, valid for five minutes.
+
 ### Modifié / Changed
 
 - Fermer la fenêtre ne quitte plus l'app : l'icône de la barre de menus reste. ⌘Q quitte.

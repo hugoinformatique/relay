@@ -231,6 +231,26 @@ Recherche du 24/12/2026, avant le premier code de ces deux écrans.
   « Donner votre avis » ou « Fusionner » selon le moment. La fusion absente est expliquée, jamais grisée.
 - Les fichiers se replient, ouverts d'office jusqu'à trois. Les échanges réglés sont rangés à part.
 
+## App iPhone
+
+Recherche du 24/12/2026, avant le premier code de l'app.
+
+| Service | Requête | Résultat |
+|---|---|---|
+| Refero | étapes d'un agent, conversation mobile | Très utile : [étapes de Meta AI](https://refero.design/screens/aab32531-b454-462a-833b-525436228dca) (un filet relie les gestes), [Dot](https://refero.design/screens/34e5c6a5-678a-4523-b79b-81e2cba4a51a) (réponse sans bulle), blocs de code de ChatGPT |
+| 21st | carte à décider d'un geste | [Swipe Deck](https://21st.dev/@ddoemonn/components/swipe-deck) et [sa variante](https://21st.dev/@starc007/components/beui-swipe-deck) : la suivante se devine derrière |
+| Bencho | registre | Idée de `slide-confirm`, réécrite : une décision lourde demande une longue course |
+| Subframe, Palate | app mobile de suivi | Rien retenu |
+
+- **Accueil** : une phrase, pas un tableau de bord. Ce qui attend une réponse passe avant ce qui travaille.
+- **Le geste** : autoriser à droite, refuser à gauche. Un cran haptique à 112 points marque la décision, et la carte prend
+  la couleur de l'issue. Les boutons restent visibles : le geste est un raccourci, pas une devinette.
+- **La goutte** : pleine et bleue au travail, ambre quand elle attend, cochée à la fin. La même dans l'app, l'île et les
+  widgets. C'est la seule chose qui bouge d'elle-même, et seulement au travail.
+- **L'île** : fermée, la goutte et le temps ; ouverte, la demande et deux réponses. Jamais plus d'une phrase.
+- **Conversation** : les réponses de l'agent sans bulle, ses gestes réunis en une ligne qui se déplie.
+- **Verre** : barres, composeur et touches seulement. Le contenu reste sur des surfaces pleines.
+
 ## Les deux directions étudiées
 
 ### A. Atelier (trois zones, calme et familier)

@@ -54,6 +54,27 @@ publiée sans la clé, comme la 0.1.0, doit être remplacée une fois à la main
 Le workflow vérifie la signature avant d'écrire `latest.json`. Le remplacement réel d'une version par la
 suivante n'a pas encore été essayé.
 
+## App iPhone
+
+`ios-release.yml` compile l'app iPhone et l'envoie à TestFlight, pour les testeurs internes seulement. Il se lance
+à la main depuis `main`. Il n'a **pas encore été essayé** : il attend un compte Apple configuré.
+
+À faire une fois, dans le compte développeur :
+
+1. *Certificates, Identifiers & Profiles → Identifiers* : créer le groupe d'apps `group.<identifiant>`, puis trois
+   App ID, `<identifiant>`, `<identifiant>.island` et `<identifiant>.notice`, rattachés à ce groupe. Le premier a
+   aussi *Push Notifications* et *Time Sensitive Notifications*. L'identifiant du projet est
+   `fr.hugoinformatique.relay.ios`.
+2. *App Store Connect → Apps* : créer l'app avec ce premier identifiant.
+3. *App Store Connect → Users and Access → Integrations* : une clé d'API avec le rôle *Admin*, que demande la
+   signature gérée par Apple.
+
+Secrets GitHub : `APPLE_API_ISSUER`, `APPLE_API_KEY` et `APPLE_API_PRIVATE_KEY`, les mêmes que ci-dessus, et
+`APPLE_TEAM_ID`. La variable `RELAY_IOS_BUNDLE_ID` remplace l'identifiant du projet si besoin.
+
+La clé d'envoi des notifications (APNs) est une autre clé `.p8`. Elle va sur votre serveur, jamais dans GitHub :
+[iphone.md](iphone.md#envois-du-serveur).
+
 ## Avant de rendre le dépôt public
 
 1. Lancer `gitleaks git` ou un outil équivalent : tout l'historique devient lisible, pas seulement les

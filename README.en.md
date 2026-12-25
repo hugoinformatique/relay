@@ -30,6 +30,10 @@ Subagents show under their session, and a drawing shows the Git branches moving 
 
 When an app runs in development, a button with its port opens it in your browser, for each project and each working copy. It goes through SSH, exposing nothing to the Internet.
 
+### Answer from the iPhone
+
+The iPhone app shows who is working and what is waiting. A permission is given with a slide, or from the Dynamic Island without opening the app. You also find the conversation, the terminal, projects, pull requests and usage. It is written and tried in a simulator, not published yet. [What it does and what remains to be proven](docs/en/iphone.md).
+
 ### Know where an outage comes from
 
 When Claude Code or Codex stops answering, Relay tells you whether the vendor has announced an incident. It reads the official status pages of the tools you installed and warns you in the session concerned. [Vendors followed](docs/en/app.md#status-of-the-services).

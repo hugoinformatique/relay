@@ -1,6 +1,6 @@
 # Relay : plan
 
-Mis à jour le 24/12/2026. Le détail technique est dans [ARCHITECTURE.md](ARCHITECTURE.md), les changements
+Mis à jour le 25/12/2026. Le détail technique est dans [ARCHITECTURE.md](ARCHITECTURE.md), les changements
 dans [CHANGELOG.md](CHANGELOG.md).
 
 Une étape est terminée quand son critère est rempli **et** que `cargo fmt`, `clippy`, les tests, ESLint et
@@ -27,6 +27,7 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 | 15. Un Mac comme serveur | non commencée | voir plus bas |
 | 16. État des services | codée, pages réelles lues, incident passé rejoué | pendant une vraie panne d'un fournisseur, le bandeau l'annonce dans la session concernée |
 | 17. Pull requests | codée, lecture essayée sur de vrais dépôts publics | à deux sur un vrai dépôt, une pull request est relue, corrigée puis fusionnée depuis Relay |
+| 18. App iPhone | codée, essayée dans un simulateur | sur un vrai iPhone, app fermée et téléphone verrouillé, on autorise une commande depuis l'île et l'agent repart |
 
 ## Comment c'est testé
 
@@ -42,6 +43,8 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
   leurs vrais SSH, `ufw` et `fail2ban` : réglages gardés, retour arrière, terminal fermé en route, serveur coupé net
   pendant l'attente, deux passages à la fois.
 - **App livrée** : sur un Mac de GitHub, elle démarre et reste ouverte 15 secondes.
+- **App iPhone** : modèles Swift et vraies réponses de l'agent comparés sous Linux ; sur un Mac de GitHub, liaison
+  épinglée face à un faux agent, parcours et captures dans un simulateur, île comprise.
 
 ## Pas encore testé
 
@@ -54,6 +57,8 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 - Passage d'une conversation entre deux vrais abonnements, après une vraie limite atteinte.
 - Pull requests : connexion à GitHub menée au bout depuis l'app, avis et fusion sur un vrai dépôt, file de
   fusion, dépôt d'une organisation avec authentification unique (SSO).
+- Sur un vrai iPhone : QR code, liaison par Tailscale, envois d'Apple, île app fermée, Face ID, retour haptique,
+  Trousseau partagé avec les extensions. Envoi à TestFlight.
 - Connexion à un vrai compte pour chaque outil du catalogue, et reconnexion MCP menée au bout.
 - Binaires ARM64, compilés seulement. Signature Apple.
 - VPS sans systemd autre que simulé, vrai redémarrage de la machine, vraie commande `sudo` de l'app.

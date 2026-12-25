@@ -1,6 +1,6 @@
 # Relay
 
-App Mac (Tauri 2) et agent Linux (Rust) pour travailler avec des agents IA sur un VPS.
+App Mac (Tauri 2), app iPhone (SwiftUI) et agent Linux (Rust) pour travailler avec des agents IA sur un VPS.
 Architecture et décisions : `ARCHITECTURE.md`. Avancement : `PLAN.md`. Limites : `ROOT-LIMITS.md`.
 
 ## Commandes
@@ -21,6 +21,11 @@ npm run test:app                      # parcours Playwright face au vrai agent
 cargo run -p relay-client --example glyphs > planche.ppm   # dessins de la barre de menus
 README_SHOTS=dossier npx playwright test readme   # refait les images de docs/images (PNG, à passer en WebP)
 cd src-tauri && cargo-zigbuild clippy --target aarch64-apple-darwin -- -D warnings   # coque Mac
+```
+
+```bash
+apps/ios/scripts/test-kit.sh                 # cœur Swift sous Linux (Docker) ; types.mjs après un changement de l'API
+git push origin HEAD:refs/heads/ci/ios       # compile et essaie l'app iPhone sur un Mac de GitHub (ios.yml), minutes comptées dix fois
 ```
 
 `cargo test -p relay-agent --test terminal -- --ignored` compare de vrais Claude Code et Codex.
@@ -44,6 +49,9 @@ une machine partagée. Les autres tests lisent un faux système par `RELAY_SYSTE
   `dev/claude.js` y joue Claude Code : les messages « question », « autorisation », « plan » et
   « limite » les déclenchent ; `~/.demo/ask-folder` lui fait demander l'approbation du dossier.
 - `apps/desktop/src` : `app/` fenêtre, `features/` écrans, `ui/` composants, `lib/fr/` tous les textes.
+- `apps/ios` : `RelayKit` cœur sans interface (`API.swift` est généré), `Shared` compilé dans l'app et ses extensions,
+  `Island` activité en direct et widgets, `Notice` déchiffre les notifications, `Demo` réponses enregistrées par
+  `scripts/record.py`, `scripts/fake-agent.mjs` faux agent des essais. Agent : `live.rs` et `push/`.
 - `apps/desktop/src-tauri` : coque mince (Trousseau, menu, barre de menus, updater). Ne se compile que pour macOS.
 
 ## Règles
@@ -68,5 +76,7 @@ une machine partagée. Les autres tests lisent un faux système par `RELAY_SYSTE
 - Un outil en cours de mise à jour n'ouvre aucune session : passer par `upkeep::ready`.
 - Une route ajoutée à l'agent s'ouvre à l'interface dans `core.rs::open_to_interface` (un test le rappelle).
 - Contenu d'une skill : lu, jamais exécuté. Prix et stock d'une offre : lus et datés, jamais supposés.
+- iPhone : dans `Shared`, tout est `nonisolated` (l'app est isolée sur le fil principal, pas ses extensions). Une demande
+  partielle ne s'autorise jamais hors de l'app. `AgentsAttributes` fait partie du contrat : l'agent le nomme.
 - Docs en français et en anglais dans le même changement.
 - Dépôt destiné au public : ni prénom, ni nom de machine, ni chemin personnel, y compris dans les commits.

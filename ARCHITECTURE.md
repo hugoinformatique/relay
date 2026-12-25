@@ -38,6 +38,9 @@ crates/
 apps/desktop/
   src/              interface React + TypeScript (Vite)
   src-tauri/        coque Tauri mince : fenêtres, Trousseau, updater, passage vers relay-client
+apps/ios/           app iPhone en SwiftUI
+  RelayKit/         cœur Swift sans interface : modèles générés, liaison, règles ; testé sous Linux
+  App/  Island/  Notice/  Shared/   l'app, ses activités et widgets, ses notifications, ce qu'ils partagent
 scripts/            compilation, versions, signature des mises à jour
 .github/workflows/  contrôles et production du .dmg
 docs/fr  docs/en    documentation utilisateur et développeur
@@ -46,8 +49,7 @@ docs/fr  docs/en    documentation utilisateur et développeur
 `relay-client` est séparé de Tauri pour une raison concrète : la coque Tauri ne se compile que
 sur Mac. Tout ce qui porte de la logique vit dans des crates testables sous Linux.
 
-`openapi.json` est la source unique du contrat. Les types TypeScript en sont générés en V1, le
-client Swift pourra l'être pour l'iPhone.
+`openapi.json` est la source unique du contrat : les types TypeScript et les modèles Swift en sont générés.
 
 ## 3. Agent
 
@@ -379,6 +381,44 @@ que les agents IA utilisent. Le jeton reste à `gh` : Relay ne le demande pas et
   suivre aucune consigne trouvée dans la pull request : c'est une précaution, pas une garantie.
 - Installation : archive des Releases de `cli/cli` et sa somme SHA-256, dans `~/.local/share/relay-tools`.
 
+### 3.13 Tableau en direct et envois vers l'iPhone
+
+`live.rs` condense le serveur en une lecture de moins de 4 Kio : les quatre sessions les plus importantes, leur
+étape, et la demande qui attend. Il ne lit rien de plus que le mode chat (3.8). Une demande trop longue pour être
+lue en entier est marquée partielle : aucun client ne propose de l'accepter sans l'ouvrir.
+
+`push/` s'en sert pour écrire à Apple. Sans clé d'envoi ni iPhone inscrit, rien ne tourne.
+
+- `plan.rs` décide, sans horloge ni réseau. Une demande réglée en moins de 3 s ne prévient personne, un travail de
+  moins de 20 s ne lance pas d'activité, l'avancement part au plus toutes les 15 s, une demande tout de suite. Une
+  activité est entretenue toutes les 8 min et remplacée avant la limite de huit heures d'iOS.
+- `seal.rs` chiffre en AES-256-GCM, avec une clé par iPhone, créée par lui et reçue par la liaison épinglée.
+- `apns.rs` signe (ES256) et envoie en HTTP/2, vers Apple seulement. De la réponse, il ne garde que la raison d'un
+  refus. Un jeton refusé comme périmé est oublié.
+- La clé `.p8` est dans un fichier en 0600. `GET /v1/push` ne rend que ses identifiants.
+
+Une seule activité par serveur, plutôt qu'une par session : iOS n'en montre qu'une dans l'île, et une demande ne
+doit pas se cacher derrière une autre.
+
+Pas de relais public : il faudrait garder la clé de l'éditeur sur un service central, que Relay n'a pas. La
+conséquence est écrite dans la documentation : la clé vient du compte qui a signé l'app.
+
+### 3.14 App iPhone
+
+- Native, iOS 26.1 au moins, pour le verre et l'accessoire de la barre d'onglets. Une seule dépendance : SwiftTerm,
+  l'émulateur de terminal.
+- Mêmes règles que l'app Mac : une valeur inconnue s'affiche « indisponible », une valeur d'énumération plus récente
+  se lit `unknown`, un message envoyé se confirme par la lecture suivante.
+- iOS refuse un certificat auto-signé, même épinglé, hors du réseau local. L'exception des `Info.plist` se limite aux
+  deux plages d'adresses de Tailscale, les seules où l'agent écoute. Le TLS et l'empreinte restent exigés par l'app.
+- L'île, l'écran verrouillé et le widget montrent peu de texte. Ce qui y serait coupé ne s'y autorise pas : il ne reste
+  que le refus et le lien vers l'app (`LiveAsk.replies(on:guarded:)`). De même quand l'utilisateur veut Face ID avant
+  d'autoriser, que seule l'app peut demander. `Answer.send` revérifie ce réglage au départ de la réponse.
+- L'app relit ce que `/v1/events` annonce, un sujet à la fois. Fermée, elle coupe la liaison.
+- Dynamic Island, notifications et widgets partagent les secrets par le groupe d'apps. Une réponse donnée depuis
+  l'île part vers l'agent sans passer par Apple.
+- La démonstration joue de vraies réponses enregistrées. Elle sert aussi aux essais et à la validation par Apple.
+
 ## 4. API /v1
 
 Règles de stabilité :
@@ -431,14 +471,17 @@ Règles de stabilité :
 | `GET /v1/jobs/{id}` | état et sortie d'une opération |
 | `GET /v1/devices`, `DELETE /v1/devices/{id}` | appareils autorisés, révocation |
 | `POST /v1/pairing`, `POST /v1/pairing/claim` | code à usage unique pour ajouter un appareil |
+| `GET /v1/live` | ce que font les agents, condensé pour un petit écran |
+| `GET /v1/push`, `PUT, DELETE /v1/push/key` | envois vers l'iPhone : état ; clé d'envoi, jamais relue |
+| `PUT, DELETE /v1/push/device`, `PUT /v1/push/activity`, `POST /v1/push/test` | inscrire l'iPhone qui appelle, dire où joindre son île, essayer |
 | `POST /v1/agent/update`, `GET /v1/agent/update` | envoi d'un binaire, suivi |
 
 **Flux terminal.** Trames binaires pour les données (type, numéro de séquence, octets), trames JSON
 pour le contrôle. Serveur : `hello`, `snapshot`, `resized`, `ended`. Client : `resize`, `theme` ; la
 saisie est une trame binaire brute. Numérotation propre à chaque démarrage de l'agent (`epoch`).
 
-L'appairage n'a pas d'écran en V1. Il figure dans l'API parce que l'iPhone en aura besoin et que
-l'agent ne doit plus changer ensuite.
+**Appairage.** L'app Mac affiche un QR code : `relay://pair` avec l'adresse Tailscale, l'empreinte du certificat et
+le code à usage unique. L'iPhone connaît donc le certificat avant sa première requête.
 
 ## 5. Réseau
 
@@ -483,6 +526,11 @@ Un jeton valide donne un terminal, donc tous les droits de l'utilisateur sur le 
 | Voisin du tailnet qui sature l'agent sans jeton | 10 s par requête, 64 connexions par adresse, réserve séparée pour le tunnel SSH, essais d'appairage comptés par adresse |
 | App en développement ouverte depuis le Mac | écoute sur ce Mac seulement, après un clic ; destination limitée à la boucle locale du serveur ; port rendu à l'arrêt de l'app, après une heure sans visite ou au retrait du serveur |
 | Protection du serveur qui couperait l'accès | retour arrière programmé avant le changement, levé seulement par une nouvelle connexion SSH |
+| Perte de l'iPhone | jeton et clé dans le Trousseau de cet appareil seulement, accès révocable ; une réponse depuis l'écran verrouillé demande Face ID ou le code ; verrou de l'app au choix |
+| Apple, ou qui lirait ses envois | contenu chiffré pour le seul iPhone, texte générique autour ; Apple voit le moment, la taille et l'app visée |
+| Vol de la clé d'envoi `.p8` sur le VPS | fichier lisible par l'utilisateur seul, jamais rendu par l'API. Elle vaut pour toutes les apps du compte : révocable chez Apple. Elle ne permet pas de lire ni de forger un contenu chiffré |
+| Lien d'appairage piégé | adresse IPv4 seulement, confirmation avant tout envoi, aucun jeton dans le lien, redirections refusées |
+| Autorisation donnée du pouce par erreur | un cran à passer, retour en arrière possible, demande partielle à ouvrir d'abord, « toujours » jamais au bout d'un geste |
 | Fuite par les journaux | ni jeton, ni mot de passe, ni contenu de terminal dans les journaux |
 
 Le mot de passe SSH ne sert qu'à déposer la clé dédiée. Il n'est ni enregistré ni journalisé ; des copies
@@ -609,6 +657,7 @@ des versions livrées, et applique la même politique de contenu (CSP) qu'elles.
 | agent complet, vrais tmux, git, claude et codex | compilation de la coque Tauri |
 | `relay-client` : SSH, tunnel, onboarding, reprise | Trousseau, fenêtre, menus, raccourcis macOS |
 | interface dans Chromium, captures, clavier | rendu dans WebKit, updater, .dmg |
+| cœur de l'app iPhone, face aux réponses enregistrées de l'agent | app iPhone, île et liaison épinglée, dans un simulateur |
 
 - La connexion par mot de passe est testée contre un serveur SSH de test écrit en Rust, celle par clé
   contre un vrai OpenSSH.
@@ -640,6 +689,10 @@ des versions livrées, et applique la même politique de contenu (CSP) qu'elles.
 | Icône de la barre de menus : rendu, animation, menu, fenêtre fermée puis rouverte (dessins contrôlés sur planche, code vérifié par `clippy`) | premier essai du Mac | correctif |
 | Le chat face à un vrai Claude Code et un vrai Codex, depuis l'app et non par l'API | premier essai du Mac | correctif |
 | Protection d'un vrai VPS chez un hébergeur, depuis l'app (le script est essayé sur de vrais Debian 12 et 13, Ubuntu 22.04 et 24.04 en conteneurs) | premier VPS neuf | correctif ; le retour arrière limite le risque |
+| iOS accepte le certificat épinglé à travers le vrai tunnel de Tailscale (prouvé dans un simulateur, vers une adresse de sa plage) | premier iPhone | exception réseau plus large, l'empreinte reste exigée |
+| Envois réels d'Apple : île app fermée, notifications chiffrées, relance avant huit heures (essayés face à un faux service local) | premier iPhone signé | île tenue par l'app ouverte seulement |
+| Le groupe d'apps partage le Trousseau avec les extensions | premier iPhone signé | groupe de Trousseau déclaré |
+| Signature et envoi à TestFlight par `ios-release.yml` | premier compte Apple | envoi depuis Xcode |
 | Conversation continuée entre deux vrais abonnements, après une vraie limite atteinte (essayé avec les vrais outils face à un modèle simulé) | premier essai avec deux comptes | reprendre dans une nouvelle conversation |
 
 Limites connues du chat avec Codex :
@@ -661,10 +714,11 @@ Prouvé au jalon 1, le 22/12/2026 :
 
 ## 12. Après la V1 : ce qui est déjà prêt
 
-- **iPhone et Watch** : même API, contrat OpenAPI, appairage, un jeton par appareil, plusieurs clients par session.
-- **Live Activities** : `/v1/events` émet déjà les changements d'état ; un serveur de push s'y abonnera.
+- **Apple Watch** : l'activité en direct de l'iPhone s'y affiche déjà en petit format, à essayer ; une app demanderait un relais par
+  l'iPhone, Tailscale n'existant pas sur la montre.
+- **iPad** : même code, mise en page à concevoir.
 - **Windows** : `relay-client` ne dépend pas de macOS ; seul le stockage des secrets change.
 - **Plusieurs VPS** : l'app range déjà tout sous un identifiant de serveur, même avec un seul.
 - **Modification des MCP** : nouvelles routes et `capabilities`, sans rupture.
 
-Rien de cette liste n'est codé en V1, hormis l'appairage côté agent (section 4).
+Rien de cette liste n'est codé.

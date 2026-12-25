@@ -1,0 +1,128 @@
+# L'app iPhone
+
+[English](../en/iphone.md) · [Index](README.md) · [L'app Mac](app.md) · [L'agent](agent.md)
+
+L'app parle directement à l'agent de votre serveur, par son adresse Tailscale. Aucun service de Relay n'est
+entre les deux. Elle demande iOS 26.1.
+
+**État au 25/12/2026** : essayée dans un simulateur, sur la démonstration et face à un faux agent. Pas encore
+sur un vrai iPhone, ni publiée. Ce qui reste à prouver est listé [plus bas](#pas-encore-prouvé).
+
+## Relier un serveur
+
+1. Installez Tailscale sur l'iPhone, avec le même compte que le serveur.
+2. Sur le Mac : *Réglages → Appareils autorisés → Ajouter un iPhone*.
+3. Dans Relay sur l'iPhone, scannez le code. Il sert une fois et expire en cinq minutes.
+
+Sans appareil photo, copiez le lien sous le code et collez-le dans le scanner de l'app.
+
+Le code contient l'adresse, l'empreinte du certificat de l'agent et un code à usage unique. L'iPhone reçoit
+son propre jeton, rangé dans le Trousseau de cet appareil. Il se révoque depuis le Mac ou un autre appareil.
+
+« Essayer la démonstration » ouvre l'app sur des données enregistrées, sans serveur.
+
+## Gérer ses agents
+
+| Où | Ce que vous pouvez faire |
+|---|---|
+| **Agents** | voir qui travaille et à quelle étape, répondre, ouvrir, renommer, arrêter, rouvrir ou terminer une session |
+| **Conversation** | lire et écrire, déplier les étapes et les fichiers modifiés, commandes `/`, suivre un sous-agent, changer de compte |
+| **Terminal** | la même session, avec Échap, Tab, Ctrl, les signes utiles et un joystick pour les flèches ; pincer change la taille |
+| **Projets** | état Git, fichiers modifiés, commits, branches, copies de travail, nouvelle session dans ce dossier |
+| **Relectures** | pull requests : vérifications, fichiers, discussion, avis, fusion, relecture par une IA |
+| **Consommation** | ce qui reste à chaque compte, compte conseillé, jetons par jour et par projet |
+
+Installer un outil, ajouter un compte ou protéger le serveur se fait toujours depuis le Mac.
+
+Un terminal n'a qu'une taille, celle du dernier écran qui l'a ouvert. L'ouvrir sur l'iPhone le rétrécit aussi
+sur le Mac. L'app l'indique quand l'autre écran a repris la main, et propose d'adapter le terminal.
+
+## Répondre d'un geste
+
+Une demande d'autorisation se glisse : vers la droite pour autoriser, vers la gauche pour refuser. Un cran se
+sent sous le doigt quand le geste devient décidé ; revenir en arrière l'annule. Les boutons font la même chose.
+
+- Une demande trop longue pour être lue en entier là où elle s'affiche ne s'y autorise pas. L'île et le widget ne
+  proposent alors que « Refuser » et « Lire et répondre ».
+- « Toujours autoriser » n'existe que sous un bouton, avec ce qu'il permet écrit en toutes lettres.
+- *Réglages → Protection* ajoute Face ID avant d'autoriser. L'autorisation se donne alors dans l'app seulement :
+  l'île et le widget ne gardent que le refus, et les notifications ouvrent la session.
+
+## Dynamic Island, écran verrouillé et widgets
+
+Une seule activité en direct résume tout le serveur : la session la plus importante, son étape, son temps et la
+demande qui attend. Elle propose les réponses courtes. Téléphone verrouillé, iOS demande Face ID avant d'envoyer.
+
+- App ouverte : elle la tient à jour elle-même.
+- App fermée : c'est votre serveur qui l'écrit, à condition d'avoir la [clé d'envoi](#envois-du-serveur).
+- Une activité vit au plus huit heures ; Relay en relance une avant, si un agent travaille encore.
+
+Il y a aussi deux widgets (agents, limites des comptes), un bouton « Nouvelle session » pour le centre de
+contrôle, et des raccourcis Siri : « Que font mes agents dans Relay ».
+
+## Envois du serveur
+
+Prévenir un iPhone dont l'app est fermée passe par Apple. Votre serveur lui écrit lui-même, avec une clé de
+votre compte développeur.
+
+1. Sur developer.apple.com, *Certificates, Identifiers & Profiles → Keys*, créez une clé avec *Apple Push
+   Notifications service (APNs)*. Le fichier `AuthKey_….p8` ne se télécharge qu'une fois.
+2. Mettez-le dans Fichiers sur l'iPhone, puis *Réglages → Envois du serveur* : choisissez-le, complétez
+   *Key ID* et *Team ID*.
+3. Envoyez une notification d'essai.
+
+Ce qu'il faut savoir :
+
+- Le contenu part chiffré (AES-256-GCM), avec une clé que seuls cet iPhone et votre serveur connaissent. Apple
+  voit un texte générique, « Un agent vous attend », le moment et la taille de l'envoi.
+- La clé `.p8` reste sur le serveur, dans un fichier lisible par votre seul utilisateur, et n'en ressort pas.
+  Elle permet d'envoyer des notifications à **toutes** les apps de votre compte développeur : gardez-la sur un
+  serveur de confiance, et révoquez-la chez Apple au moindre doute.
+- Elle doit venir du compte qui a signé l'app. Avec une app signée par quelqu'un d'autre, les envois sont
+  impossibles : il n'existe pas de relais commun.
+
+Une demande réglée en moins de trois secondes ne prévient personne. Une tâche de moins de vingt secondes ne
+lance pas d'activité.
+
+## Compiler
+
+Il faut un Mac avec Xcode 26.4 ou plus récent. `apps/ios/Relay.xcodeproj` s'ouvre directement.
+
+Pour un vrai iPhone, créez `apps/ios/Config/Local.xcconfig`, ignoré par Git :
+
+```
+DEVELOPMENT_TEAM = votre Team ID
+RELAY_BUNDLE_ID = votre.identifiant
+```
+
+L'identifiant et le groupe d'apps `group.<identifiant>` doivent exister dans votre compte. Xcode les crée au
+premier lancement avec la signature automatique. Publier : [publier.md](publier.md#app-iphone).
+
+```bash
+apps/ios/scripts/test-kit.sh              # cœur Swift, sous Linux (Docker)
+node apps/ios/scripts/types.mjs           # modèles, après un changement de l'API ; --check vérifie
+apps/ios/scripts/record.py                # réponses de la démonstration, face au vrai agent
+bash apps/ios/scripts/build.sh simulateur # sur un Mac
+bash apps/ios/scripts/try.sh light        # essais et captures dans un simulateur
+```
+
+Sans Mac, poussez une branche `ci/ios…` : `ios.yml` compile, essaie en clair et en sombre, et garde les captures
+cinq jours. Une minute de Mac chez GitHub compte dix fois plus qu'une minute de Linux : une ligne
+`Essais : test4Ile` dans le message du commit ne lance que cet essai.
+
+## Dépanner
+
+| Ce que dit l'app | Que faire |
+|---|---|
+| Le serveur ne répond pas | ouvrir Tailscale sur l'iPhone et vérifier qu'il est connecté |
+| L'identité du serveur a changé | normal après une réinstallation de l'agent : retirer le serveur, le relier de nouveau. Sinon, ne pas continuer |
+| Cet iPhone n'est plus autorisé | l'accès a été révoqué : relier de nouveau |
+| Les envois restent « En attente » | autoriser les notifications ; une app installée par Xcode et une app TestFlight n'utilisent pas le même service d'Apple, Relay le détecte à l'inscription |
+
+## Pas encore prouvé
+
+- Lecture du QR code par l'appareil photo, liaison à travers le vrai tunnel de Tailscale et reprise en passant du Wi-Fi
+  au réseau mobile. Dans le simulateur, la liaison passe par une adresse de la même plage.
+- Envois réels par Apple : île app fermée, notifications, relance avant huit heures.
+- Face ID, retour haptique, gestes et fluidité sous un vrai doigt.
+- Trousseau partagé entre l'app et ses extensions, qui demande une app signée.
