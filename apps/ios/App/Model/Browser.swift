@@ -60,9 +60,9 @@ import WebKit
   }
 
   /// Ce que montre l'écran, pour l'agent.
-  func picture() async throws -> Data {
-    guard let data = try await view.takeSnapshot(configuration: nil).pngData() else { throw Failure("invalid_image") }
-    return data
+  func capture() async throws -> Capture {
+    let (page, screen) = (place, view.bounds.size)
+    return Capture(image: try await view.takeSnapshot(configuration: nil), page: page, screen: screen)
   }
 
   private func fail(_ error: any Error) {

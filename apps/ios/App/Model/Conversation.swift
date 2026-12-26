@@ -158,6 +158,25 @@ import SwiftUI
     }
   }
 
+  /// Une capture annotée part tout de suite, sans emporter le brouillon ni les images en cours. Faux quand
+  /// une question attend sa réponse : la capture et son texte rejoignent alors le champ.
+  func show(_ image: Data, saying text: String) async throws -> Bool {
+    let ready = try await PictureFile.prepare(image)
+    let saved = try await api.add(image: ready.data, to: session)
+    let message = Outgoing(text: text, images: 1, after: chat?.lastUserOrder ?? -1)
+    outgoing.append(message)
+    do {
+      try await api.say(session, text, images: [saved.id])
+      return true
+    } catch {
+      outgoing.removeAll { $0.id == message.id }
+      guard (error as? Failure)?.code == "request_pending", pictures.count < Picture.most else { throw error }
+      pictures.append(Picture(thumb: ready.thumb, saved: saved.id))
+      draft = [draft, text].filter { !$0.isEmpty }.joined(separator: "\n\n")
+      return false
+    }
+  }
+
   func detach(_ id: Picture.ID) { pictures.removeAll { $0.id == id } }
 
   /// Première demande d'une session neuve : l'outil met quelques secondes à démarrer.
