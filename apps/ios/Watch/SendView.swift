@@ -77,7 +77,7 @@ struct SendView: View {
 
   private func action(_ title: String, prominent: Bool = false, run: @escaping () -> Void) -> some View {
     Button(action: run) { Text(title).monospacedDigit() }
-      .buttonSizing(.flexible)
+      .card()
       .tint(prominent ? Ink.action : nil)
   }
 }

@@ -49,7 +49,7 @@ private struct Demand: View {
         Button { model.compose(reply, to: ask, of: session) } label: {
           Text(reply.label).font(.body.weight(.semibold)).multilineTextAlignment(.center).frame(maxWidth: .infinity)
         }
-        .buttonSizing(.flexible)
+        .card()
         .tint(reply.allows ? Ink.accent : Ink.danger)
       }
       if ask.onPhone { Label("Sur l’iPhone", systemImage: "iphone").font(.body.weight(.semibold)).foregroundStyle(Ink.warn) }

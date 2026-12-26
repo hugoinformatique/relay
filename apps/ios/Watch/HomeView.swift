@@ -82,7 +82,7 @@ private struct SessionRow: View {
         Spacer(minLength: 0)
       }
       .multilineTextAlignment(.leading)
-      .foregroundStyle(.primary)
+      .foregroundStyle(.white)
     }
     .card()
     .accessibilityElement(children: .combine)
@@ -90,7 +90,7 @@ private struct SessionRow: View {
 }
 
 extension View {
-  /// Une ligne sur toute la largeur, au texte calé à gauche : la capsule du système centre et coupe.
+  /// Un bouton sur toute la largeur : la capsule du système laisse une marge d'un seul côté.
   func card() -> some View { buttonBorderShape(.roundedRectangle(radius: 16)).buttonSizing(.flexible) }
 }
 
@@ -120,7 +120,7 @@ private struct PendingRow: View {
     Button { model.sheet = item.parcel } label: {
       VStack(alignment: .leading, spacing: 2) {
         Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Ink.warn)
-        Text(item.parcel.label).font(.body).lineLimit(1).foregroundStyle(.primary)
+        Text(item.parcel.label).font(.body).lineLimit(1).foregroundStyle(.white)
       }
       .multilineTextAlignment(.leading)
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -153,7 +153,7 @@ struct MicButton: View {
       model.compose(text, for: session)
     }
     .buttonStyle(.borderedProminent)
-    .buttonSizing(.flexible)
+    .card()
     .tint(Ink.action)
     .accessibilityLabel(session.ask?.question == nil ? "Parler à \(session.name)" : "Répondre à \(session.name)")
   }
