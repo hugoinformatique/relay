@@ -69,8 +69,9 @@ struct HandsFreeView: View {
         .frame(width: size * 1.3, height: size * 1.3)
         .contentShape(.circle)
     }
+    // Sans `disabled` : il délaverait la goutte aux étapes où le toucher ne fait rien.
     .buttonStyle(.plain)
-    .disabled(action == nil)
+    .accessibilityRemoveTraits(action == nil ? .isButton : [])
     .accessibilityLabel(action ?? title)
   }
 
