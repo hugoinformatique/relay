@@ -26,6 +26,17 @@ check "configuration de l'updater" "string true" "$(node -p "
 
 check "versions d'accord" "$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)" "$(scripts/version.sh)"
 
+node scripts/notes.mjs release "$(scripts/version.sh)" >"$work/notes.md"
+check "notes de la Release, texte commun compris" "2" "$(grep -cE '^## (Nouveautés|Installer)$' "$work/notes.md")"
+check "notes du manifeste" "$(scripts/version.sh)" \
+    "$(node scripts/notes.mjs manifest "$(scripts/version.sh)" | node -p "JSON.parse(fs.readFileSync(0)).version")"
+printf '[{"version":"0.0.1","date":"2026-01-01","title":"Essai","items":[{"kind":"new","on":["mac"],"title":"Essai","body":"Essai."}]}]' >"$work/notes.json"
+check "version courante sans notes" "$work/notes.json ne décrit pas la version $(scripts/version.sh)." \
+    "$(RELAY_NOTES="$work/notes.json" node scripts/notes.mjs check 2>&1 || true)"
+sed -i.bak 's/"title":"Essai"/"title":"Essai."/' "$work/notes.json"
+check "titre ponctué refusé" "0.0.1, titre : pas de point final" \
+    "$(RELAY_NOTES="$work/notes.json" node scripts/notes.mjs check 2>&1 | head -1 || true)"
+
 tauri="$root/apps/desktop/node_modules/.bin/tauri"
 for name in mine other; do
     "$tauri" signer generate --ci -p essai -w "$work/$name" >/dev/null 2>&1
