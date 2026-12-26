@@ -6,7 +6,20 @@
 DEVELOPMENT_TEAM =
 RELAY_BUNDLE_ID = fr.hugoinformatique.relay.ios
 RELAY_GROUP = group.$(RELAY_BUNDLE_ID)
-RELAY_APP_ENTITLEMENTS = Config/App.entitlements
+// CarPlay, inactif tant qu'Apple n'a pas accordé le droit « voice-based conversational » : signer avec lui avant
+// ferait échouer l'export. Une fois accordé, et seulement alors :
+//   RELAY_CARPLAY = 1
+// Le 1 ajoute le droit (Config/CarPlay.entitlements) et la scène (Config/App-Info.plist).
+RELAY_CARPLAY = 0
+RELAY_ENTITLEMENTS_0 = Config/App.entitlements
+RELAY_ENTITLEMENTS_1 = Config/CarPlay.entitlements
+RELAY_APP_ENTITLEMENTS = $(RELAY_ENTITLEMENTS_$(RELAY_CARPLAY))
+// Actif, le manifeste des scènes s'écrit dans App-Info.plist : celui que Xcode génère le remplacerait.
+RELAY_SCENE_MANIFEST_0 = YES
+RELAY_SCENE_MANIFEST_1 = NO
+INFOPLIST_PREPROCESS = YES
+INFOPLIST_PREPROCESSOR_DEFINITIONS = RELAY_CARPLAY=$(RELAY_CARPLAY)
+INFOPLIST_OTHER_PREPROCESSOR_FLAGS = -traditional
 MARKETING_VERSION = 0.4.0
 CURRENT_PROJECT_VERSION = 1
 

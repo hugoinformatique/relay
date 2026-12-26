@@ -27,6 +27,7 @@ import UIKit
   }
 
   func start() {
+    Floor.shared.take(self) { [weak self] in self?.stop() }
     UIApplication.shared.isIdleTimerDisabled = true
     // Dans une poche, l'écran s'éteint et ne se touche plus.
     UIDevice.current.isProximityMonitoringEnabled = true
@@ -40,12 +41,15 @@ import UIKit
     line.close()
     for notice in notices { notice.cancel() }
     notices = []
+    // Arrêtée parce qu'une autre a pris le micro : ces réglages servent à celle-là.
+    guard Floor.shared.leave(self) else { return }
     UIApplication.shared.isIdleTimerDisabled = false
     UIDevice.current.isProximityMonitoringEnabled = false
   }
 
   /// iOS suspend l'app verrouillée ou rangée : la boucle reprend au retour, sans son muet pour l'en empêcher.
   func away() {
+    guard Floor.shared.holds(self) else { return }
     talk.away()
     Sound.release()
   }

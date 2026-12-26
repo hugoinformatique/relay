@@ -50,7 +50,7 @@ struct HandsFreeView: View {
     .onChange(of: scene) { if scene == .background { hands.away() } else if scene == .active { hands.back() } }
     // « Stop » dit à voix haute ferme l'écran.
     .onChange(of: talk.phase) { if talk.phase != .off { hasRun = true } else if hasRun { dismiss() } }
-    .sheet(isPresented: $isSetting, onDismiss: { talk.start() }) {
+    .sheet(isPresented: $isSetting, onDismiss: { hands.start() }) {
       NavigationStack {
         VoiceView().toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { isSetting = false } } }
       }
