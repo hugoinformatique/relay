@@ -14,6 +14,7 @@ use std::time::Duration;
 
 use jiff::tz::TimeZone;
 use relay_protocol::chat::{Chat, ChatContent, ChatState, NoticeKind, ToolState};
+use relay_protocol::history::DigestRoutine;
 use relay_protocol::queue::{AddToQueue, QueueHold};
 use relay_protocol::routines::{Rhythm, Routine, RoutineOutcome, RoutineRun, RoutineSettings};
 use relay_protocol::sessions::{CreateSession, NewCopy, Session, SessionKind, SessionState};
@@ -316,6 +317,22 @@ impl Routines {
             (routine.next_at_ms.unwrap_or(i64::MAX), routine.settings.name.to_lowercase())
         });
         routines
+    }
+
+    /// Les passages de ces heures-là, du premier au dernier.
+    #[must_use]
+    pub fn between(&self, app: &App, hours: &std::ops::Range<i64>) -> Vec<DigestRoutine> {
+        let tasks = lock(&self.book).tasks.clone();
+        let passed = |task: Task| {
+            let routine = describe(app, task);
+            let runs = routine.runs.into_iter().filter(|run| hours.contains(&run.at_ms));
+            let (id, name) = (routine.id, routine.settings.name);
+            let named = |run| DigestRoutine { routine_id: id.clone(), name: name.clone(), run };
+            runs.map(named).collect::<Vec<_>>()
+        };
+        let mut runs: Vec<DigestRoutine> = tasks.into_iter().flat_map(passed).collect();
+        runs.sort_by_key(|one| one.run.at_ms);
+        runs
     }
 
     fn get(&self, app: &App, id: &str) -> ApiResult<Routine> {

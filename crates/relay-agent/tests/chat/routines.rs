@@ -103,6 +103,15 @@ async fn a_routine_leaves_on_time_finishes_and_keeps_its_answer() {
     assert_eq!(open.len(), 1);
     assert_eq!((&open[0]["id"], &open[0]["name"]), (&run["session_id"], &json!("Veille du matin")));
 
+    // Le résumé de ce jour montre le passage, celui d'un autre jour non.
+    let today = jiff::Timestamp::from_millisecond(at).unwrap().to_string();
+    for (day, runs) in [(&today[..10], json!([run])), ("2020-01-01", json!([]))] {
+        let path = format!("/v1/digest?timezone=UTC&day={day}");
+        let (_, digest) = stage.call(Method::GET, &path, None).await;
+        let routines = digest["routines"].as_array().unwrap().iter();
+        assert_eq!(routines.map(|one| one["run"].clone()).collect::<Value>(), runs, "{digest:#}");
+    }
+
     // Retirée, sa session reste.
     let path = format!("/v1/routines/{}", done["id"].as_str().unwrap());
     assert_eq!(stage.call(Method::DELETE, &path, None).await.0, StatusCode::NO_CONTENT);

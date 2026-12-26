@@ -252,8 +252,7 @@ pub async fn digest(app: &App, day: Option<&str>, timezone: &str) -> ApiResult<D
         day: day.name,
         projects,
         elsewhere,
-        // Les tâches programmées ont leur propre module : le raccord se fait à l'assemblage.
-        routines: Vec::new(),
+        routines: app.routines.between(app, &(day.start_ms..day.end_ms)),
         accounts: spent
             .into_iter()
             .map(|(account_id, usage)| DigestAccount { account_id, usage })
