@@ -138,6 +138,7 @@ struct AnnotateView: View {
           .lineLimit(1...4).focused($isWriting)
           .padding(.leading, 18).padding(.vertical, 13)
           .frame(minHeight: 50)
+          .accessibilityLabel("Remarque")
         Button {
           isWriting = false
           dictation.start(visit.store, write: add)
