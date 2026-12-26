@@ -53,7 +53,7 @@ struct AnnotateView: View {
         .navigationTitle("Annoter")
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
-          ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { if hasWork || dictation.isActive { isLeaving = true } else { dismiss() } } }
+          ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { if hasWork || dictation.isActive { isLeaving = true } else { dismiss() } }.disabled(isSending) }
           ToolbarItemGroup(placement: .topBarTrailing) {
             Button("Annuler le dernier trait", systemImage: "arrow.uturn.backward") { _ = strokes.popLast() }.disabled(strokes.isEmpty)
             Button("Tout effacer", systemImage: "trash") { strokes = [] }.disabled(strokes.isEmpty)

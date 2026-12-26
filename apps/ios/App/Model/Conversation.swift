@@ -163,6 +163,8 @@ import SwiftUI
   func show(_ image: Data, saying text: String) async throws -> Bool {
     let ready = try await PictureFile.prepare(image)
     let saved = try await api.add(image: ready.data, to: session)
+    // Depuis la page du projet, la conversation n'a pas encore été lue : la bulle en attente s'y repère.
+    if chat == nil { await read() }
     let message = Outgoing(text: text, images: 1, after: chat?.lastUserOrder ?? -1)
     outgoing.append(message)
     do {

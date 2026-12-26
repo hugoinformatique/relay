@@ -134,6 +134,25 @@ extension RelayUITests {
     XCTAssertTrue(find("Le bouton est trop bas").exists)
     settle()
     shoot("84 annotation envoyée")
+
+    // En très grands caractères, la barre du bas laisse encore voir la page.
+    app.terminate()
+    app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+    openDemo()
+    app.swipeUp()
+    let cell = app.cells.containing(NSPredicate(format: "label CONTAINS 'Refonte des tarifs'")).firstMatch
+    for _ in 0..<4 where !(cell.exists && cell.isHittable) { app.swipeUp() }
+    cell.tap()
+    expect(open, "la session propose son app")
+    open.tap()
+    expect(app.webViews.staticTexts["Votre vélo, prêt samedi midi"], "la page passe par le tunnel", within: 60)
+    show.tap()
+    expect(annotation, "la capture à annoter, en grand")
+    settle()
+    XCTAssertTrue(app.buttons["Envoyer"].isHittable)
+    XCTAssertGreaterThan(annotation.frame.height, 250, "la page reste visible")
+    audit("annoter")
+    shoot("84 annoter en grands caractères")
   }
 
   private var annotation: XCUIElement { app.descendants(matching: .any)["annotation"] }
