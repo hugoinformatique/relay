@@ -10,12 +10,14 @@ struct SessionScreen: View {
     if let session = model.session(id) {
       ScrollView {
         VStack(alignment: .leading, spacing: 10) {
-          Text(session.name).font(.headline)
           HStack(spacing: 6) {
             Mark(mood: session.mood)
-            Text(session.mood?.words ?? "au repos").font(.footnote).foregroundStyle(session.mood?.tint ?? Ink.soft)
+            Text(session.name).font(.headline)
           }
           .accessibilityElement(children: .combine)
+          .accessibilityValue(session.mood?.words ?? "au repos")
+          // Sous une demande, la goutte ambre suffit : la place va aux réponses.
+          if session.ask == nil { Text(session.mood?.words ?? "au repos").font(.footnote).foregroundStyle(session.mood?.tint ?? Ink.soft) }
           if let ask = session.ask { Demand(ask: ask, session: session) }
           if !session.reply.isEmpty, session.ask == nil || session.reply != session.ask?.title {
             Text(session.reply).font(.body)
@@ -47,6 +49,7 @@ private struct Demand: View {
         Button { model.compose(reply, to: ask, of: session) } label: {
           Text(reply.label).font(.body.weight(.semibold)).multilineTextAlignment(.center).frame(maxWidth: .infinity)
         }
+        .buttonSizing(.flexible)
         .tint(reply.allows ? Ink.accent : Ink.danger)
       }
       if ask.onPhone { Label("Sur l’iPhone", systemImage: "iphone").font(.body.weight(.semibold)).foregroundStyle(Ink.warn) }

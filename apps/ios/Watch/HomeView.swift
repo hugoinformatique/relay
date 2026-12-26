@@ -11,11 +11,12 @@ struct HomeView: View {
       ScrollViewReader { scroll in
         ScrollView {
           VStack(alignment: .leading, spacing: 8) {
-            if model.unreachable { Warning(text: "iPhone injoignable", symbol: "iphone.slash") }
+            // Un message en attente le dit déjà : pas deux fois la même chose sur un petit écran.
+            if model.unreachable, model.unsettled.isEmpty { Warning(text: "iPhone injoignable", symbol: "iphone.slash") }
             if let trouble = model.state?.trouble { Warning(text: trouble, symbol: "exclamationmark.triangle") }
             ForEach(model.unsettled) { PendingRow(item: $0) }
             if let sessions = model.state?.sessions, let first = sessions.first {
-              Featured(session: first)
+              Featured(session: first, lines: model.unsettled.isEmpty ? 3 : 1)
               ForEach(sessions.dropFirst()) { SessionRow(session: $0).id($0.id) }
             } else {
               Text(empty).font(.body).foregroundStyle(Ink.soft).padding(.top, 12)
@@ -28,6 +29,7 @@ struct HomeView: View {
         }
       }
       .navigationTitle("Relay")
+      .navigationBarTitleDisplayMode(.inline)
       .navigationDestination(for: String.self) { SessionScreen(id: $0) }
     }
     .sheet(item: $model.sheet) { SendView(parcel: $0) }
@@ -43,6 +45,7 @@ struct HomeView: View {
 /// La session la plus utile : son dernier mot, et le micro.
 private struct Featured: View {
   var session: WristSession
+  var lines: Int
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -50,9 +53,9 @@ private struct Featured: View {
         VStack(alignment: .leading, spacing: 3) {
           HStack(spacing: 6) {
             Mark(mood: session.mood)
-            Text(session.name).font(.headline).lineLimit(2)
+            Text(session.name).font(.headline).lineLimit(lines == 1 ? 1 : 2)
           }
-          Text(session.ask?.title ?? session.excerpt).font(.body).lineLimit(3).frame(maxWidth: .infinity, alignment: .leading)
+          Text(session.ask?.title ?? session.excerpt).font(.body).lineLimit(lines).frame(maxWidth: .infinity, alignment: .leading)
         }
         .contentShape(.rect)
       }
@@ -78,9 +81,17 @@ private struct SessionRow: View {
         }
         Spacer(minLength: 0)
       }
+      .multilineTextAlignment(.leading)
+      .foregroundStyle(.primary)
     }
+    .card()
     .accessibilityElement(children: .combine)
   }
+}
+
+extension View {
+  /// Une ligne sur toute la largeur, au texte calé à gauche : la capsule du système centre et coupe.
+  func card() -> some View { buttonBorderShape(.roundedRectangle(radius: 16)).buttonSizing(.flexible) }
 }
 
 struct Mark: View {
@@ -109,17 +120,19 @@ private struct PendingRow: View {
     Button { model.sheet = item.parcel } label: {
       VStack(alignment: .leading, spacing: 2) {
         Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Ink.warn)
-        Text(item.parcel.label).font(.body).lineLimit(2)
+        Text(item.parcel.label).font(.body).lineLimit(1).foregroundStyle(.primary)
       }
+      .multilineTextAlignment(.leading)
       .frame(maxWidth: .infinity, alignment: .leading)
     }
+    .card()
     .accessibilityElement(children: .combine)
   }
 
   private var title: String {
     switch item.stage {
     case .sending: "Envoi"
-    case .waiting: "En attente de l’iPhone"
+    case .waiting: "Attend l’iPhone"
     case .done(.uncertain): "Envoi incertain"
     case .done: "Non envoyé"
     }
@@ -140,6 +153,7 @@ struct MicButton: View {
       model.compose(text, for: session)
     }
     .buttonStyle(.borderedProminent)
+    .buttonSizing(.flexible)
     .tint(Ink.action)
     .accessibilityLabel(session.ask?.question == nil ? "Parler à \(session.name)" : "Répondre à \(session.name)")
   }

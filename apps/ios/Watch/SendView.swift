@@ -13,32 +13,35 @@ struct SendView: View {
   var body: some View {
     let stage = model.stage(of: parcel)
     ScrollView {
-      VStack(alignment: .leading, spacing: 10) {
-        Text(model.session(parcel.session)?.name ?? "").font(.footnote).foregroundStyle(Ink.soft)
-        Text(parcel.label).font(.title3.weight(.medium))
+      // Le geste d'abord, le texte ensuite : sur le plus petit écran, « Annuler » reste visible.
+      VStack(alignment: .leading, spacing: 8) {
         switch stage {
         case nil:
           // VoiceOver lit plus lentement que le compte à rebours : rien ne part sans un geste.
-          if !voiceOver { Text("Envoi dans \(left)\u{a0}s").font(.footnote.monospacedDigit()).foregroundStyle(Ink.soft) }
-          action("Annuler") { dismiss() }
+          action(voiceOver ? "Annuler" : "Annuler · \(left)\u{a0}s") { dismiss() }
+          message
           action("Envoyer", prominent: true) { model.send(parcel) }
         case .sending?:
           HStack(spacing: 8) {
             ProgressView().fixedSize()
             Text("Envoi")
           }
+          message
         case .waiting?:
-          Warning(text: "Partira dès que l’iPhone sera joignable", symbol: "iphone.slash")
+          Warning(text: "Attend l’iPhone", symbol: "iphone.slash")
           if model.canCancel(parcel) {
             action("Annuler l’envoi") {
               model.cancel(parcel)
               dismiss()
             }
           }
+          message
+          Text("Partira dès qu’il sera joignable").font(.footnote).foregroundStyle(Ink.soft)
         case .done(let outcome)?:
           Label(outcome.words, systemImage: outcome.delivered ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
             .font(.body.weight(.semibold)).foregroundStyle(outcome.delivered ? Ink.ok : Ink.warn)
           if case .notSent = outcome { action("Réessayer", prominent: true) { model.send(parcel) } }
+          message
           if !outcome.delivered {
             action("Effacer") {
               model.forget(parcel)
@@ -65,8 +68,16 @@ struct SendView: View {
     }
   }
 
+  private var message: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(parcel.label).font(.body.weight(.medium))
+      Text(model.session(parcel.session)?.name ?? "").font(.footnote).foregroundStyle(Ink.soft)
+    }
+  }
+
   private func action(_ title: String, prominent: Bool = false, run: @escaping () -> Void) -> some View {
-    Button(action: run) { Text(title).frame(maxWidth: .infinity) }
+    Button(action: run) { Text(title).monospacedDigit() }
+      .buttonSizing(.flexible)
       .tint(prominent ? Ink.action : nil)
   }
 }
