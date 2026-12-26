@@ -254,6 +254,12 @@ impl Core {
                 preference::save(&self.host.data.join(SEEN_VERSION), &version)?;
                 Ok(Value::Null)
             }
+            // La barre de menus demande ce qui a fini depuis la dernière visite, puis dit l'avoir vu.
+            "pulse" => reply(self.beat(|beat| beat.watcher.pulse())),
+            "seen" => {
+                self.beat(|beat| beat.watcher.seen());
+                Ok(Value::Null)
+            }
             "offers" => {
                 let Wanted { ram_gb } = args(value)?;
                 reply(offers::read(&self.host.web, &self.pages, ram_gb).await?)

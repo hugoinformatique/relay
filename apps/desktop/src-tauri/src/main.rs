@@ -2,6 +2,7 @@
 
 mod keychain;
 mod menu;
+mod panel;
 mod tray;
 mod update;
 
@@ -12,24 +13,25 @@ use relay_client::appearance::Appearance;
 use relay_client::core::{Core, Host};
 use relay_client::failure::{Failure, Outcome};
 use relay_client::install::Agents;
+use relay_client::panel::{Listeners, MAIN, PANEL};
 use relay_client::pulse::Pulse;
 use relay_client::web::Web;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use tauri::ipc::{Channel, InvokeResponseBody};
-use tauri::{AppHandle, Manager, RunEvent, State, Theme, WindowEvent};
+use tauri::{AppHandle, Manager, RunEvent, State, Theme, WebviewWindow, WindowEvent};
 use tauri_plugin_dialog::DialogExt;
 use tokio::sync::watch;
 
-/// Interface à l'écoute. Remplacée si la page est rechargée.
+/// Pages à l'écoute, une par fenêtre.
 #[derive(Default)]
-struct Listener(Mutex<Option<Channel<Value>>>);
+struct Listener(Mutex<Listeners<Channel<Value>>>);
 
 impl Listener {
-    fn send(&self, event: Value) {
-        let listener = self.0.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(channel) = &*listener {
-            let _ = channel.send(event);
+    fn send(&self, event: &Value) {
+        let listeners = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        for channel in listeners.audience(event) {
+            let _ = channel.send(event.clone());
         }
     }
 }
@@ -37,8 +39,17 @@ impl Listener {
 type Shared<'a> = State<'a, Arc<Core>>;
 
 #[tauri::command]
-fn subscribe(listener: State<'_, Arc<Listener>>, events: Channel<Value>) {
-    *listener.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(events);
+fn subscribe(
+    window: WebviewWindow,
+    listener: State<'_, Arc<Listener>>,
+    panel: State<'_, panel::Panel>,
+    events: Channel<Value>,
+) {
+    // Une page qui arrive après le premier clic doit savoir qu'elle est montrée.
+    if window.label() == PANEL {
+        let _ = events.send(json!({ "type": "panel", "shown": panel.shown() }));
+    }
+    listener.0.lock().unwrap_or_else(PoisonError::into_inner).set(window.label(), events);
 }
 
 #[tauri::command]
@@ -131,7 +142,7 @@ fn core(
         secrets: Arc::new(keychain::Keychain(app.config().identifier.clone())),
         device: device_name(),
         web: Web::Live,
-        emit: Arc::new(move |event| listener.send(event)),
+        emit: Arc::new(move |event| listener.send(&event)),
         // Vaut pour toute l'app : verre, menus et page web, dont `prefers-color-scheme` suit.
         appear: Arc::new(move |appearance| {
             window.set_theme(match appearance {
@@ -155,28 +166,24 @@ fn main() -> tauri::Result<()> {
     let from_menu = Arc::clone(&listener);
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        // La place du panneau se calcule à chaque ouverture : la mémoriser n'aurait pas de sens.
+        .plugin(tauri_plugin_window_state::Builder::default().with_denylist(&[PANEL]).build())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .menu(menu::build)
         .on_menu_event(move |app, event| match event.id().as_ref() {
             tray::SHOW => tray::show(app),
             tray::QUIT => app.exit(0),
-            id => {
-                if let Some((server, session)) = tray::target(id) {
-                    tray::show(app);
-                    from_menu.send(json!({ "type": "open", "server": server, "session": session }));
-                } else {
-                    from_menu.send(json!({ "type": "menu", "id": id }));
-                }
-            }
+            id => from_menu.send(&json!({ "type": "menu", "id": id })),
         })
         .manage(Arc::clone(&listener))
         .manage(update::Pending::default())
+        .manage(panel::Panel::default())
         .setup(move |app| {
             let (sender, pulses) = watch::channel(Pulse::default());
             let core = core(app.handle(), listener, sender)?;
             app.manage(core);
             tray::start(app.handle(), pulses)?;
+            panel::create(app.handle())?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -189,11 +196,16 @@ fn main() -> tauri::Result<()> {
             update::update_check,
             update::update_install,
             update::relaunch,
+            panel::panel_hide,
+            panel::panel_open,
         ])
         .build(tauri::generate_context!())?;
 
     app.run(|app, event| match event {
-        RunEvent::WindowEvent { event: WindowEvent::Focused(focused), .. } => {
+        // Seule la grande fenêtre compte : le panneau dit lui-même ce qu'on y a vu.
+        RunEvent::WindowEvent { label, event: WindowEvent::Focused(focused), .. }
+            if label == MAIN =>
+        {
             let core = Arc::clone(&app.state::<Arc<Core>>());
             core.attend(focused);
             // Au retour dans l'app, une liaison morte pendant la veille est refaite sans attendre.

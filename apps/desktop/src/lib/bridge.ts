@@ -35,6 +35,10 @@ export function bridge(address: string): Transport {
     },
     onEvent: (listener) => {
       listeners.add(listener);
+      // Ici, aucune coque n'ouvre le panneau : sa page se dit montrée d'emblée.
+      if (new URLSearchParams(location.search).get("window") === "panel") {
+        queueMicrotask(() => listener({ type: "panel", shown: true }));
+      }
       return () => listeners.delete(listener);
     },
     openTerminal: ({ server, session, cols, rows }, sink) => {
@@ -79,6 +83,11 @@ export function bridge(address: string): Transport {
     },
     relaunch: () => {
       window.location.reload();
+      return Promise.resolve();
+    },
+    // Les parcours lisent ce que la page aurait demandé à la coque.
+    shell: (command, args = {}) => {
+      window.dispatchEvent(new CustomEvent("relay:shell", { detail: { command, ...args } }));
       return Promise.resolve();
     },
   };

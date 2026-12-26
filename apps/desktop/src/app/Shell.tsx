@@ -38,6 +38,7 @@ import { useHealth, useProjects, useSessions } from "./data";
 import {
   chats,
   inChat,
+  inMode,
   isActive,
   closeTab,
   homeOf,
@@ -207,8 +208,11 @@ export function Shell({
   };
   const run = useRef(once);
   // Choisie dans la barre de menus. Celle d'un autre serveur arrive par `App`, qui en change.
-  const choose = (chosen: { server: string; session: string }) => {
-    if (chosen.server === server.id) go({ kind: "session", id: chosen.session });
+  const choose = (chosen: { server: string; session: string; mode?: Mode | null }) => {
+    if (chosen.server !== server.id) return;
+    const { session: id, mode } = chosen;
+    if (mode) change((now) => inMode(now, id, mode));
+    go({ kind: "session", id });
   };
   const open = useRef(choose);
   useEffect(() => {

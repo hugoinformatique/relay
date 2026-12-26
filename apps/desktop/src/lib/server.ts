@@ -94,7 +94,22 @@ function refresh(queryKey: string[]) {
   void client.invalidateQueries({ queryKey });
 }
 
+let asleep = false;
+const missed = new Set<string>();
+
+/** Page cachée : ce que disent les agents ne fait rien relire, jusqu'au réveil, qui rattrape tout. */
+export function doze(sleeping: boolean): void {
+  asleep = sleeping;
+  if (sleeping) return;
+  for (const server of missed) handle({ type: "agent", server, event: { type: "resync" } });
+  missed.clear();
+}
+
 export function handle(event: CoreEvent): void {
+  if (asleep && event.type === "agent") {
+    missed.add(event.server);
+    return;
+  }
   if (event.type === "link") {
     links.set({ ...links.get(), [event.server]: event.status });
     if (event.status.state === "online") chatChanged(event.server);

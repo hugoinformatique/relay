@@ -4,23 +4,19 @@ use std::process::Command;
 use std::time::Duration;
 
 use relay_client::glyph;
-use relay_client::pulse::{Line, Mood, Pulse};
+use relay_client::panel::MAIN;
+use relay_client::pulse::{Mood, Pulse};
 use tauri::image::Image;
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
-use tauri::tray::{TrayIcon, TrayIconBuilder};
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Wry};
 use tokio::sync::watch;
 
-/// Préfixe des entrées qui ouvrent une session.
-const OPEN: &str = "open ";
+use crate::panel;
+
+pub const ID: &str = "activity";
 pub const SHOW: &str = "show";
 pub const QUIT: &str = "quit";
-const LINES: usize = 9;
-
-/// Session demandée par une entrée du menu : serveur, puis session.
-pub fn target(id: &str) -> Option<(&str, &str)> {
-    id.strip_prefix(OPEN)?.split_once(' ')
-}
 
 /// « Réduire les animations », dans les réglages d'accessibilité du Mac.
 fn still() -> bool {
@@ -30,28 +26,36 @@ fn still() -> bool {
         .is_ok_and(|output| output.stdout.starts_with(b"1"))
 }
 
-fn label(line: &Line) -> String {
-    let does = match line.mood {
-        Mood::Asking => "Attend votre réponse",
-        Mood::Working => "Au travail",
-        Mood::Done | Mood::Idle => "Terminé",
-    };
-    format!("{does} : {} ({})", line.name, line.folder)
+/// Le clic droit, pour qui ne veut que la fenêtre ou quitter.
+fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
+    Menu::with_items(
+        app,
+        &[
+            &MenuItem::with_id(app, SHOW, "Ouvrir Relay", true, None::<&str>)?,
+            &MenuItem::with_id(app, QUIT, "Quitter Relay", true, None::<&str>)?,
+        ],
+    )
 }
 
-fn menu(app: &AppHandle, pulse: &Pulse) -> tauri::Result<Menu<Wry>> {
-    let menu = Menu::new(app)?;
-    if pulse.lines.is_empty() {
-        menu.append(&MenuItem::new(app, "Aucun agent au travail", false, None::<&str>)?)?;
+/// ctrl-clic vaut clic droit : le menu s'ouvre, pas le panneau.
+fn control_held() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2_app_kit::{NSEvent, NSEventModifierFlags};
+        NSEvent::modifierFlags_class().contains(NSEventModifierFlags::Control)
     }
-    for line in pulse.lines.iter().take(LINES) {
-        let id = format!("{OPEN}{} {}", line.server, line.session);
-        menu.append(&MenuItem::with_id(app, id, label(line), true, None::<&str>)?)?;
+    #[cfg(not(target_os = "macos"))]
+    false
+}
+
+fn clicked(tray: &TrayIcon<Wry>, event: &TrayIconEvent) {
+    let TrayIconEvent::Click { button, button_state: MouseButtonState::Down, .. } = event else {
+        return;
+    };
+    match button {
+        MouseButton::Left if !control_held() => panel::toggle(tray.app_handle()),
+        _ => panel::hide(tray.app_handle()),
     }
-    menu.append(&PredefinedMenuItem::separator(app)?)?;
-    menu.append(&MenuItem::with_id(app, SHOW, "Ouvrir Relay", true, None::<&str>)?)?;
-    menu.append(&MenuItem::with_id(app, QUIT, "Quitter Relay", true, None::<&str>)?)?;
-    Ok(menu)
 }
 
 fn hint(pulse: &Pulse) -> String {
@@ -69,12 +73,14 @@ fn hint(pulse: &Pulse) -> String {
 /// Pose l'icône et la tient à jour. Une erreur d'affichage ne doit pas gêner l'app.
 pub fn start(app: &AppHandle, pulses: watch::Receiver<Pulse>) -> tauri::Result<()> {
     let (frames, _) = glyph::frames(Mood::Idle, true);
-    let tray = TrayIconBuilder::with_id("activity")
+    let tray = TrayIconBuilder::with_id(ID)
         .icon_templated(image(&frames[0]))
         .tooltip("Relay")
-        .menu(&menu(app, &Pulse::default())?)
+        .menu(&menu(app)?)
+        .show_menu_on_left_click(false)
+        .on_tray_icon_event(|tray, event| clicked(tray, &event))
         .build(app)?;
-    tauri::async_runtime::spawn(live(app.clone(), tray, pulses));
+    tauri::async_runtime::spawn(live(tray, pulses));
     Ok(())
 }
 
@@ -82,7 +88,7 @@ fn image(pixels: &[u8]) -> Image<'_> {
     Image::new(pixels, glyph::WIDTH, glyph::HEIGHT)
 }
 
-async fn live(app: AppHandle, tray: TrayIcon<Wry>, mut pulses: watch::Receiver<Pulse>) {
+async fn live(tray: TrayIcon<Wry>, mut pulses: watch::Receiver<Pulse>) {
     let mut mood = Mood::Idle;
     let mut shown = Vec::new();
     let (mut frames, mut back) = glyph::frames(mood, true);
@@ -95,9 +101,6 @@ async fn live(app: AppHandle, tray: TrayIcon<Wry>, mut pulses: watch::Receiver<P
                     return;
                 }
                 let pulse = pulses.borrow_and_update().clone();
-                if let Ok(menu) = menu(&app, &pulse) {
-                    let _ = tray.set_menu(Some(menu));
-                }
                 let _ = tray.set_tooltip(Some(hint(&pulse)));
                 if pulse.mood == mood {
                     continue;
@@ -124,7 +127,7 @@ async fn live(app: AppHandle, tray: TrayIcon<Wry>, mut pulses: watch::Receiver<P
 
 /// Ramène la fenêtre, fermée ou cachée derrière d'autres.
 pub fn show(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_webview_window(MAIN) {
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();

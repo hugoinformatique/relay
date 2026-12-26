@@ -126,6 +126,8 @@ export function ChatView({
   onReopen,
   onSettings,
   onReady,
+  since,
+  stopKey,
 }: {
   server: string;
   session: Session;
@@ -136,6 +138,9 @@ export function ChatView({
   onReopen: () => void;
   onSettings: () => void;
   onReady?: () => void;
+  /** Passés à la demande et à la saisie, pour le panneau de la barre de menus. */
+  since?: number;
+  stopKey?: boolean;
 }) {
   const { chat, failure, outgoing, reader } = useConversation(server, session.id);
   const tool = t.shell.session.kinds[session.kind];
@@ -260,6 +265,7 @@ export function ChatView({
             chat.requests.length > 1 ? text.request.position(1, chat.requests.length) : undefined
           }
           onReply={(reply) => reader.reply(request.id, reply)}
+          since={since}
         />
       );
     }
@@ -294,6 +300,7 @@ export function ChatView({
           }}
           onInterrupt={reader.interrupt}
           onTerminal={onTerminal}
+          stopKey={stopKey}
         />
       </>
     );

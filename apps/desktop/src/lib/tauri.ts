@@ -47,5 +47,6 @@ export function tauri(): Transport {
       await run("update_install", { progress: channel, relaunch });
     },
     relaunch: () => run("relaunch"),
+    shell: (command, args = {}) => run(command, { ...args }),
   };
 }

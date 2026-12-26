@@ -5,6 +5,7 @@ import { chat } from "./chat";
 import { config } from "./config";
 import { library } from "./library";
 import { news } from "./news";
+import { panel } from "./panel";
 import { plural } from "./plural";
 import { prompts } from "./prompts";
 import { routines } from "./routines";
@@ -981,5 +982,6 @@ export const fr = {
   review,
   services,
   voice,
+  panel,
   plural,
 };
