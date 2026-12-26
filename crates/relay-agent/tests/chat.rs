@@ -16,6 +16,9 @@ use serde_json::{Value, json};
 use tokio::io::AsyncReadExt;
 use tokio::net::{UnixListener, UnixStream};
 
+#[path = "chat/routines.rs"]
+mod routines;
+
 const BINARY: &str = env!("CARGO_BIN_EXE_relay-agent");
 const FAKE_CLAUDE: &str = include_str!("../../relay-client/dev/claude.js");
 
