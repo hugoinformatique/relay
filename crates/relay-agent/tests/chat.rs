@@ -958,3 +958,85 @@ async fn a_team_works_in_copies_and_its_lead_is_told() {
         |chat: &Value| chat.to_string().contains("« Contact » a été fermé par l'utilisateur");
     stage.chat(lead, "avis de fermeture", told).await;
 }
+
+/// Dépôt d'un commit dans le dossier du projet.
+///
+/// Pas `atelier-velo` : le faux Claude y laisse un sous-agent au travail, qui interdirait le retour.
+fn repository(stage: &Stage) -> std::path::PathBuf {
+    let project = stage.paths.home.join("boulangerie");
+    std::fs::create_dir_all(&project).unwrap();
+    std::fs::write(project.join("horaires.txt"), "9 h\n").unwrap();
+    for args in [&["init", "-q", "-b", "main"][..], &["add", "-A"], &["commit", "-qm", "base"]] {
+        let mut git = stage.command("git");
+        git.args(["-c", "user.name=Test", "-c", "user.email=test@example.com"]);
+        assert!(git.args(args).current_dir(&project).status().unwrap().success(), "{args:?}");
+    }
+    project
+}
+
+async fn points(stage: &Stage, session: &str, count: usize) -> Value {
+    let path = format!("/v1/sessions/{session}/points");
+    let start = Instant::now();
+    loop {
+        let (status, points) = stage.call(Method::GET, &path, None).await;
+        assert_eq!(status, StatusCode::OK, "{points}");
+        if points["items"].as_array().unwrap().len() == count {
+            return points;
+        }
+        assert!(start.elapsed() < Duration::from_secs(20), "{count} points : {points}");
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn each_request_keeps_one_point_from_the_app_or_the_terminal() {
+    let mut stage = Stage::new();
+    let project = repository(&stage);
+    stage.start().await;
+    let request = json!({ "kind": "claude", "cwd": "~/boulangerie" });
+    let (_, session) = stage.call(Method::POST, "/v1/sessions", Some(request)).await;
+    let session = session["id"].as_str().unwrap().to_owned();
+    stage.chat(&session, "prêt", |chat| chat["state"] == "ready").await;
+
+    std::fs::write(project.join("horaires.txt"), "10 h\n").unwrap();
+    assert_eq!(stage.send(&session, "bonjour").await.0, StatusCode::ACCEPTED);
+    stage.chat(&session, "réponse", |chat| says(chat, "bonjour") && chat["busy"] == false).await;
+    // Le hook de l'outil annonce le même message : il n'ajoute pas de point.
+    let first = points(&stage, &session, 1).await;
+    assert_eq!(first["items"][0]["text"], "bonjour");
+
+    stage.keys(&session, "salut");
+    stage.keys(&session, "Enter");
+    let both = points(&stage, &session, 2).await;
+    assert_eq!(both["items"][0]["text"], "salut");
+    stage.chat(&session, "réponse", |chat| says(chat, "salut") && chat["busy"] == false).await;
+
+    std::fs::write(project.join("horaires.txt"), "cassé\n").unwrap();
+    let point = first["items"][0]["id"].as_str().unwrap();
+    let path = format!("/v1/sessions/{session}/points/{point}");
+    let (status, detail) = stage.call(Method::GET, &path, None).await;
+    assert_eq!((status, &detail["files"][0]["path"]), (StatusCode::OK, &json!("horaires.txt")));
+    let (status, restored) = stage.call(Method::POST, &format!("{path}/restore"), None).await;
+    assert_eq!((status, &restored["files"]), (StatusCode::OK, &json!(1)), "{restored}");
+    assert_eq!(std::fs::read_to_string(project.join("horaires.txt")).unwrap(), "10 h\n");
+
+    // Git en panne : aucun point, mais le message part.
+    let index = project.join(".git/index");
+    let sound = std::fs::read(&index).unwrap();
+    std::fs::write(&index, "abîmé").unwrap();
+    assert_eq!(stage.send(&session, "quand même").await.0, StatusCode::ACCEPTED);
+    stage.chat(&session, "réponse", |chat| says(chat, "quand même") && chat["busy"] == false).await;
+    std::fs::write(&index, sound).unwrap();
+    // Les deux demandes et le point pris avant le retour : rien de plus.
+    points(&stage, &session, 3).await;
+
+    // Au travail dans le dossier, l'outil interdit le retour.
+    stage.ask(&session, "question").await;
+    let (status, refused) = stage.call(Method::POST, &format!("{path}/restore"), None).await;
+    assert_eq!((status, &refused["error"]["code"]), (StatusCode::CONFLICT, &json!("session_busy")));
+
+    stage.call(Method::DELETE, &format!("/v1/sessions/{session}"), None).await;
+    let mut git = stage.command("git");
+    git.args(["for-each-ref", "refs/relay"]).current_dir(&project).stdout(Stdio::piped());
+    assert!(git.output().unwrap().stdout.is_empty());
+}

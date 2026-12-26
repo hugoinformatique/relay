@@ -5,6 +5,7 @@ mod discover;
 mod exec;
 mod parse;
 mod plan;
+pub mod points;
 pub mod review;
 #[cfg(test)]
 mod tests;
