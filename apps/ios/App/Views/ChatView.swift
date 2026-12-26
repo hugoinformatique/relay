@@ -6,12 +6,13 @@ struct ChatView: View {
   @Environment(ServerStore.self) private var store
   var session: Session
   var openTerminal: () -> Void
+  var talk: () -> Void
 
   var body: some View {
     let conversation = store.conversation(session.id)
     ChatThread(conversation: conversation, session: session, tail: AnyView(tail(conversation)))
       .safeAreaBar(edge: .bottom, spacing: 0) {
-        if conversation.chat?.state == .ready || conversation.chat == nil { Composer(conversation: conversation, session: session) } else {
+        if conversation.chat?.state == .ready || conversation.chat == nil { Composer(conversation: conversation, session: session, talk: talk) } else {
           WaitingList(conversation: conversation, session: session, isOpen: false).padding(.horizontal, 12).padding(.vertical, 8)
         }
       }

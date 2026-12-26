@@ -22,6 +22,8 @@ struct RelayApp: App {
         model.takePending()
       case .background:
         model.store?.stop()
+        // Siri apprend les noms des sessions ouvertes.
+        RelayShortcuts.updateAppShortcutParameters()
         if Choice.isOn(LockChoice.key, default: false) { model.isLocked = true }
       default: break
       }

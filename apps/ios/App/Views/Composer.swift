@@ -7,6 +7,7 @@ struct Composer: View {
   @Environment(ServerStore.self) private var store
   @Bindable var conversation: Conversation
   var session: Session
+  var talk: () -> Void
   @State private var dictation = Dictation()
   @Environment(\.scenePhase) private var phase
   @FocusState private var isWriting: Bool
@@ -81,6 +82,11 @@ struct Composer: View {
         action("Arrêter", "stop.fill", nil) { stop() }
       } else if !isEmpty {
         action("Envoyer", "arrow.up", Ink.accent) { send() }.disabled(isBlocked || isUploading)
+      } else {
+        action("Mains libres", "waveform", nil) {
+          isWriting = false
+          talk()
+        }
       }
     }
   }
