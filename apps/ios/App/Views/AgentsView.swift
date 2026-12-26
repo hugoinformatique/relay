@@ -8,17 +8,26 @@ struct AgentsView: View {
   @State private var renaming: Session?
   @State private var closing: Session?
   @State private var name = ""
+  @State private var typed = ""
+  @State private var answer: SearchAnswer?
 
   var body: some View {
     @Bindable var model = model
     NavigationStack(path: Binding { model.paths[.agents] ?? [] } set: { model.paths[.agents] = $0 }) {
       List {
+        if !typed.trimmingCharacters(in: .whitespaces).isEmpty { SearchResultsList(typed: typed, answer: answer) } else {
         Section {
           Header().bare(EdgeInsets(top: 4, leading: 16, bottom: 10, trailing: 16))
           if !store.asks.isEmpty { AskDeck(asks: store.asks).bare(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)) }
         }
         // D'un bord à l'autre : la carte que l'on glisse sort de l'écran, pas d'un cadre invisible.
         .listSectionMargins(.horizontal, 0)
+        if store.can("digest") || store.can("routines") {
+          Section {
+            if store.can("digest") { NavigationLink(value: Route.today) { Label("Aujourd’hui", systemImage: "calendar") }.rowCard() }
+            if store.can("routines") { NavigationLink(value: Route.routines) { Label("Tâches programmées", systemImage: "clock.arrow.circlepath") }.rowCard() }
+          }
+        }
         Loaded(value: store.sessions, failure: store.failures[.sessions] ?? offline, retry: { store.resume() }) { sessions in
           if sessions.isEmpty {
             Quiet(title: "Aucune session", message: "Touchez + pour confier une première tâche à Claude Code ou à Codex, ou pour ouvrir un terminal.").bare()
@@ -30,10 +39,13 @@ struct AgentsView: View {
           section("Au repos", sessions.filter { [.done, .limited, .unknown].contains(mood($0)) && $0.state != .interrupted })
           section("Interrompues", sessions.filter { $0.state == .interrupted })
         }
+        }
       }
       .listStyle(.insetGrouped)
       .listSectionSpacing(18)
       .page()
+      .searchable(text: $typed, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Sessions et conversations")
+      .modifier(ConversationSearch(typed: typed, answer: $answer))
       .refreshable { await refresh() }
       .navigationTitle("Agents")
       .toolbarTitleDisplayMode(.inline)
@@ -293,6 +305,10 @@ struct Destination: View {
     case .project(let id): ProjectView(id: id)
     case .pull(let project, let number): PullView(project: project, number: number)
     case .review(let project, let folder, let session): ReviewView(project: project, folder: folder, session: session)
+    case .today: TodayView()
+    case .routines: RoutinesView()
+    case .routine(let id): RoutineView(id: id)
+    case .issue(let project, let number): IssueView(project: project, number: number)
     }
   }
 }

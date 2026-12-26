@@ -38,7 +38,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
   func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
     let info = response.notification.request.content.userInfo
     let text = (response as? UNTextInputNotificationResponse)?.userText
-    if let answer = Notice.reply(to: response.actionIdentifier, text: text, info: info) {
+    if info[DailyReminder.info] != nil {
+      AppModel.shared.showToday()
+    } else if let answer = Notice.reply(to: response.actionIdentifier, text: text, info: info) {
       let data = (try? JSONEncoder().encode(answer.reply)) ?? Data()
       await Answer.send(link: answer.link, session: answer.session, request: answer.request, reply: String(decoding: data, as: UTF8.self), label: answer.label, allows: response.actionIdentifier == Notice.allow)
     } else if let link = info["link"] as? String {

@@ -28,10 +28,12 @@ function answer(method, path, body) {
     return { status: 200, body: { device_id: "iphone-essai", token } };
   }
   if (method !== "GET") return { status: 204 };
-  const names = { "/v1/health": "health", "/v1/sessions": "sessions", "/v1/live": "live", "/v1/projects": "projects", "/v1/usage": "usage", "/v1/accounts": "accounts", "/v1/pulls": "pulls", "/v1/tools": "tools", "/v1/assistants": "assistants", "/v1/devices": "devices", "/v1/push": "push", "/v1/ports": "ports" };
+  const names = { "/v1/health": "health", "/v1/sessions": "sessions", "/v1/live": "live", "/v1/projects": "projects", "/v1/usage": "usage", "/v1/accounts": "accounts", "/v1/pulls": "pulls", "/v1/tools": "tools", "/v1/assistants": "assistants", "/v1/devices": "devices", "/v1/push": "push", "/v1/ports": "ports", "/v1/routines": "routines", "/v1/prompts": "prompts", "/v1/digest": "digest", "/v1/issues": "issues", "/v1/search": "search" };
   const chat = path.match(/^\/v1\/sessions\/([\w-]+)\/chat$/);
   const project = path.match(/^\/v1\/projects\/projet-([\w-]+)$/);
-  const name = chat ? `chat-${chat[1]}` : project ? `project-${project[1]}` : names[path];
+  const points = path.match(/^\/v1\/sessions\/demo-4\/points(\/[\w-]+)?$/);
+  const issue = path.match(/^\/v1\/projects\/projet-[\w-]+\/issues\/(\d+)$/);
+  const name = chat ? `chat-${chat[1]}` : project ? `project-${project[1]}` : points ? (points[1] ? "point" : "points") : issue ? `issue-${issue[1]}` : names[path];
   return name ? { status: 200, body: read(name) } : refuse(404, "not_found");
 }
 

@@ -18,7 +18,7 @@ struct Ask: Identifiable, Hashable {
     case offline(Failure)
   }
 
-  enum Part: Hashable { case sessions, live, health, projects, pulls, usage, accounts, tools, assistants, devices, push }
+  enum Part: Hashable { case sessions, live, health, projects, pulls, usage, accounts, tools, assistants, devices, push, routines, prompts, issues }
 
   let server: Server
   @ObservationIgnored let api: RelayAPI
@@ -35,6 +35,9 @@ struct Ask: Identifiable, Hashable {
   private(set) var assistants: [Assistant]?
   private(set) var devices: [Device]?
   private(set) var push: PushStatus?
+  private(set) var routines: [Routine]?
+  private(set) var prompts: [SavedPrompt]?
+  private(set) var issues: Issues?
   /// Apps en développement que cet iPhone peut ouvrir.
   private(set) var sites: [Site] = []
   private(set) var jobs: [String: Job] = [:]
@@ -114,7 +117,7 @@ struct Ask: Identifiable, Hashable {
     adopt(live)
     ready()
     withAnimation { link = .online }
-    for part in [Part.health, .projects, .pulls, .usage, .accounts, .tools, .assistants, .devices, .push] where isLoaded(part) || part == .health || part == .accounts || part == .usage {
+    for part in [Part.health, .projects, .pulls, .usage, .accounts, .tools, .assistants, .devices, .push, .routines, .prompts, .issues] where isLoaded(part) || part == .health || part == .accounts || part == .usage {
       Task { await read(part) }
     }
     for conversation in conversations.values where conversation.isWatched { Task { await conversation.read() } }
@@ -142,7 +145,7 @@ struct Ask: Identifiable, Hashable {
   private func handle(_ event: ServerEvent) {
     switch event {
     case .resync:
-      for part in [Part.sessions, .live, .projects, .pulls, .usage, .accounts, .tools, .devices] where isLoaded(part) { Task { await read(part) } }
+      for part in [Part.sessions, .live, .projects, .pulls, .usage, .accounts, .tools, .devices, .routines, .prompts, .issues] where isLoaded(part) { Task { await read(part) } }
       for conversation in conversations.values where conversation.isWatched { Task { await conversation.read() } }
     case .job(let body):
       jobs[body.job.id] = body.job
@@ -161,7 +164,9 @@ struct Ask: Identifiable, Hashable {
       case .usage: again(.usage)
       case .devices: again(.devices)
       case .update: again(.health)
-      case .mcp, .routines, .prompts, .unknown: break
+      case .routines: again(.routines)
+      case .prompts: again(.prompts)
+      case .mcp, .unknown: break
       }
     case .unknown: break
     }
@@ -182,6 +187,9 @@ struct Ask: Identifiable, Hashable {
     case .assistants: assistants != nil
     case .devices: devices != nil
     case .push: push != nil
+    case .routines: routines != nil
+    case .prompts: prompts != nil
+    case .issues: issues != nil
     }
   }
 
@@ -227,6 +235,9 @@ struct Ask: Identifiable, Hashable {
     case .assistants: assistants = try await api.assistants()
     case .devices: devices = try await api.devices()
     case .push: push = try await api.push()
+    case .routines: routines = try await api.routines()
+    case .prompts: prompts = try await api.prompts()
+    case .issues: issues = try await api.issues(fresh: issues != nil)
     }
   }
 

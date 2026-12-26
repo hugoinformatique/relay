@@ -11,6 +11,10 @@ enum Route: Hashable {
   case pull(project: String, number: Int)
   /// Modifications à relire, dans le projet ou dans la copie d'une session.
   case review(project: String, folder: String?, session: String?)
+  case today
+  case routines
+  case routine(String)
+  case issue(project: String, number: Int)
 }
 
 enum Sheet: Identifiable, Hashable {
@@ -121,6 +125,25 @@ enum Sheet: Identifiable, Hashable {
     case .usage: tab = .usage
     case .newSession: sheet = .newSession(folder: nil, draft: "")
     }
+  }
+
+  func showToday() {
+    sheet = nil
+    (tab, paths[.agents]) = (.agents, [.today])
+  }
+
+  /// Une conversation passée repart dans une nouvelle session.
+  func reopen(_ conversation: OpenConversation, in store: ServerStore) async {
+    guard let session = await attempt({ try await store.api.open(conversation: conversation) }) else { return }
+    await store.read(.sessions)
+    show(session: session.id)
+  }
+
+  func toggle(_ routine: Routine, in store: ServerStore) async {
+    var settings = routine.settings
+    settings.enabled.toggle()
+    await attempt { _ = try await store.api.update(routine: routine.id, settings) }
+    await store.read(.routines)
   }
 
   func show(session: String) {

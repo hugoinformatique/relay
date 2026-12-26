@@ -158,7 +158,7 @@ extension RelayUITests {
       shoot("10 message envoyé")
       XCTAssertFalse(app.buttons["Revenir en bas"].exists, "le fil suit la fin")
 
-      app.buttons["Joindre une image"].tap()
+      app.buttons["Ajouter"].tap()
       app.buttons["Choisir des photos"].tap()
       let photo = app.scrollViews.images.matching(NSPredicate(format: "label CONTAINS 'Photo'")).firstMatch
       expect(photo, "une photo du simulateur")
