@@ -20,7 +20,7 @@
         "kind": "new",
         "on": ["mac", "iphone"],
         "title": "Dicter vos demandes",
-        "body": "Votre voix devient un texte à relire. Sur le Mac avec ⌘D et un service choisi dans les Réglages, l’iPhone s’en passe.",
+        "body": "Votre voix devient un texte à relire. Sur le Mac : ⌘D, avec le service choisi dans les Réglages. L’iPhone peut transcrire seul.",
         "open": "voice"
       },
       {

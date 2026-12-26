@@ -5,6 +5,16 @@
   max-height: 82vh;
 }
 
+/* Le texte défilé s'efface sous le titre au lieu d'y être coupé. */
+.news.news > div {
+  mask: linear-gradient(transparent, #000 14px, #000 calc(100% - 16px), transparent);
+}
+
+.notes h4,
+.earlier h3 {
+  margin: 0;
+}
+
 .head {
   display: flex;
   flex-wrap: wrap;
