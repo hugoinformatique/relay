@@ -43,6 +43,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     let text = (response as? UNTextInputNotificationResponse)?.userText
     if let message = Notice.message(response.actionIdentifier, text: text, info: info) {
       await Resume.send(message.text, to: message.session, of: message.link, name: message.name)
+    } else if info[DailyReminder.info] != nil {
+      AppModel.shared.showToday()
     } else if let answer = Notice.reply(to: response.actionIdentifier, text: text, info: info) {
       let data = (try? JSONEncoder().encode(answer.reply)) ?? Data()
       await Answer.send(link: answer.link, session: answer.session, request: answer.request, reply: String(decoding: data, as: UTF8.self), label: answer.label, allows: response.actionIdentifier == Notice.allow)

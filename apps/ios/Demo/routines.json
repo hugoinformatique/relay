@@ -1,0 +1,80 @@
+[
+ {
+  "id": "cca52ec3c4260810",
+  "name": "Vérifier les liens du site",
+  "text": "Vérifie les liens du site et dis-moi ceux qui sont cassés.",
+  "kind": "claude",
+  "cwd": "/home/demo/projets/notes",
+  "account_id": null,
+  "copy": false,
+  "rhythm": {
+   "type": "weekly",
+   "days": [
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday"
+   ],
+   "at": "08:30"
+  },
+  "timezone": "Europe/Paris",
+  "enabled": true,
+  "project_path": null,
+  "next_at_ms": 1798316786866,
+  "runs": [
+   {
+    "id": "3eda0407fbb047ef",
+    "at_ms": 1798156057618,
+    "ended_at_ms": 1798156068339,
+    "outcome": "done",
+    "session_id": null,
+    "reason": null,
+    "summary": "Reçu : Vérifie les liens du site et dis-moi ceux qui sont cassés.\n\nJe regarde cela dans le projet, sans rien modifier pour l'instant."
+   }
+  ],
+  "created_at_ms": 1798156057608
+ },
+ {
+  "id": "2bb6bad6a12d0a6a",
+  "name": "Bilan des factures",
+  "text": "Résume les factures du mois passé.",
+  "kind": "claude",
+  "cwd": "/home/demo/projets/facturation",
+  "account_id": null,
+  "copy": false,
+  "rhythm": {
+   "type": "monthly",
+   "day": 1,
+   "at": "09:00"
+  },
+  "timezone": "Europe/Paris",
+  "enabled": true,
+  "project_path": null,
+  "next_at_ms": 1798664186866,
+  "runs": [],
+  "created_at_ms": 1798156057610
+ },
+ {
+  "id": "063dfcd83c07e33e",
+  "name": "Alléger les photos",
+  "text": "Compresse les nouvelles photos de l’atelier.",
+  "kind": "claude",
+  "cwd": "/home/demo/projets/atelier-velo",
+  "account_id": null,
+  "copy": false,
+  "rhythm": {
+   "type": "weekly",
+   "days": [
+    "sunday"
+   ],
+   "at": "18:00"
+  },
+  "timezone": "Europe/Paris",
+  "enabled": false,
+  "project_path": null,
+  "next_at_ms": null,
+  "runs": [],
+  "created_at_ms": 1798156057613
+ }
+]

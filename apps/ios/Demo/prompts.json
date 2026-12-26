@@ -1,0 +1,23 @@
+[
+ {
+  "id": "c772137658964e53",
+  "name": "Expliquer simplement",
+  "text": "Explique-moi ce que tu viens de faire, sans jargon.",
+  "project_path": null,
+  "created_at_ms": 1798156068418
+ },
+ {
+  "id": "99e291ee29088fc6",
+  "name": "Photos de l’atelier",
+  "text": "Ajoute les nouvelles photos à la galerie, sans perte visible.",
+  "project_path": "/home/demo/projets/atelier-velo",
+  "created_at_ms": 1798156068420
+ },
+ {
+  "id": "a31bcfcd9a92aa12",
+  "name": "Relire avant d’envoyer",
+  "text": "Relis tes changements, lance les tests et dis-moi ce qui reste à vérifier.",
+  "project_path": null,
+  "created_at_ms": 1798156068415
+ }
+]

@@ -16,7 +16,7 @@ struct MarkdownView: View {
   var body: some View { Blocks(blocks: MarkdownBlock.parse(text), code: size.code).font(size.font) }
 
   static func inline(_ text: String, code: Font) -> AttributedString {
-    var styled = (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
+    var styled = (try? AttributedString(markdown: MarkdownBlock.linkingImages(text), options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
     for run in styled.runs where run.inlinePresentationIntent?.contains(.code) == true {
       styled[run.range].font = code
       styled[run.range].backgroundColor = Ink.sunken

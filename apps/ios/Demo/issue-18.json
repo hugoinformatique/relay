@@ -1,0 +1,26 @@
+{
+ "number": 18,
+ "title": "Afficher le prix d'une révision avant de réserver",
+ "url": "https://github.com/exemple/atelier-velo/issues/18",
+ "author": "sacha",
+ "mine": false,
+ "assignees": [],
+ "labels": [
+  {
+   "name": "amélioration",
+   "color": "46627f"
+  }
+ ],
+ "comments": 0,
+ "created_at_ms": 1797954468560,
+ "updated_at_ms": 1798048068560,
+ "pulls": [
+  14
+ ],
+ "session_id": null,
+ "repository": "exemple/atelier-velo",
+ "open": true,
+ "body": "Les clients appellent pour connaître le prix.",
+ "comments_list": [],
+ "discussion_truncated": false
+}

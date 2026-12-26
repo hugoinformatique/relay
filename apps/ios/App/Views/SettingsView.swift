@@ -16,6 +16,16 @@ struct SettingsView: View {
   @AppStorage(LockChoice.key, store: Vault.shared) private var lock = false
   @State private var permission: UNAuthorizationStatus?
   @State private var removing: Server?
+  @AppStorage(DailyReminder.key, store: Vault.shared) private var reminder = false
+  @AppStorage(DailyReminder.timeKey, store: Vault.shared) private var reminderMinutes = DailyReminder.evening
+
+  private var reminderTime: Binding<Date> {
+    Binding { Calendar.current.date(bySettingHour: reminderMinutes / 60, minute: reminderMinutes % 60, second: 0, of: .now) ?? .now }
+    set: { date in
+      let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+      reminderMinutes = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+    }
+  }
 
   var body: some View {
     NavigationStack {
@@ -45,6 +55,7 @@ struct SettingsView: View {
             NavigationLink("État du serveur") { ServerView() }
             NavigationLink("Outils IA") { ToolsView() }
             NavigationLink("Dictée") { VoiceView() }
+            if store.can("prompts") { NavigationLink("Demandes enregistrées") { PromptSettingsView() } }
             NavigationLink("Appareils autorisés") { DevicesView() }
           } header: { SectionTitle(store.server.name) }.listRowBackground(Ink.card)
         }
@@ -60,6 +71,14 @@ struct SettingsView: View {
           if let store, !store.server.isDemo { NavigationLink { PushView() } label: { LabeledContent("Envois du serveur", value: Phone.pushEnvironment == nil ? "Indisponibles" : store.push.map { $0.key == nil ? "À configurer" : $0.registered ? "Prêts" : "En attente" } ?? "") } }
         } header: { SectionTitle("Être prévenu") } footer: { Note("Tant que l’app est ouverte, l’île suit vos agents. App fermée, c’est votre serveur qui la met à jour, avec un contenu qu’Apple ne peut pas lire.") }
           .listRowBackground(Ink.card)
+
+        if store?.can("digest") == true || reminder {
+          Section {
+            Toggle("Rappel quotidien", isOn: $reminder).tint(Ink.action)
+            if reminder { DatePicker("Heure", selection: reminderTime, displayedComponents: .hourAndMinute) }
+          } footer: { Note(permission == .denied ? "Autorisez les notifications dans les réglages d’iOS pour recevoir ce rappel." : "Une notification à l’heure choisie, pour relire la journée.") }
+            .listRowBackground(Ink.card)
+        }
 
         Section {
           Toggle("Face ID avant d’autoriser", isOn: $face).tint(Ink.action)
@@ -82,6 +101,16 @@ struct SettingsView: View {
       await look()
       if let store, !store.server.isDemo { await store.read(.push) }
     }
+    // L'autorisation ne se demande qu'au moment d'allumer le rappel.
+    .onChange(of: reminder) {
+      Task {
+        if reminder, await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined { _ = await AppDelegate.askPermission() }
+        await look()
+        // Refusé, l'interrupteur revient : rien ne doit paraître allumé sans pouvoir sonner.
+        if reminder, permission == .denied { reminder = false } else { await DailyReminder.schedule(reminder, minutes: reminderMinutes) }
+      }
+    }
+    .onChange(of: reminderMinutes) { Task { await DailyReminder.schedule(reminder, minutes: reminderMinutes) } }
     .onChange(of: island) {
       Task {
         if island, let store, let live = store.live { await IslandKeeper.shared.show(live, store.server) } else { await IslandKeeper.shared.hideAll() }

@@ -110,7 +110,16 @@ public struct PullGroups: Hashable, Sendable {
 public func readable(_ body: String) -> String {
   let html = /(```[\s\S]*?(?:```|$)|`[^`\n]*`)|<!--[\s\S]*?(?:-->|$)|(<br\s*\/?>)|<\/?(?:details|summary|sub|sup|picture|source|img|p|div|span|a|b|i|u|strong|em|kbd|table|thead|tbody|tr|td|th|h[1-6]|ul|ol|li|hr|center|font)\b[^>]*>/
     .ignoresCase()
-  return body.replacing(html) { match in match.output.1.map(String.init) ?? (match.output.2 == nil ? "" : "\n") }
+  // GitHub écrit en HTML les captures collées : sans cela, elles disparaîtraient avec les balises.
+  let image = /(```[\s\S]*?(?:```|$)|`[^`\n]*`)|<img\b[^>]*>/.ignoresCase()
+  let pictured = body.replacing(image) { match -> String in
+    if let code = match.output.1 { return String(code) }
+    let tag = String(match.output.0)
+    guard let source = tag.firstMatch(of: /\bsrc\s*=\s*["']([^"']*)/.ignoresCase())?.output.1, !source.isEmpty else { return "" }
+    let name = tag.firstMatch(of: /\balt\s*=\s*["']([^"']*)/.ignoresCase())?.output.1 ?? ""
+    return "![\(name.filter { $0 != "[" && $0 != "]" })](\(source))"
+  }
+  return pictured.replacing(html) { match in match.output.1.map(String.init) ?? (match.output.2 == nil ? "" : "\n") }
     .replacing(/\n{3,}/, with: "\n\n")
     .trimmingCharacters(in: .whitespacesAndNewlines)
 }

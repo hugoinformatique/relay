@@ -20,7 +20,8 @@ defaults:
 
 jobs:
   # Le noyau et la version finale d'un côté, les essais dans un simulateur de l'autre, en clair et en sombre.
-  # Les parcours se partagent en deux : ceux des conversations (test1, test2), puis tous les autres.
+  # Les parcours se partagent en trois, pour tenir chacun loin de la limite de temps : les conversations
+  # (test1, test2), le système et les réglages (test3 à test8), puis les nouveautés et la liaison (test9…).
   iphone:
     runs-on: macos-26
     timeout-minutes: 20
@@ -82,7 +83,7 @@ jobs:
       fail-fast: false
       matrix:
         look: [light, dark]
-        part: [conversations, reste]
+        part: [conversations, systeme, nouveautes]
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -101,7 +102,7 @@ jobs:
           for name in $only; do grep -qx "$name" <<< "$all" || { echo "Parcours inconnu : $name" >&2; exit 1; }; done
           part=()
           for name in $all; do
-            case $name in test[12][A-Z]*) at=conversations ;; *) at=reste ;; esac
+            case $name in test[12][A-Z]*) at=conversations ;; test9*) at=nouveautes ;; *) at=systeme ;; esac
             [ "$at" = "$PART" ] || continue
             [ -z "$only" ] || [[ " $only " = *" $name "* ]] || continue
             part+=("$name")

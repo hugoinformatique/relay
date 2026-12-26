@@ -9,6 +9,7 @@ struct Composer: View {
   var session: Session
   var talk: () -> Void
   @State private var dictation = Dictation()
+  @State private var isChoosingPrompt = false
   @Environment(\.scenePhase) private var phase
   @FocusState private var isWriting: Bool
   @Namespace private var glass
@@ -42,6 +43,7 @@ struct Composer: View {
     // Hors de l'écran, un micro ouvert ne se voit plus : ce qui est dit rejoint le brouillon.
     .onChange(of: phase) { if phase == .background { dictation.finish(store, write: add) } }
     .onDisappear { dictation.finish(store, write: add) }
+    .sheet(isPresented: $isChoosingPrompt) { PromptPicker(conversation: conversation, session: session).environment(store).environment(model).tint(Ink.accent) }
   }
 
   /// Le texte dicté complète le brouillon. Il ne part jamais seul.
@@ -52,7 +54,7 @@ struct Composer: View {
 
   private var field: some View {
     HStack(alignment: .bottom, spacing: 8) {
-      PictureMenu(conversation: conversation).disabled(isBlocked)
+      PictureMenu(conversation: conversation, prompts: store.can("prompts") ? { isChoosingPrompt = true } : nil).disabled(isBlocked)
         .glassEffect(.regular.interactive(), in: .circle)
         .glassEffectID("join", in: glass)
       VStack(alignment: .leading, spacing: 0) {

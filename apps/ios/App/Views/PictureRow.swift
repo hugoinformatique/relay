@@ -38,6 +38,8 @@ struct PictureMenu: View {
   @Environment(AppModel.self) private var model
   @Environment(\.scenePhase) private var phase
   var conversation: Conversation
+  /// Absent : le serveur ne garde pas de demandes.
+  var prompts: (() -> Void)?
   @State private var isChoosing = false
   @State private var isShooting = false
   @State private var hasCopied = false
@@ -47,15 +49,18 @@ struct PictureMenu: View {
 
   var body: some View {
     Menu {
-      Button("Choisir des photos", systemImage: "photo.on.rectangle") { isChoosing = true }
-      if UIImagePickerController.isSourceTypeAvailable(.camera) { Button("Prendre une photo", systemImage: "camera") { isShooting = true } }
-      if hasCopied { Button("Coller l’image", systemImage: "doc.on.clipboard") { paste() } }
+      if let prompts { Button("Demandes enregistrées", systemImage: "bookmark") { prompts() } }
+      Group {
+        Button("Choisir des photos", systemImage: "photo.on.rectangle") { isChoosing = true }
+        if UIImagePickerController.isSourceTypeAvailable(.camera) { Button("Prendre une photo", systemImage: "camera") { isShooting = true } }
+        if hasCopied { Button("Coller l’image", systemImage: "doc.on.clipboard") { paste() } }
+      }
+      .disabled(room <= 0)
     } label: {
       Image(systemName: "plus").font(.body.weight(.semibold)).frame(width: 50, height: 50).contentShape(.circle)
     }
     .buttonStyle(.plain)
-    .disabled(room <= 0)
-    .accessibilityLabel("Joindre une image")
+    .accessibilityLabel("Ajouter")
     .photosPicker(isPresented: $isChoosing, selection: $chosen, maxSelectionCount: max(1, room), selectionBehavior: .ordered, matching: .images)
     .onChange(of: chosen) { _, items in
       guard !items.isEmpty else { return }

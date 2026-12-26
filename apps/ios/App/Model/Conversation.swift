@@ -20,6 +20,8 @@ import SwiftUI
   private(set) var commands: [ChatCommand]?
   /// Demandes à la suite. Absentes si l'agent est trop ancien pour les garder.
   private(set) var queue: Queue?
+  /// États gardés avant chaque demande, pour proposer le retour sur la demande elle-même.
+  private(set) var points: [RestorePoint] = []
   /// Images jointes au prochain message.
   private(set) var pictures: [Picture] = []
   var draft: String { didSet { Vault.shared.set(draft.isEmpty ? nil : draft, forKey: "draft.\(session)") } }
@@ -70,6 +72,9 @@ import SwiftUI
     } while again
     if queue?.items.isEmpty == false { await readQueue() }
   }
+
+  /// Un agent plus ancien n'en garde pas : la liste reste vide.
+  func readPoints() async { if let found = try? await api.points(session) { points = found.items } }
 
   func readQueue() async {
     do { queue = try await api.queue(session) } catch let error as Failure where error.code == "route_not_found" || error.code == "not_found" { queue = nil } catch {}

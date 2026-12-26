@@ -14,13 +14,20 @@ struct SessionView: View {
   @State private var name = ""
   @State private var visit: SiteVisit?
   @State private var hands: HandsFree?
+  @State private var rewinding: Rewinding?
+
+  /// Le retour en arrière, ouvert sur la liste ou sur une demande.
+  private struct Rewinding: Identifiable {
+    var point: String?
+    var id: String { point ?? "" }
+  }
 
   var body: some View {
     Group {
       if let session = store.session(id) {
         ZStack {
           if session.state == .interrupted { Interrupted(session: session) } else if session.kind.talks && !showsTerminal {
-            ChatView(session: session, openTerminal: { flip() }, talk: { talk(session) }).transition(.move(edge: .leading).combined(with: .opacity))
+            ChatView(session: session, openTerminal: { flip() }, talk: { talk(session) }, rewind: { rewinding = Rewinding(point: $0) }).transition(.move(edge: .leading).combined(with: .opacity))
           } else {
             TerminalScreen(session: session).transition(.move(edge: .trailing).combined(with: .opacity))
           }
@@ -39,6 +46,7 @@ struct SessionView: View {
             Task { if await model.attempt({ try await store.close(session, withCopy: copy) }) != nil { dismiss() } }
           }
         } message: { ClosingChoices.message(session) }
+        .sheet(item: $rewinding) { PointsSheet(session: session, first: $0.point).environment(store).environment(model).tint(Ink.accent) }
         .sheet(isPresented: $isMoving) { AccountSheet(session: session).environment(store).environment(model) }
       } else {
         FailureView(failure: Failure("session_not_found")).padding().frame(maxHeight: .infinity, alignment: .top)
@@ -86,6 +94,9 @@ struct SessionView: View {
           Button("Relire et enregistrer", systemImage: "checklist") {
             model.paths[model.tab, default: []].append(.review(project: project.id, folder: session.projectPath == nil ? nil : session.cwd, session: session.kind.talks ? id : nil))
           }
+        }
+        if session.kind == .claude || session.kind == .codex, store.can("sessions.points") {
+          Button("Retour en arrière", systemImage: "arrow.uturn.backward") { rewinding = Rewinding() }
         }
         Button("Renommer", systemImage: "pencil") { (name, isRenaming) = (session.name, true) }
         Button("Nouvelle session ici", systemImage: "plus") { model.sheet = .newSession(folder: session.cwd, draft: "") }

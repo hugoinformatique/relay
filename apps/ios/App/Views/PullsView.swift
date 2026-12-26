@@ -4,10 +4,21 @@ import SwiftUI
 struct PullsView: View {
   @Environment(AppModel.self) private var model
   @Environment(ServerStore.self) private var store
+  @State private var showsIssues = false
+
+  private var isOnIssues: Bool { showsIssues && store.can("issues") }
 
   var body: some View {
     NavigationStack(path: Binding { model.paths[.pulls] ?? [] } set: { model.paths[.pulls] = $0 }) {
       List {
+        if store.can("issues") {
+          Picker("Ce que montre cette page", selection: $showsIssues) {
+            Text("Pull requests").tag(false)
+            Text("Tickets").tag(true)
+          }
+          .pickerStyle(.segmented).bare()
+        }
+        if isOnIssues { IssueSections() } else {
         Loaded(value: store.pulls, failure: store.failures[.pulls], retry: { await store.read(.pulls) }) { pulls in
           let groups = PullGroups(pulls)
           switch pulls.access {
@@ -20,9 +31,11 @@ struct PullsView: View {
           section("Les vôtres", groups.mine)
           section("Celles des autres", groups.others)
         }
+        }
       }
       .listStyle(.insetGrouped).page()
-      .refreshable { await store.read(.pulls) }
+      .refreshable { await store.read(isOnIssues ? .issues : .pulls) }
+      .task(id: isOnIssues) { if isOnIssues { await store.read(.issues) } }
       .navigationTitle("Relectures")
       .navigationDestination(for: Route.self) { Destination(route: $0) }
     }

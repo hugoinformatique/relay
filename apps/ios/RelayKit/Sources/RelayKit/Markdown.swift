@@ -205,3 +205,15 @@ private struct Parser {
     return .list(items)
   }
 }
+
+extension MarkdownBlock {
+  /// Une image n'est pas chargée : elle vient d'ailleurs. Un lien l'ouvre dans le navigateur, et le code reste tel quel.
+  /// GitHub nomme « image » celles qui n'ont pas de nom.
+  public static func linkingImages(_ text: String) -> String {
+    text.replacing(/(`+[^`]*`+)|!\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/) { match -> String in
+      if let code = match.output.1 { return String(code) }
+      let name = (match.output.2 ?? "").trimmingCharacters(in: .whitespaces)
+      return "[\(name.isEmpty || name.lowercased() == "image" ? "Image" : "Image : \(name)")](\(match.output.3 ?? ""))"
+    }
+  }
+}

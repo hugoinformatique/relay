@@ -8,10 +8,10 @@ public actor DemoServer: Wire {
   /// Durée d'une étape. Zéro pour les tests.
   private let pace: Duration
   private let shift: Int
-  private var sessions: [Session] = []
-  private var chats: [String: Chat] = [:]
+  var sessions: [Session] = []
+  var chats: [String: Chat] = [:]
   private var step: [String: LiveStep] = [:]
-  private var since: [String: Int] = [:]
+  var since: [String: Int] = [:]
   private var queues: [String: Queue] = [:]
   private var typed: [String: String] = [:]
   private var merged: Set<Int> = []
@@ -24,7 +24,12 @@ public actor DemoServer: Wire {
   private var push = PushStatus(activity: false, registered: false)
   private var voice = VoiceStatus()
   private var listeners: [Int: AsyncStream<WireMessage>.Continuation] = [:]
-  private var count = 0
+  /// Ce que la visite a changé aux tâches, aux demandes, aux états gardés et aux tickets.
+  var routines: [Routine]?
+  var prompts: [SavedPrompt]?
+  var points: [String: [RestorePoint]] = [:]
+  var taken: [Int: String] = [:]
+  var count = 0
   private var started = false
 
   public init(folder: URL, pace: Duration = .milliseconds(900), now: Date = .now) {
@@ -39,7 +44,7 @@ public actor DemoServer: Wire {
   // MARK: Réponses enregistrées
 
   /// Une réponse, ramenée au présent.
-  private func recorded(_ name: String) throws -> Data {
+  func recorded(_ name: String) throws -> Data {
     guard let text = try? String(contentsOf: folder.appending(path: "\(name).json"), encoding: .utf8) else {
       throw Failure("not_found")
     }
@@ -55,11 +60,11 @@ public actor DemoServer: Wire {
     return Data(dated.utf8)
   }
 
-  private func load<T: Decodable>(_ name: String, _ type: T.Type = T.self) throws -> T {
+  func load<T: Decodable>(_ name: String, _ type: T.Type = T.self) throws -> T {
     try RelayAPI.decode(from: recorded(name))
   }
 
-  private var now: Int { Format.ms(.now) }
+  var now: Int { Format.ms(.now) }
 
   private func start() throws {
     guard !started else { return }
@@ -162,7 +167,7 @@ public actor DemoServer: Wire {
     announce(.sessions, id)
   }
 
-  private func announce(_ topic: Topic, _ id: String? = nil) {
+  func announce(_ topic: Topic, _ id: String? = nil) {
     let event = ServerEvent.changed(.init(id: id, topic: topic))
     guard let data = try? RelayAPI.encoder.encode(event) else { return }
     for listener in listeners.values { listener.yield(.text(String(decoding: data, as: UTF8.self))) }
@@ -297,7 +302,7 @@ public actor DemoServer: Wire {
 
   // MARK: Routes
 
-  private func answer(_ value: some Encodable) throws -> Data { try RelayAPI.encoder.encode(value) }
+  func answer(_ value: some Encodable) throws -> Data { try RelayAPI.encoder.encode(value) }
 
   /// Seul le projet principal a du travail en cours.
   private func changes(_ id: String, _ folder: String?) throws -> Changes {
@@ -325,6 +330,7 @@ public actor DemoServer: Wire {
     func body<T: Decodable>(_ type: T.Type) throws -> T { try RelayAPI.decode(type, from: request.body ?? Data()) }
     let path = request.path.split(separator: "/").dropFirst().map { String($0).removingPercentEncoding ?? String($0) }
     let id = path.count > 1 ? path[1] : ""
+    if let data = try features(request, path) { return data }
 
     switch (request.method, path.first ?? "", path.count) {
     case ("GET", "sessions", 1): return try answer(sessions)
@@ -474,7 +480,7 @@ public actor DemoServer: Wire {
     return try answer(sessions[index])
   }
 
-  private func open(_ request: CreateSession) throws -> Session {
+  func open(_ request: CreateSession) throws -> Session {
     count += 1
     var session = sessions[0]
     session.id = "demo-new-\(count)"

@@ -58,6 +58,9 @@ extension View {
   /// Le bouton principal. En sombre, l'accent est trop clair pour porter du texte blanc.
   func prominent() -> some View { buttonStyle(.glassProminent).tint(Ink.action) }
 
+  /// Le même, en pleine largeur au milieu d'une liste : sans verre, dont la liste couperait le halo.
+  func listButton() -> some View { buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).tint(Ink.action) }
+
   func page() -> some View { scrollContentBackground(.hidden).background(Ink.page) }
 }
 

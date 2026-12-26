@@ -188,6 +188,55 @@ public struct RelayAPI: Sendable {
     try Self.decode(from: await call("POST", "/v1/projects/\(Self.segment(project))/pulls/\(number)/merge", merge, timeout: 40))
   }
 
+  // MARK: Tâches programmées
+
+  public func routines() async throws -> [Routine] { try await get("/v1/routines") }
+  public func create(routine: RoutineSettings) async throws -> Routine { try Self.decode(from: await call("POST", "/v1/routines", routine)) }
+  public func update(routine id: String, _ settings: RoutineSettings) async throws -> Routine {
+    try Self.decode(from: await call("PUT", "/v1/routines/\(Self.segment(id))", settings))
+  }
+  public func remove(routine id: String) async throws { _ = try await call("DELETE", "/v1/routines/\(Self.segment(id))") }
+  public func run(routine id: String) async throws -> Routine { try Self.decode(from: await call("POST", "/v1/routines/\(Self.segment(id))/run", timeout: 30)) }
+
+  // MARK: Demandes enregistrées
+
+  public func prompts() async throws -> [SavedPrompt] { try await get("/v1/prompts") }
+  public func create(prompt: PromptSettings) async throws -> SavedPrompt { try Self.decode(from: await call("POST", "/v1/prompts", prompt)) }
+  public func update(prompt id: String, _ settings: PromptSettings) async throws -> SavedPrompt {
+    try Self.decode(from: await call("PUT", "/v1/prompts/\(Self.segment(id))", settings))
+  }
+  public func remove(prompt id: String) async throws { _ = try await call("DELETE", "/v1/prompts/\(Self.segment(id))") }
+
+  // MARK: Retour en arrière
+
+  public func points(_ session: String) async throws -> Points { try await get("/v1/sessions/\(session)/points", timeout: 30) }
+  public func point(_ session: String, _ point: String) async throws -> PointDetail {
+    try await get("/v1/sessions/\(session)/points/\(Self.segment(point))", timeout: 40)
+  }
+  public func restore(_ session: String, _ point: String) async throws -> Restored {
+    try Self.decode(from: await call("POST", "/v1/sessions/\(session)/points/\(Self.segment(point))/restore", timeout: 120))
+  }
+
+  // MARK: Conversations passées
+
+  public func search(_ words: String) async throws -> SearchResults { try await get("/v1/search", ["q": words]) }
+  public func open(conversation: OpenConversation) async throws -> Session {
+    try Self.decode(from: await call("POST", "/v1/conversations/open", conversation, timeout: 30))
+  }
+  public func digest(day: String, timezone: String) async throws -> DayDigest {
+    try await get("/v1/digest", ["day": day, "timezone": timezone], timeout: 30)
+  }
+
+  // MARK: Tickets
+
+  public func issues(fresh: Bool = false) async throws -> Issues { try await get("/v1/issues", fresh ? ["fresh": "true"] : [:], timeout: 40) }
+  public func issue(_ project: String, _ number: Int) async throws -> IssueDetail {
+    try await get("/v1/projects/\(Self.segment(project))/issues/\(number)", timeout: 40)
+  }
+  public func start(issue number: Int, in project: String, _ wanted: StartIssue) async throws -> Session {
+    try Self.decode(from: await call("POST", "/v1/projects/\(Self.segment(project))/issues/\(number)/start", wanted, timeout: 60))
+  }
+
   // MARK: Consommation et outils
 
   public func usage(days: Int = 30) async throws -> Usage { try await get("/v1/usage", ["days": String(days)]) }

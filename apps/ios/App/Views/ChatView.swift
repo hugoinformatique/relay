@@ -7,22 +7,32 @@ struct ChatView: View {
   var session: Session
   var openTerminal: () -> Void
   var talk: () -> Void
+  var rewind: (String) -> Void
 
   var body: some View {
     let conversation = store.conversation(session.id)
-    ChatThread(conversation: conversation, session: session, tail: AnyView(tail(conversation)))
+    ChatThread(conversation: conversation, session: session, tail: AnyView(tail(conversation)), rewind: rewind)
       .safeAreaBar(edge: .bottom, spacing: 0) {
         if conversation.chat?.state == .ready || conversation.chat == nil { Composer(conversation: conversation, session: session, talk: talk) } else {
           WaitingList(conversation: conversation, session: session, isOpen: false).padding(.horizontal, 12).padding(.vertical, 8)
         }
       }
       .task(id: Waiting(count: session.queued, hold: session.queueHold)) { await conversation.readQueue() }
+      // Une demande de plus : l'agent vient de garder un état.
+      .task(id: Kept(asked: conversation.chat?.lastUserOrder, can: store.can("sessions.points"))) {
+        if store.can("sessions.points") { await conversation.readPoints() }
+      }
       .task(id: session.id) {
         await conversation.watch()
         // Le nettoyage attend la fin de la tâche : l'écran est parti.
         while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) }
         conversation.leave()
       }
+  }
+
+  private struct Kept: Hashable {
+    var asked: Int?
+    var can: Bool
   }
 
   /// Ce que la liste des sessions dit de la suite : un changement la fait relire.
@@ -67,6 +77,7 @@ struct ChatThread: View {
   var conversation: Conversation
   var session: Session
   var tail: AnyView
+  var rewind: ((String) -> Void)?
   @State private var position = ScrollPosition(edge: .bottom)
   /// Ce que l'écran montre.
   @State private var isAtEnd = true
@@ -94,7 +105,10 @@ struct ChatThread: View {
               .font(.subheadline).buttonStyle(.bordered).frame(maxWidth: .infinity)
           }
           if chat.items.isEmpty, conversation.outgoing.isEmpty, chat.requests.isEmpty, chat.state == .ready { Welcome(tool: session.kind.toolName) }
-          ForEach(conversation.passages) { PassageView(passage: $0, session: session, agents: chat.agents) }
+          let anchors = rewind == nil ? [:] : Rewind.anchors(conversation.points, chat.items)
+          ForEach(conversation.passages) { passage in
+            PassageView(passage: passage, session: session, agents: chat.agents, rewind: back(passage, anchors))
+          }
           ForEach(conversation.outgoing) { message in
             UserBubble(text: message.text, images: message.images, isWaiting: true)
           }
@@ -134,6 +148,11 @@ struct ChatThread: View {
           .padding(16).transition(.scale(scale: 0.8).combined(with: .opacity))
       }
     }
+  }
+
+  private func back(_ passage: Passage, _ anchors: [String: String]) -> (() -> Void)? {
+    guard case .item(let item) = passage, let point = anchors[item.id] else { return nil }
+    return { rewind?(point) }
   }
 
   private func follow() {
@@ -177,13 +196,20 @@ struct PassageView: View {
   var passage: Passage
   var session: Session
   var agents: [ChatAgent]
+  /// Présent sur une demande dont l'état d'avant est gardé.
+  var rewind: (() -> Void)?
 
   var body: some View {
     switch passage {
     case .work(let steps): WorkView(steps: steps, session: session.id, agents: agents)
     case .item(let item):
       switch item.content {
-      case .user(let said): UserBubble(text: said.text, images: said.images, isWaiting: false)
+      case .user(let said):
+        UserBubble(text: said.text, images: said.images, isWaiting: false)
+          .contextMenu {
+            Button("Copier", systemImage: "doc.on.doc") { UIPasteboard.general.string = said.text }
+            if let rewind { Button("Revenir avant cette demande", systemImage: "arrow.uturn.backward") { rewind() } }
+          }
       case .assistant(let said):
         MarkdownView(text: said.text).frame(maxWidth: .infinity, alignment: .leading)
           .contextMenu {

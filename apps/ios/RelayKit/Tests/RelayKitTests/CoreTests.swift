@@ -129,6 +129,23 @@ import Testing
 
   @Test(arguments: ["", "|", "|-|", "- ", "#", "```", ">", "> >\n>", "1.", "| a |\n|---|", "****", "\t- a\n\t\t- b", "a\n|-"])
   func neverStops(text: String) { _ = MarkdownBlock.parse(text) }
+
+  @Test("une image devient un lien, qu'elle ait un nom ou non")
+  func imagesOpen() {
+    #expect(MarkdownBlock.linkingImages("voir ![](https://exemple.fr/a.png)") == "voir [Image](https://exemple.fr/a.png)")
+    #expect(MarkdownBlock.linkingImages("![image](https://exemple.fr/a.png)") == "[Image](https://exemple.fr/a.png)")
+    #expect(MarkdownBlock.linkingImages("![Le panier](https://exemple.fr/a.png \"vue\")") == "[Image : Le panier](https://exemple.fr/a.png)")
+    #expect(MarkdownBlock.linkingImages("`![a](https://exemple.fr/a.png)`") == "`![a](https://exemple.fr/a.png)`")
+    #expect(MarkdownBlock.linkingImages("[ici](https://exemple.fr)") == "[ici](https://exemple.fr)")
+  }
+
+  @Test("une capture collée sur GitHub reste, comme une image")
+  func pastedPictures() {
+    #expect(readable("Avant\n<img width=\"300\" alt=\"Le [panier]\" src=\"https://exemple.fr/a.png\" />\n") == "Avant\n![Le panier](https://exemple.fr/a.png)")
+    #expect(readable("<img src='https://exemple.fr/a.png'>") == "![](https://exemple.fr/a.png)")
+    #expect(readable("`<img src=\"a.png\">`") == "`<img src=\"a.png\">`")
+    #expect(readable("<img alt=\"sans adresse\">") == "")
+  }
 }
 
 @Suite struct FrameTests {
@@ -167,6 +184,8 @@ import Testing
     #expect(Format.when(ms: ms(2), now: now, zone: paris) == "à 02:47")
     #expect(Format.when(ms: ms(24), now: now, zone: paris) == "demain à 00:47")
     #expect(Format.when(ms: ms(72), now: now, zone: paris) == "lundi à 00:47")
+    #expect(Format.moment(ms: ms(2), now: now, zone: paris) == "Aujourd’hui à 02:47")
+    #expect(Format.moment(ms: ms(72), now: now, zone: paris) == "Lundi à 00:47")
   }
 
   @Test func lists() {
