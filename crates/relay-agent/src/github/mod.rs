@@ -1,6 +1,7 @@
 //! GitHub, par `gh`, son outil officiel. Relay ne lit ni ne garde aucun jeton : `gh` a le sien, et
 //! l'utilisateur s'y connecte lui-même dans un terminal.
 
+pub mod issues;
 mod read;
 
 use std::path::{Path, PathBuf};
@@ -124,16 +125,8 @@ impl Store {
             return Ok(without(PullAccess::NoRepository));
         }
         let Some(gh) = gh else { return Ok(without(PullAccess::ToolMissing)) };
-        let gate = Semaphore::new(PARALLEL);
-        let ask = async |batch: &[(Slug, PullRepository)]| {
-            let _turn = gate.acquire().await;
-            let slugs: Vec<&Slug> = batch.iter().map(|(slug, _)| slug).collect();
-            graphql(&gh, home, &read::list_query(LIST, &slugs), &[]).await
-        };
-        // Le premier part seul : un jeton à renouveler ne l'est ainsi que par un seul `gh`.
-        let (first, others) = repositories.split_at(BATCH.min(repositories.len()));
-        let mut batches = vec![ask(first).await];
-        batches.extend(join_all(others.chunks(BATCH).map(&ask)).await);
+        let slugs: Vec<&Slug> = repositories.iter().map(|(slug, _)| slug).collect();
+        let batches = batched(&gh, home, &slugs, |slugs| read::list_query(LIST, slugs)).await;
         let mut pulls = without(PullAccess::Ready);
         for (batch, answer) in pulls.repositories.chunks_mut(BATCH).zip(batches) {
             match answer {
@@ -299,24 +292,51 @@ fn commit(head: &str) -> ApiResult<&str> {
 }
 
 /// Projets rangés par dépôt : deux copies d'un même dépôt ne le font lire qu'une fois.
-async fn repositories(projects: Vec<(String, PathBuf)>) -> Vec<(Slug, PullRepository)> {
+async fn grouped(projects: Vec<(String, PathBuf)>) -> Vec<(Slug, Vec<String>)> {
     let slugs = join_all(projects.iter().map(|(_, path)| Slug::of(path))).await;
-    let mut found: Vec<(Slug, PullRepository)> = Vec::new();
+    let mut found: Vec<(Slug, Vec<String>)> = Vec::new();
     for ((id, _), slug) in projects.into_iter().zip(slugs) {
         let Some(slug) = slug else { continue };
         let name = slug.to_string();
         // GitHub ne distingue pas les majuscules.
-        let known = found.iter().position(|(_, known)| known.name.eq_ignore_ascii_case(&name));
+        let known =
+            found.iter().position(|(known, _)| known.to_string().eq_ignore_ascii_case(&name));
         if let Some(rank) = known {
-            found[rank].1.projects.push(id);
+            found[rank].1.push(id);
         } else if found.len() < MAX_REPOSITORIES {
-            let projects = vec![id];
-            let repository =
-                PullRepository { name, projects, readable: false, pulls: Vec::new(), open: None };
-            found.push((slug, repository));
+            found.push((slug, vec![id]));
         }
     }
     found
+}
+
+async fn repositories(projects: Vec<(String, PathBuf)>) -> Vec<(Slug, PullRepository)> {
+    let repository = |(slug, projects): (Slug, Vec<String>)| {
+        let name = slug.to_string();
+        let repository =
+            PullRepository { name, projects, readable: false, pulls: Vec::new(), open: None };
+        (slug, repository)
+    };
+    grouped(projects).await.into_iter().map(repository).collect()
+}
+
+/// Une réponse par lot de `BATCH` dépôts, dans leur ordre.
+async fn batched(
+    gh: &Found,
+    home: &Path,
+    slugs: &[&Slug],
+    query: impl Fn(&[&Slug]) -> String,
+) -> Vec<ApiResult<Value>> {
+    let gate = Semaphore::new(PARALLEL);
+    let ask = async |batch: &[&Slug]| {
+        let _turn = gate.acquire().await;
+        graphql(gh, home, &query(batch), &[]).await
+    };
+    // Le premier part seul : un jeton à renouveler ne l'est ainsi que par un seul `gh`.
+    let (first, others) = slugs.split_at(BATCH.min(slugs.len()));
+    let mut batches = vec![ask(first).await];
+    batches.extend(join_all(others.chunks(BATCH).map(&ask)).await);
+    batches
 }
 
 /// Lance `gh` à l'écart de la requête en cours : si le client s'en va, il finit quand même.

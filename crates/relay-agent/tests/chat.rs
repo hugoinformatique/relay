@@ -1040,3 +1040,48 @@ async fn each_request_keeps_one_point_from_the_app_or_the_terminal() {
     git.args(["for-each-ref", "refs/relay"]).current_dir(&project).stdout(Stdio::piped());
     assert!(git.output().unwrap().stdout.is_empty());
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_ticket_is_given_to_an_agent_in_its_own_copy() {
+    let mut stage = Stage::new();
+    let project = repository(&stage);
+    let mut git = stage.command("git");
+    git.args(["remote", "add", "origin", "git@github.com:exemple/atelier.git"]);
+    assert!(git.current_dir(&project).status().unwrap().success());
+    let issue = json!({ "number": 12, "title": "Horaires faux", "state": "OPEN",
+        "url": "https://github.com/exemple/atelier/issues/12", "body": "Ils ouvrent à 10 h.",
+        "comments": { "totalCount": 0, "nodes": [] } });
+    let answer = json!({ "data": { "viewer": { "login": "lou" }, "repository": { "issue": issue },
+        "r0": { "hasIssuesEnabled": true, "issues": { "totalCount": 1, "nodes": [issue] } } } });
+    std::fs::write(stage.paths.home.join("reponse"), answer.to_string()).unwrap();
+    stage.program("gh", "#!/bin/sh\ncat \"$HOME/reponse\"\n");
+    let config = json!({ "port": 0, "tailscale": false, "roots": [stage.paths.home] });
+    std::fs::write(stage.paths.config().join("config.json"), config.to_string()).unwrap();
+    stage.start().await;
+    let (_, projects) = stage.call(Method::GET, "/v1/projects", None).await;
+    let atelier = projects.as_array().unwrap().iter().find(|one| one["name"] == "boulangerie");
+    let id = atelier.unwrap()["id"].as_str().unwrap().to_owned();
+
+    let path = format!("/v1/projects/{id}/issues/12/start");
+    let wanted = json!({ "kind": "claude", "note": "Sans toucher au reste" });
+    let (status, session) = stage.call(Method::POST, &path, Some(wanted.clone())).await;
+    assert_eq!(status, StatusCode::CREATED, "{session}");
+    assert_eq!(session["name"], "ticket-12-Horaires-faux");
+    assert!(session["cwd"].as_str().unwrap().contains("/worktrees/"), "{session}");
+    let session = session["id"].as_str().unwrap().to_owned();
+
+    // La demande part d'elle-même quand l'outil est prêt.
+    let asked = |chat: &Value| {
+        let items = chat["items"].as_array().unwrap().iter();
+        items.map(|item| item["content"].to_string()).any(|content| content.contains("Closes #12"))
+    };
+    stage.chat(&session, "demande du ticket", asked).await;
+    let (_, issues) = stage.call(Method::GET, "/v1/issues", None).await;
+    assert_eq!(issues["repositories"][0]["issues"][0]["session_id"], session.as_str(), "{issues}");
+
+    let (status, refused) = stage.call(Method::POST, &path, Some(wanted)).await;
+    assert_eq!(
+        (status, &refused["error"]["code"]),
+        (StatusCode::CONFLICT, &json!("issue_in_progress"))
+    );
+}
