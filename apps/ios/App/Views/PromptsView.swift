@@ -103,7 +103,7 @@ struct PromptForm: View {
         if let failure { Section { FailureView(failure: failure) }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
       }
       .page()
-      .navigationTitle(prompt == nil ? "Enregistrer une demande" : "Modifier la demande").toolbarTitleDisplayMode(.inline)
+      .navigationTitle(prompt == nil ? "Nouvelle demande" : "La demande").toolbarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {

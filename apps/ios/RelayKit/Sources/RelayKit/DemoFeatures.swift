@@ -112,7 +112,7 @@ extension DemoServer {
     case ("POST", "projects", 5) where path[2] == "issues":
       let wanted = try body(StartIssue.self)
       let issue = try load("issue-\(path[3])", IssueDetail.self)
-      let session = try open(CreateSession(accountId: wanted.accountId, copy: NewCopy(name: "ticket-\(issue.number)"), cwd: "/home/demo/projets/atelier-velo", kind: wanted.kind, name: "Ticket #\(issue.number)"))
+      let session = try open(CreateSession(accountId: wanted.accountId, copy: NewCopy(name: "ticket-\(issue.number)"), cwd: "/home/demo/projets/atelier-velo", kind: wanted.kind))
       taken[issue.number] = session.id
       return try answer(session)
     default: return nil
@@ -121,7 +121,12 @@ extension DemoServer {
 
   private func tasks() throws -> [Routine] {
     if let routines { return routines }
-    return try load("routines", [Routine].self)
+    // L'heure du prochain passage se calcule d'ici : enregistrée, elle vieillirait avec la démonstration.
+    return try load("routines", [Routine].self).map { task in
+      var task = task
+      task.nextAtMs = task.enabled ? Planning.next(task.rhythm) : nil
+      return task
+    }
   }
 
   private func saved() throws -> [SavedPrompt] {

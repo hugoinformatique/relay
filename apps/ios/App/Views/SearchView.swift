@@ -101,13 +101,15 @@ struct SearchResultsList: View {
 
   /// Le mot trouvé ressort, et reste visible sur un écran étroit.
   private func excerpt(_ hit: SearchHit) -> AttributedString {
-    let before = hit.before.count > 40 ? "…\(hit.before.suffix(40))" : hit.before
+    // Les sauts de ligne d'une réponse feraient des trous dans l'extrait.
+    func flat(_ text: some StringProtocol) -> String { text.split(separator: "\n").joined(separator: " ") + (text.last == "\n" ? " " : "") }
+    let before = flat(hit.before.count > 40 ? "…\(hit.before.suffix(40))" : hit.before)
     var text = AttributedString("\(hit.speaker == .user ? "Vous" : "L’agent") : ")
     text.foregroundColor = Ink.soft
     var matched = AttributedString(hit.matched)
     matched.font = .subheadline.weight(.bold)
     matched.backgroundColor = Ink.accent.opacity(0.2)
-    return text + AttributedString(before) + matched + AttributedString(hit.after)
+    return text + AttributedString(before) + matched + AttributedString(flat(hit.after))
   }
 
   private func open(_ found: FoundConversation) {

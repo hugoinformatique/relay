@@ -80,10 +80,10 @@ struct IssueView: View {
           .bare(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
           if let session = issue.sessionId.flatMap(store.session) {
             Button { model.paths[model.tab, default: []].append(.session(session.id)) } label: { Text("Ouvrir la session").fontWeight(.semibold).frame(maxWidth: .infinity) }
-              .prominent().controlSize(.large).bare()
+              .listButton().bare()
           } else if issue.open {
             Button { isGiving = true } label: { Text("Confier à un agent").fontWeight(.semibold).frame(maxWidth: .infinity) }
-              .prominent().controlSize(.large).disabled(store.link != .online).bare()
+              .listButton().disabled(store.link != .online).bare()
           }
           ForEach(issue.pulls, id: \.self) { pull in NavigationLink("Voir la pull request #\(pull)", value: Route.pull(project: project, number: pull)).rowCard() }
         }
@@ -118,7 +118,10 @@ struct IssueView: View {
     }
     .refreshable { await read() }
     // Une session a pu le prendre depuis la dernière visite, d'ici ou d'un autre appareil.
-    .task { await read() }
+    .task {
+      if store.projects == nil { await store.read(.projects) }
+      await read()
+    }
     .sheet(isPresented: $isGiving) { StartIssueSheet(project: project, number: number) { await read() }.environment(store).environment(model).tint(Ink.accent) }
   }
 

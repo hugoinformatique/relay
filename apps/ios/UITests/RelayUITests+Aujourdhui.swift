@@ -27,12 +27,12 @@ extension RelayUITests {
     let reminder = app.switches["Rappel quotidien"]
     for _ in 0..<5 where !(reminder.exists && reminder.isHittable) { app.swipeUp() }
     XCTAssertEqual(reminder.value as? String, "0", "arrêté au départ")
-    XCTAssertFalse(find("Heure").exists, "pas d'heure tant qu'il est arrêté")
+    XCTAssertFalse(app.datePickers.firstMatch.exists, "pas d'heure tant qu'il est arrêté")
     reminder.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
     // L'autorisation n'est demandée qu'ici.
     let allow = home.buttons["Allow"]
     if allow.waitForExistence(timeout: 5) { allow.tap() }
-    expect(find("Heure"), "l'heure se choisit", within: 6)
+    expect(app.datePickers.firstMatch, "l'heure se choisit", within: 6)
     settle()
     XCTAssertEqual(reminder.value as? String, "1")
     shoot("133 rappel quotidien")

@@ -122,6 +122,9 @@ struct RoutineView: View {
           .font(.subheadline).foregroundStyle(Ink.soft)
       }
       .bare(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+    }
+    // À part : dans la carte, l'ombre du bouton serait coupée.
+    Section {
       Button {
         Task {
           isRunning = true
@@ -131,7 +134,9 @@ struct RoutineView: View {
           isRunning = false
         }
       } label: { if isRunning { ProgressView().frame(maxWidth: .infinity) } else { Text("Lancer maintenant").fontWeight(.semibold).frame(maxWidth: .infinity) } }
-        .prominent().controlSize(.large).disabled(isRunning || store.link != .online).bare()
+        .listButton().disabled(isRunning || store.link != .online).bare()
+    }
+    Section {
       Toggle("Activée", isOn: Binding { routine.enabled } set: { _ in Task { await model.toggle(routine, in: store) } })
         .tint(Ink.action).rowCard()
     }
@@ -288,7 +293,7 @@ struct RoutineForm: View {
       }
       .environment(\.locale, Locale(identifier: "fr_FR"))
       .page()
-      .navigationTitle(routine == nil ? "Programmer une tâche" : "Modifier la tâche").toolbarTitleDisplayMode(.inline)
+      .navigationTitle(routine == nil ? "Nouvelle tâche" : "La tâche").toolbarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) { Button("Fermer", systemImage: "xmark") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {

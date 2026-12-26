@@ -21,6 +21,8 @@ extension RelayUITests {
     settle(1.5)
     shoot("182 confier un ticket")
     app.navigationBars.buttons["Confier"].tap()
-    expect(app.navigationBars["Ticket #21"], "la session s'ouvre", within: 8)
+    // Comme avec l'agent, la session porte le nom de sa branche.
+    let opened = app.navigationBars.matching(NSPredicate(format: "identifier BEGINSWITH 'ticket-21'")).firstMatch
+    expect(opened, "la session s'ouvre", within: 8)
   }
 }

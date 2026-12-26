@@ -44,5 +44,22 @@ extension RelayUITests {
     app.buttons["Supprimer"].firstMatch.tap()
     expect(find("Vérifier les liens du site"), "retour à la liste", within: 6)
     XCTAssertFalse(find("Relire le site").exists, "la tâche est supprimée")
+
+    // En très grands caractères, les jours passent en liste et rien ne se coupe.
+    app.terminate()
+    app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+    openDemo()
+    let entry = app.buttons["Tâches programmées"].firstMatch
+    for _ in 0..<5 where !(entry.exists && entry.isHittable) { app.swipeUp() }
+    entry.tap()
+    expect(find("Vérifier les liens du site"), "les tâches, en grand")
+    settle()
+    shoot("144 tâches, grands caractères")
+    app.navigationBars.buttons["Programmer une tâche"].tap()
+    settle()
+    app.swipeUp()
+    app.swipeUp()
+    settle()
+    shoot("145 programmer, grands caractères")
   }
 }
