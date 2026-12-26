@@ -150,6 +150,21 @@ impl Repo {
         Ok(parse::commits(&self.history(limit, parse::LOG_FORMAT, &["HEAD"]).await?))
     }
 
+    pub(super) async fn between(
+        &self,
+        since: i64,
+        until: i64,
+        max: u32,
+    ) -> ApiResult<(Vec<Commit>, u32)> {
+        let (since, until) = (format!("--since=@{since}"), format!("--until=@{until}"));
+        let span = ["--branches", &since, &until];
+        let commits = parse::commits(&self.history(max, parse::LOG_FORMAT, &span).await?);
+        let count = [&["rev-list", "--count"][..], &span, &["--"]].concat();
+        let total = String::from_utf8_lossy(&self.read(&count).await?).trim().parse();
+        let total = total.unwrap_or_else(|_| u32::try_from(commits.len()).unwrap_or(u32::MAX));
+        Ok((commits, total))
+    }
+
     /// Historique commun à plusieurs commits de départ, donnés par leur identifiant complet.
     pub(super) async fn graph(&self, limit: u32, starts: &[&str]) -> ApiResult<Vec<GraphCommit>> {
         let starts = [&["--date-order"], starts].concat();

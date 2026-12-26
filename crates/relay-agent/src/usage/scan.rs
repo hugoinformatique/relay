@@ -40,7 +40,7 @@ impl Cursor {
 }
 
 /// Les fichiers `.jsonl` d'un compte. Les liens symboliques internes ne sont pas suivis.
-pub(super) fn journals(account: &AccountRef) -> Vec<PathBuf> {
+pub(crate) fn journals(account: &AccountRef) -> Vec<PathBuf> {
     let root = account.config_dir.join(match account.tool {
         ToolId::Claude => "projects",
         ToolId::Codex => "sessions",
@@ -137,7 +137,10 @@ pub(super) fn read(
 
 /// Lit une ligne : sa longueur totale et si elle est terminée. Une ligne trop longue est consommée
 /// sans être gardée.
-fn next_line(reader: &mut impl BufRead, line: &mut Vec<u8>) -> io::Result<Option<(u64, bool)>> {
+pub(crate) fn next_line(
+    reader: &mut impl BufRead,
+    line: &mut Vec<u8>,
+) -> io::Result<Option<(u64, bool)>> {
     line.clear();
     line.shrink_to(1024 * 1024);
     let mut length = 0_u64;

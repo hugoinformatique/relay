@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 use relay_protocol::chat::{
     ChatContent, ChatTask, ChatTool, NoticeKind, TaskState, ToolAction, ToolState,
 };
+use relay_protocol::history::Speaker;
 use relay_protocol::usage::TokenUsage;
 use serde_json::Value;
 
@@ -129,6 +130,70 @@ fn written(text: &str) -> String {
     }
     out.push_str(rest);
     cut(out.trim(), TEXT_LIMIT).0
+}
+
+/// Texte d'un message, qu'il soit écrit d'un bloc ou de plusieurs.
+fn content_text(content: &Value) -> String {
+    content.as_str().map_or_else(
+        || {
+            let blocks = content.as_array().into_iter().flatten();
+            blocks.filter_map(|block| block["text"].as_str()).collect::<Vec<_>>().join("\n")
+        },
+        str::to_owned,
+    )
+}
+
+/// Ce que l'utilisateur a écrit ou ce que l'outil a répondu sur cette ligne, et rien d'autre : ni
+/// sorties d'outils, ni raisonnement, ni sous-agents, ni ce que l'outil ajoute de lui-même. Sert à
+/// relire les conversations passées.
+pub fn said(record: &Value) -> Option<(Speaker, String)> {
+    let skipped = ["isSidechain", "isMeta", "isCompactSummary", "isApiErrorMessage"];
+    if skipped.iter().any(|flag| record[*flag] == true) {
+        return None;
+    }
+    let message = &record["message"];
+    let (speaker, text) = match record["type"].as_str()? {
+        "user" => {
+            let content = &message["content"];
+            let blocks = content.as_array().map(Vec::as_slice).unwrap_or_default();
+            // Une notification de tâche ou un message d'un autre agent n'est pas de l'utilisateur.
+            let foreign = record["origin"]["kind"].as_str().is_some_and(|kind| kind != "human");
+            if foreign || blocks.iter().any(|block| block["type"] == "tool_result") {
+                return None;
+            }
+            let text = content_text(content);
+            let added = [
+                "<task-notification>",
+                "[Request interrupted by user",
+                "<command-",
+                "<bash-",
+                "<local-command-",
+            ];
+            if added.iter().any(|start| text.starts_with(start)) {
+                return None;
+            }
+            let images = blocks.iter().any(|block| block["type"] == "image");
+            let text = written(&text);
+            (Speaker::User, if images { without_marks(&text).0 } else { text })
+        }
+        "attachment" => {
+            let attachment = &record["attachment"];
+            if attachment["type"] != "queued_command" || attachment["origin"]["kind"] != "human" {
+                return None;
+            }
+            let text = written(&tools::result_text(&attachment["prompt"]));
+            (Speaker::User, without_marks(&text).0)
+        }
+        "assistant" => {
+            // `<synthetic>` : réponse fabriquée par la CLI.
+            if message["model"].as_str().is_some_and(|model| model.starts_with('<')) {
+                return None;
+            }
+            (Speaker::Assistant, content_text(&message["content"]).trim().to_owned())
+        }
+        _ => return None,
+    };
+    (!text.is_empty()).then_some((speaker, text))
 }
 
 /// Texte sans les repères `[Image #1]` que l'outil y laisse, et leur nombre : le fil compte les
@@ -252,13 +317,7 @@ impl Parser {
             }
             return;
         }
-        let text = content.as_str().map_or_else(
-            || {
-                let texts = blocks.iter().filter_map(|block| block["text"].as_str());
-                texts.collect::<Vec<_>>().join("\n")
-            },
-            str::to_owned,
-        );
+        let text = content_text(content);
         if record["origin"]["kind"] == "task-notification"
             || text.starts_with("<task-notification>")
         {

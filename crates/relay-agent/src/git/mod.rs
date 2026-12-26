@@ -109,6 +109,16 @@ pub async fn commits(path: &Path, limit: u32) -> ApiResult<Vec<Commit>> {
     }
 }
 
+/// Commits des branches locales datés de `since` à `until` compris (secondes), les plus récents
+/// d'abord, `max` au plus, et leur nombre total. Rien hors d'un dépôt.
+pub async fn commits_between(path: &Path, since: i64, until: i64, max: u32) -> (Vec<Commit>, u32) {
+    if !has_dot_git(path) {
+        return (Vec::new(), 0);
+    }
+    let Ok(repo) = Repo::open(path).await else { return (Vec::new(), 0) };
+    repo.between(since, until, max).await.unwrap_or_default()
+}
+
 /// Branches qui comptent en ce moment, et comment elles se rejoignent : la courante et celle qu'elle
 /// suit, la branche par défaut, celles des autres dossiers de travail, puis les plus récentes.
 pub async fn graph(path: &Path, limit: u32) -> ApiResult<Graph> {
