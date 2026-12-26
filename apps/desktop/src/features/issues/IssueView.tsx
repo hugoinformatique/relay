@@ -7,6 +7,7 @@ import { readable } from "@/features/pulls/pulls";
 import css from "@/features/pulls/pulls.module.css";
 import type { Project, Session } from "@/lib/api";
 import { when } from "@/lib/format";
+import { useLink } from "@/lib/server";
 import { t } from "@/lib/text";
 import { transport } from "@/lib/transport";
 import { Button, FailureNotice, Spinner } from "@/ui";
@@ -31,6 +32,7 @@ export function IssueView({ onBack, ...props }: Props & { onBack: () => void }) 
   const known = useIssues(server).data?.repositories.find(({ projects }) =>
     projects.includes(project.id),
   );
+  const offline = useLink(server).state === "offline";
   const title = issue?.title ?? known?.issues.find((one) => one.number === number)?.title;
   return (
     <Page
@@ -46,7 +48,13 @@ export function IssueView({ onBack, ...props }: Props & { onBack: () => void }) 
       {error && <FailureNotice failure={error} />}
       {!issue && !error && (
         <p className={css.wait} role="status">
-          <Spinner /> {text.loading}
+          {offline ? (
+            text.offline
+          ) : (
+            <>
+              <Spinner /> {text.loading}
+            </>
+          )}
         </p>
       )}
       {issue && <Detail issue={issue} {...props} />}

@@ -5,10 +5,11 @@ import { addDraft, dropDraft } from "@/features/chat/Composer";
 import { Diff, Sums } from "@/features/chat/Diff";
 import type { Schemas, Session } from "@/lib/api";
 import { when } from "@/lib/format";
-import { useAction } from "@/lib/server";
+import { useAction, useLink } from "@/lib/server";
 import { t } from "@/lib/text";
 import type { Failure } from "@/lib/transport";
 import { Button, Dialog, FailureNotice, Notice, Spinner } from "@/ui";
+import { claimFocus } from "@/ui/focus";
 import { reread, restore, usePoint, usePoints, type Point, type PointDetail } from "./points";
 import css from "./points.module.css";
 
@@ -27,7 +28,7 @@ export function PointsDialog({
   server,
   session,
   point,
-  onClose,
+  onClose: close,
 }: {
   server: string;
   session: Session;
@@ -37,6 +38,12 @@ export function PointsDialog({
 }) {
   const [step, setStep] = useState<Step>(point ? { at: "point", id: point } : { at: "list" });
   const list = usePoints(server, session.id, true);
+  // Chaque étape est une fenêtre neuve : seule la première sait d'où l'on vient.
+  const [origin] = useState(() => document.activeElement);
+  const onClose = () => {
+    close();
+    if (origin instanceof HTMLElement) claimFocus(origin);
+  };
   const body = useRef<HTMLDivElement>(null);
   // D'une étape à l'autre, le bouton touché disparaît : le focus reste dans la fenêtre.
   const first = useRef(true);
@@ -87,7 +94,7 @@ export function PointsDialog({
       <div ref={body} tabIndex={-1} className={css.body}>
         <p className={css.quiet}>{text.intro}</p>
         {list.error && <Refused failure={list.error} />}
-        {!list.data && !list.error && <Wait>{text.loading}</Wait>}
+        {!list.data && !list.error && <Wait server={server}>{text.loading}</Wait>}
         {access && access !== "ready" && (
           <Notice tone="warn" title={text.access[access].title}>
             {text.access[access].body}
@@ -170,7 +177,7 @@ function Preview({
       <div ref={body} tabIndex={-1} className={css.body}>
         {run.error && <Refused failure={run.error} />}
         {error && <Refused failure={error} />}
-        {!data && !error && <Wait>{text.reading}</Wait>}
+        {!data && !error && <Wait server={server}>{text.reading}</Wait>}
         {data && <Changes server={server} detail={data} />}
       </div>
     </Dialog>
@@ -339,10 +346,18 @@ function Close({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Wait({ children }: { children: string }) {
+/** Hors ligne, rien ne se lit : un témoin qui tourne mentirait. */
+function Wait({ server, children }: { server: string; children: string }) {
+  const offline = useLink(server).state === "offline";
   return (
     <p className={css.wait} role="status">
-      <Spinner /> {children}
+      {offline ? (
+        text.offline
+      ) : (
+        <>
+          <Spinner /> {children}
+        </>
+      )}
     </p>
   );
 }

@@ -14,7 +14,8 @@ const found = (words: string) => ({
   partial: true,
   conversations: [
     {
-      conversation_id: words,
+      // Un identifiant qui ne ressemble pas aux mots : refiltrée, la ligne disparaîtrait.
+      conversation_id: `id-${words.length}`,
       kind: "claude",
       account_id: null,
       session_id: null,
@@ -97,7 +98,10 @@ test("une réponse arrivée après une nouvelle frappe n'est pas montrée", asyn
   expect(await screen.findByText("Conversation abcd")).toBeTruthy();
   expect(screen.getByText("Les plus anciennes n’ont pas été lues")).toBeTruthy();
   await user.keyboard("{Enter}");
-  expect(chosen).toHaveBeenCalledWith(expect.objectContaining({ conversation_id: "abcd" }));
+  expect(chosen).toHaveBeenCalledWith(expect.objectContaining({ conversation_id: "id-4" }));
+  // Dès la frappe suivante, ce qui répondait aux mots d'avant n'est plus montré.
+  await user.type(field, "e");
+  expect(screen.queryByText("Conversation abcd")).toBeNull();
 });
 
 test("un agent qui ne sait pas chercher n'est pas interrogé", async () => {
@@ -119,6 +123,6 @@ test("une commande qui correspond reste devant les conversations trouvées", asy
   await answer("réglages");
   await screen.findByText("Conversation réglages");
   const options = screen.getAllByRole("option");
-  expect(options[0]?.textContent).toBe("Réglages");
-  expect(options[0]?.getAttribute("aria-selected")).toBe("true");
+  expect(options.at(-1)?.textContent).toContain("Conversation réglages");
+  expect(screen.getByRole("option", { selected: true }).textContent).toBe("Réglages");
 });

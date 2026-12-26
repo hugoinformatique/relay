@@ -86,6 +86,8 @@ test("points : revenir avant une demande, puis annuler le retour, sur le disque"
   await expect(draft).toHaveValue("Mon brouillon");
   await page.keyboard.press("Escape");
   await expect(done).toHaveCount(0);
+  // Après trois écrans, le focus revient à la demande d'où la fenêtre est sortie.
+  await expect(back).toBeFocused();
   // Rien n'a été envoyé à la place de l'utilisateur.
   await expect(thread(page)).not.toContainText("Les fichiers sont revenus");
 
@@ -103,6 +105,7 @@ test("points : revenir avant une demande, puis annuler le retour, sur le disque"
   );
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(nav.getByRole("button", { name: /^Actions de la session/ })).toBeFocused();
 });
 
 test("points : une session au travail refuse le retour, sans toucher aux fichiers", async ({

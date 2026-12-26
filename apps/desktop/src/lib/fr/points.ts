@@ -8,6 +8,7 @@ export const points = {
   intro:
     "Relay garde l’état des fichiers avant chaque demande. Revenir en arrière change vos fichiers, pas la conversation.",
   loading: "Lecture des états gardés",
+  offline: "Relay relira les états gardés dès le retour du serveur.",
   empty: "Aucun état gardé pour l’instant. Relay en garde un à chaque demande envoyée.",
   before: "Revenir avant cette demande",
   beforeRestore: "Avant un retour en arrière",

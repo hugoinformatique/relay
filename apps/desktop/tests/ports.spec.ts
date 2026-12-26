@@ -95,7 +95,9 @@ test("l'app de chaque worktree s'ouvre d'un clic sur son port", async ({ page, s
 
     // Au clavier, par la palette.
     await page.keyboard.press("Control+Shift+K");
-    await page.getByPlaceholder("Session, projet ou action").fill(`${tree.port}`);
+    await page
+      .getByPlaceholder("Session, projet, action ou mots d’une conversation")
+      .fill(`${tree.port}`);
     await expect(page.getByRole("option", { name: `${tree.port}` })).toHaveAttribute(
       "aria-selected",
       "true",
