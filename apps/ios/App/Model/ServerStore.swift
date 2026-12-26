@@ -242,6 +242,7 @@ struct Ask: Identifiable, Hashable {
     withAnimation(.snappy) { live = new }
     Snapshot.live = new
     Task { await IslandKeeper.shared.show(new, server) }
+    WatchDesk.shared.changed(new, server)
     // iOS compte les relectures de widgets : seulement quand l'essentiel change.
     let gist = "\(new.headline) \(new.leading?.name ?? "") \(new.ask?.request ?? "")"
     if gist != drawn, Date.now.timeIntervalSince(drawnAt) > 5 {

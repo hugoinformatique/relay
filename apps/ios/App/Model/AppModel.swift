@@ -107,6 +107,8 @@ enum Sheet: Identifiable, Hashable {
         forget()
       }
     }
+    // La montre ne doit pas garder les sessions d'un serveur retiré.
+    await WatchDesk.shared.publish()
   }
 
   func go(to place: Place) {

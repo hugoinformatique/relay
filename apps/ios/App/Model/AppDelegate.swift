@@ -9,6 +9,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     center.delegate = self
     center.setNotificationCategories(Notice.categories)
     IslandKeeper.shared.start()
+    // La montre réveille l'app sans fenêtre : l'écoute commence ici.
+    WatchDesk.shared.start()
     application.registerForRemoteNotifications()
     return true
   }
@@ -31,14 +33,17 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
   func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
     let info = notification.request.content.userInfo
     // L'app ouverte sur ce serveur montre déjà la demande : pas de bandeau par-dessus.
-    let shown = AppModel.shared.store?.server.id == info["link"] as? String && UIApplication.shared.applicationState == .active
+    // Un envoi manqué se dit toujours.
+    let shown = info["failed"] == nil && AppModel.shared.store?.server.id == info["link"] as? String && UIApplication.shared.applicationState == .active
     return shown ? [] : [.banner, .sound, .list]
   }
 
   func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
     let info = response.notification.request.content.userInfo
     let text = (response as? UNTextInputNotificationResponse)?.userText
-    if let answer = Notice.reply(to: response.actionIdentifier, text: text, info: info) {
+    if let message = Notice.message(response.actionIdentifier, text: text, info: info) {
+      await Resume.send(message.text, to: message.session, of: message.link, name: message.name)
+    } else if let answer = Notice.reply(to: response.actionIdentifier, text: text, info: info) {
       let data = (try? JSONEncoder().encode(answer.reply)) ?? Data()
       await Answer.send(link: answer.link, session: answer.session, request: answer.request, reply: String(decoding: data, as: UTF8.self), label: answer.label, allows: response.actionIdentifier == Notice.allow)
     } else if let link = info["link"] as? String {

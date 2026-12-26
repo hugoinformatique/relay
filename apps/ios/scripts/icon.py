@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Dessine l'icône de l'iPhone : la marque de `apps/desktop/src-tauri/icons/icon.svg`, à fond perdu.
+"""Dessine les icônes de l'iPhone et de la montre : la marque de `apps/desktop/src-tauri/icons/icon.svg`, à fond perdu.
 
 Usage : python3 apps/ios/scripts/icon.py (demande Pillow)."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-OUT = Path(__file__).resolve().parent.parent / "App/Resources/Assets.xcassets/AppIcon.appiconset"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "App/Resources/Assets.xcassets/AppIcon.appiconset"
+WATCH = ROOT / "Watch/Resources/Assets.xcassets/AppIcon.appiconset"
 SIZE, FINE = 1024, 4
 # Le carré arrondi de l'icône du Mac va de 100 à 924 : ici il remplit l'image.
 SCALE = SIZE * FINE / 824
@@ -15,7 +17,7 @@ def at(value):
     return (value - 100) * SCALE
 
 
-def draw(name, top, bottom, hole, mark):
+def draw(name, top, bottom, hole, mark, folder=OUT):
     side = SIZE * FINE
     ramp = Image.linear_gradient("L").resize((side, side))
     image = Image.composite(Image.new("RGB", (side, side), bottom), Image.new("RGB", (side, side), top), ramp)
@@ -39,9 +41,11 @@ def draw(name, top, bottom, hole, mark):
     disc(332, 692, 74, mark)
     disc(692, 332, 74 + half, mark)
     disc(692, 332, 74 - half, hole)
-    image.resize((SIZE, SIZE), Image.LANCZOS).save(OUT / f"{name}.png", optimize=True)
+    image.resize((SIZE, SIZE), Image.LANCZOS).save(folder / f"{name}.png", optimize=True)
 
 
 draw("icon", "#3f6283", "#26405a", "#2d4a66", "#e9f0f6")
 draw("icon-dark", "#1b2733", "#0d141b", "#121b24", "#a6c3de")
 draw("icon-tinted", "#1a1a1a", "#000000", "#0a0a0a", "#f2f2f2")
+# La montre découpe un cercle, que la marque ne touche pas.
+draw("icon", "#3f6283", "#26405a", "#2d4a66", "#e9f0f6", WATCH)

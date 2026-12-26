@@ -37,6 +37,15 @@
 			fileRef = 7E1A0000000000000000000B /* RelayNotice.appex */;
 			settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); };
 		};
+		7E1A00000000000000000050 /* RelayKit */ = {
+			isa = PBXBuildFile;
+			productRef = 7E1A00000000000000000051 /* RelayKit */;
+		};
+		7E1A00000000000000000052 /* RelayWatch */ = {
+			isa = PBXBuildFile;
+			fileRef = 7E1A00000000000000000053 /* RelayWatch.app */;
+			settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); };
+		};
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -61,6 +70,13 @@
 			remoteGlobalIDString = 7E1A0000000000000000002D;
 			remoteInfo = Relay;
 		};
+		7E1A00000000000000000054 /* RelayWatch */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7E1A00000000000000000026 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7E1A00000000000000000059;
+			remoteInfo = RelayWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -74,6 +90,17 @@
 				7E1A0000000000000000001B /* RelayNotice */,
 			);
 			name = "Embed Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E1A00000000000000000056 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				7E1A00000000000000000052 /* RelayWatch */,
+			);
+			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -126,7 +153,26 @@
 			path = RelayUITests.xctest;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
+		7E1A00000000000000000053 /* RelayWatch.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = RelayWatch.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		// La montre reprend de Shared les couleurs et la goutte, rien d'autre.
+		7E1A00000000000000000058 /* Shared dans RelayWatch */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				DropMark.swift,
+				Palette.swift,
+			);
+			target = 7E1A00000000000000000059 /* RelayWatch */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		7E1A00000000000000000001 /* App */ = {
@@ -146,12 +192,20 @@
 		};
 		7E1A00000000000000000004 /* Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				7E1A00000000000000000058 /* Shared dans RelayWatch */,
+			);
 			path = Shared;
 			sourceTree = "<group>";
 		};
 		7E1A00000000000000000005 /* UITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = UITests;
+			sourceTree = "<group>";
+		};
+		7E1A00000000000000000057 /* Watch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Watch;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -189,6 +243,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E1A0000000000000000005B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E1A00000000000000000050 /* RelayKit */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -199,6 +261,7 @@
 				7E1A0000000000000000000A /* RelayIsland.appex */,
 				7E1A0000000000000000000B /* RelayNotice.appex */,
 				7E1A0000000000000000000C /* RelayUITests.xctest */,
+				7E1A00000000000000000053 /* RelayWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -211,6 +274,7 @@
 				7E1A00000000000000000003 /* Notice */,
 				7E1A00000000000000000004 /* Shared */,
 				7E1A00000000000000000005 /* UITests */,
+				7E1A00000000000000000057 /* Watch */,
 				7E1A00000000000000000008 /* Relay.xcconfig */,
 				7E1A00000000000000000007 /* Config */,
 				7E1A00000000000000000006 /* Demo */,
@@ -229,12 +293,14 @@
 				7E1A00000000000000000024 /* Frameworks */,
 				7E1A00000000000000000025 /* Resources */,
 				7E1A0000000000000000001C /* Embed Extensions */,
+				7E1A00000000000000000056 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				7E1A00000000000000000029 /* RelayIsland */,
 				7E1A0000000000000000002C /* RelayNotice */,
+				7E1A00000000000000000055 /* RelayWatch */,
 			);
 			fileSystemSynchronizedGroups = (
 				7E1A00000000000000000001 /* App */,
@@ -320,6 +386,29 @@
 			productReference = 7E1A0000000000000000000C /* RelayUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		7E1A00000000000000000059 /* RelayWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E1A0000000000000000005D /* Configurations */;
+			buildPhases = (
+				7E1A0000000000000000005A /* Sources */,
+				7E1A0000000000000000005B /* Frameworks */,
+				7E1A0000000000000000005C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7E1A00000000000000000057 /* Watch */,
+			);
+			name = RelayWatch;
+			packageProductDependencies = (
+				7E1A00000000000000000051 /* RelayKit */,
+			);
+			productName = RelayWatch;
+			productReference = 7E1A00000000000000000053 /* RelayWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -357,6 +446,7 @@
 				7E1A00000000000000000027 /* RelayIsland */,
 				7E1A0000000000000000002A /* RelayNotice */,
 				7E1A00000000000000000042 /* RelayUITests */,
+				7E1A00000000000000000059 /* RelayWatch */,
 			);
 		};
 /* End PBXProject section */
@@ -385,6 +475,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		7E1A0000000000000000003F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E1A0000000000000000005C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -422,6 +519,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E1A0000000000000000005A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -439,6 +543,11 @@
 			isa = PBXTargetDependency;
 			target = 7E1A0000000000000000002D /* Relay */;
 			targetProxy = 7E1A00000000000000000040 /* Relay */;
+		};
+		7E1A00000000000000000055 /* RelayWatch */ = {
+			isa = PBXTargetDependency;
+			target = 7E1A00000000000000000059 /* RelayWatch */;
+			targetProxy = 7E1A00000000000000000054 /* RelayWatch */;
 		};
 /* End PBXTargetDependency section */
 
@@ -602,6 +711,44 @@
 			};
 			name = Release;
 		};
+		7E1A0000000000000000005E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = Relay;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(RELAY_BUNDLE_ID)";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID).watchkitapp";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		7E1A0000000000000000005F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = Relay;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(RELAY_BUNDLE_ID)";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RELAY_BUNDLE_ID).watchkitapp";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -650,6 +797,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		7E1A0000000000000000005D /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E1A0000000000000000005E /* Debug */,
+				7E1A0000000000000000005F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -687,6 +843,11 @@
 			productName = RelayKit;
 		};
 		7E1A00000000000000000017 /* RelayKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7E1A0000000000000000000F /* RelayKit */;
+			productName = RelayKit;
+		};
+		7E1A00000000000000000051 /* RelayKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 7E1A0000000000000000000F /* RelayKit */;
 			productName = RelayKit;

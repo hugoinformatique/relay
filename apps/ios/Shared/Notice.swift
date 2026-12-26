@@ -6,12 +6,13 @@ import UserNotifications
 nonisolated enum Notice {
   /// Les catégories sont déclarées une fois pour toutes : une notification peut arriver app fermée.
   enum Category: String, CaseIterable {
-    case approval, plan, folder, question, open
+    case approval, plan, folder, question, done, open
   }
 
   static let allow = "allow"
   static let deny = "deny"
   static let answer = "answer"
+  static let resume = "resume"
 
   static var categories: Set<UNNotificationCategory> {
     func button(_ id: String, _ title: String, _ options: UNNotificationActionOptions, _ symbol: String) -> UNNotificationAction {
@@ -26,7 +27,12 @@ nonisolated enum Notice {
     let write = UNTextInputNotificationAction(
       identifier: answer, title: "Répondre", options: .authenticationRequired,
       icon: UNNotificationActionIcon(systemImageName: "arrow.up"), textInputButtonTitle: "Envoyer", textInputPlaceholder: "Votre réponse")
+    // La suite se dicte depuis la notification, au poignet comme sur l'iPhone.
+    let goOn = UNTextInputNotificationAction(
+      identifier: resume, title: "Continuer", options: .authenticationRequired,
+      icon: UNNotificationActionIcon(systemImageName: "mic.fill"), textInputButtonTitle: "Envoyer", textInputPlaceholder: "Votre message")
     return [
+      UNNotificationCategory(identifier: Category.done.rawValue, actions: [goOn], intentIdentifiers: []),
       yesNo(.approval, .action), yesNo(.plan, .plan), yesNo(.folder, .folder),
       UNNotificationCategory(identifier: Category.question.rawValue, actions: [write], intentIdentifiers: []),
       UNNotificationCategory(identifier: Category.open.rawValue, actions: [], intentIdentifiers: []),
@@ -72,16 +78,29 @@ nonisolated enum Notice {
       if let data = try? JSONEncoder().encode(ask) { info["ask"] = data }
     case "done", "limit":
       guard let about else { return }
-      let line = live.lines.first { $0.name == about }
+      // Deux sessions peuvent porter le même nom : celle qui vient de finir est la bonne.
+      let line = live.lines.first { $0.name == about && $0.mood == .done } ?? live.lines.first { $0.name == about }
       content.title = about
       if note == "limit" { content.body = "La limite du compte est atteinte. Changez de compte pour continuer." } else {
         content.body = line?.workedMs.map { "Terminé en \(Format.lasting(ms: $0))" } ?? "Terminé"
       }
-      if let line { info["session"] = line.session }
-      content.categoryIdentifier = Category.open.rawValue
+      // Sans la session, il n'y a personne à qui écrire.
+      if let line {
+        info["session"] = line.session
+        info["name"] = about
+      }
+      content.categoryIdentifier = (note == "done" && line != nil ? Category.done : Category.open).rawValue
     default: return
     }
     content.userInfo = info
+  }
+
+  /// Le message écrit sous « Continuer ». Vide, il ne part pas.
+  static func message(_ action: String, text: String?, info: [AnyHashable: Any]) -> (link: String, session: String, name: String, text: String)? {
+    guard action == resume, let link = info["link"] as? String, let session = info["session"] as? String,
+      let text = text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty
+    else { return nil }
+    return (link, session, info["name"] as? String ?? "", text)
   }
 
   /// La réponse qui correspond au bouton choisi.
