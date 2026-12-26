@@ -84,7 +84,7 @@ extension RelayUITests {
     XCTAssertEqual(annotation.value as? String, "Aucun trait")
     stroke(from: CGVector(dx: 0.12, dy: 0.62), to: CGVector(dx: 0.88, dy: 0.66))
     stroke(from: CGVector(dx: 0.2, dy: 0.2), to: CGVector(dx: 0.7, dy: 0.3))
-    XCTAssertEqual(annotation.value as? String, "2 traits")
+    XCTAssertEqual(annotation.value as? String, "2\u{a0}traits")
     app.buttons["Annuler le dernier trait"].tap()
     XCTAssertEqual(annotation.value as? String, "1 trait")
     settle()
@@ -95,11 +95,11 @@ extension RelayUITests {
     settle()
     XCTAssertEqual(annotation.value as? String, "1 trait, agrandie")
     stroke(from: CGVector(dx: 0.3, dy: 0.45), to: CGVector(dx: 0.7, dy: 0.45))
-    XCTAssertEqual(annotation.value as? String, "2 traits, agrandie")
+    XCTAssertEqual(annotation.value as? String, "2\u{a0}traits, agrandie")
     shoot("84 annotation agrandie")
     annotation.pinch(withScale: 0.2, velocity: -2)
     settle()
-    XCTAssertEqual(annotation.value as? String, "2 traits")
+    XCTAssertEqual(annotation.value as? String, "2\u{a0}traits")
     shoot("84 annotation entière")
 
     close.tap()
@@ -110,10 +110,14 @@ extension RelayUITests {
     // Toucher à côté : rester.
     app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).tap()
     XCTAssertTrue(leave.waitForNonExistence(timeout: 5), "la question se referme")
+<<<<<<< Updated upstream
     XCTAssertEqual(annotation.value as? String, "2 traits", "le dessin est resté")
     app.buttons["Tout effacer"].tap()
     XCTAssertEqual(annotation.value as? String, "Aucun trait")
     stroke(from: CGVector(dx: 0.12, dy: 0.62), to: CGVector(dx: 0.88, dy: 0.66))
+=======
+    XCTAssertEqual(annotation.value as? String, "2\u{a0}traits", "le dessin est resté")
+>>>>>>> Stashed changes
 
     let note = app.textViews["Remarque"].exists ? app.textViews["Remarque"] : app.textFields["Remarque"]
     note.tap()
