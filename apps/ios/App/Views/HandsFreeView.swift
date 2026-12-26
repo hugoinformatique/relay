@@ -148,7 +148,7 @@ private struct HandsFreeMark: View {
       case .waiting: LivingDrop(size: size)
       case .screen: DropMark(mood: .asking, size: size)
       case .failed, .unset: DropMark(mood: .limited, size: size)
-      case .paused: DropShape().stroke(Ink.soft, lineWidth: size * 0.03).frame(width: size, height: size)
+      case .paused: symbol("pause.fill", Ink.soft)
       case .listening:
         // Le halo suit la voix : on voit qu'elle arrive.
         DropShape().fill(Ink.water.opacity(0.2)).frame(width: size, height: size).scaleEffect(1 + (still ? 0 : level * 0.28))
