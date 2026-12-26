@@ -13,18 +13,20 @@ struct SessionView: View {
   @State private var isMoving = false
   @State private var name = ""
   @State private var visit: SiteVisit?
+  @State private var hands: HandsFree?
 
   var body: some View {
     Group {
       if let session = store.session(id) {
         ZStack {
           if session.state == .interrupted { Interrupted(session: session) } else if session.kind.talks && !showsTerminal {
-            ChatView(session: session, openTerminal: { flip() }).transition(.move(edge: .leading).combined(with: .opacity))
+            ChatView(session: session, openTerminal: { flip() }, talk: { talk(session) }).transition(.move(edge: .leading).combined(with: .opacity))
           } else {
             TerminalScreen(session: session).transition(.move(edge: .trailing).combined(with: .opacity))
           }
         }
         .toolbar { toolbar(session) }
+        .fullScreenCover(item: $hands) { HandsFreeView(hands: $0).environment(store).environment(model).tint(Ink.accent) }
         .navigationTitle(session.name)
         .navigationSubtitle(subtitle(session))
         .alert("Renommer la session", isPresented: $isRenaming) {
@@ -61,6 +63,8 @@ struct SessionView: View {
 
   private func flip() { withAnimation(.snappy) { showsTerminal.toggle() } }
 
+  private func talk(_ session: Session) { hands = HandsFree(session, store: store) }
+
   @ToolbarContentBuilder private func toolbar(_ session: Session) -> some ToolbarContent {
     if let site = store.sites(of: session).first, site.page {
       ToolbarItem(placement: .topBarTrailing) {
@@ -75,6 +79,8 @@ struct SessionView: View {
     }
     ToolbarItem(placement: .topBarTrailing) {
       Menu {
+        // Pendant que l'agent travaille, le bouton du champ sert à l'arrêter : les mains libres restent ici.
+        if session.kind.talks, session.state != .interrupted { Button("Mains libres", systemImage: "waveform") { talk(session) } }
         if session.kind.talks { Button("Changer de compte", systemImage: "person.crop.circle") { isMoving = true } }
         if store.can("projects.commit"), let project = store.project(of: session), project.git != nil {
           Button("Relire et enregistrer", systemImage: "checklist") {

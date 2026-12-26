@@ -58,7 +58,7 @@ import Synchronization
   func transcribe(_ store: ServerStore, write: @escaping (String) -> Void) {
     step = .writing
     work = Task {
-      let text = await AppModel.shared.attempt { try await read(store) }
+      let text = await AppModel.shared.attempt { try await Self.text(of: file, store) }
       guard !Task.isCancelled else { return }
       guard let text else { return step = .failed }
       forget()
@@ -84,14 +84,7 @@ import Synchronization
     do {
       try session.setCategory(.record, mode: .default)
       try session.setActive(true)
-      // Ce que tous les services de transcription savent lire.
-      let recorder = try AVAudioRecorder(url: file, settings: [
-        AVFormatIDKey: Int(kAudioFormatLinearPCM), AVSampleRateKey: 16_000, AVNumberOfChannelsKey: 1,
-        AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false,
-      ])
-      recorder.isMeteringEnabled = true
-      guard recorder.record(forDuration: Self.longest) else { throw Failure("mic_failed") }
-      self.recorder = recorder
+      recorder = try Self.recorder(to: file, for: Self.longest)
     } catch {
       close()
       throw error as? Failure ?? Failure("mic_failed", detail: error.localizedDescription)
@@ -117,10 +110,43 @@ import Synchronization
 
   private func level(_ isDemo: Bool) -> Double {
     if isDemo { return Double.random(in: 0.1...0.9) * abs(sin(Date.now.timeIntervalSinceReferenceDate * 2)) }
-    guard let recorder else { return 0 }
+    return recorder.map(Self.loudness) ?? 0
+  }
+
+  // MARK: Partagé avec les mains libres
+
+  /// Un micro déjà ouvert. La session audio est à préparer avant.
+  static func recorder(to file: URL, for longest: TimeInterval) throws -> AVAudioRecorder {
+    // Ce que tous les services de transcription savent lire.
+    let recorder = try AVAudioRecorder(url: file, settings: [
+      AVFormatIDKey: Int(kAudioFormatLinearPCM), AVSampleRateKey: 16_000, AVNumberOfChannelsKey: 1,
+      AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false,
+    ])
+    recorder.isMeteringEnabled = true
+    guard recorder.record(forDuration: longest) else { throw Failure("mic_failed") }
+    return recorder
+  }
+
+  static func loudness(_ recorder: AVAudioRecorder) -> Double {
     recorder.updateMeters()
     // Une voix posée tient entre -50 et -15 décibels.
     return min(1, max(0, (Double(recorder.averagePower(forChannel: 0)) + 50) / 35))
+  }
+
+  /// La demande au service choisi sur le serveur, sinon à l'iPhone seul.
+  static func text(of file: URL, _ store: ServerStore) async throws -> String {
+    if store.server.isDemo { return try await store.api.transcript(of: Data()) }
+    guard try await service(store) != nil else { return try await OnDevice.transcribe(file) }
+    return try await store.api.transcript(of: Data(contentsOf: file))
+  }
+
+  /// Sans service sur le serveur, dire tout de suite si l'iPhone ne peut pas transcrire seul.
+  static func canTranscribe(_ store: ServerStore) async throws {
+    if try await service(store) == nil { try await OnDevice.check() }
+  }
+
+  private static func service(_ store: ServerStore) async throws -> Voice? {
+    do { return try await store.api.voice().voice } catch let failure as Failure where failure.code == "route_not_found" { return nil }
   }
 
   private func close() {
@@ -138,24 +164,19 @@ import Synchronization
     levels = []
     step = .idle
   }
-
-  // MARK: Texte
-
-  private func read(_ store: ServerStore) async throws -> String {
-    let status: VoiceStatus?
-    do { status = try await store.api.voice() } catch let failure as Failure where failure.code == "route_not_found" { status = nil }
-    if store.server.isDemo { return try await store.api.transcript(of: Data()) }
-    guard status?.voice != nil else { return try await OnDevice.transcribe(file) }
-    return try await store.api.transcript(of: Data(contentsOf: file))
-  }
 }
 
 /// La reconnaissance d'Apple, sur l'appareil seulement : la voix ne part pas chez elle.
 private nonisolated enum OnDevice {
-  static func transcribe(_ file: URL) async throws -> String {
+  @discardableResult static func check() async throws -> SFSpeechRecognizer {
     let status = await withCheckedContinuation { answer in SFSpeechRecognizer.requestAuthorization { answer.resume(returning: $0) } }
     guard status == .authorized else { throw Failure("speech_denied") }
     guard let recognizer = SFSpeechRecognizer(), recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else { throw Failure("speech_unavailable") }
+    return recognizer
+  }
+
+  static func transcribe(_ file: URL) async throws -> String {
+    let recognizer = try await check()
     let request = SFSpeechURLRecognitionRequest(url: file)
     request.requiresOnDeviceRecognition = true
     request.shouldReportPartialResults = false
