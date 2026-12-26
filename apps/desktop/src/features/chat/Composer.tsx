@@ -52,6 +52,12 @@ function listenDrafts(listener: () => void) {
 export const addDraft = (session: string, text: string) =>
   prepare(session, [drafts.get(session)?.trim(), text].filter(Boolean).join("\n\n"));
 
+/** Retire un passage ajouté, s'il n'a pas été retouché depuis. */
+export const dropDraft = (session: string, text: string) => {
+  const draft = drafts.get(session);
+  if (draft?.includes(text)) prepare(session, draft.replace(text, "").trim());
+};
+
 /** Vrai quand un message non envoyé attend déjà : on ne l'écrase pas. */
 export const drafted = (session: string) => Boolean(drafts.get(session)?.trim());
 

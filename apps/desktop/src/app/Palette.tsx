@@ -14,8 +14,11 @@ import {
   Plus,
 } from "@phosphor-icons/react";
 import { Command, defaultFilter } from "cmdk";
+import { useState } from "react";
 import { PortIcon } from "@/features/ports/PortButton";
 import { placeOf, type Apps } from "@/features/ports/ports";
+import { FOUND, Results } from "@/features/search/Results";
+import { useSearch, type Found } from "@/features/search/search";
 import { KindIcon } from "@/features/tools/icons";
 import type { Project, Server, Session } from "@/lib/api";
 import { t } from "@/lib/text";
@@ -31,9 +34,12 @@ const text = t.shell;
 /**
  * La valeur d'une ligne est son genre puis son identifiant, qui ne se lit pas à l'écran : la
  * recherche étant approchée, un numéro de port y trouverait n'importe quelle session.
+ * Ce que le serveur a trouvé n'est pas refiltré, et passe après toute commande qui correspond.
  */
 const readable = (value: string, search: string, keywords?: string[]) =>
-  defaultFilter(keywords?.length ? (value.split(" ")[0] ?? "") : value, search, keywords);
+  value.startsWith(FOUND)
+    ? Number.MIN_VALUE
+    : defaultFilter(keywords?.length ? (value.split(" ")[0] ?? "") : value, search, keywords);
 
 export function Palette({
   server,
@@ -47,6 +53,7 @@ export function Palette({
   onAddProject,
   onServer,
   onAddServer,
+  onConversation,
   onClose,
 }: {
   server: string;
@@ -60,10 +67,15 @@ export function Palette({
   onAddProject: () => void;
   onServer: (id: string) => void;
   onAddServer: () => void;
+  /** Conversation trouvée : sa session à montrer, ou à rouvrir. */
+  onConversation: (found: Found) => void;
   onClose: () => void;
 }) {
   const can = useCan(server);
   const choices = useChoices(server).filter((choice) => choice.ready);
+  const searches = can("search");
+  const [typed, setTyped] = useState("");
+  const search = useSearch(server, typed, searches);
   const run = (action: () => void) => () => {
     onClose();
     action();
@@ -74,9 +86,16 @@ export function Palette({
         <Base.Backdrop className={ui.backdrop} />
         <Popup className={`glass ${css.palette}`} aria-label={text.palette.label}>
           <Command loop label={text.palette.label} filter={readable}>
-            <Command.Input autoFocus placeholder={text.palette.placeholder} />
+            <Command.Input
+              autoFocus
+              value={typed}
+              onValueChange={setTyped}
+              maxLength={200}
+              placeholder={searches ? t.search.placeholder : text.palette.placeholder}
+            />
             <Command.List>
-              <Command.Empty>{text.palette.empty}</Command.Empty>
+              {/* La recherche dit elle-même ce qu'elle trouve ou non. */}
+              {!search.active && <Command.Empty>{text.palette.empty}</Command.Empty>}
               {sessions.length > 0 && (
                 <Command.Group heading={text.palette.sessions}>
                   {sessions.map((session) => (
@@ -226,6 +245,11 @@ export function Palette({
                   )),
                 )}
               </Command.Group>
+              <Results
+                search={search}
+                projects={projects}
+                onSelect={(found) => run(() => onConversation(found))()}
+              />
             </Command.List>
           </Command>
         </Popup>

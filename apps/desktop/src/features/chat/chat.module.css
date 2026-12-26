@@ -56,6 +56,64 @@
   overflow-wrap: anywhere;
 }
 
+/* L'action reste hors de vue tant qu'on ne s'approche pas de la demande, souris ou clavier. */
+.rewind {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rewind > .mine {
+  min-width: 0;
+}
+
+.rewind > button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--pill);
+  background: none;
+  font-size: 0;
+  color: var(--ink-2);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 140ms var(--out);
+}
+
+.rewind > button svg {
+  flex: none;
+}
+
+.rewind > button:focus-visible {
+  width: auto;
+  padding: 0 10px;
+  font-size: var(--text-s);
+  opacity: 1;
+}
+
+.rewind:hover > button {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .rewind > button:hover {
+    width: auto;
+    padding: 0 10px;
+    background: var(--hover);
+    font-size: var(--text-s);
+    color: var(--ink);
+  }
+}
+
 .mine small {
   display: block;
   margin-top: 2px;

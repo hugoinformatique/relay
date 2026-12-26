@@ -12,6 +12,9 @@ import { services } from "./services";
 import { shell } from "./shell";
 import { usage } from "./usage";
 import { voice } from "./voice";
+import { issueFailures, issues } from "./issues";
+import { pointFailures, points } from "./points";
+import { search, searchFailures } from "./search";
 
 const failures: Record<string, { what: string; fix: string }> = {
   unreachable: {
@@ -578,6 +581,9 @@ const failures: Record<string, { what: string; fix: string }> = {
     what: "La mise à jour n’a pas pu être installée",
     fix: "Votre version actuelle reste en place. Réessayez plus tard.",
   },
+  ...pointFailures,
+  ...searchFailures,
+  ...issueFailures,
 };
 
 export const fr = {
@@ -969,5 +975,8 @@ export const fr = {
   review,
   services,
   voice,
+  points,
+  search,
+  issues,
   plural,
 };

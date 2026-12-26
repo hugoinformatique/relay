@@ -431,18 +431,21 @@ export function Dialog({
   title,
   children,
   footer,
+  wide = false,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
   footer?: ReactNode;
+  /** Pour ce qui se lit en colonnes larges : des différences, un extrait. */
+  wide?: boolean;
 }) {
   return (
     <Base.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Base.Portal>
         <Base.Backdrop className={css.backdrop} />
-        <Popup className={names("glass", css.dialog)}>
+        <Popup className={names("glass", css.dialog, wide && css.wide)}>
           <Base.Title>{title}</Base.Title>
           <div className={css.content}>{children}</div>
           {footer && <footer>{footer}</footer>}

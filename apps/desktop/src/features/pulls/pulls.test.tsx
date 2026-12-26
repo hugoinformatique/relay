@@ -176,7 +176,15 @@ test("la liste met en tête ce qui attend une relecture et dit ce qu'elle ne mon
   );
   replies["/v1/pulls"] = pulls;
   const opened = vi.fn();
-  show(<PullsView server="s" projects={[project]} onOpen={opened} />);
+  show(
+    <PullsView
+      server="s"
+      projects={[project]}
+      onTab={() => undefined}
+      onIssue={() => undefined}
+      onOpen={opened}
+    />,
+  );
   expect(await screen.findByRole("heading", { name: "Une relecture vous attend" })).toBeTruthy();
   expect(screen.getByText("Vérifications en échec")).toBeTruthy();
   expect(screen.getByText(/ne montre pas exemple\/prive au compte camille/)).toBeTruthy();
@@ -188,13 +196,29 @@ test("la liste met en tête ce qui attend une relecture et dit ce qu'elle ne mon
 test("sans gh ou sans compte, l'écran propose l'étape suivante", async () => {
   replies["/v1/pulls"] = list([], { access: "tool_missing" });
   replies["/v1/github/install"] = { id: "j", state: "running", output: "", command: "curl" };
-  show(<PullsView server="s" projects={[]} onOpen={() => undefined} />);
+  show(
+    <PullsView
+      server="s"
+      projects={[]}
+      onTab={() => undefined}
+      onIssue={() => undefined}
+      onOpen={() => undefined}
+    />,
+  );
   await userEvent.click(await screen.findByRole("button", { name: "Installer gh" }));
   expect(sent).toHaveBeenCalledWith("POST", "/v1/github/install", undefined);
   cleanup();
   client.clear();
   replies["/v1/pulls"] = list([], { access: "signed_out" });
-  show(<PullsView server="s" projects={[]} onOpen={() => undefined} />);
+  show(
+    <PullsView
+      server="s"
+      projects={[]}
+      onTab={() => undefined}
+      onIssue={() => undefined}
+      onOpen={() => undefined}
+    />,
+  );
   expect(await screen.findByRole("button", { name: "Se connecter à GitHub" })).toBeTruthy();
 });
 

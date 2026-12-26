@@ -1,0 +1,150 @@
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.quiet {
+  color: var(--ink-2);
+}
+
+.wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+/* L'heure à gauche, la demande à droite. */
+.points {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 5px;
+  border-radius: 22px;
+  background: var(--sunken);
+}
+
+.points button {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 17px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .points button:hover {
+    background: var(--hover);
+  }
+}
+
+.points time {
+  font-size: var(--text-s);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.points span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.asked {
+  display: grid;
+  gap: 2px;
+}
+
+.asked span {
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.asked strong {
+  font-weight: 550;
+}
+
+.caution {
+  padding: 10px 14px;
+  border-radius: var(--radius-field);
+  background: var(--warn-soft);
+}
+
+.changes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.changes h3 {
+  font-size: inherit;
+  font-weight: 620;
+}
+
+.changes ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  padding: 5px 0;
+  border-radius: 22px;
+  background: var(--sunken);
+}
+
+.changes summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  padding: 4px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.changes summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (hover: hover) {
+  .changes summary:hover {
+    background: var(--hover);
+  }
+}
+
+.changes summary:focus-visible {
+  outline-offset: -3px;
+  border-radius: 17px;
+}
+
+.changes summary code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-s);
+}
+
+.changes details[open] > summary code {
+  font-weight: 600;
+}
+
+.changes details > p {
+  padding: 2px 16px 10px;
+}
+
+.kept {
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-s);
+}

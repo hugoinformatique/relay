@@ -16,14 +16,17 @@ export function Access({
   server,
   access,
   signIn,
+  none = { title: text.noneTitle, body: text.noneBody },
 }: {
   server: string;
   access: Pulls["access"];
   signIn: GitHubSignIn;
+  /** Ce que dit l'écran quand aucun projet n'est sur GitHub. */
+  none?: { title: string; body: string };
 }) {
   if (access === "tool_missing") return <Install server={server} />;
   if (access === "signed_out") return <SignIn signIn={signIn} />;
-  return <Lead title={text.noneTitle} body={text.noneBody} />;
+  return <Lead title={none.title} body={none.body} />;
 }
 
 export function Lead({ title, body }: { title: string; body: string }) {

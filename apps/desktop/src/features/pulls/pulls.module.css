@@ -18,6 +18,10 @@
   color: var(--ink-2);
 }
 
+.tabs {
+  display: flex;
+}
+
 .verdict {
   display: grid;
   gap: 6px;
@@ -222,6 +226,13 @@
   flex-wrap: wrap;
   gap: 8px;
   margin: 4px 0 2px 31px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 /* --- Fichiers */
