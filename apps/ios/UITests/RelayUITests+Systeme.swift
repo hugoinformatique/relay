@@ -27,6 +27,9 @@ extension RelayUITests {
     settle(2)
     shoot("23 écran verrouillé")
     XCUIDevice.shared.press(.home)
+    // Rouverte pendant que le centre de notifications se ferme, l'app s'affiche, mais XCTest la croit
+    // encore en arrière-plan et l'essai s'arrête.
+    settle(2)
     app.activate()
     // Sur un simulateur neuf, iOS peut mettre plus de vingt secondes à transmettre la première réponse.
     expect(find("2 réponses sont attendues"), "la réponse de l'île est arrivée", within: 40)
