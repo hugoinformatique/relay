@@ -41,6 +41,7 @@ apps/desktop/
 apps/ios/           app iPhone en SwiftUI
   RelayKit/         cœur Swift sans interface : modèles générés, liaison, règles ; testé sous Linux
   App/  Island/  Notice/  Shared/   l'app, ses activités et widgets, ses notifications, ce qu'ils partagent
+  Watch/            app Apple Watch ; CarPlay est dans App/CarPlay, inactif par défaut
 scripts/            compilation, versions, signature des mises à jour
 .github/workflows/  contrôles et production du .dmg
 docs/fr  docs/en    documentation utilisateur et développeur
@@ -432,6 +433,12 @@ conséquence est écrite dans la documentation : la clé vient du compte qui a s
   fait de même quand les règles du réseau l'interdisent au serveur (`greet_phones`). L'app n'écoute que là, et seulement
   sur son adresse Tailscale.
 - La démonstration joue de vraies réponses enregistrées. Elle sert aussi aux essais et à la validation par Apple.
+- Résumé du jour, tâches programmées, demandes enregistrées, recherche, retour en arrière et tickets reprennent les routes
+  et les règles du Mac ; ces règles sont réécrites dans `RelayKit`. Un écran ne s'affiche que si l'agent annonce la
+  capacité correspondante. Le rappel quotidien est une notification locale, sans contenu de la journée.
+- Annotation : la capture est agrandie et dessinée en pixels de l'image (`Annotation.swift`), les traits y sont fondus,
+  puis elle part avec la remarque, le chemin de la page et la taille de l'écran. Une question en attente la retient dans le
+  champ.
 
 ### 3.15 Dictée
 
@@ -562,6 +569,25 @@ conséquence est écrite dans la documentation : la clé vient du compte qui a s
 - La voix répond aux questions et n'autorise jamais : une voix mal comprise ne doit pas lancer une commande.
 - Commandes Siri (`Shortcuts.swift`) : « Demander à un agent » et « Dernière réponse » passent écran verrouillé, sauf si le
   verrou Face ID de Relay est actif.
+
+### 3.27 Apple Watch
+
+- La montre ne joint jamais le serveur et ne garde ni jeton ni adresse : elle parle à l'iPhone par WatchConnectivity, et
+  `WatchDesk` répond, app réveillée sans fenêtre. watchOS 26.
+- **Un envoi ne part qu'une fois.** Chaque colis (`WristParcel`) a un identifiant. `Courier` tient un registre (200 entrées,
+  dans le Trousseau partagé), écrit avant l'envoi : le même identifiant rend le même résultat. Une demande partie sans
+  réponse devient « incertaine » et n'est jamais renvoyée seule.
+- Avant d'envoyer, l'iPhone vérifie que la session tourne encore, que la même demande attend et que la réponse est
+  permise. Les autorisations suivent les règles de la demande et le réglage Face ID.
+- « Continuer », sur la notification de fin, passe par le même `Courier`. Le bouton n'est proposé que si la session
+  concernée est sûre.
+
+### 3.28 CarPlay
+
+- Inactif : `RELAY_CARPLAY = 0` dans `Config/Relay.xcconfig` ne signe ni le droit ni la scène, car un droit non accordé par
+  Apple ferait échouer l'export. Le code demande tout de même le SDK d'iOS 26.4.
+- Une liste de conversations (noms et états, jamais le texte d'une réponse), puis la boucle mains libres (3.26). Aucune
+  autorisation ne s'y donne ; verrou Face ID actif, rien n'est disponible. Aucun écran n'a été exécuté : à prouver.
 
 ## 4. API /v1
 
@@ -895,11 +921,11 @@ Prouvé au jalon 1, le 22/12/2026 :
 | Statusline passée par `--settings` | limites 5 h et 7 j reçues dès l'ouverture ; statusline personnelle toujours affichée |
 | tmux statique pour x86_64 et aarch64 | compilé avec zig, 1,3 Mo ; exécuté sur x86_64 seulement |
 | Reprise après redémarrage du VPS | simulé en arrêtant les deux services : conversations Claude Code et Codex reprises |
+| La montre réveille l'iPhone et obtient une réponse à temps | 0.5 | le message attend et part plus tard ; les demandes se traitent sur l'iPhone |
+| Apple accorde le droit CarPlay des apps vocales | 0.5 | la scène reste inactive, l'iPhone n'est pas touché |
 
 ## 12. Après la V1 : ce qui est déjà prêt
 
-- **Apple Watch** : l'activité en direct de l'iPhone s'y affiche déjà en petit format, à essayer ; une app demanderait un relais par
-  l'iPhone, Tailscale n'existant pas sur la montre.
 - **iPad** : même code, mise en page à concevoir.
 - **Windows** : `relay-client` ne dépend pas de macOS ; seul le stockage des secrets change.
 - **Modification des MCP** : nouvelles routes et `capabilities`, sans rupture.

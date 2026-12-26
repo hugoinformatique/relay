@@ -66,8 +66,11 @@ sont envoyées par [Xcode Cloud](iphone.md#avec-xcode-cloud).
 
 À faire une fois, dans le compte développeur :
 
-1. *Certificates, Identifiers & Profiles → Identifiers* : créer le groupe d'apps `group.<identifiant>`, puis trois
-   App ID, `<identifiant>`, `<identifiant>.island` et `<identifiant>.notice`, rattachés à ce groupe. Le premier a
+1. *Certificates, Identifiers & Profiles → Identifiers* : créer le groupe d'apps `group.<identifiant>`, puis quatre
+   App ID : `<identifiant>`, `<identifiant>.island` et `<identifiant>.notice`, rattachés à ce groupe, et
+   `<identifiant>.watchkitapp` pour la montre, sans groupe ni capacité. Ce dernier doit exister avant le premier envoi : sans
+   lui, l'export serait sans doute refusé, iPhone compris (à prouver ;
+   [aide d'Apple](https://developer.apple.com/help/account/identifiers/register-an-app-id)). Le premier a
    aussi *Push Notifications* et *Time Sensitive Notifications*. L'identifiant du projet est
    `fr.hugoinformatique.relay.ios`.
 2. *App Store Connect → Apps* : créer l'app avec ce premier identifiant.

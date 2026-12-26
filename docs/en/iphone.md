@@ -5,7 +5,7 @@
 The app talks directly to the agent on your server, over its Tailscale address. No Relay service sits in
 between. It requires iOS 26.1. Its interface is in French.
 
-**Status on 25/12/2026**: tried in a simulator, on the demo and against a fake agent, then installed on a real
+**Status on 26/12/2026**: tried in a simulator, on the demo and against a fake agent, then installed on a real
 iPhone through TestFlight, in internal testing. It is not open to the public. What remains to be proven is listed [below](#not-proven-yet).
 
 ## Connect a server
@@ -61,7 +61,7 @@ To do without the Mac from the start, [install the agent by hand](agent.md#comma
 | **Conversation** | read and write, attach images, dictate, line up requests, unfold the steps and changed files, `/` commands, follow a subagent, change account |
 | **Terminal** | the same session, with Esc, Tab, Ctrl, the useful signs and a joystick for the arrows; pinch changes the size |
 | **Projets** | Git state, apps in development, changed files, commits, branches, worktrees, new session in this folder |
-| **Relectures** | pull requests: checks, files, discussion, review, merge, review by an AI |
+| **Relectures** | pull requests: checks, files, discussion, review, merge, review by an AI; GitHub issues |
 | **Consommation** | what each account has left, recommended account, tokens per day and per project |
 
 Installing a tool, adding an account or protecting the server still happens on the Mac.
@@ -85,13 +85,41 @@ copy, swipe its row left.
 
 **See the app being built.** When an agent starts the site or app it is coding, a button opens it from its conversation, and
 the project page lists all the ones that are running. You browse it as in Safari, live reload included. A page that calls
-its API through `localhost` finds it too, if the API was started from the same folder. **Montrer à l'agent** (show the
-agent) attaches a capture of the screen to your next message. Nothing becomes public: the page goes through the agent's
+its API through `localhost` finds it too, if the API was started from the same folder. **Montrer à l'agent** (show the agent)
+captures the screen so you can [annotate it](#annotate-a-screenshot). Nothing becomes public: the page goes through the agent's
 encrypted connection, and the iPhone opens a port for itself only, for the length of the visit. Each project keeps its own
 sign-ins and preferences; they are erased when you remove the server. The server needs an agent as recent as the app.
 
 A terminal has a single size, that of the last screen that opened it. Opening it on the iPhone also shrinks it on
 the Mac. The app says so when the other screen has taken over, and offers to fit the terminal again.
+
+## Annotate a screenshot
+
+**Montrer à l'agent** opens the screenshot under the title *Annoter* (annotate). One finger draws in red, two fingers zoom and
+move. You can undo the last stroke, erase everything, and type or dictate a note. When several sessions are possible, pick the
+one to receive it.
+
+The agent receives the screenshot with the strokes, your note, the path of the page (without the address or its parameters)
+and the size of the screen. It is sent right away, without taking your draft along. If a question is waiting for an answer,
+the screenshot and its text go into the message field. A failed send leaves the drawing on screen.
+
+## Find, schedule, rewind
+
+These screens need an agent as recent as the app. They follow the Mac's rules.
+
+- **Daily summary.** *Aujourd'hui* (today), at the top of the Agents page: conversations, commits, scheduled tasks and usage,
+  with arrows to change day. Days follow the iPhone's time zone; usage follows the server's. *Réglages → Rappel quotidien*
+  (daily reminder) sends, at the time you choose (6 pm by default), a local notification that holds nothing about the day.
+- **[Scheduled tasks](app.md#scheduled-tasks).** At the top of the Agents page: create them, pause them, run them now, read
+  their latest runs. The server starts them, even with the iPhone off.
+- **[Saved requests](app.md#reuse-a-request).** In the add button left of the field: picking one adds it to your draft,
+  nothing is sent. They are managed in **Réglages** (Settings), where a swipe schedules one.
+- **Search.** The field of the Agents page shows open sessions, then, from three characters on, the server's
+  [conversations](app.md#find-a-conversation). Tapping one reopens it.
+- **[Rewind](app.md#rewind).** The "…" menu of a Claude Code or Codex session, or a long press on one of your requests. You
+  see what will change before you confirm, and the rewind can be undone.
+- **[Issues](app.md#issues).** In Relectures (reviews), *Tickets* tab, those assigned to you first. *Confier à un agent* (hand
+  to an agent) opens a session in a copy of the project. GitHub is signed in from the Mac.
 
 ## Hands-free and Siri
 
@@ -143,6 +171,42 @@ There are also two widgets (agents, account limits), a “Nouvelle session” bu
 shortcuts: « Que font mes agents dans Relay ». To send a request by voice, see
 [Hands-free and Siri](#hands-free-and-siri).
 
+**Continue.** The notification of an agent that has finished has a *Continuer* button: type or dictate what comes next, iOS
+asks you to unlock, and the message is sent without opening the app. If it does not leave, a notification says so and the text
+is kept in the conversation's field. After an uncertain send nothing can be resent with one gesture: check the conversation.
+The button is absent when Relay is not sure which session is concerned.
+
+## Apple Watch
+
+The watch app needs watchOS 26. It goes through the iPhone: it never reaches the server and receives neither a token nor an
+address.
+
+- It shows up to six running conversations, those waiting first, and the last reply.
+- Tap *Parler* (talk) and dictate. The message leaves after three seconds, time enough to cancel. With VoiceOver, nothing is
+  sent without a gesture.
+- It answers questions, and allows or refuses when the rules of the request permit. Otherwise it sends you to the iPhone.
+  With *Face ID avant d'autoriser* (Face ID before allowing), approval happens on the iPhone.
+- iPhone out of reach: the message waits and leaves later. You can cancel it as long as it has not left.
+- A message is sent only once. If the server never answers, it shows *Envoi incertain* (uncertain send) and does not resend
+  it by itself.
+
+Tried through screenshots in a simulator, with made-up data. On a real watch, all of it is still to be proven.
+
+## CarPlay
+
+Prepared but **inactive**: Apple must grant the entitlement first. The car would list the running conversations; tapping one
+opens a [hands-free](#hands-free-and-siri) conversation. Nothing can be approved in the car, and with Relay's Face ID lock on
+nothing is available. Switching to another CarPlay app suspends the conversation; microphone permission is granted on the
+iPhone. None of these screens has ever run: not yet proven.
+
+Once the entitlement is granted:
+
+1. On the developer portal, turn on the CarPlay capability for voice-based conversational apps on the app's identifier, then
+   regenerate the profiles.
+2. Set `RELAY_CARPLAY = 1` in `apps/ios/Config/Relay.xcconfig`. If `Local.xcconfig` forces `RELAY_APP_ENTITLEMENTS`, remove
+   that line.
+3. Build with Xcode 26.4 or later.
+
 ## Pushes from the server
 
 Notifying an iPhone whose app is closed goes through Apple. Your server writes to Apple itself, with a key from
@@ -167,7 +231,7 @@ A request settled in under three seconds notifies no one. A task under twenty se
 
 ## Build
 
-You need a Mac with Xcode 26.4 or later, and Xcode 27 for an iPhone running iOS 27. The app was compiled with
+You need a Mac with Xcode 26.4 or later, even with CarPlay inactive (check the version set in Xcode Cloud), and Xcode 27 for an iPhone running iOS 27. The app was compiled with
 Xcode 26.6, and archived with Xcode 27.3. `apps/ios/Relay.xcodeproj` opens as is.
 
 For a real iPhone, create `apps/ios/Config/Local.xcconfig`, ignored by Git:
@@ -202,7 +266,7 @@ need an active membership and admin rights on the GitHub repository.
 
 If the archive succeeds but the export fails (“Exporting for App Store Distribution failed”), a capability is missing at
 Apple, which Xcode Cloud does not always create by itself. On the *Identifiers* page of your developer account: the group
-`group.<identifier>`, selected under *App Groups* for the app, `.island` and `.notice`; *Push Notifications* and *Time
+`group.<identifier>`, selected under *App Groups* for the app, `.island` and `.notice`; the `.watchkitapp` App ID, with no capability; *Push Notifications* and *Time
 Sensitive Notifications* for the app only. Then start the build again.
 
 `ci_scripts/ci_post_clone.sh` gives your team to the project and trusts SwiftTerm's plugin. Package versions are pinned in
@@ -219,7 +283,8 @@ RELAY_APP_ENTITLEMENTS = Config/Extension.entitlements
 ```
 
 1. In Xcode, *Settings → Accounts*: add your Apple account.
-2. *Relay* project, *Signing & Capabilities* tab: choose your team for *Relay*, *RelayIsland* and *RelayNotice*.
+2. *Relay* project, *Signing & Capabilities* tab: choose your team for *Relay*, *RelayIsland*,
+   *RelayNotice* and *RelayWatch*.
 3. Plug in the iPhone, turn on *Settings → Privacy & Security → Developer Mode*, then run the app.
 4. On the first launch, trust your account in *Settings → General → VPN & Device Management*.
 
@@ -233,6 +298,7 @@ node apps/ios/scripts/types.mjs           # models, after an API change; --check
 apps/ios/scripts/record.py                # demo answers, against the real agent
 bash apps/ios/scripts/build.sh simulateur # on a Mac
 bash apps/ios/scripts/try.sh light        # tests and screenshots in a simulator
+bash apps/ios/scripts/build.sh montre     # watch app; try.sh montre takes the screenshots
 ```
 
 Without a Mac, push a `ci/ios…` branch: `ios.yml` builds, tries in light and dark, and keeps the screenshots for
@@ -244,6 +310,7 @@ five days. On a private repository, one Mac minute at GitHub counts ten times as
 | What the app says | What to do |
 |---|---|
 | Le serveur ne répond pas | open Tailscale on the iPhone and check that it is connected |
+| Just after installing, tapping *Autoriser* (allow) in the island does nothing | wait a few seconds and tap again: iOS has not registered the app's buttons yet (seen in a simulator). Nothing gets approved by mistake |
 | L'identité du serveur a changé | expected after reinstalling the agent: remove the server and connect it again. Otherwise, do not go on |
 | Cet iPhone n'est plus autorisé | access was revoked: connect again |
 | Pushes stay « En attente » | allow notifications; an app installed by Xcode and a TestFlight app do not use the same Apple service, Relay detects it when registering |
@@ -265,3 +332,9 @@ five days. On a private repository, one Mac minute at GitHub counts ten times as
 - Hands-free: the microphone and silence detection, in a car too, Bluetooth, an incoming call, the voice, the proximity
   sensor, coming back after locking.
 - Siri commands, locked iPhone included.
+- Daily summary, daily reminder, scheduled tasks, saved requests, search, rewind and issues on a real iPhone, with real
+  agents.
+- Annotation: drawing with a finger then zooming with no stray stroke, sending after a zoom, real dictation, VoiceOver.
+- "Continuer" from a real notification, on the iPhone and on the watch.
+- Apple Watch: link with the iPhone, waking the iPhone app, delayed sending, dictation, approvals, signing.
+- CarPlay: everything, for lack of Apple's entitlement and of a car.

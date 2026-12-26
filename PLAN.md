@@ -39,6 +39,10 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 | 27. Panneau de la barre de menus | codé, ouverture constatée sur un Mac de GitHub | à la main sur un Mac, on répond à une autorisation sans quitter l'app en cours |
 | 28. Quoi de neuf | codé sur le Mac et l'iPhone, essayé en navigateur et en simulateur | après une vraie mise à jour, la fenêtre s'ouvre une seule fois |
 | 29. Mains libres et Siri | codées, essayées dans un simulateur | sur un vrai iPhone, on mène un échange en voiture et Siri répond verrouillé |
+| 30. Apple Watch et « Continuer » | codées, montre capturée en simulateur | sur une vraie montre, un message part une seule fois, iPhone en poche |
+| 31. Annotation du site | codée, essayée dans un simulateur | sur un vrai iPhone, l'agent reçoit une capture annotée au doigt |
+| 32. Écrans 0.5 sur l'iPhone | codés | on programme, retrouve, défait et confie un ticket depuis un vrai iPhone |
+| 33. CarPlay | codé, inactif, aucun écran exécuté | Apple accorde le droit et une conversation se mène dans une voiture |
 
 ## Comment c'est testé
 
@@ -62,6 +66,7 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 - Tâches programmées, retour en arrière et tickets avec de vrais agents et un vrai dépôt GitHub.
 - Panneau de la barre de menus utilisé à la main sur un Mac.
 - Mains libres et Siri sur un vrai iPhone.
+- Apple Watch, « Continuer », annotation et écrans 0.5 sur de vrais appareils ; CarPlay, inactif sans le droit d'Apple.
 - Sur un Mac : ouverture du .dmg téléchargé, veille et réveil, raccourcis avec ⌘, fluidité, thème de la
   fenêtre, lecture des offres par le `curl` de macOS.
 - Icône de la barre de menus sur un vrai Mac : rendu, animation, fenêtre fermée puis rouverte.

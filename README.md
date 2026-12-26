@@ -36,11 +36,11 @@ Chaque agent peut avoir sa propre copie du projet, sur sa branche. Un agent peut
 
 ### Confier du travail et le reprendre
 
-Sur le Mac, une [tâche programmée](docs/fr/app.md#tâches-programmées) part à l'heure dite et un ticket GitHub [se confie à un agent](docs/fr/app.md#tickets). La palette [retrouve une conversation](docs/fr/app.md#retrouver-une-conversation), le [résumé du jour](docs/fr/app.md#résumé-du-jour) dit ce qui s'est fait et les phrases qui reviennent [s'enregistrent](docs/fr/app.md#réutiliser-une-demande). Un changement qui ne convient pas [se défait dans les fichiers](docs/fr/app.md#revenir-en-arrière). Ces fonctions sont essayées avec des outils simulés, pas encore avec de vrais agents.
+Sur le Mac et l'iPhone, une [tâche programmée](docs/fr/app.md#tâches-programmées) part à l'heure dite et un ticket GitHub [se confie à un agent](docs/fr/app.md#tickets). La recherche [retrouve une conversation](docs/fr/app.md#retrouver-une-conversation), le [résumé du jour](docs/fr/app.md#résumé-du-jour) dit ce qui s'est fait et les phrases qui reviennent [s'enregistrent](docs/fr/app.md#réutiliser-une-demande). Un changement qui ne convient pas [se défait dans les fichiers](docs/fr/app.md#revenir-en-arrière). Ces fonctions sont essayées avec des outils simulés, pas encore avec de vrais agents.
 
 ### Répondre depuis l'iPhone
 
-L'app iPhone montre qui travaille et ce qui attend. Une autorisation se donne d'un glissement, ou depuis la Dynamic Island sans ouvrir l'app. Une [conversation mains libres et deux commandes Siri](docs/fr/iphone.md#mains-libres-et-siri) sont essayées dans un simulateur seulement. Vous retrouvez aussi la conversation, le terminal, les projets, les pull requests et la consommation. Elle est en test interne par TestFlight, pas encore ouverte au public : vous pouvez la compiler vous-même avec Xcode, ou demander à rejoindre la bêta dans un [ticket](../../issues), sans y écrire votre adresse e-mail. [Ce qu'elle fait et ce qui reste à prouver](docs/fr/iphone.md).
+L'app iPhone montre qui travaille et ce qui attend. Une autorisation se donne d'un glissement, ou depuis la Dynamic Island sans ouvrir l'app. Une [conversation mains libres et deux commandes Siri](docs/fr/iphone.md#mains-libres-et-siri) sont essayées dans un simulateur seulement. Une [app Apple Watch](docs/fr/iphone.md#apple-watch) permet de parler à un agent depuis le poignet, et une capture du site s'[annote au doigt](docs/fr/iphone.md#annoter-une-capture) avant de partir ; les deux restent à prouver sur de vrais appareils. Vous retrouvez aussi la conversation, le terminal, les projets, les pull requests et la consommation. Elle est en test interne par TestFlight, pas encore ouverte au public : vous pouvez la compiler vous-même avec Xcode, ou demander à rejoindre la bêta dans un [ticket](../../issues), sans y écrire votre adresse e-mail. [Ce qu'elle fait et ce qui reste à prouver](docs/fr/iphone.md).
 
 ### Savoir d'où vient une panne
 
@@ -163,6 +163,7 @@ Pas encore vérifié :
 - l'icône de la barre de menus sur un vrai Mac, et son panneau utilisé à la main (son ouverture est constatée sur un Mac de GitHub)
 - les tâches programmées, le retour en arrière et les tickets avec de vrais agents et un vrai dépôt GitHub
 - la conversation mains libres et les commandes Siri sur un vrai iPhone
+- la montre, l'annotation et les nouveaux écrans iPhone sur de vrais appareils ; CarPlay, préparé mais inactif
 - l'annonce d'une panne pendant un vrai incident : elle est essayée avec un incident passé, rejoué
 - l'agent sur une machine ARM64
 

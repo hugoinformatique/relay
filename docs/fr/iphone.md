@@ -5,7 +5,7 @@
 L'app parle directement à l'agent de votre serveur, par son adresse Tailscale. Aucun service de Relay n'est
 entre les deux. Elle demande iOS 26.1.
 
-**État au 25/12/2026** : essayée dans un simulateur, sur la démonstration et face à un faux agent, puis installée
+**État au 26/12/2026** : essayée dans un simulateur, sur la démonstration et face à un faux agent, puis installée
 sur un vrai iPhone par TestFlight, en test interne. Elle n'est pas ouverte au public. Ce qui reste à prouver est listé [plus bas](#pas-encore-prouvé).
 
 ## Relier un serveur
@@ -62,7 +62,7 @@ Pour se passer du Mac dès le départ, [installez l'agent à la main](agent.md#c
 | **Conversation** | lire et écrire, joindre des images, dicter, mettre des demandes à la suite, déplier les étapes et les fichiers modifiés, commandes `/`, suivre un sous-agent, changer de compte |
 | **Terminal** | la même session, avec Échap, Tab, Ctrl, les signes utiles et un joystick pour les flèches ; pincer change la taille |
 | **Projets** | état Git, apps en développement, fichiers modifiés, commits, branches, copies de travail, nouvelle session dans ce dossier |
-| **Relectures** | pull requests : vérifications, fichiers, discussion, avis, fusion, relecture par une IA |
+| **Relectures** | pull requests : vérifications, fichiers, discussion, avis, fusion, relecture par une IA ; tickets GitHub |
 | **Consommation** | ce qui reste à chaque compte, compte conseillé, jetons par jour et par projet |
 
 Installer un outil, ajouter un compte ou protéger le serveur se fait toujours depuis le Mac.
@@ -86,12 +86,41 @@ fichier. Demandez une correction, ou choisissez les fichiers, écrivez un messag
 **Voir l'app en cours.** Quand un agent lance le site ou l'app qu'il code, un bouton l'ouvre depuis sa conversation, et la
 page du projet liste toutes celles qui tournent. Vous la parcourez comme dans Safari, avec son rechargement à chaud. Une
 page qui appelle son API par `localhost` la trouve aussi, si l'API est lancée depuis le même dossier. **Montrer à l'agent**
-joint une capture de l'écran à votre prochain message. Rien ne devient public : la page passe par la liaison chiffrée de
+capture l'écran pour l'[annoter](#annoter-une-capture). Rien ne devient public : la page passe par la liaison chiffrée de
 l'agent, et l'iPhone n'ouvre de port que pour lui-même, le temps de la visite. Chaque projet garde à part ses connexions
 et ses préférences ; elles s'effacent quand vous retirez le serveur. Le serveur doit avoir un agent aussi récent que l'app.
 
 Un terminal n'a qu'une taille, celle du dernier écran qui l'a ouvert. L'ouvrir sur l'iPhone le rétrécit aussi
 sur le Mac. L'app l'indique quand l'autre écran a repris la main, et propose d'adapter le terminal.
+
+## Annoter une capture
+
+**Montrer à l'agent** ouvre la capture sous le titre *Annoter*. Un doigt dessine en rouge, deux doigts agrandissent et
+déplacent. Vous pouvez annuler le dernier trait, tout effacer, écrire ou dicter une remarque. Quand plusieurs sessions sont
+possibles, choisissez la destinataire.
+
+L'agent reçoit la capture avec les traits, votre remarque, le chemin de la page (sans l'adresse ni ses paramètres) et la
+taille de l'écran. L'envoi part tout de suite, sans emporter votre brouillon. Si une question attend sa réponse, la capture et
+son texte vont dans le champ du message. Un envoi manqué laisse le dessin à l'écran.
+
+## Retrouver, programmer, revenir en arrière
+
+Ces écrans demandent un agent aussi récent que l'app. Ils suivent les règles du Mac.
+
+- **Résumé du jour.** *Aujourd'hui*, en haut de la page Agents : les conversations, les commits, les tâches programmées et la
+  consommation, avec des flèches pour changer de jour. Les jours suivent le fuseau de l'iPhone ; la consommation, celui du
+  serveur. *Réglages → Rappel quotidien* envoie à l'heure choisie (18 h par défaut) une notification locale qui ne contient
+  rien de la journée.
+- **[Tâches programmées](app.md#tâches-programmées).** En haut de la page Agents : en créer, les suspendre, les lancer
+  maintenant, relire leurs derniers passages. Le serveur les lance, iPhone éteint compris.
+- **[Demandes enregistrées](app.md#réutiliser-une-demande).** Dans le bouton d'ajout à gauche du champ : en choisir une
+  l'ajoute au brouillon, rien ne part. Elles se rangent dans **Réglages**, où un glissement les programme.
+- **Recherche.** Le champ de la page Agents montre les sessions ouvertes, puis, à partir de trois caractères, les
+  [conversations](app.md#retrouver-une-conversation) du serveur. En toucher une la rouvre.
+- **[Retour en arrière](app.md#revenir-en-arrière).** Menu « … » d'une session Claude Code ou Codex, ou appui long sur une de
+  vos demandes. Vous voyez ce qui changera avant de confirmer, et le retour s'annule.
+- **[Tickets](app.md#tickets).** Dans Relectures, onglet *Tickets*, ceux qui vous sont confiés d'abord. *Confier à un agent*
+  ouvre une session dans une copie du projet. GitHub se connecte depuis le Mac.
 
 ## Mains libres et Siri
 
@@ -142,6 +171,41 @@ Il y a aussi deux widgets (agents, limites des comptes), un bouton « Nouvelle s
 contrôle, et des raccourcis Siri : « Que font mes agents dans Relay ». Pour envoyer une demande à la voix, voir
 [Mains libres et Siri](#mains-libres-et-siri).
 
+**Continuer.** La notification d'un agent qui a fini porte un bouton *Continuer* : écrivez ou dictez la suite, iOS demande le
+déverrouillage, et le message part sans ouvrir l'app. S'il ne part pas, une notification le dit et le texte est gardé dans le
+champ de la conversation. Après un envoi incertain, rien ne se renvoie d'un geste : vérifiez la conversation. Le bouton
+manque quand Relay n'est pas sûr de la session concernée.
+
+## Apple Watch
+
+L'app de la montre demande watchOS 26. Elle passe par l'iPhone : elle ne joint jamais le serveur et ne reçoit ni jeton ni
+adresse.
+
+- Elle montre jusqu'à six conversations en cours, celles qui attendent d'abord, et la dernière réponse.
+- Touchez *Parler* et dictez. Le message part après trois secondes, le temps d'annuler. Avec VoiceOver, rien ne part sans
+  un geste.
+- Elle répond aux questions, et autorise ou refuse quand les règles de la demande le permettent. Sinon elle renvoie à
+  l'iPhone. Avec *Face ID avant d'autoriser*, l'autorisation se donne sur l'iPhone.
+- iPhone injoignable : le message attend et part plus tard. Vous pouvez l'annuler tant qu'il n'est pas parti.
+- Un envoi ne part qu'une fois. S'il reste sans réponse du serveur, elle affiche *Envoi incertain* et ne le renvoie pas seule.
+
+Essayée par des captures dans un simulateur, avec des données inventées. Sur une vraie montre, tout reste à prouver.
+
+## CarPlay
+
+Préparé mais **inactif** : Apple doit d'abord accorder le droit. La voiture montrerait les conversations en cours ; en toucher
+une ouvre une conversation [mains libres](#mains-libres-et-siri). Aucune autorisation ne se donne en voiture, et avec le
+verrou Face ID de Relay rien n'est disponible. Passer à une autre app CarPlay suspend la conversation ; l'autorisation du
+micro se donne sur l'iPhone. Aucun de ces écrans n'a été exécuté : à prouver.
+
+Une fois le droit accordé :
+
+1. Sur le portail développeur, activez sur l'identifiant de l'app la capacité CarPlay des apps vocales de conversation, puis
+   régénérez les profils.
+2. Mettez `RELAY_CARPLAY = 1` dans `apps/ios/Config/Relay.xcconfig`. Si `Local.xcconfig` impose
+   `RELAY_APP_ENTITLEMENTS`, retirez cette ligne.
+3. Compilez avec Xcode 26.4 ou plus récent.
+
 ## Envois du serveur
 
 Prévenir un iPhone dont l'app est fermée passe par Apple. Votre serveur lui écrit lui-même, avec une clé de
@@ -168,7 +232,7 @@ lance pas d'activité.
 
 ## Compiler
 
-Il faut un Mac avec Xcode 26.4 ou plus récent, et Xcode 27 pour un iPhone passé à iOS 27. L'app a été compilée avec
+Il faut un Mac avec Xcode 26.4 ou plus récent, même CarPlay inactif (vérifiez la version réglée dans Xcode Cloud), et Xcode 27 pour un iPhone passé à iOS 27. L'app a été compilée avec
 Xcode 26.6, et archivée avec Xcode 27.3. `apps/ios/Relay.xcodeproj` s'ouvre directement.
 
 Pour un vrai iPhone, créez `apps/ios/Config/Local.xcconfig`, ignoré par Git :
@@ -204,7 +268,7 @@ faut une adhésion active et les droits d'administration du dépôt GitHub.
 
 Si l'archive réussit mais que l'export échoue (« Exporting for App Store Distribution failed »), il manque un droit chez
 Apple, que Xcode Cloud ne crée pas toujours seul. Sur la page *Identifiers* de votre compte développeur : le groupe
-`group.<identifiant>`, choisi dans *App Groups* pour l'app, `.island` et `.notice` ; *Push Notifications* et *Time Sensitive
+`group.<identifiant>`, choisi dans *App Groups* pour l'app, `.island` et `.notice` ; l'App ID `.watchkitapp`, sans capacité ; *Push Notifications* et *Time Sensitive
 Notifications* pour l'app seule. Relancez ensuite la compilation.
 
 `ci_scripts/ci_post_clone.sh` donne votre équipe au projet et approuve le plugin de SwiftTerm. Les versions des paquets
@@ -221,8 +285,8 @@ RELAY_APP_ENTITLEMENTS = Config/Extension.entitlements
 ```
 
 1. Dans Xcode, *Settings → Accounts* : ajoutez votre compte Apple.
-2. Projet *Relay*, onglet *Signing & Capabilities* : choisissez votre équipe pour *Relay*, *RelayIsland* et
-   *RelayNotice*.
+2. Projet *Relay*, onglet *Signing & Capabilities* : choisissez votre équipe pour *Relay*, *RelayIsland*,
+   *RelayNotice* et *RelayWatch*.
 3. Branchez l'iPhone, activez *Réglages → Confidentialité et sécurité → Mode développeur*, puis lancez l'app.
 4. Au premier lancement, autorisez votre compte dans *Réglages → Général → VPN et gestion de l'appareil*.
 
@@ -236,6 +300,7 @@ node apps/ios/scripts/types.mjs           # modèles, après un changement de l'
 apps/ios/scripts/record.py                # réponses de la démonstration, face au vrai agent
 bash apps/ios/scripts/build.sh simulateur # sur un Mac
 bash apps/ios/scripts/try.sh light        # essais et captures dans un simulateur
+bash apps/ios/scripts/build.sh montre     # app de la montre ; try.sh montre la capture
 ```
 
 Sans Mac, poussez une branche `ci/ios…` : `ios.yml` compile, essaie en clair et en sombre, et garde les captures
@@ -249,6 +314,7 @@ cinq jours. Sur un dépôt privé, une minute de Mac chez GitHub compte dix fois
 | Le serveur ne répond pas | ouvrir Tailscale sur l'iPhone et vérifier qu'il est connecté |
 | L'identité du serveur a changé | normal après une réinstallation de l'agent : retirer le serveur, le relier de nouveau. Sinon, ne pas continuer |
 | Cet iPhone n'est plus autorisé | l'accès a été révoqué : relier de nouveau |
+| Juste après une installation, toucher *Autoriser* dans l'île ne fait rien | attendre quelques secondes et recommencer : iOS n'a pas encore recensé les boutons de l'app (constaté dans un simulateur). Rien n'est autorisé par erreur |
 | Les envois restent « En attente » | autoriser les notifications ; une app installée par Xcode et une app TestFlight n'utilisent pas le même service d'Apple, Relay le détecte à l'inscription |
 
 ## Pas encore prouvé
@@ -267,4 +333,10 @@ cinq jours. Sur un dépôt privé, une minute de Mac chez GitHub compte dix fois
 - Mains libres : le micro et la détection du silence, en voiture compris, le Bluetooth, un appel entrant, la voix, le
   capteur de proximité, le retour après verrouillage.
 - Commandes Siri, iPhone verrouillé compris.
+- Résumé du jour, rappel quotidien, tâches programmées, demandes enregistrées, recherche, retour en arrière et tickets sur un
+  vrai iPhone, avec de vrais agents.
+- Annotation : dessin au doigt puis zoom sans trait parasite, envoi après un zoom, vraie dictée, VoiceOver.
+- « Continuer » depuis une vraie notification, sur l'iPhone et sur la montre.
+- Apple Watch : liaison avec l'iPhone, app de l'iPhone réveillée, envoi différé, dictée, autorisations, signature.
+- CarPlay : tout, faute du droit d'Apple et d'une voiture.
 - Installation avec un compte Apple gratuit.

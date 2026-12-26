@@ -185,9 +185,9 @@ retient plus la suite. Essayé avec un outil simulé ; la reprise après une vra
 Le signet à côté du champ ouvre **Demandes enregistrées**. Tapez pour filtrer, puis Entrée : la demande s'ajoute à votre
 brouillon, rien ne part. « Enregistrer cette demande » garde ce que vous venez d'écrire.
 
-Elles sont gardées sur le serveur, les mêmes pour tous les Mac reliés. Chacune vaut partout ou pour un projet. Elles se
+Elles sont gardées sur le serveur, les mêmes sur tous les Mac et iPhone reliés. Chacune vaut partout ou pour un projet. Elles se
 modifient dans **Réglages**, où un bouton en fait aussi une [tâche programmée](#tâches-programmées). Deux cents au plus.
-L'app iPhone ne les affiche pas encore.
+L'[app iPhone](iphone.md#retrouver-programmer-revenir-en-arrière) les propose aussi.
 
 ### Travailler dans une copie, ou en équipe
 
@@ -299,7 +299,7 @@ Ce qui est gardé, et ses limites :
 - les états sont des références `refs/relay/points` du dépôt : un `git push` ordinaire les laisse, `git push --mirror` les
   envoie et `git log --all` les montre. Désinstaller l'agent ne les retire pas.
 
-L'app iPhone n'a pas cet écran. Essayé avec des outils simulés et de vrais dépôts Git ; sur un Mac et avec de vrais agents,
+L'[app iPhone](iphone.md#retrouver-programmer-revenir-en-arrière) a aussi cet écran. Essayé avec des outils simulés et de vrais dépôts Git ; sur un Mac et avec de vrais agents,
 cela reste à prouver.
 
 ## Tâches programmées

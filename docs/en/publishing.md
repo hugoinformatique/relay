@@ -66,8 +66,11 @@ hand from `main`. It has **not been tried yet**: test versions are sent by
 
 To do once, in the developer account:
 
-1. *Certificates, Identifiers & Profiles → Identifiers*: create the app group `group.<identifier>`, then three App
-   IDs, `<identifier>`, `<identifier>.island` and `<identifier>.notice`, attached to that group. The first one also
+1. *Certificates, Identifiers & Profiles → Identifiers*: create the app group `group.<identifier>`, then four App
+   IDs: `<identifier>`, `<identifier>.island` and `<identifier>.notice`, attached to that group, and
+   `<identifier>.watchkitapp` for the watch, with no group and no capability. It must exist before the first upload: without
+   it the export would probably be refused, iPhone included (not yet proven;
+   [Apple's help](https://developer.apple.com/help/account/identifiers/register-an-app-id)). The first one also
    has *Push Notifications* and *Time Sensitive Notifications*. The project's identifier is
    `fr.hugoinformatique.relay.ios`.
 2. *App Store Connect → Apps*: create the app with that first identifier.
