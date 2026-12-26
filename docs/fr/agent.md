@@ -34,7 +34,7 @@ danger, les terminaux restent ouverts et un nouvel appareil est autorisé.
 |---|---|
 | `~/.local/bin/relay-agent` | lien vers la version active |
 | `~/.local/share/relay/` | versions installées, tmux embarqué |
-| `~/.local/state/relay/` | sessions, demandes à la suite (`queue.json`), relevés de consommation, sockets |
+| `~/.local/state/relay/` | sessions, demandes à la suite (`queue.json`), tâches programmées (`routines.json`), demandes enregistrées (`prompts.json`), tickets confiés (`issues.json`), états à restaurer (`points/`), relevés de consommation, sockets |
 | `~/.config/relay/` | `config.json`, certificat, empreintes des jetons, service de dictée et sa clé (`voice.json`) |
 | `~/.config/systemd/user/relay-{agent,tmux}.service` | les deux services |
 
@@ -73,6 +73,36 @@ devient jamais administrateur. `scripts/test-security.sh` applique ce script à 
 ## Changer le compte d'une session
 
 `POST /v1/sessions/{id}/account` ferme l'outil, recopie la conversation dans le dossier du compte choisi, puis rouvre la session. En cas d'échec, elle est rouverte sur son ancien compte. Les fichiers de connexion ne sont ni lus ni copiés. `~/.local/state/relay/moves.json` retient chaque passage, pour compter les jetons sur le bon compte.
+
+## Tâches programmées et demandes enregistrées
+
+`/v1/routines` crée, change et supprime les tâches ; `POST /v1/routines/{id}/run` en lance une tout de suite. L'agent
+relit l'heure chaque seconde, sans cron, et note un passage avant de le lancer : il part au plus une fois. S'il s'arrête
+pendant le lancement, le passage est noté en échec au lieu d'être relancé. La demande passe par les demandes à la suite.
+`/v1/prompts` garde les demandes enregistrées. Limites : 50 tâches, 20 passages gardés par tâche, 200 demandes, noms de
+80 caractères.
+
+## Conversations passées
+
+`GET /v1/search?q=` cherche dans les journaux de Claude Code et de Codex de tous les comptes. `POST /v1/conversations/open`
+rend la session ouverte sur une conversation, ou la reprend. `GET /v1/digest?day=&timezone=` rassemble une journée. Aucun
+index n'est gardé : les journaux sont relus à chaque fois, et rien ne part vers une IA. La recherche s'arrête après
+3 secondes ou 30 résultats (100 au plus sur demande) et le signale par `partial`. Une nouvelle recherche du même appareil
+arrête la précédente. L'agent accepte dès deux caractères ; l'app en demande trois.
+
+## États à restaurer
+
+Avant une demande, l'agent écrit les fichiers du projet dans les objets du dépôt et les retient par
+`refs/relay/points/<session>/<état>`. Le texte de la demande (200 caractères au plus) et la liste des chemins à ne pas
+toucher restent dans `points/`. Routes : `GET /v1/sessions/{id}/points`, `…/points/{état}`, `POST …/restore`. Les limites
+sont dans [l'app](app.md#revenir-en-arrière). Les états trop vieux ou sans session sont retirés toutes les heures.
+`relay-agent uninstall` laisse les références dans vos dépôts.
+
+## Tickets GitHub
+
+`GET /v1/issues`, `GET /v1/projects/{id}/issues/{number}` et `POST …/start` passent par `gh`, dont le jeton n'est pas lu.
+Le texte du ticket est confié entre deux lignes marquées d'une valeur tirée au hasard, et les `@chemin` sont désarmés.
+Voir [les limites](app.md#tickets).
 
 ## Bibliothèque de skills
 

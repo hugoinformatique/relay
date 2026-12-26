@@ -26,7 +26,7 @@ Avec Claude Code et Codex, vous passez de l'un à l'autre à tout moment. Le cha
 
 ### Suivre les agents d'un coup d'œil
 
-Les sous-agents apparaissent sous leur session, et un dessin montre les branches Git qui avancent et se rejoignent. Dans la barre de menus du Mac, l'icône de Relay dit si un agent travaille, attend votre réponse ou a terminé, même fenêtre fermée.
+Les sous-agents apparaissent sous leur session, et un dessin montre les branches Git qui avancent et se rejoignent. Dans la barre de menus du Mac, l'icône de Relay dit si un agent travaille, attend votre réponse ou a terminé, même fenêtre fermée. Un clic ouvre [un panneau](docs/fr/app.md#le-panneau) pour répondre, écrire ou lancer une demande sans quitter l'application en cours.
 
 Quand une app tourne en développement, un bouton avec son port l'ouvre dans votre navigateur, pour chaque projet et chaque copie de travail. Elle passe par SSH, sans rien exposer sur Internet.
 
@@ -34,9 +34,13 @@ Quand une app tourne en développement, un bouton avec son port l'ouvre dans vot
 
 Chaque agent peut avoir sa propre copie du projet, sur sa branche. Un agent peut aussi en diriger d'autres : il répartit le travail, relit et réunit les branches. Une demande se met à la suite, se dicte ou s'accompagne d'images. Avant d'enregistrer, vous relisez chaque fichier modifié, vous demandez une correction ou vous faites le commit. [Comment ça marche](docs/fr/app.md#travailler-dans-une-copie-ou-en-équipe).
 
+### Confier du travail et le reprendre
+
+Sur le Mac, une [tâche programmée](docs/fr/app.md#tâches-programmées) part à l'heure dite et un ticket GitHub [se confie à un agent](docs/fr/app.md#tickets). La palette [retrouve une conversation](docs/fr/app.md#retrouver-une-conversation), le [résumé du jour](docs/fr/app.md#résumé-du-jour) dit ce qui s'est fait et les phrases qui reviennent [s'enregistrent](docs/fr/app.md#réutiliser-une-demande). Un changement qui ne convient pas [se défait dans les fichiers](docs/fr/app.md#revenir-en-arrière). Ces fonctions sont essayées avec des outils simulés, pas encore avec de vrais agents.
+
 ### Répondre depuis l'iPhone
 
-L'app iPhone montre qui travaille et ce qui attend. Une autorisation se donne d'un glissement, ou depuis la Dynamic Island sans ouvrir l'app. Vous retrouvez aussi la conversation, le terminal, les projets, les pull requests et la consommation. Elle est en test interne par TestFlight, pas encore ouverte au public : vous pouvez la compiler vous-même avec Xcode, ou demander à rejoindre la bêta dans un [ticket](../../issues), sans y écrire votre adresse e-mail. [Ce qu'elle fait et ce qui reste à prouver](docs/fr/iphone.md).
+L'app iPhone montre qui travaille et ce qui attend. Une autorisation se donne d'un glissement, ou depuis la Dynamic Island sans ouvrir l'app. Une [conversation mains libres et deux commandes Siri](docs/fr/iphone.md#mains-libres-et-siri) sont essayées dans un simulateur seulement. Vous retrouvez aussi la conversation, le terminal, les projets, les pull requests et la consommation. Elle est en test interne par TestFlight, pas encore ouverte au public : vous pouvez la compiler vous-même avec Xcode, ou demander à rejoindre la bêta dans un [ticket](../../issues), sans y écrire votre adresse e-mail. [Ce qu'elle fait et ce qui reste à prouver](docs/fr/iphone.md).
 
 ### Savoir d'où vient une panne
 
@@ -156,7 +160,9 @@ Pas encore vérifié :
 - le chat de l'app face à un vrai Claude Code ou Codex, de bout en bout
 - le passage d'une conversation entre deux vrais abonnements
 - l'ouverture d'un `.dmg` téléchargé
-- l'icône de la barre de menus sur un vrai Mac
+- l'icône de la barre de menus sur un vrai Mac, et son panneau utilisé à la main (son ouverture est constatée sur un Mac de GitHub)
+- les tâches programmées, le retour en arrière et les tickets avec de vrais agents et un vrai dépôt GitHub
+- la conversation mains libres et les commandes Siri sur un vrai iPhone
 - l'annonce d'une panne pendant un vrai incident : elle est essayée avec un incident passé, rejoué
 - l'agent sur une machine ARM64
 

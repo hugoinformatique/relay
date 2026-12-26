@@ -93,6 +93,32 @@ sign-ins and preferences; they are erased when you remove the server. The server
 A terminal has a single size, that of the last screen that opened it. Opening it on the iPhone also shrinks it on
 the Mac. The app says so when the other screen has taken over, and offers to fit the terminal again.
 
+## Hands-free and Siri
+
+**Mains libres** (hands-free), in a session's menu or in the message field's menu, opens a spoken conversation with Claude
+Code or Codex. Relay listens, sends after a pause, waits for the agent, reads a summary of the reply, then listens again. It
+needs dictation: the chosen service, or the iPhone's own recognition.
+
+- "Stop" quits. "Suite" reads the rest of a long reply. The voice and the recognised words are French.
+- Questions are answered by voice, with a number, a choice or a few words. After three failed tries, or for a secret answer,
+  they wait on screen.
+- **Voice approves nothing**: a permission request or a plan is read aloud, then waits for your finger.
+- Touching the drop ends your sentence, interrupts the reading or resumes after a pause. Three silences in a row, or
+  removed earphones, pause it.
+- Keep Relay open: locked or in the background, the app no longer reads. The loop resumes when you come back.
+
+**Siri**, without opening the app. The phrases are French:
+
+- "Demander à un agent avec Relay" (ask an agent) sends a request;
+- "Dernière réponse de Relay" (last reply) says the last reply, or that the agent is waiting for you. Nothing gets approved
+  from there.
+
+With no session named, Siri takes the last one that moved; for the last reply, a waiting session comes first. With Relay's
+Face ID lock on, Siri refuses these two commands. Otherwise they are meant to work with the iPhone locked, once it has been
+unlocked since startup.
+
+Tried in a simulator, on the demo. On a real iPhone, all of this is still to be proven.
+
 ## Answer with one gesture
 
 A permission request slides: right to allow, left to refuse. You feel a notch when the gesture becomes decided;
@@ -114,7 +140,8 @@ request. It offers the short answers. With the phone locked, iOS asks for Face I
 - An activity lives eight hours at most; Relay starts another one before that if an agent is still working.
 
 There are also two widgets (agents, account limits), a “Nouvelle session” button for Control Center, and Siri
-shortcuts: « Que font mes agents dans Relay ».
+shortcuts: « Que font mes agents dans Relay ». To send a request by voice, see
+[Hands-free and Siri](#hands-free-and-siri).
 
 ## Pushes from the server
 
@@ -235,3 +262,6 @@ five days. On a private repository, one Mac minute at GitHub counts ten times as
   through a fake agent.
 - Dictation: the microphone, the iPhone's own recognition and a real service. The simulator plays a sample dictation.
 - Installing with a free Apple account.
+- Hands-free: the microphone and silence detection, in a car too, Bluetooth, an incoming call, the voice, the proximity
+  sensor, coming back after locking.
+- Siri commands, locked iPhone included.

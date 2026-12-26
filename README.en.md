@@ -26,7 +26,7 @@ With Claude Code and Codex, you switch between the two at any time. The chat unf
 
 ### Follow the agents at a glance
 
-Subagents show under their session, and a drawing shows the Git branches moving forward and joining. In the Mac's menu bar, Relay's icon tells whether an agent is working, waiting for your answer or done, even with the window closed.
+Subagents show under their session, and a drawing shows the Git branches moving forward and joining. In the Mac's menu bar, Relay's icon tells whether an agent is working, waiting for your answer or done, even with the window closed. A click opens [a panel](docs/en/app.md#the-panel) to answer, write or start a request without leaving the app you are in.
 
 When an app runs in development, a button with its port opens it in your browser, for each project and each working copy. It goes through SSH, exposing nothing to the Internet.
 
@@ -34,9 +34,13 @@ When an app runs in development, a button with its port opens it in your browser
 
 Each agent can have its own copy of the project, on its own branch. An agent can also lead others: it shares out the work, reviews it and brings the branches together. A request can wait its turn, be dictated or carry images. Before anything is committed, you review each changed file, ask for a fix or make the commit yourself. [How it works](docs/en/app.md#work-in-a-copy-or-as-a-team).
 
+### Hand over work and take it back
+
+On the Mac, a [scheduled task](docs/en/app.md#scheduled-tasks) leaves at its set time and a GitHub issue [can be handed to an agent](docs/en/app.md#issues). The palette [finds a conversation](docs/en/app.md#find-a-conversation), the [daily summary](docs/en/app.md#daily-summary) says what was done and the sentences you keep typing [can be saved](docs/en/app.md#reuse-a-request). A change you do not want [can be undone in the files](docs/en/app.md#rewind). These features were tried with simulated tools, not yet with real agents.
+
 ### Answer from the iPhone
 
-The iPhone app shows who is working and what is waiting. A permission is given with a slide, or from the Dynamic Island without opening the app. You also find the conversation, the terminal, projects, pull requests and usage. It is in internal testing through TestFlight, not open to the public yet: you can build it yourself with Xcode, or ask to join the beta in an [issue](../../issues), without writing your email address there. [What it does and what remains to be proven](docs/en/iphone.md).
+The iPhone app shows who is working and what is waiting. A permission is given with a slide, or from the Dynamic Island without opening the app. A [hands-free conversation and two Siri commands](docs/en/iphone.md#hands-free-and-siri) were tried in a simulator only. You also find the conversation, the terminal, projects, pull requests and usage. It is in internal testing through TestFlight, not open to the public yet: you can build it yourself with Xcode, or ask to join the beta in an [issue](../../issues), without writing your email address there. [What it does and what remains to be proven](docs/en/iphone.md).
 
 ### Know where an outage comes from
 
@@ -155,7 +159,9 @@ Not checked yet:
 - signing in to a real account with the other AI tools, and a full MCP server sign-in
 - the app's chat against a real Claude Code or Codex, end to end
 - opening a downloaded `.dmg`
-- the menu bar icon on a real Mac
+- the menu bar icon on a real Mac, and its panel used by hand (its opening was observed on a GitHub Mac)
+- scheduled tasks, rewind and issues with real agents and a real GitHub repository
+- the hands-free conversation and the Siri commands on a real iPhone
 - the outage notice during a real incident: it is tested with a past incident, replayed
 - the agent on an ARM64 machine
 

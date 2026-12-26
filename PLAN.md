@@ -1,6 +1,6 @@
 # Relay : plan
 
-Mis à jour le 25/12/2026. Le détail technique est dans [ARCHITECTURE.md](ARCHITECTURE.md), les changements
+Mis à jour le 26/12/2026. Le détail technique est dans [ARCHITECTURE.md](ARCHITECTURE.md), les changements
 dans [CHANGELOG.md](CHANGELOG.md).
 
 Une étape est terminée quand son critère est rempli **et** que `cargo fmt`, `clippy`, les tests, ESLint et
@@ -32,6 +32,13 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 | 20. Plusieurs serveurs sur le Mac | codée | deux serveurs reliés, une question posée sur l'un s'annonce pendant qu'on travaille sur l'autre |
 | 21. Copies, équipes, relecture et commit | codée, face à des agents simulés et de vrais dépôts Git | une équipe de vrais agents travaille chacun dans sa copie, son travail est relu puis enregistré depuis Relay |
 | 22. Apps en développement sur l'iPhone | codée, essayée dans un simulateur | sur un vrai iPhone, en réseau mobile, on parcourt l'app et on en montre une capture à l'agent |
+| 23. Tâches programmées et demandes enregistrées | codée, face à un faux Claude Code | une tâche part à son heure, Mac fermé, avec un vrai agent |
+| 24. Recherche et résumé du jour | codée, sur des journaux d'essai | on retrouve et rouvre une vraie conversation de plusieurs semaines |
+| 25. Retour en arrière | codée, face à des outils simulés et de vrais dépôts | on défait le travail d'un vrai agent, puis on annule ce retour |
+| 26. Tickets GitHub | codée, face à un faux `gh` | un vrai ticket est confié et aboutit à une pull request |
+| 27. Panneau de la barre de menus | codé, ouverture constatée sur un Mac de GitHub | à la main sur un Mac, on répond à une autorisation sans quitter l'app en cours |
+| 28. Quoi de neuf | codé sur le Mac et l'iPhone, essayé en navigateur et en simulateur | après une vraie mise à jour, la fenêtre s'ouvre une seule fois |
+| 29. Mains libres et Siri | codées, essayées dans un simulateur | sur un vrai iPhone, on mène un échange en voiture et Siri répond verrouillé |
 
 ## Comment c'est testé
 
@@ -52,6 +59,9 @@ L'essentiel est codé et testé sous Linux. Ce qui manque presque partout est l'
 
 ## Pas encore testé
 
+- Tâches programmées, retour en arrière et tickets avec de vrais agents et un vrai dépôt GitHub.
+- Panneau de la barre de menus utilisé à la main sur un Mac.
+- Mains libres et Siri sur un vrai iPhone.
 - Sur un Mac : ouverture du .dmg téléchargé, veille et réveil, raccourcis avec ⌘, fluidité, thème de la
   fenêtre, lecture des offres par le `curl` de macOS.
 - Icône de la barre de menus sur un vrai Mac : rendu, animation, fenêtre fermée puis rouverte.

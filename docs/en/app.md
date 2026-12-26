@@ -54,7 +54,8 @@ The server's name, at the top of the sidebar, opens the list of your servers. "A
 the same setup; "Revenir à…" (back to…) leaves it, and the list keeps the setup you started. ⌘K can also switch servers.
 
 - The app stays connected to all your servers. A number next to the name counts the sessions waiting for you elsewhere.
-- Notifications and the menu bar cover every server. A click opens the session, on the right one.
+- Notifications and the [menu bar](#in-the-menu-bar) cover every server. A click on a notification opens the session, on
+  the right one.
 - Each server keeps its own tabs, settings, accounts and skills.
 
 ### Choose a VPS
@@ -176,6 +177,15 @@ Relay tries again every 30 minutes. Changing account restarts the line right awa
 Fifty requests at most per session. A subagent still marked as running 30 minutes after the agent's answer no longer holds
 the line. Tried with a simulated tool; resuming after a real limit is still to be proven.
 
+### Reuse a request
+
+The bookmark next to the field opens **Demandes enregistrées** (saved requests). Type to filter, then Enter: the request is
+added to your draft, nothing is sent. "Enregistrer cette demande" (save this request) keeps what you have just written.
+
+They are stored on the server, the same for every connected Mac. Each one applies everywhere or to one project. You edit them
+in **Réglages** (Settings), where a button also turns one into a [scheduled task](#scheduled-tasks). Two hundred at most. The
+iPhone app does not show them yet.
+
 ### Work in a copy, or as a team
 
 Two agents in the same folder write to the same files. The "+" menu of a project offers "Dans une copie ou en équipe…" (in a
@@ -253,7 +263,72 @@ right of a session and on the project page; for a working copy, on its row.
 - The project's own checks (Git hooks) apply. If they refuse, their answer is shown and you can hand it to the agent.
   Nothing is half committed.
 - The commit carries the name set in Git on the server. It stays there: nothing is sent to GitHub.
-- Relay undoes no change. A merge in progress is finished in the terminal.
+- This screen undoes no change: see [Rewind](#rewind). A merge in progress is finished in the terminal.
+
+## Rewind
+
+Before each request to Claude Code or Codex, Relay saves the state of the project files in Git. **Revenir avant cette
+demande** (go back to before this request), on a chat message, or **Retour en arrière** (rewind), in the session menu, first
+shows the files that will change. **Revenir à cet état** (restore this state) restores them.
+
+- **The conversation does not rewind.** The agent remembers what it did. A message to warn it waits in the message field and
+  only leaves if you send it.
+- **A rewind can be undone**: "Annuler ce retour" (undo this rewind) brings the previous state back.
+- The branch, the commits and the index do not change.
+- Rewinding is refused while a session in the same folder is working or waiting for an answer. A command run in a plain
+  terminal is not detected.
+- If other sessions share the folder, the app names them: what they changed since will be undone too.
+
+What is saved, and its limits:
+
+- you need a Git repository with at least one commit;
+- files ignored by Git, submodules and nested repositories are never touched;
+- an untracked file over 20 MB is not saved. Beyond 500 MB or 20,000 untracked files, no state is saved;
+- 40 states per session, for 14 days. They go away when you end the session;
+- a request never waits more than 3 seconds, 1.5 seconds when typed in Claude Code. Past that, it leaves without a saved
+  state;
+- for a request typed in the Codex terminal, the state is taken when the turn starts, without the text;
+- of a file's permissions, only the executable bit is restored;
+- states are `refs/relay/points` references in the repository: an ordinary `git push` leaves them, `git push --mirror` sends
+  them and `git log --all` shows them. Uninstalling the agent does not remove them.
+
+The iPhone app does not have this screen. Tried with simulated tools and real Git repositories; a real Mac and real agents
+are not yet proven.
+
+## Scheduled tasks
+
+**Tâches programmées** (scheduled tasks), at the bottom of the sidebar. A task sends a request to Claude Code or Codex at a
+set time: **Une fois** (once), **Certains jours** (chosen days) or **Chaque mois** (every month). The server starts it, even
+with the Mac closed.
+
+- It opens an ordinary session: **permission requests wait for your answer**.
+- It works **Dans le dossier** (in the folder), or **Dans une copie** (in a copy), always the same one, with its branch.
+- A shorter month runs on its last day. The time is in the time zone of the device that saved the task.
+- A server that was off: more than one hour late, the run is recorded as missed. It is also missed if the previous one is
+  still going.
+- The last 20 runs are kept, with their state and the start of the reply.
+- At the next run, the previous run's session is closed if nobody is watching it and nothing in it is working or waiting.
+- **Lancer maintenant** (run now) does not change the next run. Deleting a task keeps its sessions and its copy.
+
+Fifty tasks at most. Tried with a fake Claude Code; a real agent over several days is not yet proven.
+
+## Find a conversation
+
+The ⌘K palette, or ⌘⇧F, searches the server's Claude Code and Codex conversations, all accounts together, from three
+characters. Case and accents are ignored. A conversation found contains all the words. Picking it shows its session, or
+reopens it in its folder and with its account. The folder must still exist.
+
+The server reads the tools' logs, and sends nothing to an AI. Only messages and replies are searched. The list stops at 30
+conversations, or after 3 seconds of reading. The app then says "Les plus anciennes n'ont pas été lues" (the oldest ones
+were not read).
+
+## Daily summary
+
+**Résumé du jour** (daily summary), at the bottom of the sidebar, shows one day in your Mac's time zone. The arrows move from
+one day to another. Per project: the conversations, with the last request and the start of the reply, then the commits, 50
+at most. Then come the day's scheduled tasks and the usage per account, counted in the server's time zone. These are facts
+read in the logs, with no summary written by an AI. Clicking a conversation shows or reopens its session.
+
 
 ## Open an app in development
 
@@ -281,9 +356,30 @@ Relay's icon tells what the agents are doing, even with the window closed.
 | filled bubble with "?" | a question or an approval is waiting for your answer |
 | bubble with a check mark | an agent finished since your last visit |
 
-Its menu lists the sessions involved; picking one opens it. Closing the window no longer quits Relay: ⌘Q or
-"Quitter Relay" (quit Relay) do. The animation stops when "Reduce motion" is on for the Mac. The icon only
-follows Claude Code and Codex.
+Closing the window does not quit Relay: ⌘Q or "Quitter Relay" (quit Relay) do. The animation stops when "Reduce motion"
+is on for the Mac. The icon only follows Claude Code and Codex.
+
+### The panel
+
+Clicking the icon opens a panel without leaving the app you are in, full screen included. It gathers the sessions of all
+servers: "À répondre" (to answer), "Au travail" (at work), "Terminé" (finished) and "Conversations récentes" (recent
+conversations).
+
+- Questions and permission requests are answered right in the list.
+- A conversation opens in the panel: read, write, attach an image, dictate.
+- "Nouvelle demande" (new request): a project or the home folder, Claude Code or Codex, the text, then "Envoyer" (send).
+- A terminal session opens in Relay. "Ouvrir dans Relay" (open in Relay) takes the conversation and its draft there.
+  Otherwise, each window keeps its own drafts.
+- Keyboard: arrows between rows, ⌘N new request, ⌘D dictation, ⌘[ back, ⌘W close. Escape goes back, then closes. It does
+  not stop the agent.
+- A click elsewhere closes the panel. So does a second click on the icon.
+
+Right-click or Ctrl+click on the icon: "Ouvrir Relay" (open Relay) or "Quitter Relay".
+
+Observed on a GitHub Mac (macOS 15): the panel opens without bringing Relay to the front, including over a full screen app,
+it receives Escape and closes when another app takes over. Not yet proven by hand on a Mac: clicks on the icon, typing with
+accents, pasting and sending, two screens or another desktop, attaching an image, the first dictation, VoiceOver and "Ouvrir
+dans Relay" with a draft.
 
 ## Other AI tools
 
@@ -372,6 +468,23 @@ Good to know:
 
 Reading was tried on public repositories. A review and a merge were only tried against a fake `gh`, not yet on a team's real repository.
 
+### Issues
+
+The same screen has a **Tickets** (issues) tab: the open issues of your projects, the ones assigned to you first. It needs
+`gh` installed and signed in, as for pull requests.
+
+**Confier à un agent** (hand to an agent) opens a Claude Code or Codex session in a copy of the project, on its own branch,
+with the issue and your instructions. The request tells it to fix, check, then open a pull request and never merge it. This
+is an instruction: Relay does not block the command. Its permission requests are still yours to answer.
+
+- Anyone can write an issue. Relay presents it to the agent as data: the risk of hidden instructions is reduced, not removed.
+  Read the issue before handing it over.
+- Relay shows the 30 most recently updated issues per repository and the last 50 comments. A very long text is cut before
+  being handed over.
+- While its session exists, an issue cannot be handed over a second time.
+
+Tried against a fake `gh`; a real repository is not yet proven.
+
 ## Status of the services
 
 When a tool stops answering, the outage sometimes comes from its vendor. The "État des services" screen reads the official status pages of the tools installed on your server, and GitHub's.
@@ -429,6 +542,7 @@ The skill is copied for all your Claude Code accounts, for Codex, or both. It is
 | Next, previous tab | Ctrl+Tab, Ctrl+Shift+Tab |
 | Tab 1 to 9 | ⌘1 to ⌘9 |
 | Find in the session | ⌘F |
+| Search the conversations | ⌘⇧F |
 | Sidebar, project changes | ⌘B, ⌘I |
 | Switch between chat and terminal | ⌘J |
 | Dictate a message, finish dictating | ⌘D |
@@ -449,6 +563,7 @@ applies to the whole app, terminals and menus included, and is kept at the next 
 | Address, user, fingerprints | `~/Library/Application Support/fr.hugoinformatique.relay/servers.json` |
 | Chosen appearance | `appearance.json`, in the same folder |
 | Automatic updates | `auto-update.json`, in the same folder |
+| Last new features shown | `seen-version.json`, in the same folder |
 | Server password | nowhere |
 
 "Retirer ce serveur" (remove this server), in the settings, closes open sessions, uninstalls the agent,
@@ -469,6 +584,14 @@ An app built without an update key contacts nobody and says so in its settings.
 To sign and publish an update, see [publish a version](publishing.md#app-updates).
 
 The server's agent is updated from the app and rolls back by itself on failure. Sessions stay open.
+
+Scheduled tasks, rewind, search, the daily summary, saved requests and issues need an up-to-date agent.
+
+### What's new
+
+After an update, a window shows the new features, once. A first installation shows none. "Voir ce qui change" (see what
+changes), on the small update window, shows them before installing. They stay in **Réglages** (Settings), **Nouveautés**
+button. "Essayer" (try) leads to the matching screen, when there is one.
 
 ## Develop
 

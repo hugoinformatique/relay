@@ -34,7 +34,7 @@ and one more device is authorized.
 |---|---|
 | `~/.local/bin/relay-agent` | link to the active version |
 | `~/.local/share/relay/` | installed versions, embedded tmux |
-| `~/.local/state/relay/` | sessions, lined up requests (`queue.json`), usage readings, sockets |
+| `~/.local/state/relay/` | sessions, lined up requests (`queue.json`), scheduled tasks (`routines.json`), saved requests (`prompts.json`), handed over issues (`issues.json`), restore states (`points/`), usage readings, sockets |
 | `~/.config/relay/` | `config.json`, certificate, token hashes, dictation service and its key (`voice.json`) |
 | `~/.config/systemd/user/relay-{agent,tmux}.service` | the two services |
 
@@ -74,6 +74,35 @@ Ubuntu systems.
 ## Change a session's account
 
 `POST /v1/sessions/{id}/account` closes the tool, copies the conversation into the chosen account's folder, then reopens the session. If it fails, the session is reopened on its previous account. Sign-in files are neither read nor copied. `~/.local/state/relay/moves.json` records each move, so tokens are counted on the right account.
+
+## Scheduled tasks and saved requests
+
+`/v1/routines` creates, changes and removes tasks; `POST /v1/routines/{id}/run` runs one right away. The agent reads the
+clock every second, without cron, and records a run before starting it: it leaves at most once. If the agent stops while
+starting it, the run is recorded as failed instead of being started again. The request goes through the lined up requests.
+`/v1/prompts` keeps the saved requests. Limits: 50 tasks, 20 runs kept per task, 200 requests, names of 80 characters.
+
+## Past conversations
+
+`GET /v1/search?q=` searches the Claude Code and Codex logs of all accounts. `POST /v1/conversations/open` returns the
+session open on a conversation, or resumes it. `GET /v1/digest?day=&timezone=` gathers one day. No index is kept: the logs
+are read each time, and nothing is sent to an AI. A search stops after 3 seconds or 30 results (100 at most on request) and
+says so with `partial`. A new search from the same device stops the previous one. The agent accepts two characters or more;
+the app asks for three.
+
+## Restore states
+
+Before a request, the agent writes the project files into the repository's objects and holds them with
+`refs/relay/points/<session>/<state>`. The request text (200 characters at most) and the list of paths not to touch stay in
+`points/`. Routes: `GET /v1/sessions/{id}/points`, `…/points/{state}`, `POST …/restore`. The limits are in [the
+app](app.md#rewind). States that are too old or have no session are removed every hour. `relay-agent uninstall` leaves the
+references in your repositories.
+
+## GitHub issues
+
+`GET /v1/issues`, `GET /v1/projects/{id}/issues/{number}` and `POST …/start` go through `gh`, whose token is not read. The
+issue text is handed over between two lines marked with a random value, and `@path` mentions are disarmed. See [the
+limits](app.md#issues).
 
 ## Skill library
 
