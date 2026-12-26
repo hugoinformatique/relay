@@ -87,18 +87,19 @@ extension RelayUITests {
   func test8Acces() throws {
     openDemo()
     audit("agents")
-    // Pendant l'audit, la session a pu finir son travail et passer plus bas.
-    let cell = app.cells.containing(NSPredicate(format: "label CONTAINS 'Page d’accueil'")).firstMatch
-    for _ in 0..<4 where !(cell.exists && cell.isHittable) { app.swipeUp() }
+    // Descendre replie la barre d'onglets ; au retour d'une conversation, elle doit être rouverte.
+    app.swipeUp()
     settle()
+    XCTAssertFalse(app.tabBars.buttons["Projets"].exists, "descendre replie la barre")
+    let cell = app.cells.containing(NSPredicate(format: "label CONTAINS 'Refonte des tarifs'")).firstMatch
+    expect(cell, "une session plus bas dans la liste")
     cell.tap()
     settle(1.5)
     audit("conversation")
     app.navigationBars.buttons.element(boundBy: 0).tap()
     settle()
-    // Repliée en descendant, la barre d'onglets le reste au retour d'une conversation : la toucher la rouvre.
-    if !app.tabBars.buttons["Projets"].exists { app.tabBars.buttons.firstMatch.tap() }
-    settle()
+    shoot("69 retour d’une conversation")
+    XCTAssertTrue(app.tabBars.buttons["Projets"].waitForExistence(timeout: 3), "la barre d’onglets est rouverte au retour")
     for tab in ["Projets", "Relectures", "Consommation"] {
       app.tabBars.buttons[tab].tap()
       settle(1.2)
