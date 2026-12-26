@@ -29,7 +29,10 @@ import WatchKit
 
   override init() {
     super.init()
-    if let demo { return play(demo) }
+    if let demo {
+      play(demo)
+      return
+    }
     state = Self.saved("state")
     outbox = Self.saved("outbox") ?? []
     guard WCSession.isSupported() else { return }

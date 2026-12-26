@@ -211,6 +211,10 @@ public struct QuickReply: Codable, Hashable, Sendable, Identifiable {
   public var label: String
   public var allows: Bool
   public var reply: ChatReply
+
+  public init(id: String, label: String, allows: Bool, reply: ChatReply) {
+    (self.id, self.label, self.allows, self.reply) = (id, label, allows, reply)
+  }
 }
 
 extension LiveAsk {
