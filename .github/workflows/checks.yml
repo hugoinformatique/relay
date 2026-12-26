@@ -53,6 +53,7 @@ jobs:
       - run: scripts/toolchain.sh
       - run: npm ci
         working-directory: apps/desktop
+      - run: node scripts/notes.mjs check
       - run: scripts/test-release.sh
       - run: . scripts/env.sh && node scripts/licenses.mjs --check
       - run: npm run typecheck && npm run lint && npm test && npm run build

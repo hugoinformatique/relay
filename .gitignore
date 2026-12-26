@@ -12,3 +12,4 @@ apps/ios/build/
 apps/ios/Config/Local.xcconfig
 apps/ios/RelayKit/.build/
 xcuserdata/
+apps/ios/TestFlight/

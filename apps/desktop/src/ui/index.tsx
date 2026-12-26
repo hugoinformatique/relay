@@ -431,18 +431,22 @@ export function Dialog({
   title,
   children,
   footer,
+  ...popup
 }: {
   open: boolean;
   onClose: () => void;
-  title: string;
+  title: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  className?: string | undefined;
+  initialFocus?: ComponentProps<typeof Base.Popup>["initialFocus"];
+  onKeyDown?: (event: KeyboardEvent) => void;
 }) {
   return (
     <Base.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Base.Portal>
         <Base.Backdrop className={css.backdrop} />
-        <Popup className={names("glass", css.dialog)}>
+        <Popup {...popup} className={names("glass", css.dialog, popup.className)}>
           <Base.Title>{title}</Base.Title>
           <div className={css.content}>{children}</div>
           {footer && <footer>{footer}</footer>}

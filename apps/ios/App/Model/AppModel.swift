@@ -43,6 +43,7 @@ enum Sheet: Identifiable, Hashable {
   var sheet: Sheet?
   let doorbell = Doorbell()
   let update = UpdateWatch()
+  let news = News()
   /// Ce qui vient d'échouer, à dire en bas de l'écran.
   var trouble: Failure?
   /// L'app est verrouillée tant que Face ID n'a pas répondu.

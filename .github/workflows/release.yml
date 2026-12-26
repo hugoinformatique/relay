@@ -24,6 +24,7 @@ jobs:
             echo "Le tag $GITHUB_REF_NAME ne correspond pas à la version $version." >&2
             exit 1
           fi
+          node scripts/notes.mjs check
       - run: scripts/toolchain.sh
       - run: scripts/build-agent.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -131,9 +132,10 @@ jobs:
         run: |
           mkdir depot
           find livraison -type f \( -name '*.dmg' -o -name '*.app.tar.gz' -o -name latest.json \) -exec mv {} depot \;
+          node scripts/notes.mjs release "${GITHUB_REF_NAME#v}" > notes.md
           cd depot
           sha256sum -- * > ../SHA256SUMS
           # Jamais de préversion : GitHub l'ignore dans releases/latest, où les apps cherchent latest.json.
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
-            --title "Relay ${GITHUB_REF_NAME#v}" --notes-file ../.github/release-notes.md \
+            --title "Relay ${GITHUB_REF_NAME#v}" --notes-file ../notes.md \
             -- * ../SHA256SUMS

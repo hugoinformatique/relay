@@ -43,6 +43,8 @@ use crate::{keys, preference, verify};
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 const APPEARANCE: &str = "appearance.json";
 const AUTO_UPDATE: &str = "auto-update.json";
+/// Dernière version dont les nouveautés ont été montrées.
+const SEEN_VERSION: &str = "seen-version.json";
 /// Des changements rapprochés ne valent qu'une lecture.
 const PULSE_PAUSE: Duration = Duration::from_millis(250);
 /// Fenêtre sous les yeux, une fin de travail ne s'annonce qu'un instant.
@@ -177,6 +179,11 @@ struct AutoUpdate {
 }
 
 #[derive(Deserialize)]
+struct Seen {
+    version: String,
+}
+
+#[derive(Deserialize)]
 struct Wanted {
     ram_gb: u32,
 }
@@ -229,6 +236,7 @@ impl Core {
                 "device": self.host.device,
                 "appearance": preference::load::<Appearance>(&self.host.data.join(APPEARANCE)),
                 "auto_update": preference::load::<bool>(&self.host.data.join(AUTO_UPDATE)),
+                "seen_version": preference::load::<Option<String>>(&self.host.data.join(SEEN_VERSION)),
             })),
             "appearance" => {
                 let Appear { appearance } = args(value)?;
@@ -239,6 +247,11 @@ impl Core {
             "auto_update" => {
                 let AutoUpdate { enabled } = args(value)?;
                 preference::save(&self.host.data.join(AUTO_UPDATE), &enabled)?;
+                Ok(Value::Null)
+            }
+            "news_seen" => {
+                let Seen { version } = args(value)?;
+                preference::save(&self.host.data.join(SEEN_VERSION), &version)?;
                 Ok(Value::Null)
             }
             "offers" => {

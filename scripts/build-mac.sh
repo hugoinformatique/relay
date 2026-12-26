@@ -69,7 +69,8 @@ out="$PWD/src-tauri/target/$target/release/bundle"
 if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
   version="$("$root/scripts/version.sh")"
   node "$root/scripts/update-manifest.mjs" --archive "$out/macos/Relay.app.tar.gz" --version "$version" \
-    --url "${RELAY_DOWNLOAD_URL%/}/Relay_$version.app.tar.gz" --arch "${target%%-*}" --out "$out/macos/latest.json"
+    --url "${RELAY_DOWNLOAD_URL%/}/Relay_$version.app.tar.gz" --arch "${target%%-*}" --out "$out/macos/latest.json" \
+    --notes "$(node "$root/scripts/notes.mjs" manifest "$version")"
   cp "$out/macos/Relay.app.tar.gz" "$out/macos/Relay_$version.app.tar.gz"
 fi
 echo

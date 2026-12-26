@@ -1,0 +1,126 @@
+/* Doublé pour passer devant la largeur d'une fenêtre ordinaire. */
+.news.news {
+  top: 9vh;
+  width: min(560px, calc(100vw - 48px));
+  max-height: 82vh;
+}
+
+/* Le texte défilé s'efface sous le titre au lieu d'y être coupé. */
+.news.news > div {
+  mask: linear-gradient(transparent, #000 14px, #000 calc(100% - 16px), transparent);
+}
+
+.notes h4,
+.earlier h3 {
+  margin: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  font-size: var(--text-xl);
+}
+
+.head small {
+  color: var(--ink-3);
+  font-size: var(--text-s);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.all {
+  margin-right: auto;
+}
+
+.notes {
+  display: grid;
+  gap: var(--space-5);
+  overflow-wrap: anywhere;
+}
+
+.notes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary {
+  color: var(--ink-2);
+  font-size: var(--text-l);
+  text-wrap: balance;
+}
+
+.fresh {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.fresh li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.fresh li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.fresh p {
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.fresh li > button {
+  flex: none;
+  margin: -6px -10px 0 0;
+  color: var(--accent);
+}
+
+.group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.group h4 {
+  font-size: var(--text-m);
+}
+
+.group ul {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.group li {
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.group strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* La ponctuation entre le titre et son texte reste celle de la lecture. */
+.group strong::after {
+  content: " :";
+}
+
+.group[data-quiet] h4,
+.group[data-quiet] li,
+.group[data-quiet] strong {
+  color: var(--ink-3);
+}
+
+.earlier {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+}
+
+.earlier h3 {
+  font-size: var(--text-l);
+}

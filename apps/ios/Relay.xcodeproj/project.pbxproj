@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7E1A000000000000000000A2 /* notes.json */ = {
+			isa = PBXBuildFile;
+			fileRef = 7E1A000000000000000000A1 /* notes.json */;
+		};
 		7E1A00000000000000000012 /* RelayKit */ = {
 			isa = PBXBuildFile;
 			productRef = 7E1A00000000000000000011 /* RelayKit */;
@@ -79,6 +83,13 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		7E1A000000000000000000A1 /* notes.json */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.json;
+			name = notes.json;
+			path = ../../releases/notes.json;
+			sourceTree = "<group>";
+		};
 		7E1A00000000000000000006 /* Demo */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = folder;
@@ -214,6 +225,7 @@
 				7E1A00000000000000000008 /* Relay.xcconfig */,
 				7E1A00000000000000000007 /* Config */,
 				7E1A00000000000000000006 /* Demo */,
+				7E1A000000000000000000A1 /* notes.json */,
 				7E1A0000000000000000000D /* Products */,
 			);
 			sourceTree = "<group>";
@@ -367,6 +379,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7E1A00000000000000000019 /* Demo */,
+				7E1A000000000000000000A2 /* notes.json */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -25,10 +25,12 @@ export function SettingsView({
   server,
   app,
   agent,
+  onNews,
 }: {
   server: Server;
   app: ReturnType<typeof useAppUpdate>;
   agent: ReturnType<typeof useAgentUpdate>;
+  onNews: (version: string) => void;
 }) {
   const [leaving, setLeaving] = useState(false);
   return (
@@ -55,7 +57,7 @@ export function SettingsView({
         <Agent agent={agent} />
       </Section>
       <Section title={text.app}>
-        <App app={app} />
+        <App app={app} onNews={onNews} />
       </Section>
       <Section title={text.remove}>
         <div className={css.line}>
@@ -296,7 +298,13 @@ function Agent({ agent }: { agent: ReturnType<typeof useAgentUpdate> }) {
   );
 }
 
-function App({ app }: { app: ReturnType<typeof useAppUpdate> }) {
+function App({
+  app,
+  onNews,
+}: {
+  app: ReturnType<typeof useAppUpdate>;
+  onNews: (version: string) => void;
+}) {
   const version = useAppState().data?.version;
   const { data, isFetching, isFetched } = app.check;
   const { auto, install, installed, progress, relaunch } = app;
@@ -322,6 +330,11 @@ function App({ app }: { app: ReturnType<typeof useAppUpdate> }) {
                 : !isFetching && isFetched && !error && !off && `. ${text.upToDate}`}
           {off && <span className={css.quiet}>. {text.updatesOff}</span>}
         </p>
+        {version && (
+          <Button variant="plain" onClick={() => onNews(version)}>
+            {t.news.open}
+          </Button>
+        )}
         {installed ? (
           <Button variant="primary" busy={relaunch.isPending} onClick={() => relaunch.mutate()}>
             {words.relaunch}

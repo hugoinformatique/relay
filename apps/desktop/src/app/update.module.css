@@ -23,6 +23,12 @@
   margin-top: 8px;
 }
 
+.notes {
+  justify-self: start;
+  margin-left: -10px;
+  color: var(--accent);
+}
+
 .progress {
   display: flex;
   align-items: center;

@@ -1,0 +1,91 @@
+[
+  {
+    "version": "0.4.0",
+    "date": "2026-12-26",
+    "title": "Montrez des images, dictez vos demandes et faites travailler plusieurs agents",
+    "items": [
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Joindre des images au chat",
+        "body": "Montrez au lieu de décrire : jusqu’à dix images par message, à ajouter dans le chat ou à coller dans un terminal du Mac."
+      },
+      {
+        "kind": "new",
+        "on": ["mac"],
+        "title": "Passer d’un serveur à l’autre",
+        "body": "Le menu en haut de la barre latérale change de serveur et compte ce qui vous attend sur les autres."
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Dicter vos demandes",
+        "body": "Votre voix devient un texte à relire. Sur le Mac : ⌘D, avec le service choisi dans les Réglages. L’iPhone peut transcrire seul.",
+        "open": "voice"
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Enchaîner les demandes",
+        "body": "Elles partent une à une, app fermée ou non, et reprennent quand la limite du compte est levée. Sur le Mac, ⌘Entrée."
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Donner une copie à chaque agent",
+        "body": "Chaque agent travaille sur sa propre branche sans gêner les autres. À choisir à l’ouverture d’une session.",
+        "open": "new-session"
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Faire travailler une équipe d’agents",
+        "body": "Un agent en lance d’autres, chacun dans sa copie, puis relit et réunit leur travail. À choisir à l’ouverture d’une session.",
+        "open": "new-session"
+      },
+      {
+        "kind": "new",
+        "on": ["mac", "iphone"],
+        "title": "Relire avant d’enregistrer",
+        "body": "Voyez fichier par fichier ce que l’agent a changé, puis faites un commit de ce que vous avez lu, depuis sa session."
+      },
+      {
+        "kind": "new",
+        "on": ["iphone"],
+        "title": "Voir l’app en cours de développement",
+        "body": "Ouvrez-la depuis sa conversation ou son projet sans la rendre publique, et joignez une capture d’un toucher."
+      }
+    ]
+  },
+  {
+    "version": "0.3.0",
+    "date": "2026-12-25",
+    "title": "L’iPhone trouve votre serveur tout seul",
+    "items": [
+      {
+        "kind": "new",
+        "on": ["iphone"],
+        "title": "Relier votre iPhone d’un toucher",
+        "body": "Votre serveur se présente de lui-même sur l’écran d’accueil, par Tailscale."
+      },
+      {
+        "kind": "new",
+        "on": ["iphone"],
+        "title": "Savoir qu’une version est sortie",
+        "body": "L’app l’annonce à son ouverture et ouvre TestFlight."
+      },
+      {
+        "kind": "better",
+        "on": ["mac"],
+        "title": "Comprendre une recherche sans réponse",
+        "body": "Quand la recherche de mise à jour reste sans réponse, Relay dit mieux pourquoi."
+      },
+      {
+        "kind": "better",
+        "on": ["mac"],
+        "title": "Penser à l’app iPhone",
+        "body": "La configuration d’un serveur se termine en vous la rappelant."
+      }
+    ]
+  }
+]
