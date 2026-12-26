@@ -32,6 +32,12 @@ jobs:
         run: xcodebuild -version && swift --version 2>&1 | head -2 && ls -d /Applications/Xcode*.app
       - name: Compiler pour un iPhone, sans signature
         run: bash apps/ios/scripts/build.sh iphone
+      # CarPlay attend le droit d'Apple : absent par défaut, et compilable une fois activé.
+      - name: CarPlay absent, puis activé
+        run: |
+          bash apps/ios/scripts/carplay.sh 0
+          bash apps/ios/scripts/build.sh iphone RELAY_CARPLAY=1
+          bash apps/ios/scripts/carplay.sh 1
       - name: Noyau et liaison épinglée
         if: ${{ !cancelled() }}
         run: |
