@@ -3,11 +3,16 @@
 mod assistants;
 mod chat;
 mod config;
+mod history;
+mod issues;
 mod library;
 mod live;
+mod points;
 mod projects;
+mod prompts;
 mod pulls;
 mod queue;
+mod routines;
 mod sessions;
 mod stream;
 mod system;
@@ -154,6 +159,20 @@ fn routes() -> OpenApiRouter<Arc<App>> {
         .routes(routes!(library::remove))
         .routes(routes!(voice::status, voice::set, voice::clear))
         .routes(routes!(voice::transcribe))
+        .routes(routes!(routines::list, routines::create))
+        .routes(routes!(routines::update, routines::remove))
+        .routes(routes!(routines::run))
+        .routes(routes!(prompts::list, prompts::create))
+        .routes(routes!(prompts::update, prompts::remove))
+        .routes(routes!(points::list))
+        .routes(routes!(points::get))
+        .routes(routes!(points::restore))
+        .routes(routes!(history::search))
+        .routes(routes!(history::open))
+        .routes(routes!(history::digest))
+        .routes(routes!(issues::list))
+        .routes(routes!(issues::get))
+        .routes(routes!(issues::start))
 }
 
 fn open_routes() -> OpenApiRouter<Arc<App>> {

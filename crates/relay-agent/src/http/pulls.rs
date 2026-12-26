@@ -16,7 +16,7 @@ use crate::util::path_id;
 pub struct PullsQuery {
     /// Relit GitHub, même si la dernière lecture date de moins d'une minute.
     #[serde(default)]
-    fresh: bool,
+    pub fresh: bool,
 }
 
 /// Pull requests ouvertes des projets hébergés sur GitHub.

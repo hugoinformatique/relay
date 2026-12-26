@@ -265,6 +265,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/conversations/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rouvre une conversation passée. Rend la session déjà ouverte sur elle, s'il y en a une. */
+        post: operations["post_conversations_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/devices": {
         parameters: {
             query?: never;
@@ -294,6 +311,23 @@ export interface paths {
         post?: never;
         /** Retire un appareil. Ses connexions ouvertes sont coupées. */
         delete: operations["delete_devices_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/digest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ce que les agents ont fait dans la journée. */
+        get: operations["get_digest"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -377,6 +411,23 @@ export interface paths {
         };
         /** État de l'agent et de la machine. */
         get: operations["get_health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tickets ouverts des projets hébergés sur GitHub. */
+        get: operations["get_issues"];
         put?: never;
         post?: never;
         delete?: never;
@@ -767,6 +818,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{id}/issues/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Un ticket et sa discussion. */
+        get: operations["get_projects_id_issues_number"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{id}/issues/{number}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confie un ticket à un agent, dans une copie du projet. */
+        post: operations["post_projects_id_issues_number_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{id}/pulls/{number}": {
         parameters: {
             query?: never;
@@ -813,6 +898,42 @@ export interface paths {
         /** Publie un avis sur GitHub, au nom du compte connecté. */
         post: operations["post_projects_id_pulls_number_reviews"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/prompts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Demandes enregistrées, par nom. */
+        get: operations["get_prompts"];
+        put?: never;
+        /** Enregistre une demande. */
+        post: operations["post_prompts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/prompts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change une demande enregistrée. */
+        put: operations["put_prompts_id"];
+        post?: never;
+        /** Retire une demande enregistrée. */
+        delete: operations["delete_prompts_id"];
         options?: never;
         head?: never;
         patch?: never;
@@ -933,6 +1054,76 @@ export interface paths {
         get: operations["get_roots"];
         /** Remplace les dossiers de projets. Ils restent dans le home et sont créés au besoin. */
         put: operations["put_roots"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tâches programmées, la prochaine d'abord. */
+        get: operations["get_routines"];
+        put?: never;
+        /** Programme une tâche. */
+        post: operations["post_routines"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routines/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change une tâche, l'arrête ou la relance. */
+        put: operations["put_routines_id"];
+        post?: never;
+        /** Retire une tâche. Les sessions qu'elle a ouvertes restent. */
+        delete: operations["delete_routines_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/routines/{id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lance une tâche tout de suite, sans changer son prochain passage. */
+        post: operations["post_routines_id_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cherche dans toutes les conversations du serveur. */
+        get: operations["get_search"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1130,6 +1321,57 @@ export interface paths {
         put?: never;
         /** Dépose une image (PNG, JPEG, GIF ou WebP, 5 Mo au plus) pour un prochain message de la session. */
         post: operations["post_sessions_id_images"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{id}/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** États des fichiers gardés avant chaque demande d'une session. */
+        get: operations["get_sessions_id_points"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{id}/points/{point}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ce que changerait un retour à cet état. */
+        get: operations["get_sessions_id_points_point"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sessions/{id}/points/{point}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remet les fichiers dans cet état. Refusé tant qu'un outil travaille dans le dossier. */
+        post: operations["post_sessions_id_points_point_restore"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1721,6 +1963,57 @@ export interface components {
             /** @description Remis une seule fois : l'agent n'en conserve que l'empreinte. */
             token: string;
         };
+        /** @description `GET /v1/digest?day=2026-12-26&timezone=Europe/Paris`. */
+        Digest: {
+            /** @description Consommation de la journée, par compte. */
+            accounts: components["schemas"]["DigestAccount"][];
+            day: string;
+            /** @description Conversations hors d'un projet connu. */
+            elsewhere: components["schemas"]["DigestConversation"][];
+            /** @description Le projet touché en dernier d'abord. */
+            projects: components["schemas"]["DigestProject"][];
+            routines: components["schemas"]["DigestRoutine"][];
+        };
+        DigestAccount: {
+            account_id: string;
+            usage: components["schemas"]["TokenUsage"];
+        };
+        /** @description Une conversation où quelque chose s'est passé dans la journée. */
+        DigestConversation: {
+            account_id?: string | null;
+            /** @description Début de la dernière réponse. */
+            answered?: string | null;
+            /** @description Début de la dernière demande. */
+            asked?: string | null;
+            conversation_id: string;
+            kind: components["schemas"]["SessionKind"];
+            /** Format: int64 */
+            last_at_ms?: number | null;
+            name?: string | null;
+            /**
+             * Format: int32
+             * @description Demandes de l'utilisateur ce jour-là.
+             */
+            requests: number;
+            session_id?: string | null;
+            state: components["schemas"]["DigestState"];
+        };
+        DigestProject: {
+            /** @description Commits de la journée, toutes branches locales et copies confondues. */
+            commits: components["schemas"]["Commit"][];
+            /** Format: int32 */
+            commits_total: number;
+            conversations: components["schemas"]["DigestConversation"][];
+            name: string;
+            path: string;
+        };
+        DigestRoutine: {
+            name: string;
+            routine_id: string;
+            run: components["schemas"]["RoutineRun"];
+        };
+        /** @enum {string} */
+        DigestState: "working" | "waiting" | "limited" | "done";
         /** @description Corps de toute réponse d'erreur. */
         ErrorBody: {
             error: components["schemas"]["ErrorDetail"];
@@ -1776,6 +2069,25 @@ export interface components {
         };
         /** @enum {string} */
         FindingKind: "cache_off" | "cache_short" | "tools_upfront" | "compaction_off" | "long_instructions";
+        /** @description Une conversation qui contient les mots cherchés. */
+        FoundConversation: {
+            account_id?: string | null;
+            conversation_id: string;
+            folder?: string | null;
+            /** @description Les premières phrases trouvées, les plus récentes d'abord. */
+            hits: components["schemas"]["SearchHit"][];
+            /** Format: int32 */
+            hits_total: number;
+            /** @description Claude ou Codex. */
+            kind: components["schemas"]["SessionKind"];
+            /** Format: int64 */
+            last_at_ms?: number | null;
+            /** @description Nom de la session, à défaut le début de la première demande. */
+            name?: string | null;
+            project_path?: string | null;
+            /** @description Session ouverte sur cette conversation. Sinon, `POST /v1/conversations/open` la rouvre. */
+            session_id?: string | null;
+        };
         GitSummary: {
             /** Format: int32 */
             ahead?: number | null;
@@ -1964,6 +2276,64 @@ export interface components {
         };
         Instructions: {
             files: components["schemas"]["InstructionFile"][];
+        };
+        Issue: {
+            assignees: string[];
+            author?: string | null;
+            /** Format: int32 */
+            comments?: number | null;
+            /** Format: int64 */
+            created_at_ms?: number | null;
+            labels: components["schemas"]["IssueLabel"][];
+            /** @description Confié au compte connecté. */
+            mine: boolean;
+            /** Format: int32 */
+            number: number;
+            /** @description Pull requests ouvertes qui le fermeraient. */
+            pulls: number[];
+            /** @description Session que Relay a ouverte pour lui, tant qu'elle existe. */
+            session_id?: string | null;
+            title: string;
+            /** Format: int64 */
+            updated_at_ms?: number | null;
+            url: string;
+        };
+        /** @description `GET /v1/projects/{id}/issues/{number}`. */
+        IssueDetail: components["schemas"]["Issue"] & {
+            body: string;
+            comments_list: components["schemas"]["PullComment"][];
+            /** @description Des commentaires plus anciens manquent. */
+            discussion_truncated: boolean;
+            open: boolean;
+            repository: string;
+        };
+        IssueLabel: {
+            /** @description Six chiffres hexadécimaux, sans dièse. */
+            color: string;
+            name: string;
+        };
+        IssueRepository: {
+            /** @description Tickets ouverts, le dernier modifié d'abord. */
+            issues: components["schemas"]["Issue"][];
+            /** @description `proprietaire/depot`. */
+            name: string;
+            /**
+             * Format: int32
+             * @description Nombre total de tickets ouverts : `issues` peut en montrer moins.
+             */
+            open?: number | null;
+            /** @description Projets du serveur dont c'est le dépôt distant, au moins un. */
+            projects: string[];
+            /** @description Faux si GitHub n'a pas montré ce dépôt à ce compte, ou si ses tickets sont fermés. */
+            readable: boolean;
+        };
+        /** @description `GET /v1/issues`. */
+        Issues: {
+            access: components["schemas"]["PullAccess"];
+            me?: string | null;
+            /** Format: int64 */
+            read_at_ms: number;
+            repositories: components["schemas"]["IssueRepository"][];
         };
         /** @description Opération longue, suivie par `/v1/events` ou `/v1/jobs/{id}`. */
         Job: {
@@ -2220,6 +2590,12 @@ export interface components {
          * @enum {string}
          */
         Obstacle: "system" | "admin";
+        /** @description Rouvre une conversation passée dans une nouvelle session : `POST /v1/conversations/open`. */
+        OpenConversation: {
+            account_id?: string | null;
+            conversation_id: string;
+            kind: components["schemas"]["SessionKind"];
+        };
         PairingCode: {
             /** @description Code à usage unique à saisir sur le nouvel appareil. */
             code: string;
@@ -2245,6 +2621,43 @@ export interface components {
         };
         /** @enum {string} */
         PickTheme: "interface" | "method" | "quality" | "services";
+        Point: {
+            /** Format: int64 */
+            at_ms: number;
+            id: string;
+            kind: components["schemas"]["PointKind"];
+            /** @description Début de la demande qui a suivi. */
+            text?: string | null;
+        };
+        /** @description Ce que changerait un retour : `GET /v1/sessions/{id}/points/{point}`. */
+        PointDetail: components["schemas"]["Point"] & {
+            /**
+             * Format: int32
+             * @description Commits faits depuis. Ils restent dans l'historique.
+             */
+            commits_since?: number | null;
+            /** @description De l'état présent vers celui du point : une ligne ajoutée depuis y est retirée. */
+            files: components["schemas"]["FileChange"][];
+            /** Format: int32 */
+            files_total: number;
+            /** @description Autres sessions ouvertes dans le même dossier, dont le travail serait touché. */
+            shared_with: string[];
+            /** @description Fichiers trop lourds pour être gardés : ils resteront tels quels. */
+            skipped: string[];
+        };
+        /** @enum {string} */
+        PointKind: "request" | "restore";
+        /** @description `GET /v1/sessions/{id}/points`. */
+        Points: {
+            access: components["schemas"]["PointsAccess"];
+            /** @description Le plus récent d'abord. */
+            items: components["schemas"]["Point"][];
+        };
+        /**
+         * @description Ce qui empêche de garder des points.
+         * @enum {string}
+         */
+        PointsAccess: "ready" | "no_repository" | "too_large" | "unsupported";
         /**
          * @description Port ouvert sur le serveur par un programme de l'utilisateur lancé dans un projet, et qui répond en
          *     HTTP : l'app en développement d'un dépôt ou d'un de ses worktrees.
@@ -2289,6 +2702,13 @@ export interface components {
             project_id?: string | null;
             tokens: components["schemas"]["TokenUsage"];
             tools: components["schemas"]["ToolUsage"][];
+        };
+        /** @description `POST /v1/prompts` et `PUT /v1/prompts/{id}`. */
+        PromptSettings: {
+            name: string;
+            /** @description Projet où la proposer. Partout, s'il est absent. */
+            project_path?: string | null;
+            text: string;
         };
         /** @description Port ouvert par un programme du serveur sur une adresse visible de l'extérieur. */
         PublicPort: {
@@ -2603,6 +3023,13 @@ export interface components {
             /** @enum {string} */
             type: "plan";
         };
+        /** @description `POST /v1/sessions/{id}/points/{point}/restore`. */
+        Restored: {
+            /** Format: int32 */
+            files: number;
+            /** @description État gardé juste avant : le rétablir annule ce retour. */
+            undo: components["schemas"]["Point"];
+        };
         /** @description Avis à publier sur GitHub, au nom du compte connecté. */
         ReviewPull: {
             /** @description Facultatif pour un accord, obligatoire sinon. */
@@ -2611,9 +3038,82 @@ export interface components {
             head: string;
             verdict: components["schemas"]["PullVerdict"];
         };
+        /** @description Quand la tâche passe, à l'heure du fuseau de la tâche. */
+        Rhythm: {
+            /** Format: int64 */
+            at_ms: number;
+            /** @enum {string} */
+            type: "once";
+        } | {
+            /** @description `HH:MM`, sur 24 heures. */
+            at: string;
+            days: components["schemas"]["Weekday"][];
+            /** @enum {string} */
+            type: "weekly";
+        } | {
+            at: string;
+            /**
+             * Format: int32
+             * @description De 1 à 31.
+             */
+            day: number;
+            /** @enum {string} */
+            type: "monthly";
+        };
         /** @description Dossiers dans lesquels l'agent cherche des projets. */
         Roots: {
             roots: string[];
+        };
+        Routine: components["schemas"]["RoutineSettings"] & {
+            /** Format: int64 */
+            created_at_ms: number;
+            id: string;
+            /**
+             * Format: int64
+             * @description Absent si la tâche est arrêtée ou n'a plus de passage à venir.
+             */
+            next_at_ms?: number | null;
+            /** @description Dossier du projet, quand `cwd` est dans une de ses copies. */
+            project_path?: string | null;
+            /** @description Derniers passages, le plus récent d'abord. */
+            runs: components["schemas"]["RoutineRun"][];
+        };
+        /** @enum {string} */
+        RoutineOutcome: "running" | "waiting" | "done" | "failed" | "limited" | "skipped";
+        /** @description Un passage de la tâche. */
+        RoutineRun: {
+            /**
+             * Format: int64
+             * @description Heure prévue, ou celle du lancement à la main.
+             */
+            at_ms: number;
+            /** Format: int64 */
+            ended_at_ms?: number | null;
+            id: string;
+            outcome: components["schemas"]["RoutineOutcome"];
+            /** @description Code stable : celui de l'erreur, `server_off` ou `still_running`. */
+            reason?: string | null;
+            /** @description Session du passage, tant qu'elle existe. */
+            session_id?: string | null;
+            /** @description Début de la dernière réponse de l'outil. */
+            summary?: string | null;
+        };
+        /** @description Ce que l'utilisateur choisit : `POST /v1/routines` et `PUT /v1/routines/{id}`. */
+        RoutineSettings: {
+            /** @description Compte à utiliser. Par défaut, celui de la CLI. */
+            account_id?: string | null;
+            /** @description Travailler dans une copie du projet, toujours la même, plutôt que dans le dossier. */
+            copy?: boolean;
+            cwd: string;
+            enabled: boolean;
+            /** @description Claude ou Codex. */
+            kind: components["schemas"]["SessionKind"];
+            name: string;
+            rhythm: components["schemas"]["Rhythm"];
+            /** @description La demande envoyée à l'outil. */
+            text: string;
+            /** @description Fuseau de l'appareil qui l'a réglée, `Europe/Paris`. */
+            timezone: string;
         };
         /** @description Image déposée pour une session, gardée quelques jours. */
         SavedImage: {
@@ -2622,8 +3122,29 @@ export interface components {
             /** @description Emplacement sur le serveur : collé dans un terminal, il joint l'image. */
             path: string;
         };
+        SavedPrompt: components["schemas"]["PromptSettings"] & {
+            /** Format: int64 */
+            created_at_ms: number;
+            id: string;
+        };
         /** @enum {string} */
         Scope: "user" | "project" | "local" | "plugin";
+        /** @description Une phrase trouvée. Les trois morceaux se lisent à la suite ; `matched` est ce qui correspond. */
+        SearchHit: {
+            after: string;
+            /** Format: int64 */
+            at_ms?: number | null;
+            before: string;
+            matched: string;
+            speaker: components["schemas"]["Speaker"];
+        };
+        /** @description `GET /v1/search?q=…`. Majuscules et accents ne comptent pas ; tous les mots doivent être présents. */
+        SearchResults: {
+            /** @description La plus récente d'abord. */
+            conversations: components["schemas"]["FoundConversation"][];
+            /** @description Vrai si la recherche s'est arrêtée avant les conversations les plus anciennes. */
+            partial: boolean;
+        };
         Secure: {
             /** @description Ports à laisser ouverts, en plus de celui de SSH. */
             keep?: components["schemas"]["KeepPort"][];
@@ -2858,6 +3379,19 @@ export interface components {
             problems: components["schemas"]["ConfigProblem"][];
             skills: components["schemas"]["Skill"][];
         };
+        /** @enum {string} */
+        Speaker: "user" | "assistant";
+        /**
+         * @description Confie un ticket à un agent, dans une copie du projet : `POST /v1/projects/{id}/issues/{number}/start`.
+         *     Il ouvre la pull request ; personne d'autre que l'utilisateur ne la fusionne.
+         */
+        StartIssue: {
+            account_id?: string | null;
+            /** @description Claude ou Codex. */
+            kind: components["schemas"]["SessionKind"];
+            /** @description Consignes ajoutées par l'utilisateur. */
+            note?: string | null;
+        };
         /** @description Continuer une conversation avec un autre compte du même outil : `POST /v1/sessions/{id}/account`. */
         SwitchAccount: {
             account_id: string;
@@ -2920,7 +3454,7 @@ export interface components {
          * @description Sujet dont l'état a changé : le client recharge la ressource correspondante.
          * @enum {string}
          */
-        Topic: "sessions" | "projects" | "tools" | "accounts" | "usage" | "chat" | "devices" | "update" | "mcp";
+        Topic: "sessions" | "projects" | "tools" | "accounts" | "usage" | "chat" | "devices" | "update" | "mcp" | "routines" | "prompts";
         Transcript: {
             /** @description Vide si rien n'a été dit. */
             text: string;
@@ -2983,6 +3517,8 @@ export interface components {
         VoiceStatus: {
             voice?: components["schemas"]["Voice"] | null;
         };
+        /** @enum {string} */
+        Weekday: "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
         Worktree: {
             branch?: string | null;
             head?: string | null;
@@ -3375,6 +3911,29 @@ export interface operations {
             };
         };
     };
+    post_conversations_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenConversation"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+        };
+    };
     get_devices: {
         parameters: {
             query?: never;
@@ -3410,6 +3969,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    get_digest: {
+        parameters: {
+            query: {
+                /** @description `AAAA-MM-JJ`. Par défaut, aujourd'hui. */
+                day?: string;
+                /** @description Fuseau de l'appareil, `Europe/Paris`. */
+                timezone: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Digest"];
+                };
             };
         };
     };
@@ -3526,6 +4109,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    get_issues: {
+        parameters: {
+            query?: {
+                /** @description Relit GitHub, même si la dernière lecture date de moins d'une minute. */
+                fresh?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Issues"];
                 };
             };
         };
@@ -4052,6 +4657,54 @@ export interface operations {
             };
         };
     };
+    get_projects_id_issues_number: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueDetail"];
+                };
+            };
+        };
+    };
+    post_projects_id_issues_number_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartIssue"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+        };
+    };
     get_projects_id_pulls_number: {
         parameters: {
             query?: never;
@@ -4115,6 +4768,92 @@ export interface operations {
                 "application/json": components["schemas"]["ReviewPull"];
             };
         };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_prompts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPrompt"][];
+                };
+            };
+        };
+    };
+    post_prompts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromptSettings"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPrompt"];
+                };
+            };
+        };
+    };
+    put_prompts_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromptSettings"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedPrompt"];
+                };
+            };
+        };
+    };
+    delete_prompts_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             204: {
                 headers: {
@@ -4319,6 +5058,137 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Roots"];
+                };
+            };
+        };
+    };
+    get_routines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Routine"][];
+                };
+            };
+        };
+    };
+    post_routines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutineSettings"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Routine"];
+                };
+            };
+        };
+    };
+    put_routines_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoutineSettings"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Routine"];
+                };
+            };
+        };
+    };
+    delete_routines_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_routines_id_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Routine"];
+                };
+            };
+        };
+    };
+    get_search: {
+        parameters: {
+            query: {
+                /** @description Au moins deux caractères. */
+                q: string;
+                /** @description Conversations à rendre, 30 par défaut, 100 au plus. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResults"];
                 };
             };
         };
@@ -4658,6 +5528,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SavedImage"];
+                };
+            };
+        };
+    };
+    get_sessions_id_points: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Points"];
+                };
+            };
+        };
+    };
+    get_sessions_id_points_point: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                point: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointDetail"];
+                };
+            };
+        };
+    };
+    post_sessions_id_points_point_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                point: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Restored"];
                 };
             };
         };

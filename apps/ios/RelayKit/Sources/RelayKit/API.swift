@@ -850,6 +850,26 @@ public struct DailyUsage: Codable, Hashable, Sendable {
   }
 }
 
+/// `GET /v1/digest?day=2026-12-26&timezone=Europe/Paris`.
+public struct DayDigest: Codable, Hashable, Sendable {
+  /// Consommation de la journée, par compte.
+  public var accounts: [DigestAccount]
+  public var day: String
+  /// Conversations hors d'un projet connu.
+  public var elsewhere: [DigestConversation]
+  /// Le projet touché en dernier d'abord.
+  public var projects: [DigestProject]
+  public var routines: [DigestRoutine]
+
+  public init(accounts: [DigestAccount], day: String, elsewhere: [DigestConversation], projects: [DigestProject], routines: [DigestRoutine]) {
+    self.accounts = accounts
+    self.day = day
+    self.elsewhere = elsewhere
+    self.projects = projects
+    self.routines = routines
+  }
+}
+
 public struct DetectedAccount: Codable, Hashable, Sendable {
   public var configDir: String
   public var label: String
@@ -910,6 +930,120 @@ public struct DeviceCredentials: Codable, Hashable, Sendable {
   }
 }
 
+public struct DigestAccount: Codable, Hashable, Sendable {
+  public var accountId: String
+  public var usage: TokenUsage
+
+  public init(accountId: String, usage: TokenUsage) {
+    self.accountId = accountId
+    self.usage = usage
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case accountId = "account_id"
+    case usage
+  }
+}
+
+/// Une conversation où quelque chose s'est passé dans la journée.
+public struct DigestConversation: Codable, Hashable, Sendable {
+  public var accountId: String?
+  /// Début de la dernière réponse.
+  public var answered: String?
+  /// Début de la dernière demande.
+  public var asked: String?
+  public var conversationId: String
+  public var kind: SessionKind
+  public var lastAtMs: Int?
+  public var name: String?
+  /// Demandes de l'utilisateur ce jour-là.
+  public var requests: Int
+  public var sessionId: String?
+  public var state: DigestState
+
+  public init(accountId: String? = nil, answered: String? = nil, asked: String? = nil, conversationId: String, kind: SessionKind, lastAtMs: Int? = nil, name: String? = nil, requests: Int, sessionId: String? = nil, state: DigestState) {
+    self.accountId = accountId
+    self.answered = answered
+    self.asked = asked
+    self.conversationId = conversationId
+    self.kind = kind
+    self.lastAtMs = lastAtMs
+    self.name = name
+    self.requests = requests
+    self.sessionId = sessionId
+    self.state = state
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case accountId = "account_id"
+    case answered
+    case asked
+    case conversationId = "conversation_id"
+    case kind
+    case lastAtMs = "last_at_ms"
+    case name
+    case requests
+    case sessionId = "session_id"
+    case state
+  }
+}
+
+public struct DigestProject: Codable, Hashable, Sendable {
+  /// Commits de la journée, toutes branches locales et copies confondues.
+  public var commits: [GitCommit]
+  public var commitsTotal: Int
+  public var conversations: [DigestConversation]
+  public var name: String
+  public var path: String
+
+  public init(commits: [GitCommit], commitsTotal: Int, conversations: [DigestConversation], name: String, path: String) {
+    self.commits = commits
+    self.commitsTotal = commitsTotal
+    self.conversations = conversations
+    self.name = name
+    self.path = path
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case commits
+    case commitsTotal = "commits_total"
+    case conversations
+    case name
+    case path
+  }
+}
+
+public struct DigestRoutine: Codable, Hashable, Sendable {
+  public var name: String
+  public var routineId: String
+  public var run: RoutineRun
+
+  public init(name: String, routineId: String, run: RoutineRun) {
+    self.name = name
+    self.routineId = routineId
+    self.run = run
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case name
+    case routineId = "routine_id"
+    case run
+  }
+}
+
+public enum DigestState: String, Codable, Hashable, Sendable, CaseIterable {
+  case working
+  case waiting
+  case limited
+  case done
+  /// Valeur d'un agent plus récent.
+  case unknown
+
+  public init(from decoder: any Decoder) throws {
+    self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+  }
+}
+
 /// Corps de toute réponse d'erreur.
 public struct ErrorBody: Codable, Hashable, Sendable {
   public var error: ErrorDetail
@@ -946,6 +1080,50 @@ public struct FileChange: Codable, Hashable, Sendable {
     self.path = path
     self.removed = removed
     self.truncated = truncated
+  }
+}
+
+/// Une conversation qui contient les mots cherchés.
+public struct FoundConversation: Codable, Hashable, Sendable {
+  public var accountId: String?
+  public var conversationId: String
+  public var folder: String?
+  /// Les premières phrases trouvées, les plus récentes d'abord.
+  public var hits: [SearchHit]
+  public var hitsTotal: Int
+  /// Claude ou Codex.
+  public var kind: SessionKind
+  public var lastAtMs: Int?
+  /// Nom de la session, à défaut le début de la première demande.
+  public var name: String?
+  public var projectPath: String?
+  /// Session ouverte sur cette conversation. Sinon, `POST /v1/conversations/open` la rouvre.
+  public var sessionId: String?
+
+  public init(accountId: String? = nil, conversationId: String, folder: String? = nil, hits: [SearchHit], hitsTotal: Int, kind: SessionKind, lastAtMs: Int? = nil, name: String? = nil, projectPath: String? = nil, sessionId: String? = nil) {
+    self.accountId = accountId
+    self.conversationId = conversationId
+    self.folder = folder
+    self.hits = hits
+    self.hitsTotal = hitsTotal
+    self.kind = kind
+    self.lastAtMs = lastAtMs
+    self.name = name
+    self.projectPath = projectPath
+    self.sessionId = sessionId
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case accountId = "account_id"
+    case conversationId = "conversation_id"
+    case folder
+    case hits
+    case hitsTotal = "hits_total"
+    case kind
+    case lastAtMs = "last_at_ms"
+    case name
+    case projectPath = "project_path"
+    case sessionId = "session_id"
   }
 }
 
@@ -1209,6 +1387,125 @@ public enum InstallMethod: String, Codable, Hashable, Sendable, CaseIterable {
 
   public init(from decoder: any Decoder) throws {
     self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+  }
+}
+
+/// `GET /v1/projects/{id}/issues/{number}`.
+public struct IssueDetail: Codable, Hashable, Sendable {
+  public var assignees: [String]
+  public var author: String?
+  public var comments: Int?
+  public var createdAtMs: Int?
+  public var labels: [IssueLabel]
+  /// Confié au compte connecté.
+  public var mine: Bool
+  public var number: Int
+  /// Pull requests ouvertes qui le fermeraient.
+  public var pulls: [Int]
+  /// Session que Relay a ouverte pour lui, tant qu'elle existe.
+  public var sessionId: String?
+  public var title: String
+  public var updatedAtMs: Int?
+  public var url: String
+  public var body: String
+  public var commentsList: [PullComment]
+  /// Des commentaires plus anciens manquent.
+  public var discussionTruncated: Bool
+  public var open: Bool
+  public var repository: String
+
+  public init(assignees: [String], author: String? = nil, comments: Int? = nil, createdAtMs: Int? = nil, labels: [IssueLabel], mine: Bool, number: Int, pulls: [Int], sessionId: String? = nil, title: String, updatedAtMs: Int? = nil, url: String, body: String, commentsList: [PullComment], discussionTruncated: Bool, open: Bool, repository: String) {
+    self.assignees = assignees
+    self.author = author
+    self.comments = comments
+    self.createdAtMs = createdAtMs
+    self.labels = labels
+    self.mine = mine
+    self.number = number
+    self.pulls = pulls
+    self.sessionId = sessionId
+    self.title = title
+    self.updatedAtMs = updatedAtMs
+    self.url = url
+    self.body = body
+    self.commentsList = commentsList
+    self.discussionTruncated = discussionTruncated
+    self.open = open
+    self.repository = repository
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case assignees
+    case author
+    case comments
+    case createdAtMs = "created_at_ms"
+    case labels
+    case mine
+    case number
+    case pulls
+    case sessionId = "session_id"
+    case title
+    case updatedAtMs = "updated_at_ms"
+    case url
+    case body
+    case commentsList = "comments_list"
+    case discussionTruncated = "discussion_truncated"
+    case open
+    case repository
+  }
+}
+
+public struct IssueLabel: Codable, Hashable, Sendable {
+  /// Six chiffres hexadécimaux, sans dièse.
+  public var color: String
+  public var name: String
+
+  public init(color: String, name: String) {
+    self.color = color
+    self.name = name
+  }
+}
+
+public struct IssueRepository: Codable, Hashable, Sendable {
+  /// Tickets ouverts, le dernier modifié d'abord.
+  public var issues: [Ticket]
+  /// `proprietaire/depot`.
+  public var name: String
+  /// Nombre total de tickets ouverts : `issues` peut en montrer moins.
+  public var open: Int?
+  /// Projets du serveur dont c'est le dépôt distant, au moins un.
+  public var projects: [String]
+  /// Faux si GitHub n'a pas montré ce dépôt à ce compte, ou si ses tickets sont fermés.
+  public var readable: Bool
+
+  public init(issues: [Ticket], name: String, open: Int? = nil, projects: [String], readable: Bool) {
+    self.issues = issues
+    self.name = name
+    self.open = open
+    self.projects = projects
+    self.readable = readable
+  }
+}
+
+/// `GET /v1/issues`.
+public struct Issues: Codable, Hashable, Sendable {
+  public var access: PullAccess
+  public var me: String?
+  public var readAtMs: Int
+  public var repositories: [IssueRepository]
+
+  public init(access: PullAccess, me: String? = nil, readAtMs: Int, repositories: [IssueRepository]) {
+    self.access = access
+    self.me = me
+    self.readAtMs = readAtMs
+    self.repositories = repositories
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case access
+    case me
+    case readAtMs = "read_at_ms"
+    case repositories
   }
 }
 
@@ -1599,6 +1896,104 @@ public enum NoticeKind: String, Codable, Hashable, Sendable, CaseIterable {
   }
 }
 
+/// Rouvre une conversation passée dans une nouvelle session : `POST /v1/conversations/open`.
+public struct OpenConversation: Codable, Hashable, Sendable {
+  public var accountId: String?
+  public var conversationId: String
+  public var kind: SessionKind
+
+  public init(accountId: String? = nil, conversationId: String, kind: SessionKind) {
+    self.accountId = accountId
+    self.conversationId = conversationId
+    self.kind = kind
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case accountId = "account_id"
+    case conversationId = "conversation_id"
+    case kind
+  }
+}
+
+/// Ce que changerait un retour : `GET /v1/sessions/{id}/points/{point}`.
+public struct PointDetail: Codable, Hashable, Sendable, Identifiable {
+  public var atMs: Int
+  public var id: String
+  public var kind: PointKind
+  /// Début de la demande qui a suivi.
+  public var text: String?
+  /// Commits faits depuis. Ils restent dans l'historique.
+  public var commitsSince: Int?
+  /// De l'état présent vers celui du point : une ligne ajoutée depuis y est retirée.
+  public var files: [FileChange]
+  public var filesTotal: Int
+  /// Autres sessions ouvertes dans le même dossier, dont le travail serait touché.
+  public var sharedWith: [String]
+  /// Fichiers trop lourds pour être gardés : ils resteront tels quels.
+  public var skipped: [String]
+
+  public init(atMs: Int, id: String, kind: PointKind, text: String? = nil, commitsSince: Int? = nil, files: [FileChange], filesTotal: Int, sharedWith: [String], skipped: [String]) {
+    self.atMs = atMs
+    self.id = id
+    self.kind = kind
+    self.text = text
+    self.commitsSince = commitsSince
+    self.files = files
+    self.filesTotal = filesTotal
+    self.sharedWith = sharedWith
+    self.skipped = skipped
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case atMs = "at_ms"
+    case id
+    case kind
+    case text
+    case commitsSince = "commits_since"
+    case files
+    case filesTotal = "files_total"
+    case sharedWith = "shared_with"
+    case skipped
+  }
+}
+
+public enum PointKind: String, Codable, Hashable, Sendable, CaseIterable {
+  case request
+  case restore
+  /// Valeur d'un agent plus récent.
+  case unknown
+
+  public init(from decoder: any Decoder) throws {
+    self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+  }
+}
+
+/// `GET /v1/sessions/{id}/points`.
+public struct Points: Codable, Hashable, Sendable {
+  public var access: PointsAccess
+  /// Le plus récent d'abord.
+  public var items: [RestorePoint]
+
+  public init(access: PointsAccess, items: [RestorePoint]) {
+    self.access = access
+    self.items = items
+  }
+}
+
+/// Ce qui empêche de garder des points.
+public enum PointsAccess: String, Codable, Hashable, Sendable, CaseIterable {
+  case ready
+  case noRepository = "no_repository"
+  case tooLarge = "too_large"
+  case unsupported
+  /// Valeur d'un agent plus récent.
+  case unknown
+
+  public init(from decoder: any Decoder) throws {
+    self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+  }
+}
+
 public struct Project: Codable, Hashable, Sendable, Identifiable {
   public var git: GitSummary?
   /// Identifiant stable, dérivé du chemin.
@@ -1676,6 +2071,26 @@ public struct ProjectUsage: Codable, Hashable, Sendable {
     case projectId = "project_id"
     case tokens
     case tools
+  }
+}
+
+/// `POST /v1/prompts` et `PUT /v1/prompts/{id}`.
+public struct PromptSettings: Codable, Hashable, Sendable {
+  public var name: String
+  /// Projet où la proposer. Partout, s'il est absent.
+  public var projectPath: String?
+  public var text: String
+
+  public init(name: String, projectPath: String? = nil, text: String) {
+    self.name = name
+    self.projectPath = projectPath
+    self.text = text
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case name
+    case projectPath = "project_path"
+    case text
   }
 }
 
@@ -2473,6 +2888,40 @@ public enum RequestContent: Codable, Hashable, Sendable {
   }
 }
 
+public struct RestorePoint: Codable, Hashable, Sendable, Identifiable {
+  public var atMs: Int
+  public var id: String
+  public var kind: PointKind
+  /// Début de la demande qui a suivi.
+  public var text: String?
+
+  public init(atMs: Int, id: String, kind: PointKind, text: String? = nil) {
+    self.atMs = atMs
+    self.id = id
+    self.kind = kind
+    self.text = text
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case atMs = "at_ms"
+    case id
+    case kind
+    case text
+  }
+}
+
+/// `POST /v1/sessions/{id}/points/{point}/restore`.
+public struct Restored: Codable, Hashable, Sendable {
+  public var files: Int
+  /// État gardé juste avant : le rétablir annule ce retour.
+  public var undo: RestorePoint
+
+  public init(files: Int, undo: RestorePoint) {
+    self.files = files
+    self.undo = undo
+  }
+}
+
 /// Avis à publier sur GitHub, au nom du compte connecté.
 public struct ReviewPull: Codable, Hashable, Sendable {
   /// Facultatif pour un accord, obligatoire sinon.
@@ -2501,6 +2950,260 @@ public struct ReviewPull: Codable, Hashable, Sendable {
   }
 }
 
+/// Quand la tâche passe, à l'heure du fuseau de la tâche.
+public enum Rhythm: Codable, Hashable, Sendable {
+  case once(Once)
+  /// Au moins un jour. Tous les jours : les sept.
+  case weekly(Weekly)
+  /// Un mois plus court passe son dernier jour.
+  case monthly(Monthly)
+  /// Forme d'un agent plus récent.
+  case unknown
+
+  public struct Once: Codable, Hashable, Sendable {
+    public var atMs: Int
+
+    public init(atMs: Int) {
+      self.atMs = atMs
+    }
+
+    enum CodingKeys: String, CodingKey {
+      case atMs = "at_ms"
+    }
+  }
+
+  public struct Weekly: Codable, Hashable, Sendable {
+    /// `HH:MM`, sur 24 heures.
+    public var at: String
+    public var days: [Weekday]
+
+    public init(at: String, days: [Weekday]) {
+      self.at = at
+      self.days = days
+    }
+  }
+
+  public struct Monthly: Codable, Hashable, Sendable {
+    public var at: String
+    /// De 1 à 31.
+    public var day: Int
+
+    public init(at: String, day: Int) {
+      self.at = at
+      self.day = day
+    }
+  }
+
+  private enum Tag: String, CodingKey { case type }
+
+  public init(from decoder: any Decoder) throws {
+    switch try decoder.container(keyedBy: Tag.self).decode(String.self, forKey: .type) {
+    case "once": self = .once(try Once(from: decoder))
+    case "weekly": self = .weekly(try Weekly(from: decoder))
+    case "monthly": self = .monthly(try Monthly(from: decoder))
+    default: self = .unknown
+    }
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    var box = encoder.container(keyedBy: Tag.self)
+    switch self {
+    case .once(let value):
+      try box.encode("once", forKey: .type)
+      try value.encode(to: encoder)
+    case .weekly(let value):
+      try box.encode("weekly", forKey: .type)
+      try value.encode(to: encoder)
+    case .monthly(let value):
+      try box.encode("monthly", forKey: .type)
+      try value.encode(to: encoder)
+    case .unknown: try box.encode("unknown", forKey: .type)
+    }
+  }
+}
+
+public struct Routine: Codable, Hashable, Sendable, Identifiable {
+  /// Compte à utiliser. Par défaut, celui de la CLI.
+  public var accountId: String?
+  /// Travailler dans une copie du projet, toujours la même, plutôt que dans le dossier.
+  public var copy: Bool
+  public var cwd: String
+  public var enabled: Bool
+  /// Claude ou Codex.
+  public var kind: SessionKind
+  public var name: String
+  public var rhythm: Rhythm
+  /// La demande envoyée à l'outil.
+  public var text: String
+  /// Fuseau de l'appareil qui l'a réglée, `Europe/Paris`.
+  public var timezone: String
+  public var createdAtMs: Int
+  public var id: String
+  /// Absent si la tâche est arrêtée ou n'a plus de passage à venir.
+  public var nextAtMs: Int?
+  /// Dossier du projet, quand `cwd` est dans une de ses copies.
+  public var projectPath: String?
+  /// Derniers passages, le plus récent d'abord.
+  public var runs: [RoutineRun]
+
+  public init(accountId: String? = nil, copy: Bool = false, cwd: String, enabled: Bool, kind: SessionKind, name: String, rhythm: Rhythm, text: String, timezone: String, createdAtMs: Int, id: String, nextAtMs: Int? = nil, projectPath: String? = nil, runs: [RoutineRun]) {
+    self.accountId = accountId
+    self.copy = copy
+    self.cwd = cwd
+    self.enabled = enabled
+    self.kind = kind
+    self.name = name
+    self.rhythm = rhythm
+    self.text = text
+    self.timezone = timezone
+    self.createdAtMs = createdAtMs
+    self.id = id
+    self.nextAtMs = nextAtMs
+    self.projectPath = projectPath
+    self.runs = runs
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case accountId = "account_id"
+    case copy
+    case cwd
+    case enabled
+    case kind
+    case name
+    case rhythm
+    case text
+    case timezone
+    case createdAtMs = "created_at_ms"
+    case id
+    case nextAtMs = "next_at_ms"
+    case projectPath = "project_path"
+    case runs
+  }
+
+  public init(from decoder: any Decoder) throws {
+    let box = try decoder.container(keyedBy: CodingKeys.self)
+    accountId = try box.decodeIfPresent(String.self, forKey: .accountId)
+    copy = try box.decodeIfPresent(Bool.self, forKey: .copy) ?? false
+    cwd = try box.decode(String.self, forKey: .cwd)
+    enabled = try box.decode(Bool.self, forKey: .enabled)
+    kind = try box.decode(SessionKind.self, forKey: .kind)
+    name = try box.decode(String.self, forKey: .name)
+    rhythm = try box.decode(Rhythm.self, forKey: .rhythm)
+    text = try box.decode(String.self, forKey: .text)
+    timezone = try box.decode(String.self, forKey: .timezone)
+    createdAtMs = try box.decode(Int.self, forKey: .createdAtMs)
+    id = try box.decode(String.self, forKey: .id)
+    nextAtMs = try box.decodeIfPresent(Int.self, forKey: .nextAtMs)
+    projectPath = try box.decodeIfPresent(String.self, forKey: .projectPath)
+    runs = try box.decode([RoutineRun].self, forKey: .runs)
+  }
+}
+
+public enum RoutineOutcome: String, Codable, Hashable, Sendable, CaseIterable {
+  case running
+  case waiting
+  case done
+  case failed
+  case limited
+  case skipped
+  /// Valeur d'un agent plus récent.
+  case unknown
+
+  public init(from decoder: any Decoder) throws {
+    self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+  }
+}
+
+/// Un passage de la tâche.
+public struct RoutineRun: Codable, Hashable, Sendable, Identifiable {
+  /// Heure prévue, ou celle du lancement à la main.
+  public var atMs: Int
+  public var endedAtMs: Int?
+  public var id: String
+  public var outcome: RoutineOutcome
+  /// Code stable : celui de l'erreur, `server_off` ou `still_running`.
+  public var reason: String?
+  /// Session du passage, tant qu'elle existe.
+  public var sessionId: String?
+  /// Début de la dernière réponse de l'outil.
+  public var summary: String?
+
+  public init(atMs: Int, endedAtMs: Int? = nil, id: String, outcome: RoutineOutcome, reason: String? = nil, sessionId: String? = nil, summary: String? = nil) {
+    self.atMs = atMs
+    self.endedAtMs = endedAtMs
+    self.id = id
+    self.outcome = outcome
+    self.reason = reason
+    self.sessionId = sessionId
+    self.summary = summary
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case atMs = "at_ms"
+    case endedAtMs = "ended_at_ms"
+    case id
+    case outcome
+    case reason
+    case sessionId = "session_id"
+    case summary
+  }
+}
+
+/// Ce que l'utilisateur choisit : `POST /v1/routines` et `PUT /v1/routines/{id}`.
+public struct RoutineSettings: Codable, Hashable, Sendable {
+  /// Compte à utiliser. Par défaut, celui de la CLI.
+  public var accountId: String?
+  /// Travailler dans une copie du projet, toujours la même, plutôt que dans le dossier.
+  public var copy: Bool
+  public var cwd: String
+  public var enabled: Bool
+  /// Claude ou Codex.
+  public var kind: SessionKind
+  public var name: String
+  public var rhythm: Rhythm
+  /// La demande envoyée à l'outil.
+  public var text: String
+  /// Fuseau de l'appareil qui l'a réglée, `Europe/Paris`.
+  public var timezone: String
+
+  public init(accountId: String? = nil, copy: Bool = false, cwd: String, enabled: Bool, kind: SessionKind, name: String, rhythm: Rhythm, text: String, timezone: String) {
+    self.accountId = accountId
+    self.copy = copy
+    self.cwd = cwd
+    self.enabled = enabled
+    self.kind = kind
+    self.name = name
+    self.rhythm = rhythm
+    self.text = text
+    self.timezone = timezone
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case accountId = "account_id"
+    case copy
+    case cwd
+    case enabled
+    case kind
+    case name
+    case rhythm
+    case text
+    case timezone
+  }
+
+  public init(from decoder: any Decoder) throws {
+    let box = try decoder.container(keyedBy: CodingKeys.self)
+    accountId = try box.decodeIfPresent(String.self, forKey: .accountId)
+    copy = try box.decodeIfPresent(Bool.self, forKey: .copy) ?? false
+    cwd = try box.decode(String.self, forKey: .cwd)
+    enabled = try box.decode(Bool.self, forKey: .enabled)
+    kind = try box.decode(SessionKind.self, forKey: .kind)
+    name = try box.decode(String.self, forKey: .name)
+    rhythm = try box.decode(Rhythm.self, forKey: .rhythm)
+    text = try box.decode(String.self, forKey: .text)
+    timezone = try box.decode(String.self, forKey: .timezone)
+  }
+}
+
 /// Image déposée pour une session, gardée quelques jours.
 public struct SavedImage: Codable, Hashable, Sendable, Identifiable {
   /// À citer dans le message.
@@ -2511,6 +3214,69 @@ public struct SavedImage: Codable, Hashable, Sendable, Identifiable {
   public init(id: String, path: String) {
     self.id = id
     self.path = path
+  }
+}
+
+public struct SavedPrompt: Codable, Hashable, Sendable, Identifiable {
+  public var name: String
+  /// Projet où la proposer. Partout, s'il est absent.
+  public var projectPath: String?
+  public var text: String
+  public var createdAtMs: Int
+  public var id: String
+
+  public init(name: String, projectPath: String? = nil, text: String, createdAtMs: Int, id: String) {
+    self.name = name
+    self.projectPath = projectPath
+    self.text = text
+    self.createdAtMs = createdAtMs
+    self.id = id
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case name
+    case projectPath = "project_path"
+    case text
+    case createdAtMs = "created_at_ms"
+    case id
+  }
+}
+
+/// Une phrase trouvée. Les trois morceaux se lisent à la suite ; `matched` est ce qui correspond.
+public struct SearchHit: Codable, Hashable, Sendable {
+  public var after: String
+  public var atMs: Int?
+  public var before: String
+  public var matched: String
+  public var speaker: Speaker
+
+  public init(after: String, atMs: Int? = nil, before: String, matched: String, speaker: Speaker) {
+    self.after = after
+    self.atMs = atMs
+    self.before = before
+    self.matched = matched
+    self.speaker = speaker
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case after
+    case atMs = "at_ms"
+    case before
+    case matched
+    case speaker
+  }
+}
+
+/// `GET /v1/search?q=…`. Majuscules et accents ne comptent pas ; tous les mots doivent être présents.
+public struct SearchResults: Codable, Hashable, Sendable {
+  /// La plus récente d'abord.
+  public var conversations: [FoundConversation]
+  /// Vrai si la recherche s'est arrêtée avant les conversations les plus anciennes.
+  public var partial: Bool
+
+  public init(conversations: [FoundConversation], partial: Bool) {
+    self.conversations = conversations
+    self.partial = partial
   }
 }
 
@@ -2990,6 +3756,39 @@ public struct Site: Codable, Hashable, Sendable {
   }
 }
 
+public enum Speaker: String, Codable, Hashable, Sendable, CaseIterable {
+  case user
+  case assistant
+  /// Valeur d'un agent plus récent.
+  case unknown
+
+  public init(from decoder: any Decoder) throws {
+    self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+  }
+}
+
+/// Confie un ticket à un agent, dans une copie du projet : `POST /v1/projects/{id}/issues/{number}/start`.
+/// Il ouvre la pull request ; personne d'autre que l'utilisateur ne la fusionne.
+public struct StartIssue: Codable, Hashable, Sendable {
+  public var accountId: String?
+  /// Claude ou Codex.
+  public var kind: SessionKind
+  /// Consignes ajoutées par l'utilisateur.
+  public var note: String?
+
+  public init(accountId: String? = nil, kind: SessionKind, note: String? = nil) {
+    self.accountId = accountId
+    self.kind = kind
+    self.note = note
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case accountId = "account_id"
+    case kind
+    case note
+  }
+}
+
 /// Continuer une conversation avec un autre compte du même outil : `POST /v1/sessions/{id}/account`.
 public struct SwitchAccount: Codable, Hashable, Sendable {
   public var accountId: String
@@ -3012,6 +3811,54 @@ public enum TaskState: String, Codable, Hashable, Sendable, CaseIterable {
 
   public init(from decoder: any Decoder) throws {
     self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+  }
+}
+
+public struct Ticket: Codable, Hashable, Sendable {
+  public var assignees: [String]
+  public var author: String?
+  public var comments: Int?
+  public var createdAtMs: Int?
+  public var labels: [IssueLabel]
+  /// Confié au compte connecté.
+  public var mine: Bool
+  public var number: Int
+  /// Pull requests ouvertes qui le fermeraient.
+  public var pulls: [Int]
+  /// Session que Relay a ouverte pour lui, tant qu'elle existe.
+  public var sessionId: String?
+  public var title: String
+  public var updatedAtMs: Int?
+  public var url: String
+
+  public init(assignees: [String], author: String? = nil, comments: Int? = nil, createdAtMs: Int? = nil, labels: [IssueLabel], mine: Bool, number: Int, pulls: [Int], sessionId: String? = nil, title: String, updatedAtMs: Int? = nil, url: String) {
+    self.assignees = assignees
+    self.author = author
+    self.comments = comments
+    self.createdAtMs = createdAtMs
+    self.labels = labels
+    self.mine = mine
+    self.number = number
+    self.pulls = pulls
+    self.sessionId = sessionId
+    self.title = title
+    self.updatedAtMs = updatedAtMs
+    self.url = url
+  }
+
+  enum CodingKeys: String, CodingKey {
+    case assignees
+    case author
+    case comments
+    case createdAtMs = "created_at_ms"
+    case labels
+    case mine
+    case number
+    case pulls
+    case sessionId = "session_id"
+    case title
+    case updatedAtMs = "updated_at_ms"
+    case url
   }
 }
 
@@ -3164,6 +4011,8 @@ public enum Topic: String, Codable, Hashable, Sendable, CaseIterable {
   case devices
   case update
   case mcp
+  case routines
+  case prompts
   /// Valeur d'un agent plus récent.
   case unknown
 
@@ -3299,6 +4148,22 @@ public struct VoiceStatus: Codable, Hashable, Sendable {
 
   public init(voice: Voice? = nil) {
     self.voice = voice
+  }
+}
+
+public enum Weekday: String, Codable, Hashable, Sendable, CaseIterable {
+  case monday
+  case tuesday
+  case wednesday
+  case thursday
+  case friday
+  case saturday
+  case sunday
+  /// Valeur d'un agent plus récent.
+  case unknown
+
+  public init(from decoder: any Decoder) throws {
+    self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
   }
 }
 

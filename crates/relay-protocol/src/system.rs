@@ -181,6 +181,8 @@ pub enum Topic {
     Devices,
     Update,
     Mcp,
+    Routines,
+    Prompts,
 }
 
 /// Message reçu sur `/v1/events`.

@@ -36,6 +36,11 @@ impl ApiError {
         Self::new(StatusCode::UNAUTHORIZED, "unauthorized", "missing or unknown token")
     }
 
+    /// Route annoncée, pas encore écrite.
+    pub fn planned() -> Self {
+        Self::new(StatusCode::NOT_IMPLEMENTED, "not_implemented", "not implemented yet")
+    }
+
     /// Panne interne : le détail va dans le journal, pas au client.
     pub fn internal(context: &str, cause: impl std::fmt::Display) -> Self {
         tracing::error!(%cause, "{context}");

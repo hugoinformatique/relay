@@ -16,10 +16,12 @@ const roots = [
   "RemovedCopy", "Changes", "CommitChanges", "Graph", "Branch", "Pulls", "PullDetail", "ReviewPull", "MergePull", "Merged", "Usage", "Accounts",
   "Tool", "Assistant", "Job", "Device", "ClaimPairing", "DeviceCredentials", "ErrorBody", "PushStatus",
   "PushKey", "PushDevice", "PushActivity", "PushOutcome", "VoiceStatus", "SetVoice", "Transcript", "Port",
+  "Routine", "RoutineSettings", "SavedPrompt", "PromptSettings", "Points", "PointDetail", "Restored", "SearchResults",
+  "OpenConversation", "Digest", "Issues", "IssueDetail", "StartIssue",
 ];
 
 /** Noms déjà pris par Swift ou SwiftUI. */
-const renamed = { Port: "Site", Transport: "PortTransport", Event: "ServerEvent", Commit: "GitCommit" };
+const renamed = { Port: "Site", Transport: "PortTransport", Event: "ServerEvent", Commit: "GitCommit", Point: "RestorePoint", Digest: "DayDigest", Issue: "Ticket" };
 const reserved = new Set(["default", "case", "public", "private", "protocol", "operator", "in", "is", "as", "self", "extension", "import"]);
 const typeName = (name) => renamed[name] ?? name;
 const camel = (name) => name.replace(/_([a-z0-9])/g, (_, letter) => letter.toUpperCase());

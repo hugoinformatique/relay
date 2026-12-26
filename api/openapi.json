@@ -535,6 +535,38 @@
         ]
       }
     },
+    "/v1/conversations/open": {
+      "post": {
+        "summary": "Rouvre une conversation passée. Rend la session déjà ouverte sur elle, s'il y en a une.",
+        "operationId": "post_conversations_open",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenConversation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
     "/v1/devices": {
       "get": {
         "summary": "Appareils autorisés.",
@@ -576,6 +608,48 @@
         ],
         "responses": {
           "204": {}
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/digest": {
+      "get": {
+        "summary": "Ce que les agents ont fait dans la journée.",
+        "operationId": "get_digest",
+        "parameters": [
+          {
+            "name": "day",
+            "in": "query",
+            "description": "`AAAA-MM-JJ`. Par défaut, aujourd'hui.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "timezone",
+            "in": "query",
+            "description": "Fuseau de l'appareil, `Europe/Paris`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Digest"
+                }
+              }
+            }
+          }
         },
         "security": [
           {
@@ -706,6 +780,39 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/issues": {
+      "get": {
+        "summary": "Tickets ouverts des projets hébergés sur GitHub.",
+        "operationId": "get_issues",
+        "parameters": [
+          {
+            "name": "fresh",
+            "in": "query",
+            "description": "Relit GitHub, même si la dernière lecture date de moins d'une minute.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Issues"
                 }
               }
             }
@@ -1482,6 +1589,100 @@
         ]
       }
     },
+    "/v1/projects/{id}/issues/{number}": {
+      "get": {
+        "summary": "Un ticket et sa discussion.",
+        "operationId": "get_projects_id_issues_number",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/projects/{id}/issues/{number}/start": {
+      "post": {
+        "summary": "Confie un ticket à un agent, dans une copie du projet.",
+        "operationId": "post_projects_id_issues_number_start",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartIssue"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
     "/v1/projects/{id}/pulls/{number}": {
       "get": {
         "summary": "Une pull request, avec ses fichiers, ses vérifications et sa discussion.",
@@ -1610,6 +1811,125 @@
           },
           "required": true
         },
+        "responses": {
+          "204": {}
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/prompts": {
+      "get": {
+        "summary": "Demandes enregistrées, par nom.",
+        "operationId": "get_prompts",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SavedPrompt"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Enregistre une demande.",
+        "operationId": "post_prompts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedPrompt"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/prompts/{id}": {
+      "put": {
+        "summary": "Change une demande enregistrée.",
+        "operationId": "put_prompts_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedPrompt"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Retire une demande enregistrée.",
+        "operationId": "delete_prompts_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "204": {}
         },
@@ -1833,6 +2153,201 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Roots"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/routines": {
+      "get": {
+        "summary": "Tâches programmées, la prochaine d'abord.",
+        "operationId": "get_routines",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Routine"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Programme une tâche.",
+        "operationId": "post_routines",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutineSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Routine"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/routines/{id}": {
+      "put": {
+        "summary": "Change une tâche, l'arrête ou la relance.",
+        "operationId": "put_routines_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutineSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Routine"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Retire une tâche. Les sessions qu'elle a ouvertes restent.",
+        "operationId": "delete_routines_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {}
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/routines/{id}/run": {
+      "post": {
+        "summary": "Lance une tâche tout de suite, sans changer son prochain passage.",
+        "operationId": "post_routines_id_run",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Routine"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/search": {
+      "get": {
+        "summary": "Cherche dans toutes les conversations du serveur.",
+        "operationId": "get_search",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Au moins deux caractères.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Conversations à rendre, 30 par défaut, 100 au plus.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
                 }
               }
             }
@@ -2388,6 +2903,118 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SavedImage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/sessions/{id}/points": {
+      "get": {
+        "summary": "États des fichiers gardés avant chaque demande d'une session.",
+        "operationId": "get_sessions_id_points",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Points"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/sessions/{id}/points/{point}": {
+      "get": {
+        "summary": "Ce que changerait un retour à cet état.",
+        "operationId": "get_sessions_id_points_point",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "point",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PointDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ]
+      }
+    },
+    "/v1/sessions/{id}/points/{point}/restore": {
+      "post": {
+        "summary": "Remet les fichiers dans cet état. Refusé tant qu'un outil travaille dans le dossier.",
+        "operationId": "post_sessions_id_points_point_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "point",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Restored"
                 }
               }
             }
@@ -4398,6 +5025,194 @@
           }
         }
       },
+      "Digest": {
+        "type": "object",
+        "description": "`GET /v1/digest?day=2026-12-26&timezone=Europe/Paris`.",
+        "required": [
+          "day",
+          "projects",
+          "elsewhere",
+          "routines",
+          "accounts"
+        ],
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestAccount"
+            },
+            "description": "Consommation de la journée, par compte."
+          },
+          "day": {
+            "type": "string"
+          },
+          "elsewhere": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestConversation"
+            },
+            "description": "Conversations hors d'un projet connu."
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestProject"
+            },
+            "description": "Le projet touché en dernier d'abord."
+          },
+          "routines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestRoutine"
+            }
+          }
+        }
+      },
+      "DigestAccount": {
+        "type": "object",
+        "required": [
+          "account_id",
+          "usage"
+        ],
+        "properties": {
+          "account_id": {
+            "type": "string"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/TokenUsage"
+          }
+        }
+      },
+      "DigestConversation": {
+        "type": "object",
+        "description": "Une conversation où quelque chose s'est passé dans la journée.",
+        "required": [
+          "conversation_id",
+          "kind",
+          "state",
+          "requests"
+        ],
+        "properties": {
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "answered": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Début de la dernière réponse."
+          },
+          "asked": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Début de la dernière demande."
+          },
+          "conversation_id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SessionKind"
+          },
+          "last_at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requests": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Demandes de l'utilisateur ce jour-là.",
+            "minimum": 0
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/DigestState"
+          }
+        }
+      },
+      "DigestProject": {
+        "type": "object",
+        "required": [
+          "name",
+          "path",
+          "conversations",
+          "commits",
+          "commits_total"
+        ],
+        "properties": {
+          "commits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Commit"
+            },
+            "description": "Commits de la journée, toutes branches locales et copies confondues."
+          },
+          "commits_total": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "conversations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DigestConversation"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      },
+      "DigestRoutine": {
+        "type": "object",
+        "required": [
+          "routine_id",
+          "name",
+          "run"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "routine_id": {
+            "type": "string"
+          },
+          "run": {
+            "$ref": "#/components/schemas/RoutineRun"
+          }
+        }
+      },
+      "DigestState": {
+        "type": "string",
+        "enum": [
+          "working",
+          "waiting",
+          "limited",
+          "done"
+        ]
+      },
       "ErrorBody": {
         "type": "object",
         "description": "Corps de toute réponse d'erreur.",
@@ -4585,6 +5400,76 @@
           "compaction_off",
           "long_instructions"
         ]
+      },
+      "FoundConversation": {
+        "type": "object",
+        "description": "Une conversation qui contient les mots cherchés.",
+        "required": [
+          "conversation_id",
+          "kind",
+          "hits",
+          "hits_total"
+        ],
+        "properties": {
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conversation_id": {
+            "type": "string"
+          },
+          "folder": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchHit"
+            },
+            "description": "Les premières phrases trouvées, les plus récentes d'abord."
+          },
+          "hits_total": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SessionKind",
+            "description": "Claude ou Codex."
+          },
+          "last_at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Nom de la session, à défaut le début de la première demande."
+          },
+          "project_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Session ouverte sur cette conversation. Sinon, `POST /v1/conversations/open` la rouvre."
+          }
+        }
       },
       "GitSummary": {
         "type": "object",
@@ -5146,6 +6031,218 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/InstructionFile"
+            }
+          }
+        }
+      },
+      "Issue": {
+        "type": "object",
+        "required": [
+          "number",
+          "title",
+          "url",
+          "mine",
+          "assignees",
+          "labels",
+          "pulls"
+        ],
+        "properties": {
+          "assignees": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "comments": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "created_at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IssueLabel"
+            }
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Confié au compte connecté."
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "pulls": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            },
+            "description": "Pull requests ouvertes qui le fermeraient."
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Session que Relay a ouverte pour lui, tant qu'elle existe."
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "IssueDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Issue"
+          },
+          {
+            "type": "object",
+            "required": [
+              "repository",
+              "open",
+              "body",
+              "comments_list",
+              "discussion_truncated"
+            ],
+            "properties": {
+              "body": {
+                "type": "string"
+              },
+              "comments_list": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PullComment"
+                }
+              },
+              "discussion_truncated": {
+                "type": "boolean",
+                "description": "Des commentaires plus anciens manquent."
+              },
+              "open": {
+                "type": "boolean"
+              },
+              "repository": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "description": "`GET /v1/projects/{id}/issues/{number}`."
+      },
+      "IssueLabel": {
+        "type": "object",
+        "required": [
+          "name",
+          "color"
+        ],
+        "properties": {
+          "color": {
+            "type": "string",
+            "description": "Six chiffres hexadécimaux, sans dièse."
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "IssueRepository": {
+        "type": "object",
+        "required": [
+          "name",
+          "projects",
+          "readable",
+          "issues"
+        ],
+        "properties": {
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "description": "Tickets ouverts, le dernier modifié d'abord."
+          },
+          "name": {
+            "type": "string",
+            "description": "`proprietaire/depot`."
+          },
+          "open": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Nombre total de tickets ouverts : `issues` peut en montrer moins.",
+            "minimum": 0
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Projets du serveur dont c'est le dépôt distant, au moins un."
+          },
+          "readable": {
+            "type": "boolean",
+            "description": "Faux si GitHub n'a pas montré ce dépôt à ce compte, ou si ses tickets sont fermés."
+          }
+        }
+      },
+      "Issues": {
+        "type": "object",
+        "description": "`GET /v1/issues`.",
+        "required": [
+          "access",
+          "repositories",
+          "read_at_ms"
+        ],
+        "properties": {
+          "access": {
+            "$ref": "#/components/schemas/PullAccess"
+          },
+          "me": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "read_at_ms": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "repositories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IssueRepository"
             }
           }
         }
@@ -5967,6 +7064,28 @@
           "admin"
         ]
       },
+      "OpenConversation": {
+        "type": "object",
+        "description": "Rouvre une conversation passée dans une nouvelle session : `POST /v1/conversations/open`.",
+        "required": [
+          "kind",
+          "conversation_id"
+        ],
+        "properties": {
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conversation_id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SessionKind"
+          }
+        }
+      },
       "PairingCode": {
         "type": "object",
         "required": [
@@ -6039,6 +7158,124 @@
           "method",
           "quality",
           "services"
+        ]
+      },
+      "Point": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "at_ms"
+        ],
+        "properties": {
+          "at_ms": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PointKind"
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Début de la demande qui a suivi."
+          }
+        }
+      },
+      "PointDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Point"
+          },
+          {
+            "type": "object",
+            "required": [
+              "files",
+              "files_total",
+              "skipped",
+              "shared_with"
+            ],
+            "properties": {
+              "commits_since": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int32",
+                "description": "Commits faits depuis. Ils restent dans l'historique.",
+                "minimum": 0
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FileChange"
+                },
+                "description": "De l'état présent vers celui du point : une ligne ajoutée depuis y est retirée."
+              },
+              "files_total": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              },
+              "shared_with": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Autres sessions ouvertes dans le même dossier, dont le travail serait touché."
+              },
+              "skipped": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Fichiers trop lourds pour être gardés : ils resteront tels quels."
+              }
+            }
+          }
+        ],
+        "description": "Ce que changerait un retour : `GET /v1/sessions/{id}/points/{point}`."
+      },
+      "PointKind": {
+        "type": "string",
+        "enum": [
+          "request",
+          "restore"
+        ]
+      },
+      "Points": {
+        "type": "object",
+        "description": "`GET /v1/sessions/{id}/points`.",
+        "required": [
+          "access",
+          "items"
+        ],
+        "properties": {
+          "access": {
+            "$ref": "#/components/schemas/PointsAccess"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "description": "Le plus récent d'abord."
+          }
+        }
+      },
+      "PointsAccess": {
+        "type": "string",
+        "description": "Ce qui empêche de garder des points.",
+        "enum": [
+          "ready",
+          "no_repository",
+          "too_large",
+          "unsupported"
         ]
       },
       "Port": {
@@ -6200,6 +7437,29 @@
             "items": {
               "$ref": "#/components/schemas/ToolUsage"
             }
+          }
+        }
+      },
+      "PromptSettings": {
+        "type": "object",
+        "description": "`POST /v1/prompts` et `PUT /v1/prompts/{id}`.",
+        "required": [
+          "name",
+          "text"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "project_path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Projet où la proposer. Partout, s'il est absent."
+          },
+          "text": {
+            "type": "string"
           }
         }
       },
@@ -7212,6 +8472,25 @@
           }
         ]
       },
+      "Restored": {
+        "type": "object",
+        "description": "`POST /v1/sessions/{id}/points/{point}/restore`.",
+        "required": [
+          "files",
+          "undo"
+        ],
+        "properties": {
+          "files": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "undo": {
+            "$ref": "#/components/schemas/Point",
+            "description": "État gardé juste avant : le rétablir annule ce retour."
+          }
+        }
+      },
       "ReviewPull": {
         "type": "object",
         "description": "Avis à publier sur GitHub, au nom du compte connecté.",
@@ -7233,6 +8512,83 @@
           }
         }
       },
+      "Rhythm": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "at_ms",
+              "type"
+            ],
+            "properties": {
+              "at_ms": {
+                "type": "integer",
+                "format": "int64"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "once"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Au moins un jour. Tous les jours : les sept.",
+            "required": [
+              "days",
+              "at",
+              "type"
+            ],
+            "properties": {
+              "at": {
+                "type": "string",
+                "description": "`HH:MM`, sur 24 heures."
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Weekday"
+                }
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "weekly"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Un mois plus court passe son dernier jour.",
+            "required": [
+              "day",
+              "at",
+              "type"
+            ],
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "day": {
+                "type": "integer",
+                "format": "int32",
+                "description": "De 1 à 31.",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "monthly"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "Quand la tâche passe, à l'heure du fuseau de la tâche."
+      },
       "Roots": {
         "type": "object",
         "description": "Dossiers dans lesquels l'agent cherche des projets.",
@@ -7245,6 +8601,163 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "Routine": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RoutineSettings"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "runs",
+              "created_at_ms"
+            ],
+            "properties": {
+              "created_at_ms": {
+                "type": "integer",
+                "format": "int64"
+              },
+              "id": {
+                "type": "string"
+              },
+              "next_at_ms": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int64",
+                "description": "Absent si la tâche est arrêtée ou n'a plus de passage à venir."
+              },
+              "project_path": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Dossier du projet, quand `cwd` est dans une de ses copies."
+              },
+              "runs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RoutineRun"
+                },
+                "description": "Derniers passages, le plus récent d'abord."
+              }
+            }
+          }
+        ]
+      },
+      "RoutineOutcome": {
+        "type": "string",
+        "enum": [
+          "running",
+          "waiting",
+          "done",
+          "failed",
+          "limited",
+          "skipped"
+        ]
+      },
+      "RoutineRun": {
+        "type": "object",
+        "description": "Un passage de la tâche.",
+        "required": [
+          "id",
+          "at_ms",
+          "outcome"
+        ],
+        "properties": {
+          "at_ms": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Heure prévue, ou celle du lancement à la main."
+          },
+          "ended_at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "id": {
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/RoutineOutcome"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code stable : celui de l'erreur, `server_off` ou `still_running`."
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Session du passage, tant qu'elle existe."
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Début de la dernière réponse de l'outil."
+          }
+        }
+      },
+      "RoutineSettings": {
+        "type": "object",
+        "description": "Ce que l'utilisateur choisit : `POST /v1/routines` et `PUT /v1/routines/{id}`.",
+        "required": [
+          "name",
+          "text",
+          "kind",
+          "cwd",
+          "rhythm",
+          "timezone",
+          "enabled"
+        ],
+        "properties": {
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Compte à utiliser. Par défaut, celui de la CLI."
+          },
+          "copy": {
+            "type": "boolean",
+            "description": "Travailler dans une copie du projet, toujours la même, plutôt que dans le dossier."
+          },
+          "cwd": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SessionKind",
+            "description": "Claude ou Codex."
+          },
+          "name": {
+            "type": "string"
+          },
+          "rhythm": {
+            "$ref": "#/components/schemas/Rhythm"
+          },
+          "text": {
+            "type": "string",
+            "description": "La demande envoyée à l'outil."
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Fuseau de l'appareil qui l'a réglée, `Europe/Paris`."
           }
         }
       },
@@ -7266,6 +8779,29 @@
           }
         }
       },
+      "SavedPrompt": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PromptSettings"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "created_at_ms"
+            ],
+            "properties": {
+              "created_at_ms": {
+                "type": "integer",
+                "format": "int64"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
       "Scope": {
         "type": "string",
         "enum": [
@@ -7274,6 +8810,58 @@
           "local",
           "plugin"
         ]
+      },
+      "SearchHit": {
+        "type": "object",
+        "description": "Une phrase trouvée. Les trois morceaux se lisent à la suite ; `matched` est ce qui correspond.",
+        "required": [
+          "speaker",
+          "before",
+          "matched",
+          "after"
+        ],
+        "properties": {
+          "after": {
+            "type": "string"
+          },
+          "at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "before": {
+            "type": "string"
+          },
+          "matched": {
+            "type": "string"
+          },
+          "speaker": {
+            "$ref": "#/components/schemas/Speaker"
+          }
+        }
+      },
+      "SearchResults": {
+        "type": "object",
+        "description": "`GET /v1/search?q=…`. Majuscules et accents ne comptent pas ; tous les mots doivent être présents.",
+        "required": [
+          "conversations",
+          "partial"
+        ],
+        "properties": {
+          "conversations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundConversation"
+            },
+            "description": "La plus récente d'abord."
+          },
+          "partial": {
+            "type": "boolean",
+            "description": "Vrai si la recherche s'est arrêtée avant les conversations les plus anciennes."
+          }
+        }
       },
       "Secure": {
         "type": "object",
@@ -8044,6 +9632,39 @@
           }
         }
       },
+      "Speaker": {
+        "type": "string",
+        "enum": [
+          "user",
+          "assistant"
+        ]
+      },
+      "StartIssue": {
+        "type": "object",
+        "description": "Confie un ticket à un agent, dans une copie du projet : `POST /v1/projects/{id}/issues/{number}/start`.\nIl ouvre la pull request ; personne d'autre que l'utilisateur ne la fusionne.",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SessionKind",
+            "description": "Claude ou Codex."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Consignes ajoutées par l'utilisateur."
+          }
+        }
+      },
       "SwitchAccount": {
         "type": "object",
         "description": "Continuer une conversation avec un autre compte du même outil : `POST /v1/sessions/{id}/account`.",
@@ -8254,7 +9875,9 @@
           "chat",
           "devices",
           "update",
-          "mcp"
+          "mcp",
+          "routines",
+          "prompts"
         ]
       },
       "Transcript": {
@@ -8472,6 +10095,18 @@
             ]
           }
         }
+      },
+      "Weekday": {
+        "type": "string",
+        "enum": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday"
+        ]
       },
       "Worktree": {
         "type": "object",
