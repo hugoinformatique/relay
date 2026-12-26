@@ -26,9 +26,10 @@ struct HandsFreeView: View {
       GeometryReader { box in
         ScrollView {
           VStack(spacing: 24) {
-            mark
+            // Seul le repère s'anime : deux titres en fondu se liraient l'un sur l'autre.
+            mark.animation(.snappy, value: talk.phase)
             VStack(spacing: 6) {
-              Text(title).font(.title.weight(.semibold)).contentTransition(.opacity).accessibilityAddTraits(.isHeader)
+              Text(title).font(.title.weight(.semibold)).accessibilityAddTraits(.isHeader)
               if let hint { Text(hint).font(.subheadline).foregroundStyle(Ink.soft) }
             }
             .multilineTextAlignment(.center)
@@ -44,7 +45,6 @@ struct HandsFreeView: View {
         .padding(.horizontal, 20).padding(.vertical, 12)
     }
     .background(Ink.page)
-    .animation(.snappy, value: talk.phase)
     .onAppear { hands.start() }
     .onDisappear { hands.stop() }
     .onChange(of: scene) { if scene == .background { hands.away() } else if scene == .active { hands.back() } }
@@ -100,7 +100,7 @@ struct HandsFreeView: View {
 
   private var hint: String? {
     switch talk.phase {
-    case .listening: "Parlez, puis marquez une pause. « Stop » pour quitter"
+    case .listening: "Parlez, puis marquez une pause. «\u{a0}Stop\u{a0}» pour quitter"
     case .waiting: "Gardez Relay ouvert pour entendre la réponse"
     case .speaking: "Touchez la goutte pour interrompre"
     case .screen: "La voix n’autorise rien : répondez à l’écran"

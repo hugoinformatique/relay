@@ -146,9 +146,11 @@ import XCTest
   }
 
   /// La démonstration simule le micro ; cet argument simule aussi la voix.
-  private func openHandsFree(_ session: String) {
+  private func openHandsFree(_ session: String, in project: String) {
     app.launchArguments += ["-handsFreeSilent", "YES"]
     openDemo()
+    // Par son projet : à l'accueil, les demandes en attente recouvrent leurs sessions.
+    show(project)
     let cell = app.cells.containing(NSPredicate(format: "label CONTAINS %@", session)).firstMatch
     for _ in 0..<4 where !(cell.exists && cell.isHittable) { app.swipeUp() }
     expect(cell, "la session \(session)")
@@ -159,7 +161,7 @@ import XCTest
 
   /// Un tour complet : écouter, envoyer, attendre, lire, réécouter, puis se mettre en pause au lieu d'écouter sans fin.
   func test2MainsLibres() {
-    openHandsFree("Totaux de facture")
+    openHandsFree("Totaux de facture", in: "facturation")
     shoot("50 bouton mains libres")
     app.buttons["Mains libres"].tap()
     expect(find("Relay écoute"), "le micro écoute")
@@ -183,7 +185,7 @@ import XCTest
 
   /// Les deux questions se répondent à la voix.
   func test2MainsQuestion() {
-    openHandsFree("Entretien d’hiver")
+    openHandsFree("Entretien d’hiver", in: "atelier-velo")
     app.navigationBars.buttons["Plus"].tap()
     app.buttons["Mains libres"].tap()
     expect(find("Question 1 sur 2"), "la question est lue")
@@ -196,7 +198,7 @@ import XCTest
 
   /// Une autorisation est lue, puis attend le doigt aussi longtemps qu'il faut.
   func test2MainsAutorisation() {
-    openHandsFree("Réservation du samedi")
+    openHandsFree("Réservation du samedi", in: "atelier-velo")
     app.navigationBars.buttons["Plus"].tap()
     app.buttons["Mains libres"].tap()
     expect(find("demande à modifier Reservation.astro"), "l'autorisation est lue")
