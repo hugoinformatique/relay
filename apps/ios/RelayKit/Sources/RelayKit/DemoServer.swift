@@ -1,3 +1,4 @@
+#if !os(watchOS)
 import Foundation
 
 /// Un serveur imaginaire, dans l'app : pour l'essayer sans rien installer, et pour les captures. Il part
@@ -721,3 +722,4 @@ extension RequestContent {
     }
   }
 }
+#endif

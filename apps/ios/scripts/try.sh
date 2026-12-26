@@ -1,11 +1,38 @@
 #!/bin/bash
 # Essaie l'app compilée dans un simulateur, captures comprises. Après : bash apps/ios/scripts/build.sh simulateur
 # Usage : try.sh [light|dark] [test à lancer…]
+#         try.sh montre   captures de l'app de la montre, après : build.sh montre
 set -euo pipefail
 cd "$(dirname "$0")/.."
 look="${1:-light}"
 shift || true
 mkdir -p build/logs "build/captures/$look"
+
+# La montre n'a pas de parcours : chaque écran se demande à l'ouverture, avec des données inventées.
+if [ "$look" = montre ]; then
+  app=build/derived/Build/Products/Debug-watchsimulator/RelayWatch.app
+  bundle="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist")"
+  # La plus petite et la plus grande montre du Mac : ce qui tient sur la première tient partout.
+  sizes="$(xcrun simctl list devices available | sed -nE 's/^ +Apple Watch.*\(([0-9]+)mm\) \(([0-9A-F-]{36})\).*/\1 \2/p' | sort -n)"
+  [ -n "$sizes" ] || { echo "Aucune montre simulée" >&2; xcrun simctl list devices available >&2; exit 1; }
+  for size in "$(head -1 <<< "$sizes")" "$(tail -1 <<< "$sizes")"; do
+    read -r mm device <<< "$size"
+    xcrun simctl bootstatus "$device" -b > /dev/null
+    xcrun simctl install "$device" "$app"
+    for screen in accueil autres session question demande envoi attente injoignable; do
+      xcrun simctl terminate "$device" "$bundle" > /dev/null 2>&1 || true
+      xcrun simctl launch "$device" "$bundle" -relayDemo "$screen" -AppleLanguages "(fr)" -AppleLocale fr_FR > /dev/null
+      # Le premier lancement d'une montre simulée neuve est lent.
+      sleep "$([ "$screen" = accueil ] && echo 20 || echo 6)"
+      xcrun simctl io "$device" screenshot "build/captures/$look/${mm}mm-$screen.png" > /dev/null
+    done
+    xcrun simctl spawn "$device" log show --last 4m --style compact --predicate 'process == "RelayWatch"' 2>/dev/null \
+      | grep -iE " (E|F) |crash|fault" | tail -50 > "build/logs/montre-$mm.log" || true
+    xcrun simctl shutdown "$device"
+  done
+  ls "build/captures/$look"
+  exit
+fi
 device="$(xcrun simctl list devices available | grep -E "^ +iPhone 17 Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}")"
 xcrun simctl bootstatus "$device" -b > /dev/null
 xcrun simctl ui "$device" appearance "$look"

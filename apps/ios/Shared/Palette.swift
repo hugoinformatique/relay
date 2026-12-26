@@ -1,5 +1,7 @@
 import SwiftUI
+#if !os(watchOS)
 import UIKit
+#endif
 
 /// Les couleurs de Relay, reprises de `apps/desktop/src/styles/tokens.css`.
 nonisolated enum Ink {
@@ -19,6 +21,12 @@ nonisolated enum Ink {
   static let added = dynamic(0xE1F1EA, 0x15302A)
   static let removed = dynamic(0xF8E6E4, 0x3A2023)
 
+  #if os(watchOS)
+  /// La montre est toujours sombre.
+  private static func dynamic(_ light: Int, _ dark: Int) -> Color {
+    Color(red: Double(dark >> 16 & 0xFF) / 255, green: Double(dark >> 8 & 0xFF) / 255, blue: Double(dark & 0xFF) / 255)
+  }
+  #else
   static let terminalBack = uiDynamic(0xFCFDFE, 0x15191D)
   static let terminalFront = uiDynamic(0x12171C, 0xEEF1F4)
 
@@ -27,8 +35,10 @@ nonisolated enum Ink {
   private static func uiDynamic(_ light: Int, _ dark: Int) -> UIColor {
     UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) }
   }
+  #endif
 }
 
+#if !os(watchOS)
 nonisolated extension UIColor {
   convenience init(hex: Int) {
     self.init(red: Double(hex >> 16 & 0xFF) / 255, green: Double(hex >> 8 & 0xFF) / 255, blue: Double(hex & 0xFF) / 255, alpha: 1)
@@ -41,6 +51,7 @@ nonisolated extension UIColor {
     return String(format: "#%02x%02x%02x", Int(red * 255), Int(green * 255), Int(blue * 255))
   }
 }
+#endif
 
 /// Une goutte prête à tomber : la marque de Relay.
 nonisolated struct DropShape: Shape {

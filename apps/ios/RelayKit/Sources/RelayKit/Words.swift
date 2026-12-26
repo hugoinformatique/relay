@@ -206,11 +206,15 @@ extension LiveAskContent {
 }
 
 /// Une réponse prête à partir, présentée comme un bouton.
-public struct QuickReply: Hashable, Sendable, Identifiable {
+public struct QuickReply: Codable, Hashable, Sendable, Identifiable {
   public var id: String
   public var label: String
   public var allows: Bool
   public var reply: ChatReply
+
+  public init(id: String, label: String, allows: Bool, reply: ChatReply) {
+    (self.id, self.label, self.allows, self.reply) = (id, label, allows, reply)
+  }
 }
 
 extension LiveAsk {
@@ -224,6 +228,9 @@ extension LiveAsk {
     }
     return [content.choices.approval, content.choices.refusal].compactMap(\.self).map(quick)
   }
+
+  /// Les mêmes, moins celles qui autorisent quand Face ID est demandé d'abord : seule l'app sait le demander.
+  public func quickReplies(guarded: Bool) -> [QuickReply] { guarded && content.isApproval ? [] : quickReplies }
 
   private func quick(_ choice: ApprovalChoice) -> QuickReply {
     QuickReply(id: choice.id, label: choice.effect.short(content.matter), allows: choice.effect.allows, reply: .choice(.init(id: choice.id)))
@@ -245,7 +252,7 @@ extension LiveAsk {
   /// il ne reste alors que le refus, à côté du lien vers l'app. De même quand l'utilisateur veut Face ID
   /// avant d'autoriser (`guarded`) : seule l'app peut le demander.
   public func replies(on room: Room, guarded: Bool) -> (buttons: [QuickReply], mustRead: Bool) {
-    let all = guarded && content.isApproval ? [] : quickReplies
+    let all = quickReplies(guarded: guarded)
     let used = (content.subject ?? "").split(separator: "\n", omittingEmptySubsequences: false)
       .reduce(0) { $0 + max(1, ($1.count + room.width - 1) / room.width) }
     let fits = !all.isEmpty && all.count <= room.buttons && used <= room.lines && all.allSatisfy { $0.label.count <= 26 }
@@ -255,6 +262,15 @@ extension LiveAsk {
 }
 
 extension Live {
+  /// La session dont parle une notification, qui n'en donne que le nom. Deux sessions peuvent le partager :
+  /// celle qui vient de finir passe devant. `sure` : c'est elle à coup sûr, on peut lui écrire sans ouvrir l'app.
+  public func told(_ name: String) -> (line: LiveLine, sure: Bool)? {
+    let same = lines.filter { $0.name == name }
+    let done = same.filter { $0.mood == .done }
+    guard let line = done.max(by: { $0.sinceMs < $1.sinceMs }) ?? same.first else { return nil }
+    return (line, same.count == 1 || done.count == 1)
+  }
+
   /// L'état du serveur en quelques mots.
   public var headline: String {
     if waiting > 0 { return waiting == 1 ? "Une réponse est attendue" : "\(waiting) réponses sont attendues" }

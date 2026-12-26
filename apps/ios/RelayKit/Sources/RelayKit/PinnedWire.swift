@@ -1,4 +1,5 @@
-#if canImport(Security)
+// La montre n'a pas de réseau à elle : tout passe par l'iPhone.
+#if canImport(Security) && !os(watchOS)
 import CryptoKit
 import Foundation
 import os

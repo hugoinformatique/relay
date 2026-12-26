@@ -308,6 +308,23 @@ Recherche du 26/12/2026, avant le premier code de ces écrans.
 - **Quoi de neuf** : du texte, un titre et une phrase par nouveauté, puis les corrections et la sécurité plus serrées. Ni pastille,
   ni image, ni série de cartes. « Essayer » mène à l'écran.
 
+## Montre
+
+Recherche du 26/12/2026, avant le premier code de l'app de la montre.
+
+| Service | Requête | Résultat |
+|---|---|---|
+| Refero | réponse vocale, gros bouton micro, aperçu avant envoi | Un écran d'écoute avec un seul bouton rond (TikTok) : rien d'autre à l'écran que le geste attendu |
+| 21st | réponse vocale sur montre | [Dictation Button](https://21st.dev/@aadixc0de/components/dictation-button), pensé pour le web : rien repris |
+| Subframe, Palate | produits à la voix, fond sombre | Des pages de présentation, pas d'écran de montre : rien retenu |
+| Bencho | registre | `voice-note`, `slide-confirm` : un glissé se prête mal à un écran de 40 mm, rien repris |
+
+- **Un geste** : la session la plus utile, trois lignes de son dernier message, puis le micro sur toute la largeur.
+- **La dictée est celle du système** ; le texte reste trois secondes à l'écran avec « Annuler », puis part. Avec
+  VoiceOver, rien ne part sans toucher « Envoyer ». Les boutons d'autorisation suivent le même chemin : un doigt qui
+  glisse sur le poignet n'autorise rien.
+- **Mêmes couleurs et même goutte** que l'app iPhone, en sombre.
+
 ## Les deux directions étudiées
 
 ### A. Atelier (trois zones, calme et familier)
