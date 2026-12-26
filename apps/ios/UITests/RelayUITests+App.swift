@@ -110,14 +110,10 @@ extension RelayUITests {
     // Toucher à côté : rester.
     app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).tap()
     XCTAssertTrue(leave.waitForNonExistence(timeout: 5), "la question se referme")
-<<<<<<< Updated upstream
-    XCTAssertEqual(annotation.value as? String, "2 traits", "le dessin est resté")
+    XCTAssertEqual(annotation.value as? String, "2\u{a0}traits", "le dessin est resté")
     app.buttons["Tout effacer"].tap()
     XCTAssertEqual(annotation.value as? String, "Aucun trait")
     stroke(from: CGVector(dx: 0.12, dy: 0.62), to: CGVector(dx: 0.88, dy: 0.66))
-=======
-    XCTAssertEqual(annotation.value as? String, "2\u{a0}traits", "le dessin est resté")
->>>>>>> Stashed changes
 
     let note = app.textViews["Remarque"].exists ? app.textViews["Remarque"] : app.textFields["Remarque"]
     note.tap()
