@@ -73,3 +73,10 @@
     padding: calc(var(--head) + 10px) 22px 48px;
   }
 }
+
+.wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+}

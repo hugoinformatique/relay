@@ -278,6 +278,7 @@ export function ChatView({
         <Composer
           server={server}
           session={session.id}
+          folders={[session.project_path, session.cwd].filter((path): path is string => !!path)}
           tool={tool}
           active={active}
           busy={busy}

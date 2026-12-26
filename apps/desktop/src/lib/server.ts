@@ -144,7 +144,7 @@ export function useApi<T>(
   topic:
     Topic | "config" | "health" | "library" | "needs" | "ports" | "pulls" | "security" | "voice",
   path: string | null,
-  options: { refetchInterval?: number } = {},
+  options: { refetchInterval?: number; refetchOnMount?: "always" } = {},
 ): UseQueryResult<T, Failure> {
   const online = useLink(server).state === "online";
   return useQuery<T, Failure>({

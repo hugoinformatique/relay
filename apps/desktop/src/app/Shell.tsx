@@ -16,6 +16,7 @@ import { ProjectView } from "@/features/projects/ProjectView";
 import { PullsView } from "@/features/pulls/PullsView";
 import { PullView } from "@/features/pulls/PullView";
 import { ReviewView } from "@/features/review/ReviewView";
+import { plan, type Preset } from "@/features/routines/plan";
 import { RoutinesView } from "@/features/routines/RoutinesView";
 import { ServicesView } from "@/features/services/ServicesView";
 import { TodayView } from "@/features/today/TodayView";
@@ -85,6 +86,11 @@ export function Shell({
 
   const { view } = layout;
   const go = useCallback((next: View) => change((now) => show(now, next)), [change]);
+  // Depuis une demande enregistrée ou un projet : le réglage d'une tâche s'ouvre prérempli.
+  const program = (preset: Preset) => {
+    plan(preset);
+    go({ kind: "routines" });
+  };
   // Une session vient d'être créée : la liste ne la connaît pas encore.
   const opened = useCallback(
     (session: Session) => {
@@ -382,6 +388,7 @@ export function Shell({
                     onApart={openApart}
                     onInstall={install}
                     onPull={openPull}
+                    onPlan={program}
                   />
                 ) : view.kind === "review" && reviewed ? (
                   <ReviewView
@@ -411,9 +418,9 @@ export function Shell({
                 ) : view.kind === "pulls" || view.kind === "pull" ? (
                   <PullsView server={server.id} projects={projects} onOpen={openPull} />
                 ) : view.kind === "today" ? (
-                  <TodayView />
+                  <TodayView server={server.id} sessions={sessions} onShow={go} onOpened={opened} />
                 ) : view.kind === "routines" ? (
-                  <RoutinesView />
+                  <RoutinesView server={server.id} onShow={go} />
                 ) : view.kind === "usage" ? (
                   <UsageView
                     server={server.id}
@@ -428,7 +435,12 @@ export function Shell({
                 ) : view.kind === "services" ? (
                   <ServicesView server={server.id} />
                 ) : view.kind === "settings" ? (
-                  <SettingsView server={server} app={appUpdate} agent={agentUpdate} />
+                  <SettingsView
+                    server={server}
+                    app={appUpdate}
+                    agent={agentUpdate}
+                    onPlan={program}
+                  />
                 ) : (
                   <div ref={home} className={css.home}>
                     <div>

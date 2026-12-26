@@ -6,6 +6,7 @@ import { NewSessionItems, type Launch } from "@/app/NewSession";
 import { Page, Section } from "@/app/Page";
 import { PortButtons } from "@/features/ports/PortButton";
 import { appsIn, type Apps } from "@/features/ports/ports";
+import type { Preset } from "@/features/routines/plan";
 import { group, usePulls } from "@/features/pulls/pulls";
 import { PullRows, type OpenPull } from "@/features/pulls/PullsView";
 import { KindIcon } from "@/features/tools/icons";
@@ -31,6 +32,7 @@ export function ProjectView({
   onApart,
   onInstall,
   onPull,
+  onPlan,
 }: {
   server: string;
   project: Project;
@@ -41,6 +43,7 @@ export function ProjectView({
   onApart: (project: Project) => void;
   onInstall: () => void;
   onPull: OpenPull;
+  onPlan: (preset: Preset) => void;
 }) {
   const home = useHome(server);
   const { data: health } = useHealth(server);
@@ -55,23 +58,28 @@ export function ProjectView({
     <Page
       title={project.name}
       actions={
-        <Menu
-          align="end"
-          trigger={
-            <Button variant="primary">
-              <Plus size={15} aria-hidden="true" />
-              {t.shell.session.new}
-            </Button>
-          }
-        >
-          <NewSessionItems
-            server={server}
-            cwd={project.path}
-            launch={onLaunch}
-            onInstall={onInstall}
-            onApart={project.git?.head ? () => onApart(project) : undefined}
-          />
-        </Menu>
+        <>
+          {can("routines") && (
+            <Button onClick={() => onPlan({ cwd: project.path })}>{t.routines.program}</Button>
+          )}
+          <Menu
+            align="end"
+            trigger={
+              <Button variant="primary">
+                <Plus size={15} aria-hidden="true" />
+                {t.shell.session.new}
+              </Button>
+            }
+          >
+            <NewSessionItems
+              server={server}
+              cwd={project.path}
+              launch={onLaunch}
+              onInstall={onInstall}
+              onApart={project.git?.head ? () => onApart(project) : undefined}
+            />
+          </Menu>
+        </>
       }
     >
       <div className={css.facts}>
