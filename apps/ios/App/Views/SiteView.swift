@@ -8,7 +8,10 @@ struct SiteView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var phase
   @Bindable var visit: SiteVisit
-  @State private var isShowing = false
+  @State private var isCapturing = false
+  @State private var capture: Capture?
+  /// L'agent qui vient de recevoir la capture : l'écran se ferme ensuite sur lui.
+  @State private var listener: Session?
 
   private var browser: Browser { visit.browser }
 
@@ -25,6 +28,14 @@ struct SiteView: View {
       .navigationTitle(visit.site.place).navigationSubtitle("\(visit.site.program), port \(String(visit.site.port))")
       .toolbarTitleDisplayMode(.inline)
       .toolbar { toolbar }
+    }
+    .fullScreenCover(item: $capture, onDismiss: leave) { capture in
+      AnnotateView(visit: visit, capture: capture) { session in
+        listener = session
+        self.capture = nil
+      }
+      .environment(model)
+      .tint(Ink.accent)
     }
     .onAppear { visit.start() }
     .onDisappear { visit.stop() }
@@ -50,27 +61,24 @@ struct SiteView: View {
   }
 
   @ViewBuilder private var showButton: some View {
-    let sessions = visit.listeners
-    Group {
-      if sessions.count > 1 {
-        Menu("Montrer à l’agent", systemImage: "camera.viewfinder") { ForEach(sessions) { one in Button(one.name) { show(to: one) } } }
-      } else if let only = sessions.first {
-        Button("Montrer à l’agent", systemImage: "camera.viewfinder") { show(to: only) }
-      }
+    if !visit.listeners.isEmpty {
+      Button("Montrer à l’agent", systemImage: "camera.viewfinder") { annotate() }
+        .disabled(isCapturing || visit.trouble != nil)
     }
-    .disabled(isShowing || visit.trouble != nil)
   }
 
-  private func show(to session: Session) {
+  private func annotate() {
     Task {
-      isShowing = true
-      let shown = await model.attempt { try await visit.show(to: session) }
-      isShowing = false
-      dismiss()
-      guard shown != nil else { return }
-      Haptics.drop()
-      if visit.session == nil { model.show(session: session.id) }
+      isCapturing = true
+      capture = await model.attempt { try await browser.capture() }
+      isCapturing = false
     }
+  }
+
+  private func leave() {
+    guard let listener else { return }
+    dismiss()
+    if visit.session == nil { model.show(session: listener.id) }
   }
 }
 

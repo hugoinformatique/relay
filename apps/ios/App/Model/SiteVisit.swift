@@ -10,7 +10,7 @@ import RelayKit
   private(set) var failure: Failure?
   @ObservationIgnored private var doors: [Int: SiteDoor] = [:]
   @ObservationIgnored private var last: Task<Void, Never>?
-  @ObservationIgnored private let store: ServerStore
+  @ObservationIgnored let store: ServerStore
   @ObservationIgnored private let api: RelayAPI
 
   init(_ site: Site, session: Session? = nil, store: ServerStore) {
@@ -63,11 +63,8 @@ import RelayKit
 
   private func leave() async { for door in doors.values { await door.close() } }
 
-  /// Une capture de la page rejoint le message en cours, dans la conversation de l'agent.
-  func show(to session: Session) async throws {
-    let conversation = store.conversation(session.id)
-    let place = browser.place
-    try await conversation.attach(browser.picture())
-    if conversation.draft.isEmpty { conversation.draft = "Sur la page \(place) : " }
+  /// Faux quand une question de l'outil a retenu l'envoi : la capture attend alors dans le champ.
+  func show(_ image: Data, saying text: String, to session: Session) async throws -> Bool {
+    try await store.conversation(session.id).show(image, saying: text)
   }
 }
