@@ -10,6 +10,7 @@ import { useAccounts } from "@/features/tools/signIn";
 import type { Project, Schemas } from "@/lib/api";
 import { tilde } from "@/lib/format";
 import { api, useAction, useApi, useLink } from "@/lib/server";
+import { opening } from "@/lib/format";
 import { t } from "@/lib/text";
 import { Button, Dialog, Empty, FailureNotice } from "@/ui";
 import { forget, planned, type Preset } from "./plan";
@@ -28,11 +29,11 @@ function placeOf(routine: Routine, projects: Project[], home: string | undefined
   return projects.find((project) => project.path === path)?.name ?? tilde(path, home);
 }
 
-/** « tous les jours à 9:00, prochain passage demain à 9:00, atelier ». */
+/** « tous les jours à 09:00, prochain passage demain à 09:00, atelier ». */
 function summary(routine: Routine): string[] {
   const zone = routine.timezone === deviceZone() ? "" : ` (${text.zone(routine.timezone)})`;
   return [
-    `${rhythmText(routine.rhythm)}${zone}`,
+    `${opening(rhythmText(routine.rhythm))}${zone}`,
     !routine.enabled
       ? text.off
       : routine.next_at_ms
@@ -247,7 +248,7 @@ function Detail({
             {routine.runs.map((one) => (
               <li key={one.id}>
                 <div>
-                  <strong>{moment(one.at_ms)}</strong>
+                  <strong>{opening(moment(one.at_ms))}</strong>
                   <span data-tone={toneOf(one)}>{outcomeText(one)}</span>
                   {one.summary && <p>{one.summary}</p>}
                 </div>

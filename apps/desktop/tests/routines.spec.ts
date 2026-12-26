@@ -21,7 +21,7 @@ test("tâches : programmer, lancer, lire le passage, arrêter, voir un échec, s
   await form.getByLabel("Nom").fill("Revue du matin");
   await form.getByLabel("Demander").fill("Relis les commits d’hier et signale les oublis.");
   await form.getByLabel("Dans", { exact: true }).selectOption({ label: "facturation" });
-  await expect(form.getByRole("status")).toContainText(/Prochain passage .* à 9:00/);
+  await expect(form.getByRole("status")).toContainText(/Prochain passage .* à 09:00/);
   await expect(form.getByText(/les autorisations de l’outil attendront/)).toBeVisible();
   await form.getByRole("radio", { name: "Chaque mois" }).click();
   await form.getByLabel("Jour du mois").selectOption("31");
@@ -31,7 +31,7 @@ test("tâches : programmer, lancer, lire le passage, arrêter, voir un échec, s
   await form.getByRole("button", { name: "Programmer", exact: true }).click();
 
   const row = page.getByRole("main").getByRole("button", { name: /^Revue du matin/ });
-  await expect(row).toContainText("tous les jours à 9:00");
+  await expect(row).toContainText("Tous les jours à 09:00");
   await expect(row).toContainText("facturation");
   const toggle = page.getByRole("switch", { name: "Activer la tâche Revue du matin" });
   await toggle.click();

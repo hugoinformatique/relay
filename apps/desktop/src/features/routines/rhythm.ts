@@ -19,13 +19,10 @@ const DAY = 86_400_000;
 
 export const deviceZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-/** `09:05` se lit « 9:05 ». */
-export const clock = (at: string): string => at.replace(/^0/, "");
-
 const two = (value: number) => `${value}`.padStart(2, "0");
 export const hourOf = (at: number): string => {
   const date = new Date(at);
-  return `${date.getHours()}:${two(date.getMinutes())}`;
+  return `${two(date.getHours())}:${two(date.getMinutes())}`;
 };
 
 const month = new Intl.DateTimeFormat("fr-FR", { month: "long" });
@@ -40,7 +37,7 @@ export function dayOf(at: number, now = Date.now()): string {
   return `${number} ${month.format(date)}${year}`;
 }
 
-/** « aujourd’hui à 9:00 », « demain à 9:00 », « le vendredi 1er janvier à 9:00 ». */
+/** « aujourd’hui à 09:00 », « demain à 09:00 », « le vendredi 1er janvier à 09:00 ». */
 export function moment(at: number, now = Date.now()): string {
   const days = Math.round((midnight(at) - midnight(now)) / DAY);
   const hour = hourOf(at);
@@ -56,15 +53,15 @@ function list(words: string[]): string {
     : `${words.slice(0, -1).join(", ")} et ${words.at(-1)}`;
 }
 
-/** « tous les jours à 9:00 », « le lundi et le jeudi à 18:30 », « le 1er du mois à 8:00 ». */
+/** « tous les jours à 09:00 », « le lundi et le jeudi à 18:30 », « le 1er du mois à 08:00 ». */
 export function rhythmText(rhythm: Rhythm, now = Date.now()): string {
   if (rhythm.type === "once") {
     const at = rhythm.at_ms;
     return text.once(text.dated(dayOf(at, now), hourOf(at)));
   }
-  if (rhythm.type === "monthly") return text.monthly(rhythm.day, clock(rhythm.at));
+  if (rhythm.type === "monthly") return text.monthly(rhythm.day, rhythm.at);
   const chosen = WEEK.filter((day) => rhythm.days.includes(day));
-  const at = clock(rhythm.at);
+  const at = rhythm.at;
   if (chosen.length === 7) return text.everyDay(at);
   if (chosen.length === 5 && chosen.at(-1) === "friday") return text.workDays(at);
   return text.weekly(list(chosen.map((day) => `le ${text.days[WEEK.indexOf(day)]}`)), at);

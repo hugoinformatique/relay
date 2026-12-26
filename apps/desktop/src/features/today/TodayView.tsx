@@ -177,7 +177,7 @@ function Conversations({
                 <strong>{one.name ?? text.unnamed}</strong>
                 <small data-state={one.state}>{text.states[one.state]}</small>
               </span>
-              {one.asked && (
+              {one.asked && one.asked !== one.name && (
                 <span className={css.said}>
                   <small>{text.asked}</small>
                   <span>{one.asked}</span>

@@ -11,13 +11,13 @@ test("le rythme se lit en toutes lettres", () => {
   const weekly = (...days: string[]) =>
     rhythmText({ type: "weekly", days: days as never, at: "09:00" }, NOW);
   expect(weekly("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")).toBe(
-    "tous les jours à 9:00",
+    "tous les jours à 09:00",
   );
-  expect(weekly("thursday", "monday")).toBe("le lundi et le jeudi à 9:00");
+  expect(weekly("thursday", "monday")).toBe("le lundi et le jeudi à 09:00");
   expect(weekly("monday", "tuesday", "wednesday", "thursday", "friday")).toBe(
-    "du lundi au vendredi à 9:00",
+    "du lundi au vendredi à 09:00",
   );
-  expect(rhythmText({ type: "monthly", day: 1, at: "08:00" }, NOW)).toBe("le 1er du mois à 8:00");
+  expect(rhythmText({ type: "monthly", day: 1, at: "08:00" }, NOW)).toBe("le 1er du mois à 08:00");
   expect(rhythmText({ type: "once", at_ms: at(2027, 1, 3, 17, 10) }, NOW)).toBe(
     "une fois le 3 janvier 2027 à 17:10",
   );
@@ -37,9 +37,9 @@ test("le prochain passage annoncé est celui que le serveur retiendra", () => {
 });
 
 test("les jours voisins se nomment, les autres sont datés", () => {
-  expect(moment(at(2026, 12, 27, 9), NOW)).toBe("demain à 9:00");
+  expect(moment(at(2026, 12, 27, 9), NOW)).toBe("demain à 09:00");
   expect(moment(at(2026, 12, 25, 23, 5), NOW)).toBe("hier à 23:05");
-  expect(moment(at(2027, 1, 1, 9), NOW)).toBe("le vendredi 1er janvier 2027 à 9:00");
+  expect(moment(at(2027, 1, 1, 9), NOW)).toBe("le vendredi 1er janvier 2027 à 09:00");
 });
 
 test("un passage manqué dit sa raison, même inconnue de cette app", () => {

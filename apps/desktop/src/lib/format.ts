@@ -39,10 +39,11 @@ export function when(at: number, now = Date.now()): string {
 /** Le même moment en tête de ligne : « Aujourd’hui à 18:40 », « Hier à 09:12 ». */
 export function moment(at: number, now = Date.now()): string {
   const said = when(at, now);
-  return said.startsWith("à ")
-    ? `Aujourd’hui ${said}`
-    : said.charAt(0).toUpperCase() + said.slice(1);
+  return said.startsWith("à ") ? `Aujourd’hui ${said}` : opening(said);
 }
+
+/** Avec une majuscule, pour ouvrir une ligne. */
+export const opening = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 export function count(value: number): string {
   return compact.format(value);

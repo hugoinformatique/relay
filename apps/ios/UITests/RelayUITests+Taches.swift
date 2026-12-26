@@ -8,7 +8,7 @@ extension RelayUITests {
     expect(find("Vérifier les liens du site"), "les tâches de la démonstration")
     settle()
     shoot("140 tâches programmées")
-    XCTAssertTrue(find("du lundi au vendredi à 8:30").exists, "le rythme en toutes lettres")
+    XCTAssertTrue(find("Du lundi au vendredi à 08:30").exists, "le rythme en toutes lettres")
 
     app.navigationBars.buttons["Programmer une tâche"].tap()
     let name = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Nom' AND elementType IN {49, 52}")).firstMatch

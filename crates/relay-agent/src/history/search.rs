@@ -197,7 +197,9 @@ pub(super) fn passages(
                 at_ms: None,
                 before: one_line(&text[left..start]).trim_start().to_owned(),
                 matched: one_line(&text[start..end]),
-                after: one_line(&text[end..right]).trim_end().to_owned(),
+                // Un extrait coupé se voit : sans cela, on le lirait comme la fin de la phrase.
+                after: one_line(&text[end..right]).trim_end().to_owned()
+                    + if text[right..].trim().is_empty() { "" } else { "…" },
             });
         }
         // Le passage suivant commence après celui-ci.

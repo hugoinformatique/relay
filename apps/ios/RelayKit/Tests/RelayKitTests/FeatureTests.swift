@@ -14,20 +14,20 @@ import Testing
 
   @Test func rhythmReadsAsASentence() {
     let now = date(2026, 12, 26)
-    #expect(Planning.text(weekly(Planning.week, "09:05"), now: now, zone: zone) == "tous les jours à 9:05")
-    #expect(Planning.text(weekly([.friday, .monday, .tuesday, .wednesday, .thursday], "08:30"), now: now, zone: zone) == "du lundi au vendredi à 8:30")
+    #expect(Planning.text(weekly(Planning.week, "09:05"), now: now, zone: zone) == "tous les jours à 09:05")
+    #expect(Planning.text(weekly([.friday, .monday, .tuesday, .wednesday, .thursday], "08:30"), now: now, zone: zone) == "du lundi au vendredi à 08:30")
     #expect(Planning.text(weekly([.thursday, .monday], "18:30"), now: now, zone: zone) == "le lundi et le jeudi à 18:30")
-    #expect(Planning.text(.monthly(.init(at: "08:00", day: 1)), now: now, zone: zone) == "le 1er du mois à 8:00")
+    #expect(Planning.text(.monthly(.init(at: "08:00", day: 1)), now: now, zone: zone) == "le 1er du mois à 08:00")
     #expect(Planning.text(.once(.init(atMs: Format.ms(date(2027, 1, 1, 17, 10)))), now: now, zone: zone) == "une fois le 1er janvier 2027 à 17:10")
   }
 
   @Test func momentsAreNamedFromToday() {
     let now = date(2026, 12, 26, 23, 30)
     func said(_ at: Date) -> String { Planning.moment(ms: Format.ms(at), now: now, zone: zone) }
-    #expect(said(date(2026, 12, 26, 9)) == "aujourd’hui à 9:00")
-    #expect(said(date(2026, 12, 27, 0, 15)) == "demain à 0:15")
+    #expect(said(date(2026, 12, 26, 9)) == "aujourd’hui à 09:00")
+    #expect(said(date(2026, 12, 27, 0, 15)) == "demain à 00:15")
     #expect(said(date(2026, 12, 25, 23, 59)) == "hier à 23:59")
-    #expect(said(date(2026, 12, 29, 9)) == "le mardi 29 décembre à 9:00")
+    #expect(said(date(2026, 12, 29, 9)) == "le mardi 29 décembre à 09:00")
   }
 
   @Test func theNextRunFollowsTheRhythm() {

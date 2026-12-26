@@ -253,14 +253,18 @@ fn passages_are_cut_between_words_and_never_inside_a_character() {
     assert!(hit.after.starts_with(" là ok é🚀"), "{:?}", hit.after);
     for part in [&hit.before, &hit.after] {
         assert!(!part.contains(['\n', '\t']));
-        assert!((70..=80).contains(&part.chars().count()), "{}", part.chars().count());
+        assert!((70..=81).contains(&part.chars().count()), "{}", part.chars().count());
     }
-    assert!(hit.before.starts_with("é🚀 ") && hit.after.ends_with("é🚀"), "{hit:?}");
+    assert!(hit.before.starts_with("é🚀 ") && hit.after.ends_with("é🚀…"), "{hit:?}");
+
+    // La fin d'un message n'est pas une coupure.
+    let (hits, _) = passages("une cible au bout\n", &["cible".to_owned()], &mut [false]);
+    assert_eq!(hits[0].after, " au bout");
 
     // Un mot plus long que le contexte est coupé sur un caractère, sans paniquer.
     let long = "é".repeat(300);
     let (hits, _) = passages(&format!("{long}cible{long}"), &["cible".to_owned()], &mut [false]);
-    assert_eq!((hits[0].before.chars().count(), hits[0].after.chars().count()), (80, 80));
+    assert_eq!((hits[0].before.chars().count(), hits[0].after.chars().count()), (80, 81));
 
     // Au plus trois passages par message, tous comptés.
     let many = format!("{}{}", "cible ", "x ".repeat(100)).repeat(5);

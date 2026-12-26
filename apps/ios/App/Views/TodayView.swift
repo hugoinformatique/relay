@@ -107,7 +107,8 @@ struct TodayView: View {
             Text(conversation.state.words).font(.subheadline).foregroundStyle(conversation.state == .waiting ? Ink.warn : Ink.soft)
           }
         }
-        if let asked = conversation.asked { said("Demande", asked) }
+        // Une conversation sans nom porte sa première demande : ne pas la dire deux fois.
+        if let asked = conversation.asked, asked != conversation.name { said("Demande", asked) }
         if let answered = conversation.answered { said("Réponse", answered) }
       }
       .padding(.vertical, 2)

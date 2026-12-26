@@ -84,8 +84,11 @@ public enum Format {
   /// Le même moment en tête de ligne : « Aujourd’hui à 18:40 », « Hier à 09:12 ».
   public static func moment(ms: Int, now: Date = .now, zone: TimeZone = .current) -> String {
     let said = when(ms: ms, now: now, zone: zone)
-    return said.hasPrefix("à ") ? "Aujourd’hui \(said)" : said.prefix(1).uppercased() + said.dropFirst()
+    return said.hasPrefix("à ") ? "Aujourd’hui \(said)" : opening(said)
   }
+
+  /// Avec une majuscule, pour ouvrir une ligne.
+  public static func opening(_ text: String) -> String { text.prefix(1).uppercased() + text.dropFirst() }
 
   /// Dernier élément d'un chemin.
   public static func name(of path: String) -> String { path.split(separator: "/").last.map(String.init) ?? path }

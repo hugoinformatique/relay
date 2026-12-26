@@ -5,13 +5,10 @@ public enum Planning {
   public static let week: [Weekday] = [.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday]
   public static let dayNames = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 
-  /// `09:05` se lit « 9:05 ».
-  public static func clock(_ at: String) -> String { at.hasPrefix("0") ? String(at.dropFirst()) : at }
-
   public static func hour(ms: Int, zone: TimeZone = .current) -> String {
     let parts = Format.calendar(zone).dateComponents([.hour, .minute], from: Format.date(ms: ms))
-    let minute = parts.minute ?? 0
-    return "\(parts.hour ?? 0):\(minute < 10 ? "0" : "")\(minute)"
+    let two = { (value: Int) in value < 10 ? "0\(value)" : "\(value)" }
+    return "\(two(parts.hour ?? 0)):\(two(parts.minute ?? 0))"
   }
 
   /// « 3 janvier », « 1er mars 2028 ».
@@ -23,7 +20,7 @@ public enum Planning {
     return "\(number) \(DayReport.months[(parts.month ?? 1) - 1])\(year)"
   }
 
-  /// « aujourd’hui à 9:00 », « demain à 9:00 », « le vendredi 1er janvier à 9:00 ».
+  /// « aujourd’hui à 09:00 », « demain à 09:00 », « le vendredi 1er janvier à 09:00 ».
   public static func moment(ms: Int, now: Date = .now, zone: TimeZone = .current) -> String {
     let calendar = Format.calendar(zone)
     let date = Format.date(ms: ms)
@@ -37,16 +34,16 @@ public enum Planning {
     }
   }
 
-  /// « tous les jours à 9:00 », « le lundi et le jeudi à 18:30 », « le 1er du mois à 8:00 ».
+  /// « tous les jours à 09:00 », « le lundi et le jeudi à 18:30 », « le 1er du mois à 08:00 ».
   public static func text(_ rhythm: Rhythm, now: Date = .now, zone: TimeZone = .current) -> String {
     switch rhythm {
     case .once(let once):
       return "une fois le \(day(ms: once.atMs, now: now, zone: zone)) à \(hour(ms: once.atMs, zone: zone))"
     case .monthly(let monthly):
-      return "le \(monthly.day == 1 ? "1er" : "\(monthly.day)") du mois à \(clock(monthly.at))"
+      return "le \(monthly.day == 1 ? "1er" : "\(monthly.day)") du mois à \(monthly.at)"
     case .weekly(let weekly):
       let chosen = week.filter(weekly.days.contains)
-      let at = clock(weekly.at)
+      let at = weekly.at
       if chosen.count == 7 { return "tous les jours à \(at)" }
       if chosen.count == 5, chosen.last == .friday { return "du lundi au vendredi à \(at)" }
       return "\(Format.list(chosen.map { "le \(dayNames[week.firstIndex(of: $0) ?? 0])" })) à \(at)"

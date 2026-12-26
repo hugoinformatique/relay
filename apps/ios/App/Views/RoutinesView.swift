@@ -12,7 +12,7 @@ extension RoutineRun {
 }
 
 extension Routine {
-  /// « tous les jours à 9:00 », puis le prochain passage.
+  /// « tous les jours à 09:00 », puis le prochain passage.
   var summary: [String] {
     let zone = timezone == TimeZone.current.identifier ? "" : " (fuseau \(timezone))"
     let next = !enabled ? "arrêtée" : nextAtMs.map { "prochain passage \(Planning.moment(ms: $0))" } ?? "aucun passage à venir"
@@ -67,7 +67,7 @@ struct RoutinesView: View {
   private func row(_ routine: Routine) -> some View {
     VStack(alignment: .leading, spacing: 3) {
       Text(routine.name).font(.body.weight(.semibold)).foregroundStyle(routine.enabled ? Color.primary : Ink.soft)
-      Text((routine.summary + [routine.place(store.projects)]).joined(separator: ", ")).font(.subheadline).foregroundStyle(Ink.soft)
+      Text(Format.opening((routine.summary + [routine.place(store.projects)]).joined(separator: ", "))).font(.subheadline).foregroundStyle(Ink.soft)
       if let run = routine.runs.first { Text("\(Planning.outcome(run)), \(Planning.moment(ms: run.atMs))").font(.subheadline).foregroundStyle(run.tint) }
     }
     .padding(.vertical, 3)
@@ -118,7 +118,7 @@ struct RoutineView: View {
   @ViewBuilder private func content(_ routine: Routine) -> some View {
     Section {
       VStack(alignment: .leading, spacing: 6) {
-        Text((routine.summary + [routine.place(store.projects), routine.kind.toolName] + (routine.copy ? ["dans une copie"] : [])).joined(separator: ", "))
+        Text(Format.opening((routine.summary + [routine.place(store.projects), routine.kind.toolName] + (routine.copy ? ["dans une copie"] : [])).joined(separator: ", ")))
           .font(.subheadline).foregroundStyle(Ink.soft)
       }
       .bare(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
@@ -145,7 +145,7 @@ struct RoutineView: View {
       if routine.runs.isEmpty { Text("Aucun passage pour l’instant").foregroundStyle(Ink.soft).rowCard() }
       ForEach(routine.runs) { run in
         VStack(alignment: .leading, spacing: 4) {
-          Text(Planning.moment(ms: run.atMs)).font(.body.weight(.semibold))
+          Text(Format.opening(Planning.moment(ms: run.atMs))).font(.body.weight(.semibold))
           Text(Planning.outcome(run)).font(.subheadline).foregroundStyle(run.tint)
           if let summary = run.summary { Text(summary).font(.subheadline).foregroundStyle(Ink.soft).lineLimit(4) }
           // L'agent retire la session d'un passage quand elle n'existe plus.

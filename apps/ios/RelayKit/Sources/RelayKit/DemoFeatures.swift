@@ -1,3 +1,4 @@
+#if !os(watchOS)
 import Foundation
 
 /// Les tâches programmées, les demandes enregistrées, le retour en arrière, la recherche, le résumé du jour
@@ -157,7 +158,10 @@ extension DemoServer {
       guard words.allSatisfy({ all.range(of: $0, options: options) != nil }) else { return [] }
       return said.reversed().compactMap { speaker, at, text in
         guard let match = words.lazy.compactMap({ text.range(of: $0, options: options) }).first else { return nil }
-        return SearchHit(after: String(text[match.upperBound...].prefix(80)), atMs: at, before: String(text[..<match.lowerBound].suffix(80)), matched: String(text[match]), speaker: speaker)
+        let rest = text[match.upperBound...]
+        // Coupé entre deux mots, et cela se voit.
+        let kept = rest.count > 80 ? "\(rest.prefix(80).split(separator: " ", omittingEmptySubsequences: false).dropLast().joined(separator: " "))…" : String(rest)
+        return SearchHit(after: kept, atMs: at, before: String(text[..<match.lowerBound].suffix(80)), matched: String(text[match]), speaker: speaker)
       }
     }
     var results: [FoundConversation] = []
@@ -188,3 +192,4 @@ extension DemoServer {
     return SearchResults(conversations: results.sorted { ($0.lastAtMs ?? 0) > ($1.lastAtMs ?? 0) }, partial: false)
   }
 }
+#endif
