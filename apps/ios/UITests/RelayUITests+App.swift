@@ -86,14 +86,14 @@ extension RelayUITests {
     stroke(from: CGVector(dx: 0.2, dy: 0.2), to: CGVector(dx: 0.7, dy: 0.3))
     XCTAssertEqual(annotation.value as? String, "2\u{a0}traits")
     app.buttons["Annuler le dernier trait"].tap()
-    XCTAssertEqual(annotation.value as? String, "1 trait")
+    XCTAssertEqual(annotation.value as? String, "1\u{a0}trait")
     settle()
     shoot("84 annotation")
 
     // Deux doigts agrandissent sans rien tracer.
     annotation.pinch(withScale: 2.5, velocity: 1.5)
     settle()
-    XCTAssertEqual(annotation.value as? String, "1 trait, agrandie")
+    XCTAssertEqual(annotation.value as? String, "1\u{a0}trait, agrandie")
     stroke(from: CGVector(dx: 0.3, dy: 0.45), to: CGVector(dx: 0.7, dy: 0.45))
     XCTAssertEqual(annotation.value as? String, "2\u{a0}traits, agrandie")
     shoot("84 annotation agrandie")
