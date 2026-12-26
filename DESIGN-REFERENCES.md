@@ -280,6 +280,34 @@ Recherche du 25/12/2026, avant le premier code de ces quatre écrans.
 - **App en développement sur iPhone** : les gestes et la barre de Safari, sans autre décor. Le seul bouton de Relay est celui
   qui montre la page à l'agent. Pas de nouvelle recherche : l'écran suit les barres d'iOS.
 
+## Tâches programmées, historique, tickets et nouveautés
+
+Recherche du 26/12/2026, avant le premier code de ces écrans.
+
+| Service | Requête | Résultat |
+|---|---|---|
+| 21st | tâches programmées | Très utile : [Cron Scheduler](https://21st.dev/@infiniterraetincelle/components/cron-scheduler), la liste, le réglage, les prochains passages et les derniers |
+| 21st | historique de conversations, recherche | [Thread List](https://21st.dev/@aadixc0de/components/thread-list) (groupes par jour), [Command Palette](https://21st.dev/@adobe/components/tailwind-commandpalette) |
+| 21st | nouveautés d'une version | [Tabbed Changelog](https://21st.dev/@olewandowski1/components/changelog-2), [Changelog](https://21st.dev/@mohammadshehadeh/components/changelog-01) : titre puis une phrase ; pastilles écartées |
+| Refero | tâches confiées à une IA | [Hark](https://refero.design/pages/9943c441-fe13-424d-aef9-65c6f4c51739) (le nom, puis « une fois le 20 octobre à 17:10 »), [Perplexity](https://refero.design/pages/c79384ee-a9ee-418a-9216-6251954dc2c4) (demande, lieu, rythme et heure sur une ligne) |
+| Refero | versions à restaurer | [Typefully](https://refero.design/pages/ce6fa2dc-56de-475f-aef5-54dcb5f6a1c7) : on lit la version avant de la reprendre ; [Memotron](https://refero.design/pages/081af76d-a4f3-4077-8a02-e568551d803d) : l'heure à gauche, le fait à droite |
+| Refero | résumé d'une journée | [Sunsama](https://refero.design/pages/e449651f-7688-4668-ac69-41a1a17010ff) : le jour pour titre, les faits marquants, le temps à part |
+| Refero | nouveautés après une mise à jour | [Suno](https://refero.design/pages/c00f4b29-7d5c-4422-bb3e-2f6ba94dd5cd), [Linear](https://refero.design/pages/15ebd004-2fff-4aa6-a931-e0a5202a4864), [historique de l'App Store](https://refero.design/pages/08930dc4-13ed-42f8-b2ba-fd1b564a71cb) |
+| Subframe, Palate | journal de versions d'un outil de développement | Pages d'accueil seulement, rien retenu |
+| Bencho | registre (45 blocs) | `context-meter` et `slide-confirm` regardés dans la liste, rien à intégrer |
+
+- **Tâches programmées** : une ligne dit le nom, le rythme en toutes lettres et le prochain passage. Jamais d'expression cron à
+  l'écran. Le réglage se lit comme une phrase : quoi, où, quand. Un passage manqué ou refusé se dit sur la ligne.
+- **Demandes enregistrées** : pas d'écran à part. Elles s'ouvrent depuis la saisie, là où elles servent, et se rangent dans les Réglages.
+- **Retour en arrière** : chaque demande envoyée est un point. On voit d'abord ce qui sera défait, fichier par fichier, puis on confirme.
+  Le retour est lui-même un point : il s'annule.
+- **Recherche** : dans la palette ⌘K, sous les commandes, pas une seconde fenêtre. L'extrait montre les mots trouvés.
+- **Résumé du jour** : la date pour titre, puis les projets dans l'ordre du travail. Des faits lus dans les journaux, aucun
+  commentaire et aucun graphique : une journée calme donne une page courte.
+- **Tickets** : dans la vue des pull requests, en deuxième onglet, avec les mêmes lignes. Une seule action forte, confier à un agent.
+- **Quoi de neuf** : du texte, un titre et une phrase par nouveauté, puis les corrections et la sécurité plus serrées. Ni pastille,
+  ni image, ni série de cartes. « Essayer » mène à l'écran.
+
 ## Les deux directions étudiées
 
 ### A. Atelier (trois zones, calme et familier)
