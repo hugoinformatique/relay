@@ -243,13 +243,14 @@ fn a_conversation_moved_to_another_account_counts_once() {
 #[test]
 fn passages_are_cut_between_words_and_never_inside_a_character() {
     let filler = "é🚀 ".repeat(60);
-    let text = format!("{filler}\n\nla Cible\ttrouvée {filler}");
+    // Les longueurs font tomber les 80 caractères au milieu d'un mot, des deux côtés.
+    let text = format!("{filler}\n\nune Cible\tlà ok {filler}");
     let (hits, total) = passages(&text, &["cible".to_owned()], &mut [false]);
     assert_eq!((hits.len(), total), (1, 1));
     let hit = &hits[0];
     assert_eq!(hit.matched, "Cible");
-    assert!(hit.before.ends_with("é🚀 la "), "{:?}", hit.before);
-    assert!(hit.after.starts_with(" trouvée é🚀"), "{:?}", hit.after);
+    assert!(hit.before.ends_with("é🚀 une "), "{:?}", hit.before);
+    assert!(hit.after.starts_with(" là ok é🚀"), "{:?}", hit.after);
     for part in [&hit.before, &hit.after] {
         assert!(!part.contains(['\n', '\t']));
         assert!((70..=80).contains(&part.chars().count()), "{}", part.chars().count());
