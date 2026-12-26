@@ -27,8 +27,10 @@ use crate::live::Board;
 use crate::paths::Paths;
 use crate::phones::{self, Phones};
 use crate::ports::Ports;
+use crate::prompts::Prompts;
 use crate::push::{self, Push};
 use crate::queue::{self, Lines};
+use crate::routines::{self, Routines};
 use crate::service::{self, Service};
 use crate::sessions::Sessions;
 use crate::system::{self, Cpu};
@@ -95,6 +97,10 @@ pub struct App {
     pub chats: Chats,
     /// Demandes à la suite, par session.
     pub queue: Lines,
+    /// Tâches programmées.
+    pub routines: Routines,
+    /// Demandes enregistrées.
+    pub prompts: Prompts,
     pub jobs: Jobs,
     pub logins: Logins,
     switching: tokio::sync::Mutex<()>,
@@ -165,6 +171,8 @@ impl App {
             dictation: Dictation::load(&paths)?,
             pulls: github::Store::default(),
             queue: Lines::load(&paths, events.clone())?,
+            routines: Routines::load(&paths, events.clone())?,
+            prompts: Prompts::load(&paths, events.clone())?,
             build_id: build_id()?,
             listening: Mutex::default(),
             cpu: Cpu::start(),
@@ -184,6 +192,7 @@ impl App {
         tokio::spawn(upkeep::watch(Arc::downgrade(&app)));
         tokio::spawn(queue::watch(Arc::downgrade(&app)));
         tokio::spawn(team::watch(Arc::downgrade(&app)));
+        tokio::spawn(routines::watch(Arc::downgrade(&app)));
         tokio::spawn(phones::watch(Arc::downgrade(&app)));
         push::start(&app);
         Ok(app)
