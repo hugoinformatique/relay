@@ -2,6 +2,7 @@ import { act, cleanup, render, screen, waitFor, within } from "@testing-library/
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test } from "vitest";
 import type { Chat, Server, Session } from "@/lib/api";
+import { t } from "@/lib/text";
 import { client, doze, handle } from "@/lib/server";
 import { Failure, setTransport, type CoreEvent } from "@/lib/transport";
 import { arrange } from "./data";
@@ -214,6 +215,43 @@ describe("accueil", () => {
     expect(seen.written).toEqual([]);
   });
 
+  test("Échap dans un refus écrit annule le refus sans fermer le panneau", async () => {
+    const seen = world(asking());
+    open(asking().servers);
+    await screen.findByRole("group", { name: /commande/i });
+    await guard();
+    await userEvent.keyboard("2");
+    await userEvent.type(await screen.findByRole("textbox"), "autrement");
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(seen.shell).toEqual([]);
+    expect(seen.written).toEqual([]);
+  });
+
+  test("les groupes se lisent dans l'ordre de ce qui presse", async () => {
+    world({
+      servers: [server("a", "Atelier")],
+      sessions: {
+        a: [
+          session("calme", { last_activity_ms: 9 }),
+          session("finie"),
+          session("affairee", { working: true }),
+          session("question", { waiting: true }),
+        ],
+      },
+      pulse: [{ server: "a", session: "finie", mood: "done" }],
+    });
+    open([server("a", "Atelier")]);
+    await waitFor(() =>
+      expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+        t.panel.groups.asking,
+        t.panel.groups.working,
+        t.panel.groups.done,
+        t.panel.groups.recent,
+      ]),
+    );
+  });
+
   test("le serveur n'est nommé que s'il y en a plusieurs", async () => {
     const two = [server("a", "Atelier"), server("b", "Fournil")];
     world({ servers: two, sessions: { a: [session("un")], b: [session("deux")] } });
@@ -322,6 +360,8 @@ test("cachée, la page ne relit rien ; au retour, elle rattrape", async () => {
     event: { type: "changed", topic: "sessions" },
   };
   act(() => handle(changed));
+  // Une relecture ne part pas sur l'instant : lui laisser le temps de se montrer.
+  await act(guard);
   expect(seen.reads()).toBe(before);
   act(() => setShown(true));
   await waitFor(() => expect(seen.reads()).toBeGreaterThan(before));

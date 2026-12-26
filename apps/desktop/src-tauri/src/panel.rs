@@ -266,7 +266,15 @@ mod native {
 
     pub fn show(app: &AppHandle, opening: u64) {
         let place_on = anchor(app);
-        on_main(app, move |_, _| {
+        on_main(app, move |_, mtm| {
+            // L'état de Relay avant l'ouverture : c'est le changement qui trahirait une activation.
+            #[cfg(debug_assertions)]
+            eprintln!(
+                "panel opening app_active={}",
+                NSApplication::sharedApplication(mtm).isActive()
+            );
+            #[cfg(not(debug_assertions))]
+            let _ = mtm;
             with(|panel| {
                 if let Some((icon, visible)) = place_on {
                     let at = place(icon, visible, WIDTH, HEIGHT);
@@ -311,13 +319,12 @@ mod native {
                     return;
                 }
                 let sender = sender.clone();
-                on_main(&app, move |app, mtm| {
+                on_main(&app, move |_, mtm| {
                     let relay = NSApplication::sharedApplication(mtm);
                     with(|panel| {
                         // Le choix d'une image passe par une fenêtre du système : rester ouvert.
                         let busy = relay.modalWindow().is_some() || panel.attachedSheet().is_some();
                         let _ = sender.try_send((panel.isKeyWindow(), busy, relay.isActive()));
-                        let _ = app;
                     });
                 });
                 let Some((key, busy, active)) = receiver.recv().await else { return };
