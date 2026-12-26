@@ -266,15 +266,7 @@ mod native {
 
     pub fn show(app: &AppHandle, opening: u64) {
         let place_on = anchor(app);
-        on_main(app, move |_, mtm| {
-            // L'état de Relay avant l'ouverture : c'est le changement qui trahirait une activation.
-            #[cfg(debug_assertions)]
-            eprintln!(
-                "panel opening app_active={}",
-                NSApplication::sharedApplication(mtm).isActive()
-            );
-            #[cfg(not(debug_assertions))]
-            let _ = mtm;
+        on_main(app, move |_, _| {
             with(|panel| {
                 if let Some((icon, visible)) = place_on {
                     let at = place(icon, visible, WIDTH, HEIGHT);
@@ -293,11 +285,7 @@ mod native {
     }
 
     pub fn hide(app: &AppHandle) {
-        on_main(app, |_, _| {
-            with(|panel| panel.orderOut(None));
-            #[cfg(debug_assertions)]
-            eprintln!("panel hidden");
-        });
+        on_main(app, |_, _| with(|panel| panel.orderOut(None)));
     }
 
     /// Un clic ailleurs retire le clavier au panneau, qui se ferme. Un simple relevé pendant qu'il est
@@ -306,8 +294,6 @@ mod native {
         tauri::async_runtime::spawn(async move {
             let (sender, mut receiver) = tauri::async_runtime::channel(1);
             let mut held = false;
-            #[cfg(debug_assertions)]
-            let mut told = false;
             loop {
                 tokio::time::sleep(Duration::from_millis(100)).await;
                 let state = app.state::<Panel>();
@@ -324,16 +310,10 @@ mod native {
                     with(|panel| {
                         // Le choix d'une image passe par une fenêtre du système : rester ouvert.
                         let busy = relay.modalWindow().is_some() || panel.attachedSheet().is_some();
-                        let _ = sender.try_send((panel.isKeyWindow(), busy, relay.isActive()));
+                        let _ = sender.try_send((panel.isKeyWindow(), busy));
                     });
                 });
-                let Some((key, busy, active)) = receiver.recv().await else { return };
-                #[cfg(debug_assertions)]
-                if !std::mem::replace(&mut told, true) {
-                    eprintln!("panel shown key={key} app_active={active}");
-                }
-                #[cfg(not(debug_assertions))]
-                let _ = active;
+                let Some((key, busy)) = receiver.recv().await else { return };
                 held |= key;
                 if held && !key && !busy {
                     state.lock().lost = Some(Instant::now());

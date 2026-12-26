@@ -38,29 +38,32 @@ jobs:
         working-directory: apps/desktop/src-tauri
       - run: npm run tauri build -- --debug --bundles app
         working-directory: apps/desktop
-      - name: Témoin
+      # Relay est observée de l'extérieur, comme la voit le système. `NSApp.isActive`, lu dans Relay,
+      # devient vrai dès qu'un panneau « non activating » prend le clavier, même sans que l'app passe au
+      # premier plan : ce n'est pas lui qui dit ce que voit la personne.
+      - name: Outil de relevé
         run: |
-          cat > /tmp/temoin.swift <<'SWIFT'
+          cat > /tmp/releve.swift <<'SWIFT'
           import AppKit
-          let app = NSApplication.shared
-          app.setActivationPolicy(.regular)
-          let panel = NSPanel(contentRect: NSRect(x: 100, y: 100, width: 300, height: 200),
-            styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false)
-          panel.hidesOnDeactivate = false
-          func tell(_ moment: String) {
-            let front = NSWorkspace.shared.frontmostApplication?.localizedName ?? "?"
-            print("temoin \(moment) app_active=\(app.isActive) running_active=\(NSRunningApplication.current.isActive) front=\(front) key=\(panel.isKeyWindow)")
-            fflush(stdout)
+          let pid = pid_t(CommandLine.arguments[1])!
+          // De l'avant vers l'arrière. Ni les propriétaires ni les tailles ne demandent d'autorisation.
+          let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as! [[String: Any]]
+          func owner(_ window: [String: Any]) -> pid_t { window[kCGWindowOwnerPID as String] as! pid_t }
+          func layer(_ window: [String: Any]) -> Int { window[kCGWindowLayer as String] as! Int }
+          func size(_ window: [String: Any]) -> CGSize {
+            CGRect(dictionaryRepresentation: window[kCGWindowBounds as String] as! CFDictionary)!.size
           }
-          DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
-            tell("avant")
-            panel.makeKeyAndOrderFront(nil)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { tell("apres"); exit(0) }
-          }
-          app.run()
+          // Le panneau : la fenêtre de Relay, au niveau de la barre de menus, large de 400 points.
+          let panel = windows.contains { owner($0) == pid && layer($0) > 0 && size($0).width == 400 }
+          let ordinary = windows.filter { layer($0) == 0 }
+          let main = ordinary.firstIndex { owner($0) == pid }
+          let text = ordinary.firstIndex { $0[kCGWindowOwnerName as String] as? String == "TextEdit" }
+          var place = "absente"
+          if let main { place = text.map { main > $0 } == true ? "derriere" : "devant" }
+          let active = NSRunningApplication(processIdentifier: pid)?.isActive == true
+          print("panneau=\(panel ? 1 : 0) active=\(active) grande=\(place)")
           SWIFT
-          swiftc -o /tmp/temoin /tmp/temoin.swift
-          /tmp/temoin & sleep 3; open -a TextEdit; wait; osascript -e 'quit app "TextEdit"' || true
+          swiftc -o /tmp/releve /tmp/releve.swift
       - name: Preuve
         run: |
           set -u
@@ -71,7 +74,7 @@ jobs:
           check() { # intitulé, attendu, obtenu
             if [ "$2" = "$3" ]; then say "OK    $1 : $3"; else say "ECHEC $1 : attendu $2, obtenu $3"; failed=1; fi
           }
-          count() { grep -c "$1" preuve/relay.log || true; }
+          see() { /tmp/releve "$pid" | tr ' ' '\n' | grep "^$1=" | cut -d= -f2; }
 
           app=apps/desktop/src-tauri/target/debug/bundle/macos/Relay.app
           # Ouvertures à 20 s, 40 s et 75 s après le lancement.
@@ -85,24 +88,27 @@ jobs:
           open -a TextEdit /tmp/note.txt
           until_second 17
           check "au premier plan avant le panneau" TextEdit "$(front)"
+          check "grande fenêtre derrière avant le panneau" derriere "$(see grande)"
 
           until_second 24
           screencapture -x preuve/1-panneau.png
           check "au premier plan panneau ouvert" TextEdit "$(front)"
-          check "panneau ouvert, clavier pris, Relay inactive" 1 "$(count 'panel shown key=true app_active=false')"
+          check "panneau à l'écran" 1 "$(see panneau)"
+          check "Relay inactive panneau ouvert" false "$(see active)"
+          check "grande fenêtre non remontée" derriere "$(see grande)"
 
           # La frappe arrive à la page : Échap ferme le panneau.
           osascript -e 'tell application "System Events" to key code 53' || say "frappe refusée par le système"
           until_second 28
-          check "Échap ferme le panneau" 1 "$(count 'panel hidden')"
+          check "le panneau reçoit le clavier : Échap le ferme" 0 "$(see panneau)"
           check "au premier plan après Échap" TextEdit "$(front)"
 
           until_second 44
-          check "deuxième ouverture" 2 "$(count 'panel shown')"
+          check "deuxième ouverture" 1 "$(see panneau)"
           open -a Calculator
           until_second 48
           screencapture -x preuve/2-ferme-par-une-autre-app.png
-          check "une autre application le ferme" 2 "$(count 'panel hidden')"
+          check "une autre application le ferme" 0 "$(see panneau)"
 
           # Par-dessus une application en plein écran.
           open -a TextEdit
@@ -114,7 +120,14 @@ jobs:
           until_second 80
           screencapture -x preuve/4-panneau-en-plein-ecran.png
           check "au premier plan en plein écran" TextEdit "$(front)"
-          check "troisième ouverture" 3 "$(count 'panel shown')"
+          check "panneau à l'écran en plein écran" 1 "$(see panneau)"
+          check "Relay inactive en plein écran" false "$(see active)"
+
+          # Contre-épreuve : le relevé doit voir une vraie activation, sinon les « false » ne prouvent rien.
+          osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $pid) to true" \
+            || say "activation refusée par le système"
+          sleep 3
+          check "le relevé voit Relay activée" true "$(see active)"
 
           kill "$pid" || true
           cat preuve/relay.log
