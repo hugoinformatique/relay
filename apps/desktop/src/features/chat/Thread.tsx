@@ -1,4 +1,10 @@
-import { ArrowBendDownRight, Prohibit, Scissors, WarningCircle } from "@phosphor-icons/react";
+import {
+  ArrowBendDownRight,
+  ClockCounterClockwise,
+  Prohibit,
+  Scissors,
+  WarningCircle,
+} from "@phosphor-icons/react";
 import { memo, useMemo } from "react";
 import type { Chat, ChatItem } from "@/lib/api";
 import { t } from "@/lib/text";
@@ -20,13 +26,32 @@ const NOTICES = {
   error: WarningCircle,
 } as const;
 
-const Entry = memo(function Entry({ item: { content } }: { item: ChatItem }) {
+const Entry = memo(function Entry({
+  item: { content },
+  point,
+  onBack,
+}: {
+  item: ChatItem;
+  /** État des fichiers gardé avant cette demande. */
+  point?: string | undefined;
+  onBack?: ((point: string) => void) | undefined;
+}) {
   if (content.type === "user") {
-    return (
+    const bubble = (
       <div className={css.mine} data-selectable>
         <span className="visually-hidden">{text.you} : </span>
         {content.text}
         {content.images > 0 && <small>{text.images(content.images)}</small>}
+      </div>
+    );
+    if (!point || !onBack) return bubble;
+    return (
+      <div className={css.rewind}>
+        <button type="button" onClick={() => onBack(point)}>
+          <ClockCounterClockwise size={14} aria-hidden="true" />
+          {t.points.before}
+        </button>
+        {bubble}
       </div>
     );
   }
@@ -70,11 +95,16 @@ export function Thread({
   tool,
   outgoing = [],
   onAgent,
+  back,
+  onBack,
 }: {
   chat: Chat;
   tool: string;
   outgoing?: Outgoing[];
   onAgent: (id: string) => void;
+  /** Demandes avant lesquelles on peut revenir. */
+  back?: Map<string, string> | undefined;
+  onBack?: (point: string) => void;
 }) {
   const { items, busy, agents, requests } = chat;
   const blocks = useMemo(() => group(items), [items]);
@@ -83,7 +113,12 @@ export function Thread({
     <>
       {blocks.map((block, index) =>
         block.kind === "item" ? (
-          <Entry key={block.key} item={block.item} />
+          <Entry
+            key={block.key}
+            item={block.item}
+            point={back?.get(block.item.id)}
+            onBack={onBack}
+          />
         ) : (
           <Work
             key={block.key}

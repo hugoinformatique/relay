@@ -1,10 +1,12 @@
 import { GitMerge, GitPullRequest } from "@phosphor-icons/react";
+import { useCan } from "@/app/data";
 import { Page, Section } from "@/app/Page";
+import { IssueList, type OpenIssue } from "@/features/issues/IssueList";
 import type { Project, Pulls } from "@/lib/api";
 import { ago, when } from "@/lib/format";
 import { useAction, useLink } from "@/lib/server";
 import { t } from "@/lib/text";
-import { Button, FailureNotice, Spinner } from "@/ui";
+import { Button, FailureNotice, Segments, Spinner } from "@/ui";
 import { Access, Lead, useGitHubSignIn } from "./Access";
 import { group, standing, toneOf, usePulls, type Found } from "./pulls";
 import css from "./pulls.module.css";
@@ -13,22 +15,51 @@ const text = t.pulls;
 
 export type OpenPull = (project: string, number: number) => void;
 
-/** Ce que l'équipe propose, ce qui attend une relecture d'abord. */
+/** Ce que l'équipe propose, ce qui attend une relecture d'abord. Les tickets sont à côté. */
 export function PullsView({
   server,
   projects,
+  tab,
+  onTab,
   onOpen,
+  onIssue,
 }: {
   server: string;
   projects: Project[];
+  tab?: "issues" | undefined;
+  onTab: (tab: "issues" | undefined) => void;
   onOpen: OpenPull;
+  onIssue: OpenIssue;
 }) {
+  const tabbed = useCan(server)("issues") || tab === "issues";
+  const tabs = tabbed && (
+    <div className={css.tabs}>
+      <Segments
+        label={t.issues.tabs}
+        value={tab ?? "pulls"}
+        options={[
+          { value: "pulls", label: text.title },
+          { value: "issues", label: t.issues.tab },
+        ]}
+        onChange={(value) => onTab(value === "issues" ? "issues" : undefined)}
+      />
+    </div>
+  );
   const { data, error, refresh } = usePulls(server, 60_000);
   const signIn = useGitHubSignIn(server);
   const again = useAction(refresh);
   const offline = useLink(server).state === "offline";
   const failure = error ?? again.error;
   const ready = data?.access === "ready";
+  if (tab === "issues") {
+    return (
+      <Page title={text.title}>
+        {tabs}
+        <IssueList server={server} projects={projects} signIn={signIn} onOpen={onIssue} />
+        {signIn.terminal}
+      </Page>
+    );
+  }
   return (
     <Page
       title={text.title}
@@ -43,6 +74,7 @@ export function PullsView({
         )
       }
     >
+      {tabs}
       {failure?.code === "not_found" ? (
         <Lead title={text.access.outdatedTitle} body={text.access.outdatedBody} />
       ) : (

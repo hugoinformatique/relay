@@ -16,11 +16,13 @@ import { AddProject } from "@/features/projects/AddProject";
 import { useApps } from "@/features/ports/ports";
 import { GitPanel } from "@/features/projects/GitPanel";
 import { ProjectView } from "@/features/projects/ProjectView";
+import { IssueView } from "@/features/issues/IssueView";
 import { PullsView } from "@/features/pulls/PullsView";
 import { PullView } from "@/features/pulls/PullView";
 import { ReviewView } from "@/features/review/ReviewView";
 import { plan, type Preset } from "@/features/routines/plan";
 import { RoutinesView } from "@/features/routines/RoutinesView";
+import type { Found } from "@/features/search/search";
 import { ServicesView } from "@/features/services/ServicesView";
 import { TodayView } from "@/features/today/TodayView";
 import { SettingsView } from "@/features/settings/SettingsView";
@@ -139,6 +141,17 @@ export function Shell({
   };
   const [switching, setSwitching] = useState<{ id: string; account?: string }>();
   const moving = sessions.find((item) => item.id === switching?.id);
+  // Une conversation passée reprend dans son dossier et avec son compte, choisis par l'agent.
+  const resume = useAction(({ kind, conversation_id, account_id }: Found) =>
+    api<Session>(server.id, "POST", "/v1/conversations/open", {
+      kind,
+      conversation_id,
+      account_id,
+    }).then((session) => {
+      if (chats(session.kind)) change((now) => setMode(now, session.id, "chat"));
+      opened(session);
+    }),
+  );
 
   // Les onglets d'une session terminée, ici ou depuis un autre appareil, disparaissent.
   const tabs = layout.tabs.flatMap((id) => sessions.find((session) => session.id === id) ?? []);
@@ -162,6 +175,8 @@ export function Shell({
   const pullProject =
     view.kind === "pull" ? projects.find((item) => item.id === view.project) : undefined;
   const openPull = (project: string, number: number) => go({ kind: "pull", project, number });
+  const issueProject =
+    view.kind === "issue" ? projects.find((item) => item.id === view.project) : undefined;
   const [peeking, setPeeking] = useState(false);
   const inspecting = narrow ? peeking : layout.inspector;
   const inspected = Boolean(session && project?.git && inspecting);
@@ -175,6 +190,7 @@ export function Shell({
       return;
     }
     if (id === "palette") setOverlay((open) => (open === "palette" ? undefined : "palette"));
+    else if (id === "search") setOverlay("palette");
     else if (id === "session") setOverlay("session");
     else if (id === "terminal") launch.mutate({ kind: "shell", cwd: project?.path });
     else if (id === "close" && session) change((now) => closeTab(now, session.id));
@@ -264,7 +280,7 @@ export function Shell({
   const awake = useCallback(() => undefined, []);
   const install = () => go({ kind: "settings" });
   const apps = useApps(server.id);
-  const unseen = launch.error ?? reopen.error ?? apps.error;
+  const unseen = launch.error ?? reopen.error ?? resume.error ?? apps.error;
   return (
     <div
       className={css.window}
@@ -439,8 +455,26 @@ export function Shell({
                     onBack={() => go({ kind: "pulls" })}
                     onLaunch={launch.mutate}
                   />
-                ) : view.kind === "pulls" || view.kind === "pull" ? (
-                  <PullsView server={server.id} projects={projects} onOpen={openPull} />
+                ) : view.kind === "issue" && issueProject ? (
+                  <IssueView
+                    key={`${issueProject.id} ${view.number}`}
+                    server={server.id}
+                    project={issueProject}
+                    number={view.number}
+                    onBack={() => go({ kind: "pulls", tab: "issues" })}
+                    onPull={(number) => openPull(issueProject.id, number)}
+                    onSession={(id) => go({ kind: "session", id })}
+                    onStarted={opened}
+                  />
+                ) : view.kind === "pulls" || view.kind === "pull" || view.kind === "issue" ? (
+                  <PullsView
+                    server={server.id}
+                    projects={projects}
+                    tab={view.kind === "issue" ? "issues" : "tab" in view ? view.tab : undefined}
+                    onTab={(tab) => go({ kind: "pulls", tab })}
+                    onOpen={openPull}
+                    onIssue={(project, number) => go({ kind: "issue", project, number })}
+                  />
                 ) : view.kind === "today" ? (
                   <TodayView server={server.id} sessions={sessions} onShow={go} onOpened={opened} />
                 ) : view.kind === "routines" ? (
@@ -502,7 +536,12 @@ export function Shell({
                 )}
               </div>
             )}
-            {unseen && !overlay && (
+            {resume.isPending && (
+              <div className={`glass ${css.alert}`} role="status">
+                {t.search.opening}
+              </div>
+            )}
+            {unseen && !overlay && !resume.isPending && (
               <div className={`glass ${css.alert}`}>
                 <FailureNotice
                   failure={unseen}
@@ -512,6 +551,7 @@ export function Shell({
                       onClick={() => {
                         launch.reset();
                         reopen.reset();
+                        resume.reset();
                         apps.reset();
                       }}
                     >
@@ -578,6 +618,11 @@ export function Shell({
           onLaunch={launch.mutate}
           onNewSession={() => setOverlay("session")}
           onAddProject={() => setOverlay("project")}
+          onConversation={(found) => {
+            if (sessions.some(({ id }) => id === found.session_id)) {
+              go({ kind: "session", id: found.session_id ?? "" });
+            } else resume.mutate(found);
+          }}
           onClose={() => setOverlay(undefined)}
         />
       )}

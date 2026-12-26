@@ -32,6 +32,7 @@ function palette() {
         others={[]}
         onServer={() => undefined}
         onAddServer={() => undefined}
+        onConversation={() => undefined}
         server="s"
         sessions={[]}
         projects={[project]}

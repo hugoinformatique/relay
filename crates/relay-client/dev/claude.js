@@ -361,7 +361,10 @@ function converse() {
         fs.writeFileSync(path.join(agents, name), JSON.stringify({ ...meta, finished: true }));
       }
     }
-    if (word === "question") await question();
+    if (word === "écriture") {
+      fs.appendFileSync(path.join(cwd, "src/horaires.ts"), "export const dimanche = [];\n");
+      await stream("J'ai ajouté le dimanche aux horaires.");
+    } else if (word === "question") await question();
     else if (word === "autorisation") await approval();
     else if (word === "plan") await plan();
     else if (word === "équipe") await team();

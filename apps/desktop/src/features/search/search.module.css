@@ -1,0 +1,70 @@
+.note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+/* La palette dessine des lignes d'une hauteur : celles-ci en ont deux ou trois. */
+.row.row {
+  align-items: flex-start;
+  padding: 7px 14px 8px;
+}
+
+.row.row svg {
+  margin-top: 2px;
+}
+
+.what {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.name,
+.meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.meta {
+  flex: 0 1 auto;
+  max-width: 55%;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: var(--text-s);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+/* La graisse dit ce qui correspond : la couleur n'y est pour rien. */
+.excerpt mark {
+  background: none;
+  font-weight: 700;
+  color: var(--ink);
+}

@@ -2,11 +2,15 @@ import { ArrowDown, ArrowLeft, Robot } from "@phosphor-icons/react";
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
   type RefObject,
 } from "react";
+import { useCan } from "@/app/data";
+import { anchors, keepsPoints, usePoints } from "@/features/points/points";
+import { PointsDialog } from "@/features/points/PointsDialog";
 import { limitOf } from "@/features/usage/advice";
 import { accountOf, useQuotas } from "@/features/usage/quotas";
 import type { Chat, ChatAgent, Session } from "@/lib/api";
@@ -156,6 +160,19 @@ export function ChatView({
   const dock = useRef<HTMLDivElement>(null);
   const { scroller, away, toBottom, hold } = useBottom(agent ?? "", chat?.items[0]?.id);
   useSwell(dock, frame, chat?.requests[0]?.id);
+
+  const asked = chat?.items.findLast(({ content }) => content.type === "user")?.id;
+  const kept = usePoints(
+    server,
+    session.id,
+    useCan(server)("sessions.points") && keepsPoints(session),
+    asked,
+  ).data;
+  const back = useMemo(
+    () => (kept?.access === "ready" ? anchors(kept.items, chat?.items ?? []) : undefined),
+    [kept, chat?.items],
+  );
+  const [going, setGoing] = useState<string>();
 
   const settled =
     failure !== undefined ||
@@ -350,11 +367,28 @@ export function ChatView({
                 </div>
               )}
               {empty && <Empty title={text.emptyTitle(tool)}>{text.emptyBody}</Empty>}
-              {chat && <Thread chat={chat} tool={tool} outgoing={outgoing} onAgent={onAgent} />}
+              {chat && (
+                <Thread
+                  chat={chat}
+                  tool={tool}
+                  outgoing={outgoing}
+                  onAgent={onAgent}
+                  back={back}
+                  onBack={setGoing}
+                />
+              )}
             </>
           )}
         </div>
       </div>
+      {going && (
+        <PointsDialog
+          server={server}
+          session={session}
+          point={going}
+          onClose={() => setGoing(undefined)}
+        />
+      )}
       <div className={css.dock}>
         <div className={css.above}>
           {agents.length > 0 && (

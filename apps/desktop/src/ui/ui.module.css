@@ -382,6 +382,10 @@
   transition: opacity 200ms var(--out);
 }
 
+.dialog.wide {
+  width: min(660px, calc(100vw - 48px));
+}
+
 .dialog[data-starting-style],
 .dialog[data-ending-style] {
   opacity: 0;
@@ -390,6 +394,13 @@
 /* Une goutte sort du bouton touché et devient la fenêtre : le contenu attend qu'elle arrive. */
 .dialog[data-poured="coming"] {
   opacity: 0;
+  transition: none;
+}
+
+/* Une étape en remplace une autre : ni la fenêtre ni le voile ne recommencent. */
+.dialog[data-swapped],
+.backdrop:has(~ .dialog[data-swapped]) {
+  opacity: 1;
   transition: none;
 }
 

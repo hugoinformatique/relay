@@ -17,6 +17,9 @@ import { services } from "./services";
 import { shell } from "./shell";
 import { usage } from "./usage";
 import { voice } from "./voice";
+import { issueFailures, issues } from "./issues";
+import { pointFailures, points } from "./points";
+import { search, searchFailures } from "./search";
 
 const failures: Record<string, { what: string; fix: string }> = {
   unreachable: {
@@ -586,6 +589,9 @@ const failures: Record<string, { what: string; fix: string }> = {
   ...routines.failures,
   ...prompts.failures,
   ...today.failures,
+  ...pointFailures,
+  ...searchFailures,
+  ...issueFailures,
 };
 
 export const fr = {
@@ -983,5 +989,8 @@ export const fr = {
   services,
   voice,
   panel,
+  points,
+  search,
+  issues,
   plural,
 };

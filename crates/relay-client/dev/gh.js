@@ -209,6 +209,53 @@ Reste à décider : faut-il aussi prévenir le matin même ?`,
   },
 ];
 
+// Tickets inventés. `~/.demo/issues.json` les remplace : les parcours y mettent des cas pénibles.
+const custom = path.join(demo, "issues.json");
+const ISSUES = fs.existsSync(custom)
+  ? JSON.parse(fs.readFileSync(custom, "utf8"))
+  : [
+      {
+        number: 21,
+        title: "Le créneau du samedi reste proposé quand l'atelier est fermé",
+        author: "noa",
+        assignees: [ME],
+        labels: ["anomalie", "réservation"],
+        hours: 5,
+        body: "Les jours fériés, le formulaire propose encore 9h à 12h.\n\n1. ouvrir la page de réservation\n2. choisir le 1er mai\n\nUn créneau apparaît alors que l'atelier est fermé.",
+        comments: [
+          comment("sacha", "Vu aussi le 8 mai, avec deux réservations.", 3),
+        ],
+      },
+      {
+        number: 18,
+        title: "Afficher le prix d'une révision avant de réserver",
+        author: "sacha",
+        labels: ["amélioration"],
+        hours: 30,
+        body: "Les clients appellent pour connaître le prix.",
+        pulls: [14],
+      },
+    ];
+
+function ticket(issue) {
+  return {
+    number: issue.number,
+    title: issue.title,
+    url: `https://github.com/exemple/atelier-velo/issues/${issue.number}`,
+    createdAt: ago(issue.hours + 26),
+    updatedAt: ago(issue.hours),
+    author: { login: issue.author },
+    assignees: { nodes: (issue.assignees ?? []).map((login) => ({ login })) },
+    labels: {
+      nodes: (issue.labels ?? []).map((name) => ({ name, color: "46627f" })),
+    },
+    comments: { totalCount: (issue.comments ?? []).length },
+    closedByPullRequestsReferences: {
+      nodes: (issue.pulls ?? []).map((number) => ({ number, state: "OPEN" })),
+    },
+  };
+}
+
 function node(pull) {
   const { merged, opinion } = state[pull.number] ?? {};
   const mine =
@@ -328,7 +375,38 @@ else if (fs.existsSync(signedOut))
   refuse("To get started with GitHub CLI, please run:  gh auth login", 4);
 else if (command === "api" && action === "graphql") {
   const viewer = { login: ME };
-  if (field("number")) {
+  const query = field("query") ?? "";
+  if (query.includes("issue(number:")) {
+    const issue = ISSUES.find((one) => one.number === Number(field("number")));
+    print({
+      data: {
+        viewer,
+        repository: {
+          issue: issue
+            ? {
+                ...ticket(issue),
+                state: "OPEN",
+                body: issue.body ?? "",
+                comments: {
+                  totalCount: (issue.comments ?? []).length,
+                  nodes: issue.comments ?? [],
+                },
+              }
+            : null,
+        },
+      },
+    });
+  } else if (query.includes("fragment ticket on Issue")) {
+    print({
+      data: {
+        viewer,
+        r0: {
+          hasIssuesEnabled: true,
+          issues: { totalCount: ISSUES.length, nodes: ISSUES.map(ticket) },
+        },
+      },
+    });
+  } else if (field("number")) {
     print({
       data: {
         viewer,
