@@ -6,7 +6,8 @@ import type { AppState, Server } from "@/lib/api";
 import { client } from "@/lib/server";
 import { setTransport, type Transport } from "@/lib/transport";
 import { NewsDialog } from "./NewsDialog";
-import { announced, unseen, type Release } from "./notes";
+import { destination } from "./open";
+import { announced, RELEASES, unseen, type Release } from "./notes";
 import { useNews } from "./useNews";
 
 const release = (version: string, items: Release["items"] = []): Release => ({
@@ -116,4 +117,10 @@ test("« Essayer » ouvre l'écran nommé, et un nom inconnu n'a pas de bouton",
   await userEvent.click(screen.getByRole("button", { name: "Essayer : Connu" }));
   expect(close).toHaveBeenCalledOnce();
   expect(show).toHaveBeenCalledWith({ kind: "usage" });
+});
+
+test("chaque écran nommé dans les notes publiées s'ouvre vraiment", () => {
+  const named = RELEASES.flatMap(({ items }) => items.flatMap(({ open }) => open ?? []));
+  expect(named.length).toBeGreaterThan(0);
+  expect(named.filter((name) => !destination(name))).toEqual([]);
 });

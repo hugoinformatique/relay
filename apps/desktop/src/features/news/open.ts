@@ -28,6 +28,13 @@ const PLACES: Record<string, (places: Places) => void> = {
   },
   usage: (places) => places.show({ kind: "usage" }),
   pulls: (places) => places.show({ kind: "pulls" }),
+  issues: (places) => places.show({ kind: "pulls", tab: "issues" }),
+  routines: (places) => places.show({ kind: "routines" }),
+  today: (places) => places.show({ kind: "today" }),
+  prompts: (places) => {
+    places.show({ kind: "settings" });
+    reveal(t.prompts.title);
+  },
   library: (places) => places.show({ kind: "library" }),
   config: (places) => places.show({ kind: "config" }),
   services: (places) => places.show({ kind: "services" }),

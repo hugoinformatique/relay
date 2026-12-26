@@ -45,7 +45,7 @@ export const issues = {
   give: "Confier à un agent",
   dialog: {
     title: "Confier ce ticket à un agent",
-    what: "Relay ouvre une session dans une copie du projet, sur sa propre branche. L’agent corrige, vérifie, puis ouvre une pull request. Il ne la fusionne jamais.",
+    what: "Relay ouvre une session dans une copie du projet, sur sa propre branche. L’agent corrige, vérifie, puis ouvre une pull request, avec la consigne de ne pas la fusionner.",
     strangers: "N’importe qui peut écrire un ticket. Relisez-le avant de le confier.",
     tool: "Outil",
     account: "Compte",

@@ -31,7 +31,7 @@ test("tickets : lire un ticket et le confier à un agent dans une copie", async 
   await shoot(page, "tickets-detail");
   await page.getByRole("button", { name: "Confier à un agent" }).click();
   const dialog = page.getByRole("dialog", { name: "Confier ce ticket à un agent" });
-  await expect(dialog).toContainText("Il ne la fusionne jamais");
+  await expect(dialog).toContainText("la consigne de ne pas la fusionner");
   await dialog.getByLabel("Vos consignes, facultatives").fill("Commence par un test");
   await shoot(page, "tickets-confier");
   await dialog.getByRole("button", { name: "Confier le ticket" }).click();
