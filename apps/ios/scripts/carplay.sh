@@ -26,7 +26,7 @@ if want:
     if rights != read("Config/App.entitlements"):
         problems.append(f"{used} et Config/App.entitlements ont divergé")
     if [s.get("UISceneDelegateClassName") for s in scenes.get(role, [])] != ["Relay.CarPlaySceneDelegate"]:
-        problems.append("la scène CarPlay manque dans Info.plist")
+        problems.append(f"la scène CarPlay manque dans Info.plist, qui déclare : {app.get('UIApplicationSceneManifest')}")
 else:
     if any("carplay" in name.lower() for name in rights):
         problems.append(f"l'app par défaut serait signée avec un droit CarPlay ({used})")
