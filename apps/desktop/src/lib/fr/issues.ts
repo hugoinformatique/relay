@@ -64,6 +64,6 @@ export const issueFailures = {
   },
   issue_in_progress: {
     what: "Une session s’occupe déjà de ce ticket",
-    fix: "Ouvrez-la depuis le ticket, ou terminez-la avant d’en lancer une autre.",
+    fix: "Ouvrez-la, ou terminez-la avant d’en lancer une autre.",
   },
 };

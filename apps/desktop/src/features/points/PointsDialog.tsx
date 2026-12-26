@@ -4,7 +4,7 @@ import { labelOf } from "@/app/layout";
 import { addDraft, dropDraft } from "@/features/chat/Composer";
 import { Diff, Sums } from "@/features/chat/Diff";
 import type { Schemas, Session } from "@/lib/api";
-import { when } from "@/lib/format";
+import { moment } from "@/lib/format";
 import { useAction, useLink } from "@/lib/server";
 import { t } from "@/lib/text";
 import type { Failure } from "@/lib/transport";
@@ -111,7 +111,7 @@ export function PointsDialog({
             {list.data.items.map((item) => (
               <li key={item.id}>
                 <button type="button" onClick={() => setStep({ at: "point", id: item.id })}>
-                  <time dateTime={new Date(item.at_ms).toISOString()}>{when(item.at_ms)}</time>
+                  <time dateTime={new Date(item.at_ms).toISOString()}>{moment(item.at_ms)}</time>
                   <span>{nameOf(item)}</span>
                 </button>
               </li>
@@ -173,7 +173,7 @@ function Preview({
           </Button>
           {data && data.files_total > 0 && (
             <Button variant="primary" busy={run.isPending} onClick={confirm}>
-              {text.confirm}
+              {run.error ? t.common.retry : text.confirm}
             </Button>
           )}
         </>
@@ -201,7 +201,7 @@ function Changes({ server, detail }: { server: string; detail: PointDetail }) {
   return (
     <>
       <p className={css.asked}>
-        <span>{when(detail.at_ms)}</span>
+        <span>{moment(detail.at_ms)}</span>
         <strong>{text.quoted(nameOf(detail))}</strong>
       </p>
       <p>{text.conversation}</p>

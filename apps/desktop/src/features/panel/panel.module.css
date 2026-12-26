@@ -202,13 +202,13 @@
   max-height: none;
 }
 
-/* La suite d'une ligne de fichier s'aligne sous son texte, après le numéro. */
+/* La suite d'une ligne de fichier s'aligne sous son texte, après le numéro et le signe. */
 .panel [data-answers] pre > span[data-sign] {
-  padding-left: 56px;
-  text-indent: -56px;
+  padding-left: 62px;
+  text-indent: -62px;
 }
 
-.panel [data-answers] pre i {
+.panel [data-answers] pre :is(i, b) {
   text-indent: 0;
 }
 

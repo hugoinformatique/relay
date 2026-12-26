@@ -13,7 +13,7 @@ export const panel = {
     asking: "À répondre",
     working: "Au travail",
     done: "Terminé",
-    recent: "Conversations récentes",
+    recent: "Sessions récentes",
   },
   state: {
     asking: "Attend votre réponse",
@@ -26,7 +26,7 @@ export const panel = {
   noServerTitle: "Aucun serveur",
   noServerBody: "Ajoutez un serveur dans Relay pour suivre vos agents d’ici.",
   emptyTitle: "Aucune session",
-  emptyBody: "Vos conversations apparaîtront ici.",
+  emptyBody: "Vos sessions apparaîtront ici.",
   offline: "Hors ligne",
   offlineServer: (name: string) => `${name} est hors ligne`,
   offlineBody: "Ses sessions reviendront avec la liaison.",

@@ -3,6 +3,7 @@ import { Request } from "@/features/chat/Request";
 import { useConversation } from "@/features/chat/data";
 import { labelOf, chats } from "@/app/layout";
 import type { Server } from "@/lib/api";
+import { ago } from "@/lib/format";
 import { t } from "@/lib/text";
 import { Button, Empty, FailureNotice, Notice } from "@/ui";
 import { arrange, GROUPS, useSessionsOf, usePulse, type Entry, type Group } from "./data";
@@ -108,6 +109,8 @@ function Row({
 }) {
   const talks = chats(session.kind);
   const folder = (session.project_path ?? session.cwd).split("/").filter(Boolean).at(-1);
+  // Deux sessions du même dossier portent souvent le même nom.
+  const last = group === "done" || group === "recent" ? session.last_activity_ms : null;
   const state =
     group === "recent" ? (session.state === "interrupted" ? text.state.interrupted : null) : null;
   return (
@@ -123,7 +126,9 @@ function Row({
     >
       <strong>{labelOf(session)}</strong>
       <small>
-        {[folder, many && server.name, state, !talks && text.terminal].filter(Boolean).join(" · ")}
+        {[folder, many && server.name, state, !talks && text.terminal, last != null && ago(last)]
+          .filter(Boolean)
+          .join(" · ")}
       </small>
     </button>
   );

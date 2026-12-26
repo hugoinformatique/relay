@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ago, gigabytes, tilde, when } from "./format";
+import { ago, gigabytes, moment, tilde, when } from "./format";
 
 const now = new Date(2026, 11, 22, 15, 30).getTime();
 const at = (day: number, hour: number, minute = 0) =>
@@ -19,6 +19,12 @@ describe("dates", () => {
     expect(when(at(23, 9), now)).toBe("demain à 09:00");
     expect(when(at(24, 9), now)).toBe("jeudi à 09:00");
     expect(when(at(30, 9), now)).toBe("30 déc. à 09:00");
+  });
+
+  it("commence une ligne par le jour, jamais par « à »", () => {
+    expect(moment(at(22, 12, 49), now)).toBe("Aujourd’hui à 12:49");
+    expect(moment(at(21, 9), now)).toBe("Hier à 09:00");
+    expect(moment(at(18, 9), now)).toBe("18 déc. à 09:00");
   });
 });
 

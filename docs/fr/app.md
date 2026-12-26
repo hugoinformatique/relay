@@ -369,7 +369,7 @@ animations » est activé sur le Mac. L'icône ne suit que Claude Code et Codex.
 ### Le panneau
 
 Un clic sur l'icône ouvre un panneau, sans quitter l'application en cours, plein écran compris. Il réunit les sessions de
-tous les serveurs : « À répondre », « Au travail », « Terminé » et « Conversations récentes ».
+tous les serveurs : « À répondre », « Au travail », « Terminé » et « Sessions récentes ».
 
 - Les questions et les autorisations se règlent directement dans la liste.
 - Une conversation s'ouvre dans le panneau : lire, écrire, joindre une image, dicter.

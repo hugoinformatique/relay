@@ -118,7 +118,9 @@ function Detail({
           server={server}
           project={project.id}
           number={issue.number}
+          session={session}
           onStarted={onStarted}
+          onSession={onSession}
           onClose={() => setGiving(false)}
         />
       )}

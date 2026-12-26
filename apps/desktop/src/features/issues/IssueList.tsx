@@ -126,8 +126,12 @@ function Lists({
         }
         body={text.verdict.body}
       />
+      {groups.mine.length === 0 && count > 0 && (
+        <ul className={css.list}>{groups.others.map(row)}</ul>
+      )}
       {(["mine", "others"] as const).map(
         (key) =>
+          groups.mine.length > 0 &&
           groups[key].length > 0 && (
             <Section key={key} title={text.groups[key]}>
               <ul className={css.list}>{groups[key].map(row)}</ul>

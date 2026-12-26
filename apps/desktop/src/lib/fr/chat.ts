@@ -55,6 +55,8 @@ export const chat = {
   tasks: (done: number, total: number) => `${done} sur ${total}`,
   taskStates: { pending: "à faire", active: "en cours", done: "faite" },
   truncated: "Suite visible dans le terminal",
+  /** Une image d'un texte, montrée comme un lien. GitHub nomme « image » celles qui n'ont pas de nom. */
+  image: (name: string) => (/^(image)?$/i.test(name.trim()) ? "Image" : `Image : ${name.trim()}`),
   noAnswer: "Sans réponse",
   lines: (added: number, removed: number) =>
     `${plural(added, "ligne ajoutée", "lignes ajoutées")}, ${plural(removed, "ligne retirée", "lignes retirées")}`,

@@ -131,8 +131,11 @@ test("points : une session au travail refuse le retour, sans toucher aux fichier
 
   await page.getByRole("button", { name: "Revenir avant cette demande" }).nth(1).click();
   const dialog = page.getByRole("dialog", { name: "Revenir avant cette demande" });
+  // La ligne ajoutée depuis se lit sans la couleur.
+  await expect(dialog.locator('pre [data-sign="-"] b').first()).toHaveText("−");
   await dialog.getByRole("button", { name: "Revenir à cet état" }).click();
   await expect(dialog.getByRole("alert")).toContainText("Une session travaille dans ce dossier");
+  await expect(dialog.getByRole("button", { name: "Réessayer" })).toBeEnabled();
   await shoot(page, "points-refus");
   expect(await hours(stage)).toBe(after);
 });

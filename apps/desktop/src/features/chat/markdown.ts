@@ -3,6 +3,8 @@
  * du texte. Un bloc de code encore ouvert, pendant que la réponse arrive, est déjà un bloc de code.
  */
 
+import { t } from "@/lib/text";
+
 export type Inline =
   | { type: "text"; text: string }
   | { type: "code"; text: string }
@@ -164,6 +166,7 @@ const interrupts = (line: string) =>
 
 const INLINE = [
   { type: "code", at: /(`+)([\s\S]*?[^`])\1(?!`)/ },
+  { type: "image", at: /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/ },
   { type: "link", at: /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/ },
   { type: "url", at: /https?:\/\/[^\s<>()`"]+[^\s<>()`".,;:!?]/ },
   { type: "strong", at: /\*\*(?=\S)([\s\S]*?\S)\*\*/ },
@@ -186,6 +189,13 @@ export function inline(source: string): Inline[] {
   const node = (): Inline => {
     if (type === "code") return { type, text: second };
     if (type === "link") return { type, href: second, children: inline(first) };
+    // Une image n'est pas chargée : elle vient d'ailleurs. Son lien l'ouvre dans le navigateur.
+    if (type === "image")
+      return {
+        type: "link",
+        href: second,
+        children: [{ type: "text", text: t.chat.image(first) }],
+      };
     if (type === "url")
       return { type: "link", href: whole, children: [{ type: "text", text: whole }] };
     return { type, children: inline(first || second) };

@@ -362,8 +362,8 @@ is on for the Mac. The icon only follows Claude Code and Codex.
 ### The panel
 
 Clicking the icon opens a panel without leaving the app you are in, full screen included. It gathers the sessions of all
-servers: "À répondre" (to answer), "Au travail" (at work), "Terminé" (finished) and "Conversations récentes" (recent
-conversations).
+servers: "À répondre" (to answer), "Au travail" (at work), "Terminé" (finished) and "Sessions récentes" (recent
+sessions).
 
 - Questions and permission requests are answered right in the list.
 - A conversation opens in the panel: read, write, attach an image, dictate.

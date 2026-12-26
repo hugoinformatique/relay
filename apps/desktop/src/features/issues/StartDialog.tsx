@@ -15,13 +15,18 @@ export function StartDialog({
   server,
   project,
   number,
+  session,
   onStarted,
+  onSession,
   onClose,
 }: {
   server: string;
   project: string;
   number: number;
+  /** Celle qui s'en est chargée entre-temps. */
+  session: Session | undefined;
   onStarted: (session: Session) => void;
+  onSession: (id: string) => void;
   onClose: () => void;
 }) {
   const id = useId();
@@ -43,7 +48,7 @@ export function StartDialog({
     });
   });
   const submit = () => {
-    if (chosen && !send.isPending) {
+    if (chosen && !session && !send.isPending) {
       send.mutate(undefined, {
         // Refusé ou non, le ticket a pu changer de mains : on le relit.
         onSettled: () => void reread(server),
@@ -64,9 +69,21 @@ export function StartDialog({
           <Button variant="plain" onClick={onClose}>
             {t.common.cancel}
           </Button>
-          <Button variant="primary" busy={send.isPending} disabled={!chosen} onClick={submit}>
-            {text.confirm}
-          </Button>
+          {session && !send.isPending ? (
+            <Button
+              variant="primary"
+              onClick={() => {
+                onClose();
+                onSession(session.id);
+              }}
+            >
+              {t.issues.openSession}
+            </Button>
+          ) : (
+            <Button variant="primary" busy={send.isPending} disabled={!chosen} onClick={submit}>
+              {text.confirm}
+            </Button>
+          )}
         </>
       }
     >

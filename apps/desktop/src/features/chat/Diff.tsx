@@ -54,6 +54,7 @@ export function Diff({ file, bare = false }: { file: FileChange; bare?: boolean 
           ) : (
             <span key={index} data-sign={row.sign}>
               <i aria-hidden="true">{row.number}</i>
+              <b>{row.sign === "-" ? "−" : row.sign}</b>
               {row.text || " "}
             </span>
           ),

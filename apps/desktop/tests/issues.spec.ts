@@ -108,8 +108,11 @@ test("tickets : un ticket pris entre-temps est refusé, textes pénibles compris
   });
   await dialog.getByRole("button", { name: "Confier le ticket" }).click();
   await expect(dialog.getByRole("alert")).toContainText("Une session s’occupe déjà de ce ticket");
+  await expect(dialog.getByRole("button", { name: "Ouvrir la session" })).toBeVisible();
   await shoot(page, "tickets-deja-pris");
-  // La fiche relue propose la session ouverte ailleurs à la place.
-  await dialog.getByRole("button", { name: "Annuler" }).click();
-  await expect(page.getByRole("button", { name: "Ouvrir la session" })).toBeVisible();
+  // La fiche relue propose la session ouverte ailleurs à la place, sans sortir de la fenêtre.
+  await expect(dialog.getByRole("button", { name: "Confier le ticket" })).toBeHidden();
+  await dialog.getByRole("button", { name: "Ouvrir la session" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("log", { name: "Conversation" })).toBeVisible();
 });

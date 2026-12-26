@@ -124,12 +124,21 @@ export function discussion(pull: PullDetail): { open: Remark[]; settled: Remark[
   };
 }
 
+const IMAGE = /(```[\s\S]*?(?:```|$)|`[^`\n]*`)|<img\b[^>]*>/gi;
+
 const HTML =
   /(```[\s\S]*?(?:```|$)|`[^`\n]*`)|<!--[\s\S]*?(?:-->|$)|(<br\s*\/?>)|<\/?(?:details|summary|sub|sup|picture|source|img|p|div|span|a|b|i|u|strong|em|kbd|table|thead|tbody|tr|td|th|h[1-6]|ul|ol|li|hr|center|font)\b[^>]*>/gi;
 
 /** Texte écrit sur GitHub, sans les balises que Relay n'interprète pas. Le code reste tel quel. */
 export const readable = (body: string): string =>
   body
+    // GitHub écrit en HTML les captures collées : sans cela, elles disparaîtraient avec les balises.
+    .replace(IMAGE, (tag, code?: string) => {
+      const part = (name: string) =>
+        new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)`, "i").exec(tag)?.[1];
+      const src = part("src");
+      return code ?? (src ? `![${(part("alt") ?? "").replace(/[[\]]/g, "")}](${src})` : "");
+    })
     .replace(HTML, (_, code?: string, line?: string) => code ?? (line ? "\n" : ""))
     .replace(/\n{3,}/g, "\n\n")
     .trim();

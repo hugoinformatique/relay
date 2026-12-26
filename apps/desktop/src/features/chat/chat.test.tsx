@@ -127,6 +127,22 @@ describe("Markdown", () => {
     expect(blocks[6]).toMatchObject({ language: "ts", text: "const a = 1;" });
   });
 
+  test("une image devient un lien, qu'elle ait un nom ou non", () => {
+    const link = (text: string) => ({
+      type: "link",
+      href: "https://exemple.fr/a.png",
+      children: [{ type: "text", text }],
+    });
+    expect(inline("voir ![](https://exemple.fr/a.png)")).toEqual([
+      { type: "text", text: "voir " },
+      link("Image"),
+    ]);
+    expect(inline("![image](https://exemple.fr/a.png)")).toEqual([link("Image")]);
+    expect(inline('![Le panier](https://exemple.fr/a.png "vue")')).toEqual([
+      link("Image : Le panier"),
+    ]);
+  });
+
   test("le texte reste du texte", () => {
     expect(inline("<b>a_b_c</b> 2 * 3 * 4")).toEqual([
       { type: "text", text: "<b>a_b_c</b> 2 * 3 * 4" },

@@ -142,6 +142,15 @@ test("une pull request n'apparaît qu'une fois, même avec deux copies du dépô
   expect(group(pulls, "ailleurs").asked).toEqual([]);
 });
 
+test("une capture collée sur GitHub reste, comme un lien", () => {
+  expect(
+    readable('Avant\n<img width="300" alt="Le [panier]" src="https://exemple.fr/a.png" />\n'),
+  ).toBe("Avant\n![Le panier](https://exemple.fr/a.png)");
+  expect(readable("<img src='https://exemple.fr/a.png'>")).toBe("![](https://exemple.fr/a.png)");
+  expect(readable('`<img src="a.png">`')).toBe('`<img src="a.png">`');
+  expect(readable('<img alt="sans adresse">')).toBe("");
+});
+
 test("les balises de GitHub disparaissent, le code reste intact", () => {
   expect(readable("<!-- modèle\n`x` -->\n<details><summary>Plus</summary>\n\nTexte<br>suite")).toBe(
     "Plus\n\nTexte\nsuite",

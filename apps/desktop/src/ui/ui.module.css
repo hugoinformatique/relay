@@ -267,6 +267,10 @@
   gap: 2px;
 }
 
+.notice strong {
+  text-wrap: balance;
+}
+
 .notice p {
   color: var(--ink-2);
 }

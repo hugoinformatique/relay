@@ -36,6 +36,14 @@ export function when(at: number, now = Date.now()): string {
   return `${day.format(at)} ${hour}`;
 }
 
+/** Le même moment en tête de ligne : « Aujourd’hui à 18:40 », « Hier à 09:12 ». */
+export function moment(at: number, now = Date.now()): string {
+  const said = when(at, now);
+  return said.startsWith("à ")
+    ? `Aujourd’hui ${said}`
+    : said.charAt(0).toUpperCase() + said.slice(1);
+}
+
 export function count(value: number): string {
   return compact.format(value);
 }
