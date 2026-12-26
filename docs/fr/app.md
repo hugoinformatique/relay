@@ -55,7 +55,8 @@ configuration ; « Revenir à… » en sort, et la liste garde la configuration 
 serveur.
 
 - L'app reste reliée à tous vos serveurs. Un nombre à côté du nom compte les sessions qui vous attendent sur les autres.
-- Les notifications et la barre de menus couvrent tous les serveurs. Un clic ouvre la session, sur le bon.
+- Les notifications et la [barre de menus](#dans-la-barre-de-menus) couvrent tous les serveurs. Un clic sur une
+  notification ouvre la session, sur le bon.
 - Chaque serveur garde ses onglets, ses réglages, ses comptes et ses skills.
 
 ### Choisir un VPS
@@ -179,6 +180,15 @@ réessaie toutes les 30 minutes. Un changement de compte relance la suite sans a
 Cinquante demandes au plus par session. Un sous-agent encore annoncé au travail 30 minutes après la réponse de l'agent ne
 retient plus la suite. Essayé avec un outil simulé ; la reprise après une vraie limite reste à prouver.
 
+### Réutiliser une demande
+
+Le signet à côté du champ ouvre **Demandes enregistrées**. Tapez pour filtrer, puis Entrée : la demande s'ajoute à votre
+brouillon, rien ne part. « Enregistrer cette demande » garde ce que vous venez d'écrire.
+
+Elles sont gardées sur le serveur, les mêmes pour tous les Mac reliés. Chacune vaut partout ou pour un projet. Elles se
+modifient dans **Réglages**, où un bouton en fait aussi une [tâche programmée](#tâches-programmées). Deux cents au plus.
+L'app iPhone ne les affiche pas encore.
+
 ### Travailler dans une copie, ou en équipe
 
 Deux agents dans le même dossier écrivent dans les mêmes fichiers. Le menu « + » d'un projet propose « Dans une copie ou en
@@ -258,7 +268,73 @@ d'une session et sur la page du projet ; pour une copie de travail, sur sa ligne
 - Les contrôles du projet (hooks Git) s'appliquent. S'ils refusent, leur réponse s'affiche et vous pouvez la confier à
   l'agent. Rien n'est enregistré à moitié.
 - Le commit porte le nom réglé dans Git sur le serveur. Il y reste : rien n'est envoyé à GitHub.
-- Relay n'annule aucune modification. Une fusion en cours se termine dans le terminal.
+- Cet écran n'annule aucune modification : voir [Revenir en arrière](#revenir-en-arrière). Une fusion en cours se termine
+  dans le terminal.
+
+## Revenir en arrière
+
+Avant chaque demande à Claude Code ou Codex, Relay garde l'état des fichiers du projet dans Git. **Revenir avant cette
+demande**, sur un message du chat, ou **Retour en arrière**, dans le menu de la session, montre d'abord les fichiers qui
+changeront. **Revenir à cet état** les rétablit.
+
+- **La conversation ne recule pas.** L'agent se souvient de ce qu'il a fait. Un message pour le prévenir attend dans la
+  saisie et ne part que si vous l'envoyez.
+- **Un retour s'annule** : « Annuler ce retour » reprend l'état d'avant.
+- Ni la branche, ni les commits, ni l'index ne changent.
+- Le retour est refusé tant qu'une session du même dossier travaille ou attend une réponse. Une commande lancée dans un
+  simple terminal n'est pas détectée.
+- Si d'autres sessions partagent le dossier, l'app les nomme : ce qu'elles ont changé depuis sera aussi défait.
+
+Ce qui est gardé, et ses limites :
+
+- il faut un dépôt Git avec au moins un commit ;
+- les fichiers ignorés par Git, les sous-modules et les dépôts imbriqués ne sont jamais touchés ;
+- un fichier non suivi de plus de 20 Mo n'est pas gardé. Au-delà de 500 Mo ou de 20 000 fichiers non suivis, aucun état
+  n'est gardé ;
+- 40 états par session, pendant 14 jours. Ils disparaissent quand vous terminez la session ;
+- la demande n'attend pas plus de 3 secondes, 1,5 seconde quand elle est tapée dans Claude Code. Passé ce délai, elle
+  part sans état gardé ;
+- pour une demande tapée dans le terminal de Codex, l'état est pris quand le tour commence, sans le texte ;
+- des permissions d'un fichier, seul le droit d'exécution est rétabli ;
+- les états sont des références `refs/relay/points` du dépôt : un `git push` ordinaire les laisse, `git push --mirror` les
+  envoie et `git log --all` les montre. Désinstaller l'agent ne les retire pas.
+
+L'app iPhone n'a pas cet écran. Essayé avec des outils simulés et de vrais dépôts Git ; sur un Mac et avec de vrais agents,
+cela reste à prouver.
+
+## Tâches programmées
+
+**Tâches programmées**, au bas de la barre latérale. Une tâche envoie une demande à Claude Code ou Codex à l'heure dite :
+**Une fois**, **Certains jours** ou **Chaque mois**. C'est le serveur qui la lance, Mac fermé compris.
+
+- Elle ouvre une session ordinaire : **les autorisations attendent votre réponse**.
+- Elle travaille **Dans le dossier**, ou **Dans une copie**, toujours la même, avec sa branche.
+- Un mois plus court passe son dernier jour. L'heure est celle du fuseau de l'appareil qui a enregistré la tâche.
+- Un serveur éteint : avec plus d'une heure de retard, le passage est noté manqué. Il est aussi manqué si le précédent dure
+  encore.
+- Les 20 derniers passages sont gardés, avec leur état et le début de la réponse.
+- Au passage suivant, la session du précédent est fermée si personne ne la regarde et que rien n'y travaille ni n'attend.
+- **Lancer maintenant** ne change pas le prochain passage. Supprimer une tâche garde ses sessions et sa copie.
+
+Cinquante tâches au plus. Essayé avec un faux Claude Code ; avec un vrai agent et sur plusieurs jours, cela reste à prouver.
+
+## Retrouver une conversation
+
+La palette ⌘K, ou ⌘⇧F, cherche dans les conversations Claude Code et Codex du serveur, tous comptes confondus, à partir de
+trois caractères. Les majuscules et les accents ne comptent pas. Une conversation trouvée contient tous les mots. La choisir
+montre sa session, ou la rouvre dans son dossier et avec son compte. Le dossier doit encore exister.
+
+Le serveur lit les journaux des outils, sans rien envoyer à une IA. Seuls les messages et les réponses sont cherchés.
+La liste s'arrête à 30 conversations, ou après 3 secondes de lecture. L'app dit alors « Les plus anciennes n'ont pas été
+lues ».
+
+## Résumé du jour
+
+**Résumé du jour**, au bas de la barre latérale, montre une journée au fuseau de votre Mac. Les flèches passent d'un jour à
+l'autre. Par projet : les conversations, avec la dernière demande et le début de la réponse, puis les commits, 50 au plus.
+Viennent aussi les tâches programmées du jour et la consommation par compte, comptée au fuseau du serveur. Ce sont des faits
+lus dans les journaux, sans résumé rédigé par une IA. Un clic sur une conversation montre ou rouvre sa session.
+
 
 ## Ouvrir une app en développement
 
@@ -287,9 +363,29 @@ L'icône de Relay dit ce que font les agents, même fenêtre fermée.
 | bulle pleine avec « ? » | une question ou une autorisation attend votre réponse |
 | bulle avec une coche | un agent a fini depuis votre dernière visite |
 
-Son menu liste les sessions concernées ; en choisir une l'ouvre. Fermer la fenêtre ne quitte plus Relay : ⌘Q
-ou « Quitter Relay » le font. L'animation s'arrête si « Réduire les animations » est activé sur le Mac.
-L'icône ne suit que Claude Code et Codex.
+Fermer la fenêtre ne quitte pas Relay : ⌘Q ou « Quitter Relay » le font. L'animation s'arrête si « Réduire les
+animations » est activé sur le Mac. L'icône ne suit que Claude Code et Codex.
+
+### Le panneau
+
+Un clic sur l'icône ouvre un panneau, sans quitter l'application en cours, plein écran compris. Il réunit les sessions de
+tous les serveurs : « À répondre », « Au travail », « Terminé » et « Conversations récentes ».
+
+- Les questions et les autorisations se règlent directement dans la liste.
+- Une conversation s'ouvre dans le panneau : lire, écrire, joindre une image, dicter.
+- « Nouvelle demande » : un projet ou le dossier personnel, Claude Code ou Codex, le texte, puis « Envoyer ».
+- Une session de terminal s'ouvre dans Relay. « Ouvrir dans Relay » y emmène la conversation et son brouillon. Sinon,
+  chaque fenêtre garde ses brouillons.
+- Clavier : flèches entre les lignes, ⌘N nouvelle demande, ⌘D dictée, ⌘[ retour, ⌘W ferme. Échap revient en arrière,
+  puis ferme. Il n'arrête pas l'agent.
+- Un clic ailleurs ferme le panneau. Un second clic sur l'icône aussi.
+
+Clic droit ou Ctrl+clic sur l'icône : « Ouvrir Relay » ou « Quitter Relay ».
+
+Constaté sur un Mac de GitHub (macOS 15) : le panneau s'ouvre sans faire passer Relay au premier plan, y compris par-dessus
+une app en plein écran, il reçoit Échap et se ferme quand une autre app prend la main. À prouver sur un Mac à la main : les
+clics sur l'icône, la saisie avec accents, le collage et l'envoi, deux écrans ou un autre bureau, l'image jointe, la
+première dictée, VoiceOver et « Ouvrir dans Relay » avec un brouillon.
 
 ## Autres outils IA
 
@@ -378,6 +474,23 @@ Pour chaque pull request, vous voyez ce qui la bloque, la description, les fichi
 
 La lecture a été essayée sur des dépôts publics. Un avis et une fusion n'ont été essayés que face à un faux `gh`, pas encore sur le vrai dépôt d'une équipe.
 
+### Tickets
+
+Le même écran a un onglet **Tickets** : les tickets ouverts de vos projets, ceux qui vous sont confiés en premier. Il faut
+`gh` installé et connecté, comme pour les pull requests.
+
+**Confier à un agent** ouvre une session Claude Code ou Codex dans une copie du projet, sur sa propre branche, avec le
+ticket et vos consignes. La demande lui dit de corriger, de vérifier, puis d'ouvrir une pull request sans jamais la
+fusionner. C'est une consigne : Relay ne bloque pas la commande. Ses autorisations restent à donner.
+
+- N'importe qui peut écrire un ticket. Relay le présente à l'agent comme une donnée : le risque d'instructions cachées est
+  réduit, pas supprimé. Relisez le ticket avant de le confier.
+- Relay montre les 30 tickets modifiés en dernier par dépôt et les 50 derniers commentaires. Un texte très long est coupé
+  avant d'être confié.
+- Tant que sa session existe, un ticket ne se confie pas une seconde fois.
+
+Essayé face à un faux `gh` ; sur un vrai dépôt, cela reste à prouver.
+
 ## État des services
 
 Quand un outil ne répond plus, la panne vient parfois de son fournisseur. L'écran « État des services » lit les pages de statut officielles des outils installés sur votre serveur, et celle de GitHub.
@@ -437,6 +550,7 @@ retire depuis « Installées ». Relay ne touche jamais à une skill qu'il n'a p
 | Onglet suivant, précédent | Ctrl+Tab, Ctrl+Maj+Tab |
 | Onglet 1 à 9 | ⌘1 à ⌘9 |
 | Rechercher dans la session | ⌘F |
+| Chercher dans les conversations | ⌘⇧F |
 | Barre latérale, modifications du projet | ⌘B, ⌘I |
 | Passer du chat au terminal | ⌘J |
 | Dicter un message, terminer la dictée | ⌘D |
@@ -457,6 +571,7 @@ et menus compris, et reste en place au prochain lancement.
 | Adresse, utilisateur, empreintes | `~/Library/Application Support/fr.hugoinformatique.relay/servers.json` |
 | Apparence choisie | `appearance.json`, dans le même dossier |
 | Mises à jour automatiques | `auto-update.json`, dans le même dossier |
+| Dernières nouveautés montrées | `seen-version.json`, dans le même dossier |
 | Mot de passe du serveur | nulle part |
 
 « Retirer ce serveur », dans les réglages, ferme les sessions ouvertes, désinstalle l'agent, retire la
@@ -477,6 +592,15 @@ Pour signer et publier une mise à jour, voir [publier une version](publier.md#m
 
 L'agent du serveur se met à jour depuis l'app, avec retour automatique à l'ancienne version en cas
 d'échec. Les sessions restent ouvertes.
+
+Les tâches programmées, le retour en arrière, la recherche, le résumé du jour, les demandes enregistrées et les tickets
+demandent un agent à jour.
+
+### Quoi de neuf
+
+Après une mise à jour, une fenêtre montre les nouveautés, une seule fois. Une première installation n'en affiche pas.
+« Voir ce qui change », sur la petite fenêtre de mise à jour, les montre avant d'installer. Elles restent dans **Réglages**,
+bouton **Nouveautés**. « Essayer » mène à l'écran concerné, quand il y en a un.
 
 ## Développer
 

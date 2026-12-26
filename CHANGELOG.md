@@ -2,6 +2,46 @@
 
 ## Unreleased
 
+### Ajouté / Added
+
+- Mac : tâches programmées. Une demande à Claude Code ou Codex part seule, une fois, certains jours ou chaque mois, app
+  fermée ou non. Les autorisations attendent votre réponse.
+  / Mac: scheduled tasks. A request to Claude Code or Codex leaves by itself, once, on chosen days or every month, app open
+  or not. Permission requests wait for your answer.
+- Mac : demandes enregistrées. Les phrases qui reviennent sont gardées sur le serveur, partout ou pour un projet, et
+  s'ajoutent au brouillon depuis la saisie.
+  / Mac: saved requests. The sentences you keep typing are stored on the server, everywhere or for one project, and are
+  added to your draft from the message field.
+- Mac : résumé du jour. Les conversations, les commits, les passages des tâches et la consommation d'une journée.
+  / Mac: daily summary. The conversations, commits, scheduled runs and usage of one day.
+- Mac : la palette ⌘K cherche aussi dans les conversations Claude Code et Codex du serveur (⌘⇧F) et rouvre celle choisie.
+  / Mac: the ⌘K palette also searches the server's Claude Code and Codex conversations (⌘⇧F) and reopens the one you pick.
+- Mac : retour en arrière. Vos fichiers reviennent à l'état d'avant une demande, après un aperçu, et ce retour s'annule. La
+  conversation ne recule pas.
+  / Mac: rewind. Your files go back to how they were before a request, after a preview, and that rewind can be undone. The
+  conversation does not rewind.
+- Mac : tickets GitHub. Lisez-les et confiez-en un à un agent, dans une copie du projet, avec la consigne d'ouvrir une pull
+  request sans la fusionner.
+  / Mac: GitHub issues. Read them and hand one to an agent, in a copy of the project, with the instruction to open a pull
+  request and not merge it.
+- Mac : panneau de la barre de menus. Répondez, écrivez et lancez une demande sans quitter l'application en cours.
+  / Mac: menu bar panel. Answer, write and start a request without leaving the app you are in.
+- Fenêtre « Quoi de neuf », sur le Mac et l'iPhone : les nouveautés après une mise à jour, puis dans les Réglages. Sur le
+  Mac, aussi avant l'installation.
+  / "Quoi de neuf" (what's new) window, on the Mac and the iPhone: the new features after an update, then in the Settings.
+  On the Mac, also before installing.
+- iPhone : conversation mains libres. Relay écoute, envoie après un silence, lit un résumé de la réponse puis réécoute. La
+  voix répond aux questions, jamais aux autorisations.
+  / iPhone: hands-free conversation. Relay listens, sends after a pause, reads a summary of the reply, then listens again.
+  Voice answers questions, never permission requests.
+- iPhone : commandes Siri « Demander à un agent » et « Dernière réponse », sans ouvrir l'app.
+  / iPhone: Siri commands "Demander à un agent" (ask an agent) and "Dernière réponse" (last reply), without opening the app.
+
+### Changé / Changed
+
+- Mac : un clic sur l'icône de la barre de menus ouvre le panneau. Son menu, au clic droit, ne liste plus les sessions.
+  / Mac: clicking the menu bar icon opens the panel. Its menu, on right-click, no longer lists sessions.
+
 ## 0.4.0, 26/12/2026
 
 ### Ajouté / Added

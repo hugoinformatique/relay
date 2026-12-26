@@ -93,6 +93,31 @@ et ses préférences ; elles s'effacent quand vous retirez le serveur. Le serveu
 Un terminal n'a qu'une taille, celle du dernier écran qui l'a ouvert. L'ouvrir sur l'iPhone le rétrécit aussi
 sur le Mac. L'app l'indique quand l'autre écran a repris la main, et propose d'adapter le terminal.
 
+## Mains libres et Siri
+
+**Mains libres**, dans le menu d'une session ou celui du champ, ouvre une conversation à la voix avec Claude Code ou Codex.
+Relay écoute, envoie après un silence, attend l'agent, lit un résumé de la réponse puis réécoute. Il faut la
+dictée : le service réglé, ou la reconnaissance de l'iPhone.
+
+- « Stop » quitte. « Suite » lit la suite d'une longue réponse. La voix et les mots reconnus sont en français.
+- Les questions se répondent à la voix, par un numéro, un choix ou quelques mots. Après trois essais sans succès, ou pour
+  une réponse secrète, elles attendent à l'écran.
+- **La voix n'autorise rien** : une autorisation ou un plan est lu, puis attend votre doigt.
+- Toucher la goutte finit votre phrase, interrompt la lecture ou reprend après une pause. Trois silences de suite, ou des
+  écouteurs retirés, mettent en pause.
+- Gardez Relay ouvert : verrouillée ou rangée, l'app ne lit plus. La boucle reprend au retour.
+
+**Siri**, sans ouvrir l'app :
+
+- « Demander à un agent avec Relay » envoie une demande ;
+- « Dernière réponse de Relay » dit la dernière réponse, ou que l'agent vous attend. Rien ne s'autorise d'ici.
+
+Sans session nommée, Siri prend la dernière à avoir bougé ; pour la dernière réponse, une session qui attend passe
+devant. Si le verrou Face ID de Relay est actif, Siri refuse ces deux commandes. Sinon elles sont prévues iPhone verrouillé,
+après un premier déverrouillage depuis le démarrage.
+
+Essayé dans un simulateur, sur la démonstration. Sur un vrai iPhone, tout cela reste à prouver.
+
 ## Répondre d'un geste
 
 Une demande d'autorisation se glisse : vers la droite pour autoriser, vers la gauche pour refuser. Un cran se
@@ -114,7 +139,8 @@ demande qui attend. Elle propose les réponses courtes. Téléphone verrouillé,
 - Une activité vit au plus huit heures ; Relay en relance une avant, si un agent travaille encore.
 
 Il y a aussi deux widgets (agents, limites des comptes), un bouton « Nouvelle session » pour le centre de
-contrôle, et des raccourcis Siri : « Que font mes agents dans Relay ».
+contrôle, et des raccourcis Siri : « Que font mes agents dans Relay ». Pour envoyer une demande à la voix, voir
+[Mains libres et Siri](#mains-libres-et-siri).
 
 ## Envois du serveur
 
@@ -238,4 +264,7 @@ cinq jours. Sur un dépôt privé, une minute de Mac chez GitHub compte dix fois
 - Une app en développement ouverte sur un vrai iPhone, en réseau mobile, avec un gros projet. Dans le simulateur, la page
   passe par un faux agent.
 - Dictée : le micro, la reconnaissance de l'iPhone et un vrai service. Le simulateur joue une dictée d'exemple.
+- Mains libres : le micro et la détection du silence, en voiture compris, le Bluetooth, un appel entrant, la voix, le
+  capteur de proximité, le retour après verrouillage.
+- Commandes Siri, iPhone verrouillé compris.
 - Installation avec un compte Apple gratuit.

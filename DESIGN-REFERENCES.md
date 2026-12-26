@@ -346,3 +346,14 @@ Faite après le premier jet, pour le vérifier. Aucun code tiers repris.
 - Palate et Subframe : apport nul, leurs catalogues sont des pages de présentation. Bencho : registre lu, aucun bloc utile.
 
 Retenu : une colonne, titre et date sur une ligne, nouveautés décrites, le reste en listes denses, pied toujours visible.
+
+## Panneau de la barre de menus
+
+Recherche du 26/12/2026.
+
+| Service | Requête | Résultat |
+|---|---|---|
+| 21st | « menu bar popover with task list and inline reply » | [Notification Panel](https://21st.dev/@uvain/components/notification-panel) : réponse dans la ligne, groupes |
+| Refero | « menu bar popover inbox with quick reply » | [Missive](https://refero.design/pages/a807dbf1-b8fe-4595-b20c-bab5e5997b74) : densité, lignes plates |
+| Subframe, Palate, Bencho | | rien retenu |
+

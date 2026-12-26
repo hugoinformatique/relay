@@ -68,6 +68,8 @@ sur Mac. Tout ce qui porte de la logique vit dans des crates testables sous Linu
 ~/.local/share/relay/versions/<empreinte>/  binaires (active et précédente)
 ~/.local/share/relay/bin/tmux               tmux 3.8a statique, embarqué dans l'agent
 ~/.local/state/relay/                       sessions connues, relevés de conso, journaux
+~/.local/state/relay/routines.json          tâches programmées ; prompts.json : demandes ; issues.json : tickets confiés
+~/.local/state/relay/points/                états à restaurer : ce que Git ne porte pas
 ~/.local/state/relay/library/               banques de skills (dépôts Git nus) ; registre library.json à côté
 ~/.config/relay/                            réglages, certificat TLS, empreintes des jetons, service de dictée (0600)
 ~/.config/systemd/user/relay-*.service      deux unités
@@ -498,6 +500,69 @@ conséquence est écrite dans la documentation : la clé vient du compte qui a s
   quelle, cinq minutes au plus. Un seul commit à la fois, qui se termine même si l'appareil s'en va.
 - Une fusion en cours se termine dans le terminal.
 
+### 3.20 Tâches programmées et demandes enregistrées
+
+- `routines.rs` relit l'heure du mur chaque seconde, sans cron ni longue attente : une machine qui dort ou change d'heure
+  reste juste. `routines/clock.rs` calcule le prochain passage dans le fuseau de la tâche.
+- Un passage part au plus une fois : il est enregistré avant d'être lancé, et noté en échec si l'agent s'arrête entre les
+  deux. Après une heure de retard, il est noté manqué.
+- Un passage est une session ordinaire, et sa demande passe par la suite (3.16). Aucune autorisation n'est accordée
+  d'avance.
+- La fin se juge sur le fil, après quelques secondes de repos : un outil enchaîne parfois de lui-même.
+- `prompts.rs` garde les demandes enregistrées sur le serveur, pour tous les appareils.
+
+### 3.21 Conversations passées
+
+- `history/` lit en flux les journaux de tous les comptes, sans index : rien à tenir à jour ni à effacer.
+- La recherche replie majuscules et accents (`fold.rs`) et n'analyse que les lignes qui contiennent un mot. Elle s'arrête
+  après 3 secondes et le dit. Une nouvelle recherche du même appareil arrête la précédente.
+- La réouverture ne transmet à l'outil qu'un identifiant lu dans un journal, et reprend la session si elle est déjà là.
+- Le résumé d'un jour (`digest.rs`) réunit conversations, commits, tâches et consommation. Aucun texte n'est rédigé par une
+  IA.
+
+### 3.22 Points de retour
+
+- `points.rs` prend un état avant chaque message parti de Relay et à l'annonce d'une demande tapée dans Claude Code. Codex
+  au terminal ne dit rien : l'état est pris au début du tour.
+- `git/points.rs` écrit les contenus octet pour octet, sans `git add` : ses conversions rendraient un autre fichier au
+  retour. Ni la branche, ni HEAD, ni l'index ne sont écrits. Les références sont sous `refs/relay/points`.
+- Une demande n'attend pas son point plus de 3 secondes, 1,5 seconde dans le hook de Claude Code. Un point en retard n'est
+  pas enregistré : l'outil a pu écrire entre-temps.
+- Un retour garde d'abord l'état présent, lit tous les contenus avant d'écrire, et revient sur ses pas s'il échoue.
+  `points/disk.rs` ouvre chaque dossier sans suivre les liens : rien ne sort du dépôt.
+
+### 3.23 Tickets GitHub
+
+- `github/issues.rs` passe par `gh`. Le texte d'un ticket est une donnée : il est encadré par une marque tirée au hasard, et
+  ses `@chemin` sont désarmés pour que Claude Code ne joigne aucun fichier.
+- La consigne de ne pas fusionner est un texte donné à l'agent, pas un blocage technique.
+
+### 3.24 Panneau de la barre de menus
+
+- Une fenêtre ordinaire ramènerait Relay au premier plan en prenant le clavier. La page est déplacée dans un `NSPanel`
+  « non activating » (`src-tauri/src/panel.rs`), par `objc2`, `objc2-app-kit` et `objc2-foundation`. `unsafe` reste interdit.
+- La fermeture au clic ailleurs est un relevé toutes les 100 ms : un observateur demanderait du code `unsafe`.
+- La place du panneau et le routage des événements sont dans `relay-client/src/panel.rs`, essayés sous Linux. La page est
+  dans `features/panel/`. Cachée, elle ne relit ni n'anime rien.
+- `.github/workflows/mac.yml` (branche `ci/mac-barre`) observe de l'extérieur, sur un Mac, que Relay ne passe pas au premier
+  plan.
+
+### 3.25 Notes de version
+
+- `releases/notes.json` est la seule source : apps, Release GitHub et manifeste de mise à jour. `scripts/notes.mjs` la
+  vérifie.
+- Une version s'annonce une fois, jamais à la première installation. Les notes venues du réseau sont écartées en entier si
+  leur forme n'est pas exacte.
+
+### 3.26 Boucle vocale
+
+- La boucle est sans interface : `RelayKit/Talk.swift` (micro, voix et liaison remplaçables), `Spoken.swift` (ce qui se dit
+  et se comprend), `Endpoint.swift` (fin de phrase après 1,8 s de silence). Elle est testée sous Linux ; un autre écran
+  pourra la reprendre.
+- La voix répond aux questions et n'autorise jamais : une voix mal comprise ne doit pas lancer une commande.
+- Commandes Siri (`Shortcuts.swift`) : « Demander à un agent » et « Dernière réponse » passent écran verrouillé, sauf si le
+  verrou Face ID de Relay est actif.
+
 ## 4. API /v1
 
 Règles de stabilité :
@@ -537,6 +602,11 @@ Règles de stabilité :
 | `POST /v1/projects/{id}/commit?folder=` | enregistrer les fichiers relus ; refusé si l'un d'eux a changé |
 | `GET /v1/projects/{id}/branches`, `/commits` | branches, derniers commits |
 | `GET /v1/projects/{id}/graph?limit=&folder=` | commits avec leurs parents et leurs branches, pour le dessin |
+| `GET, POST /v1/routines`, `PUT, DELETE /v1/routines/{id}`, `POST …/run` | tâches programmées |
+| `GET, POST /v1/prompts`, `PUT, DELETE /v1/prompts/{id}` | demandes enregistrées |
+| `GET /v1/search?q=`, `POST /v1/conversations/open`, `GET /v1/digest` | chercher, rouvrir, résumer un jour |
+| `GET /v1/sessions/{id}/points[/{point}]`, `POST …/restore` | états gardés, aperçu, retour |
+| `GET /v1/issues`, `GET /v1/projects/{id}/issues/{number}`, `POST …/start` | tickets ; les confier à un agent |
 | `GET /v1/pulls?fresh=` | pull requests ouvertes de tous les projets, ou ce qui manque pour les lire |
 | `GET /v1/projects/{id}/pulls/{number}` | détail : vérifications, relectures, fichiers, discussion |
 | `POST /v1/projects/{id}/pulls/{number}/reviews`, `/merge` | publier un avis ; fusionner, puis relire l'état |
@@ -798,6 +868,13 @@ liaison avec chacun. Changer de serveur remonte l'écran entier : rien d'un serv
 | Une session d'équipe Codex rouverte retrouve ses outils | premier essai | nouvelle session |
 | Commit relu dans un vrai projet, avec ses outils de contrôle (Husky, pre-commit), Git LFS ou une signature GPG | premier essai | commit au terminal |
 | Une app en développement sur un vrai iPhone, en réseau mobile (essayée dans un simulateur, à travers un faux agent) | premier essai | plusieurs connexions par WebSocket |
+| Tâches programmées avec de vrais Claude Code et Codex, sur plusieurs jours (essayées avec un faux Claude Code) | premier essai | correctif ; la demande se lance à la main |
+| Retour en arrière avec de vrais agents et sur de gros dépôts (essayé avec des outils simulés et de vrais dépôts) | premier essai | retour par Git |
+| Recherche sur des mois de vrais journaux : durée de lecture dans le budget de 3 s | premier essai | index |
+| Un ticket confié sur un vrai dépôt, jusqu'à la pull request (essayé face à un faux `gh`) | premier essai | consigne revue |
+| Panneau de la barre de menus à la main : clics, accents et collage, deux écrans, image jointe, première dictée, VoiceOver, brouillon vers la grande fenêtre (ouverture, Échap et plein écran constatés sur un Mac de GitHub) | premier essai du Mac | correctif |
+| Mains libres sur un vrai iPhone : micro et silence en voiture, Bluetooth, appel entrant, voix, proximité, retour après verrouillage | premier iPhone | réglages du silence et du son revus |
+| Siri sur un vrai iPhone, verrouillé compris | premier iPhone | commandes à déverrouillage |
 | Le groupe d'apps partage le Trousseau avec les extensions | premier iPhone signé | groupe de Trousseau déclaré |
 | Signature et envoi à TestFlight par `ios-release.yml` | premier lancement du workflow | Xcode Cloud, qui marche |
 | Conversation continuée entre deux vrais abonnements, après une vraie limite atteinte (essayé avec les vrais outils face à un modèle simulé) | premier essai avec deux comptes | reprendre dans une nouvelle conversation |
