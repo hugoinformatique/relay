@@ -7,8 +7,12 @@ export type View =
   | { kind: "project"; id: string }
   /** Modifications à relire, dans le projet ou dans la copie d'une session. */
   | { kind: "review"; project: string; folder?: string; session?: string }
-  | { kind: "pulls" }
+  | { kind: "today" }
+  | { kind: "routines" }
+  /** Pull requests, ou tickets des mêmes dépôts. */
+  | { kind: "pulls"; tab?: "issues" }
   | { kind: "pull"; project: string; number: number }
+  | { kind: "issue"; project: string; number: number }
   | { kind: "usage" }
   | { kind: "library" }
   | { kind: "config" }

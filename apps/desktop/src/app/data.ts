@@ -14,6 +14,12 @@ export const useRoots = (server: string) =>
 export const useHealth = (server: string, refetchInterval?: number) =>
   useApi<Schemas["Health"]>(server, "health", "/v1/health", { refetchInterval });
 
+/** Ce que sait faire l'agent installé : une version plus ancienne n'a pas toutes les fonctions. */
+export function useCan(server: string) {
+  const known = useHealth(server).data?.capabilities;
+  return (capability: string) => known?.includes(capability) ?? false;
+}
+
 /** Dossier personnel sur le serveur, déduit des comptes : `~/.claude` y est toujours. */
 export function useHome(server: string): string | undefined {
   const accounts = useApi<Schemas["Accounts"]>(server, "accounts", "/v1/accounts").data?.accounts;

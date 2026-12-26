@@ -1,5 +1,7 @@
 import {
+  CalendarBlank,
   ChartBar,
+  Clock,
   DotsThree,
   Folder,
   FolderSimplePlus,
@@ -26,6 +28,7 @@ import { Button, IconButton, Menu } from "@/ui";
 import { Shore } from "@/ui/Water";
 import { AccountLine } from "./AccountLine";
 import { Agents } from "./Agents";
+import { useCan } from "./data";
 import { families, homeOf, isActive, labelOf, type View } from "./layout";
 import { NewSessionItems, type Launch } from "./NewSession";
 import { ServerSwitch } from "./Servers";
@@ -88,6 +91,7 @@ export function Sidebar({
     list.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
   }, [place, sessions.length]);
   const [all, setAll] = useState(false);
+  const can = useCan(server.id);
   const inside = new Map<string, Session[]>();
   const outside: Session[] = [];
   for (const session of sessions) {
@@ -204,9 +208,21 @@ export function Sidebar({
         )}
       </div>
       <div className={css.foot}>
+        {can("digest") && (
+          <Link current={view.kind === "today"} onClick={() => onShow({ kind: "today" })}>
+            <CalendarBlank size={16} aria-hidden="true" />
+            {text.nav.today}
+          </Link>
+        )}
+        {can("routines") && (
+          <Link current={view.kind === "routines"} onClick={() => onShow({ kind: "routines" })}>
+            <Clock size={16} aria-hidden="true" />
+            {text.nav.routines}
+          </Link>
+        )}
         {pulls.data && pulls.data.access !== "no_repository" && (
           <Link
-            current={view.kind === "pulls" || view.kind === "pull"}
+            current={view.kind === "pulls" || view.kind === "pull" || view.kind === "issue"}
             onClick={() => onShow({ kind: "pulls" })}
           >
             <GitPullRequest size={16} aria-hidden="true" />

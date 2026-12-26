@@ -16,7 +16,9 @@ import { ProjectView } from "@/features/projects/ProjectView";
 import { PullsView } from "@/features/pulls/PullsView";
 import { PullView } from "@/features/pulls/PullView";
 import { ReviewView } from "@/features/review/ReviewView";
+import { RoutinesView } from "@/features/routines/RoutinesView";
 import { ServicesView } from "@/features/services/ServicesView";
+import { TodayView } from "@/features/today/TodayView";
 import { SettingsView } from "@/features/settings/SettingsView";
 import { UsageView } from "@/features/usage/UsageView";
 import type { Project, Server, Session } from "@/lib/api";
@@ -408,6 +410,10 @@ export function Shell({
                   />
                 ) : view.kind === "pulls" || view.kind === "pull" ? (
                   <PullsView server={server.id} projects={projects} onOpen={openPull} />
+                ) : view.kind === "today" ? (
+                  <TodayView />
+                ) : view.kind === "routines" ? (
+                  <RoutinesView />
                 ) : view.kind === "usage" ? (
                   <UsageView
                     server={server.id}

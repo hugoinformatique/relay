@@ -1,6 +1,8 @@
 import { Dialog as Base } from "@base-ui/react/dialog";
 import {
+  CalendarBlank,
   ChartBar,
+  Clock,
   Folder,
   FolderSimplePlus,
   Gear,
@@ -19,6 +21,7 @@ import type { Project, Server, Session } from "@/lib/api";
 import { t } from "@/lib/text";
 import { Popup } from "@/ui";
 import ui from "@/ui/ui.module.css";
+import { useCan } from "./data";
 import { homeOf, labelOf, type View } from "./layout";
 import { useChoices, type Launch } from "./NewSession";
 import css from "./shell.module.css";
@@ -59,6 +62,7 @@ export function Palette({
   onAddServer: () => void;
   onClose: () => void;
 }) {
+  const can = useCan(server);
   const choices = useChoices(server).filter((choice) => choice.ready);
   const run = (action: () => void) => () => {
     onClose();
@@ -162,6 +166,18 @@ export function Palette({
                   <HardDrives size={16} aria-hidden="true" />
                   {text.servers.add}
                 </Command.Item>
+                {can("digest") && (
+                  <Command.Item onSelect={run(() => onShow({ kind: "today" }))}>
+                    <CalendarBlank size={16} aria-hidden="true" />
+                    {text.nav.today}
+                  </Command.Item>
+                )}
+                {can("routines") && (
+                  <Command.Item onSelect={run(() => onShow({ kind: "routines" }))}>
+                    <Clock size={16} aria-hidden="true" />
+                    {text.nav.routines}
+                  </Command.Item>
+                )}
                 <Command.Item onSelect={run(() => onShow({ kind: "usage" }))}>
                   <ChartBar size={16} aria-hidden="true" />
                   {text.nav.usage}
