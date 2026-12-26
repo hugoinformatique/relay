@@ -1,0 +1,36 @@
+{
+ "number": 21,
+ "title": "Le créneau du samedi reste proposé quand l'atelier est fermé",
+ "url": "https://github.com/exemple/atelier-velo/issues/21",
+ "author": "noa",
+ "mine": true,
+ "assignees": [
+  "camille"
+ ],
+ "labels": [
+  {
+   "name": "anomalie",
+   "color": "46627f"
+  },
+  {
+   "name": "réservation",
+   "color": "46627f"
+  }
+ ],
+ "comments": 1,
+ "created_at_ms": 1798044468531,
+ "updated_at_ms": 1798138068531,
+ "pulls": [],
+ "session_id": null,
+ "repository": "exemple/atelier-velo",
+ "open": true,
+ "body": "Les jours fériés, le formulaire propose encore 9h à 12h.\n\n1. ouvrir la page de réservation\n2. choisir le 1er mai\n\nUn créneau apparaît alors que l'atelier est fermé.",
+ "comments_list": [
+  {
+   "author": "sacha",
+   "body": "Vu aussi le 8 mai, avec deux réservations.",
+   "at_ms": 1798145268530
+  }
+ ],
+ "discussion_truncated": false
+}

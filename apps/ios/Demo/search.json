@@ -1,0 +1,32 @@
+{
+ "conversations": [
+  {
+   "conversation_id": "e188efde-a4b9-44e1-8d94-e183f632cfeb",
+   "kind": "claude",
+   "account_id": "claude",
+   "session_id": "demo-4",
+   "name": "Totaux de facture",
+   "folder": "/home/demo/projets/facturation",
+   "project_path": "/home/demo/projets/facturation",
+   "last_at_ms": 1798156056865,
+   "hits": [
+    {
+     "speaker": "assistant",
+     "at_ms": 1798156056865,
+     "before": "Reçu : Vérifie les arrondis de la ",
+     "matched": "TVA",
+     "after": " Je regarde cela dans le projet, sans rien modifier pour l'instant."
+    },
+    {
+     "speaker": "user",
+     "at_ms": 1798156055831,
+     "before": "Vérifie les arrondis de la ",
+     "matched": "TVA",
+     "after": ""
+    }
+   ],
+   "hits_total": 2
+  }
+ ],
+ "partial": false
+}

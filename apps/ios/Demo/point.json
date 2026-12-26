@@ -1,0 +1,28 @@
+{
+ "id": "2c6be5f1258075c5",
+ "kind": "request",
+ "at_ms": 1798156066576,
+ "text": "Vérifie les arrondis de la TVA",
+ "files": [
+  {
+   "path": "total.rs",
+   "added": 0,
+   "removed": 1,
+   "patch": "@@ -1,2 +1 @@\n fn total() {}\n-fn arrondi(centimes: u64) -> u64 { (centimes + 50) / 100 }\n",
+   "truncated": false
+  },
+  {
+   "path": "tva.rs",
+   "added": 0,
+   "removed": 1,
+   "patch": "@@ -1 +0,0 @@\n-pub const TVA: u32 = 20;\n",
+   "truncated": false
+  }
+ ],
+ "files_total": 2,
+ "skipped": [],
+ "commits_since": 0,
+ "shared_with": [
+  "demo-5"
+ ]
+}

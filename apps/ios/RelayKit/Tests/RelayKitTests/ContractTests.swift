@@ -18,6 +18,14 @@ import Testing
     case "pulls": Pulls.self
     case "push": PushStatus.self
     case "ports": [Site].self
+    case "routines": [Routine].self
+    case "prompts": [SavedPrompt].self
+    case "points": Points.self
+    case "point": PointDetail.self
+    case "search": SearchResults.self
+    case "digest": DayDigest.self
+    case "issues": Issues.self
+    case _ where name.hasPrefix("issue-"): IssueDetail.self
     case _ where name.hasPrefix("live"): Live.self
     case _ where name.hasPrefix("chat-"): Chat.self
     case _ where name.hasPrefix("project-"): ProjectDetail.self

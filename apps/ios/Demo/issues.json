@@ -1,0 +1,63 @@
+{
+ "access": "ready",
+ "me": "camille",
+ "repositories": [
+  {
+   "name": "exemple/atelier-velo",
+   "projects": [
+    "projet-atelier-velo"
+   ],
+   "readable": true,
+   "issues": [
+    {
+     "number": 21,
+     "title": "Le créneau du samedi reste proposé quand l'atelier est fermé",
+     "url": "https://github.com/exemple/atelier-velo/issues/21",
+     "author": "noa",
+     "mine": true,
+     "assignees": [
+      "camille"
+     ],
+     "labels": [
+      {
+       "name": "anomalie",
+       "color": "46627f"
+      },
+      {
+       "name": "réservation",
+       "color": "46627f"
+      }
+     ],
+     "comments": 1,
+     "created_at_ms": 1798044468502,
+     "updated_at_ms": 1798138068502,
+     "pulls": [],
+     "session_id": null
+    },
+    {
+     "number": 18,
+     "title": "Afficher le prix d'une révision avant de réserver",
+     "url": "https://github.com/exemple/atelier-velo/issues/18",
+     "author": "sacha",
+     "mine": false,
+     "assignees": [],
+     "labels": [
+      {
+       "name": "amélioration",
+       "color": "46627f"
+      }
+     ],
+     "comments": 0,
+     "created_at_ms": 1797954468502,
+     "updated_at_ms": 1798048068502,
+     "pulls": [
+      14
+     ],
+     "session_id": null
+    }
+   ],
+   "open": 2
+  }
+ ],
+ "read_at_ms": 1798156068506
+}

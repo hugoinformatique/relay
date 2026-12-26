@@ -1,0 +1,140 @@
+{
+ "day": "2026-12-24",
+ "projects": [
+  {
+   "name": "notes",
+   "path": "/home/demo/projets/notes",
+   "conversations": [
+    {
+     "conversation_id": "c64bb61b-aeb2-4f89-8fcb-f7911164a7ef",
+     "kind": "claude",
+     "account_id": "claude",
+     "session_id": null,
+     "name": "Vérifie les liens du site et dis-moi ceux qui sont cassés.",
+     "state": "done",
+     "requests": 1,
+     "asked": "Vérifie les liens du site et dis-moi ceux qui sont cassés.",
+     "answered": "Reçu : Vérifie les liens du site et dis-moi ceux qui sont cassés. Je regarde cela dans le projet, sans rien modifier pour l'instant.",
+     "last_at_ms": 1798156062661
+    }
+   ],
+   "commits": [],
+   "commits_total": 0
+  },
+  {
+   "name": "facturation",
+   "path": "/home/demo/projets/facturation",
+   "conversations": [
+    {
+     "conversation_id": "e188efde-a4b9-44e1-8d94-e183f632cfeb",
+     "kind": "claude",
+     "account_id": "claude",
+     "session_id": "demo-4",
+     "name": "Totaux de facture",
+     "state": "done",
+     "requests": 1,
+     "asked": "Vérifie les arrondis de la TVA",
+     "answered": "Reçu : Vérifie les arrondis de la TVA Je regarde cela dans le projet, sans rien modifier pour l'instant.",
+     "last_at_ms": 1798156056865
+    }
+   ],
+   "commits": [],
+   "commits_total": 0
+  },
+  {
+   "name": "atelier-velo",
+   "path": "/home/demo/projets/atelier-velo",
+   "conversations": [
+    {
+     "conversation_id": "73ee085d-6d9d-4e87-9cdd-f7bda5f4dedd",
+     "kind": "claude",
+     "account_id": "claude",
+     "session_id": "demo-3",
+     "name": "Refonte des tarifs",
+     "state": "waiting",
+     "requests": 3,
+     "asked": "plan",
+     "answered": "Voici ce que je propose.",
+     "last_at_ms": 1798156055039
+    },
+    {
+     "conversation_id": "b48a308a-a269-4e78-b629-47a6d455112e",
+     "kind": "claude",
+     "account_id": "claude",
+     "session_id": "demo-2",
+     "name": "Entretien d’hiver",
+     "state": "waiting",
+     "requests": 1,
+     "asked": "question",
+     "answered": "J'ai besoin de deux précisions avant de continuer.",
+     "last_at_ms": 1798156053847
+    },
+    {
+     "conversation_id": "fed8447e-dd63-442a-ac46-a72fa945f6c8",
+     "kind": "claude",
+     "account_id": "claude",
+     "session_id": "demo-1",
+     "name": "Réservation du samedi",
+     "state": "waiting",
+     "requests": 3,
+     "asked": "autorisation",
+     "answered": "J'ajoute le choix du créneau au formulaire.",
+     "last_at_ms": 1798156052591
+    }
+   ],
+   "commits": [
+    {
+     "hash": "058857c8dcb3e0bb90603da17e99724f441cf1a0",
+     "short_hash": "058857c",
+     "subject": "Rappel avant les premières gelées",
+     "author": "Camille",
+     "committed_at_ms": 1798144649866
+    },
+    {
+     "hash": "bde0ba8356e91419d16c9bf8f1fa19363efabdfc",
+     "short_hash": "bde0ba8",
+     "subject": "Choix du vélo à réviser",
+     "author": "Camille",
+     "committed_at_ms": 1798130249866
+    }
+   ],
+   "commits_total": 2
+  }
+ ],
+ "elsewhere": [],
+ "routines": [
+  {
+   "routine_id": "cca52ec3c4260810",
+   "name": "Vérifier les liens du site",
+   "run": {
+    "id": "3eda0407fbb047ef",
+    "at_ms": 1798156057618,
+    "ended_at_ms": 1798156068339,
+    "outcome": "done",
+    "session_id": null,
+    "reason": null,
+    "summary": "Reçu : Vérifie les liens du site et dis-moi ceux qui sont cassés.\n\nJe regarde cela dans le projet, sans rien modifier pour l'instant."
+   }
+  }
+ ],
+ "accounts": [
+  {
+   "account_id": "claude",
+   "usage": {
+    "input": 28740,
+    "cache_read": 3110000,
+    "cache_write": 319000,
+    "output": 82950
+   }
+  },
+  {
+   "account_id": "codex",
+   "usage": {
+    "input": 186000,
+    "cache_read": 366000,
+    "cache_write": 0,
+    "output": 31200
+   }
+  }
+ ]
+}

@@ -6,6 +6,8 @@ le faux Claude Code, puis écrit chaque réponse dans apps/ios/Demo. Rien ne vie
 noms, chemins et capacités sont remplacés.
 
     cargo build -p relay-agent && apps/ios/scripts/record.py
+
+Avec `--ajouter`, seules les réponses des écrans récents sont écrites, à la date des réponses déjà là.
 """
 
 import base64
@@ -18,6 +20,7 @@ import socket
 import ssl
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -118,11 +121,96 @@ def clean(value):
     return json.loads(text)
 
 
+# Les réponses qui peuvent s'ajouter sans réenregistrer le reste.
+RECENT = ("routines", "prompts", "points", "point", "search", "digest", "issues", "issue")
+
+
+def features(agent, opened, projects):
+    """Tâches programmées, demandes enregistrées, retour en arrière, recherche, résumé du jour et tickets."""
+    velo = str(HOME / "projets/atelier-velo")
+    facture = HOME / "projets/facturation"
+    zone = "Europe/Paris"
+    base = {"kind": "claude", "cwd": velo, "timezone": zone, "enabled": True}
+    for name, extra in (
+        ("Vérifier les liens du site", {"text": "Vérifie les liens du site et dis-moi ceux qui sont cassés.", "cwd": str(HOME / "projets/notes"),
+                                        "rhythm": {"type": "weekly", "days": ["monday", "tuesday", "wednesday", "thursday", "friday"], "at": "08:30"}}),
+        ("Bilan des factures", {"text": "Résume les factures du mois passé.", "cwd": str(facture),
+                                "rhythm": {"type": "monthly", "day": 1, "at": "09:00"}}),
+        ("Alléger les photos", {"text": "Compresse les nouvelles photos de l’atelier.", "enabled": False,
+                                "rhythm": {"type": "weekly", "days": ["sunday"], "at": "18:00"}}),
+    ):
+        agent("POST", "/v1/routines", base | {"name": name} | extra)
+    first = agent("GET", "/v1/routines")
+    first = next(one for one in first if one["name"] == "Vérifier les liens du site")
+    # Dans un dossier calme : ailleurs, le faux Claude reprendrait une conversation déjà écrite.
+    agent("POST", f"/v1/routines/{first['id']}/run")
+    done = agent.until("/v1/routines", lambda all: any(run["outcome"] == "done" for one in all for run in one["runs"]), 60)
+    # Le passage fini, sa session n'a pas sa place dans la démonstration.
+    for one in done:
+        for passage in one["runs"]:
+            if passage["session_id"]:
+                agent("DELETE", f"/v1/sessions/{passage['session_id']}")
+    save("routines", agent.until("/v1/routines", lambda all: not any(run["session_id"] for one in all for run in one["runs"])))
+
+    for name, text, project in (
+        ("Relire avant d’envoyer", "Relis tes changements, lance les tests et dis-moi ce qui reste à vérifier.", None),
+        ("Expliquer simplement", "Explique-moi ce que tu viens de faire, sans jargon.", None),
+        ("Photos de l’atelier", "Ajoute les nouvelles photos à la galerie, sans perte visible.", velo),
+    ):
+        agent("POST", "/v1/prompts", {"name": name, "text": text, "project_path": project})
+    save("prompts", agent("GET", "/v1/prompts"))
+
+    # Ce qui a changé depuis la demande : c'est ce qu'un retour déferait.
+    (facture / "total.rs").write_text("fn total() {}\nfn arrondi(centimes: u64) -> u64 { (centimes + 50) / 100 }\n")
+    (facture / "tva.rs").write_text("pub const TVA: u32 = 20;\n")
+    session = opened["Totaux de facture"]
+    points = agent.until(f"/v1/sessions/{session}/points", lambda p: p["items"])
+    save("points", points)
+    save("point", agent("GET", f"/v1/sessions/{session}/points/{points['items'][0]['id']}"))
+
+    save("search", agent("GET", "/v1/search?q=tva"))
+    day = time.strftime("%Y-%m-%d")
+    save("digest", agent("GET", f"/v1/digest?day={day}&timezone={zone}"))
+    issues = agent("GET", "/v1/issues?fresh=true")
+    save("issues", issues)
+    for repository in issues["repositories"]:
+        for issue in repository["issues"]:
+            save(f"issue-{issue['number']}", agent("GET", f"/v1/projects/{repository['projects'][0]}/issues/{issue['number']}"))
+
+
+def merge(recorded, kept):
+    """Ajoute aux réponses déjà là les seules récentes, ramenées à leur date."""
+    now = json.loads((recorded / "recorded.json").read_text())["at_ms"]
+    before = json.loads((kept / "recorded.json").read_text())["at_ms"]
+    for file in recorded.glob("*.json"):
+        if file.stem.split("-")[0] not in RECENT:
+            continue
+        text = re.sub(r'_ms": (\d{13})', lambda found: f'_ms": {int(found[1]) - now + before}', file.read_text())
+        value = json.loads(text)
+        if file.stem in ("points", "point"):
+            # L'état a été pris juste avant la demande déjà enregistrée : c'est ainsi que l'app les rapproche.
+            asked = next(item for item in json.loads((kept / "chat-demo-4.json").read_text())["items"] if item["content"]["type"] == "user")
+            for point in value.get("items", [value]):
+                point["at_ms"] = asked["at_ms"] - 200
+        if file.stem == "digest":
+            value["day"] = time.strftime("%Y-%m-%d", time.gmtime(before / 1000))
+        (kept / file.name).write_text(json.dumps(value, ensure_ascii=False, indent=1) + "\n")
+    health = json.loads((kept / "health.json").read_text())
+    # Celles qui manquent seulement : sans systemd, le faux serveur n'annonce pas tout.
+    known = health["capabilities"]
+    health["capabilities"] = known + [one for one in json.loads((recorded / "health.json").read_text())["capabilities"] if one not in known]
+    (kept / "health.json").write_text(json.dumps(health, ensure_ascii=False, indent=1) + "\n")
+
+
 def save(name, value):
     (OUT / f"{name}.json").write_text(json.dumps(clean(value), ensure_ascii=False, indent=1) + "\n")
 
 
 def main():
+    global OUT
+    kept = OUT
+    if "--ajouter" in sys.argv:
+        OUT = Path(tempfile.mkdtemp(prefix="relay-demo-"))
     OUT.mkdir(parents=True, exist_ok=True)
     port, printed = prepare()
     token = re.search(r'"token"\s*:\s*"([^"]+)"', printed)
@@ -205,6 +293,8 @@ def main():
     screen = screen.replace(str(HOME), SHOWN).replace(f"{getpass.getuser()}@{socket.gethostname()}", "demo@atelier")
     save(f"screen-{ids[shell]}", {"screen": base64.b64encode(screen.encode()).decode()})
 
+    features(agent, opened, projects)
+
     # Identifiants stables : les réponses se renvoient les unes aux autres.
     stable = dict(ids) | {project["id"]: f"projet-{project['name']}" for project in projects}
     for file in OUT.glob("*.json"):
@@ -213,7 +303,10 @@ def main():
             text = text.replace(known, short)
         file.write_text(re.sub(r'"(plan|output)": "# Créneaux(?:[^"\\]|\\.)*"', lambda found: f'"{found[1]}": {json.dumps(PLAN, ensure_ascii=False)}', text))
     save("recorded", {"at_ms": int(time.time() * 1000)})
-    print(f"{len(list(OUT.glob('*.json')))} réponses dans {OUT}")
+    if OUT != kept:
+        merge(OUT, kept)
+        shutil.rmtree(OUT)
+    print(f"{len(list(kept.glob('*.json')))} réponses dans {kept}")
 
 
 if __name__ == "__main__":

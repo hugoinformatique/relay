@@ -32,7 +32,13 @@
   "live",
   "push",
   "team",
-  "agent.update"
+  "agent.update",
+  "routines",
+  "prompts",
+  "sessions.points",
+  "search",
+  "digest",
+  "issues"
  ],
  "started_at_ms": 1798156062219,
  "uptime_s": 860000,
