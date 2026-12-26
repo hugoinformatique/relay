@@ -29,7 +29,8 @@ struct RootView: View {
     .task(id: phase == .active && model.isSeeking) { if phase == .active, model.isSeeking { await model.doorbell.listen() } }
     .onChange(of: model.doorbell.offers) { model.offered() }
     .task(id: phase) { if phase == .active { await model.update.look() } }
-    .modifier(UpdateAlert(update: model.update, isFree: model.sheet == nil && !model.isLocked))
+    .modifier(UpdateAlert(update: model.update, isFree: model.sheet == nil && !model.isLocked && model.news.due.isEmpty))
+    .modifier(NewsSheet())
   }
 }
 
@@ -46,7 +47,10 @@ private struct UpdateAlert: ViewModifier {
     ) {
       Button("Mettre à jour") { Task { await update.open() } }
       Button("Plus tard", role: .cancel) { update.postpone() }
-    } message: { Text("Vous avez la \(UpdateWatch.installed). La mise à jour se fait dans TestFlight.") }
+    } message: {
+      let summary = update.available?.summary.map { "\($0)\n\n" } ?? ""
+      Text("\(summary)Vous avez la \(UpdateWatch.installed). La mise à jour se fait dans TestFlight.")
+    }
   }
 }
 

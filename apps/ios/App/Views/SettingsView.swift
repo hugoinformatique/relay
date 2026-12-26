@@ -70,6 +70,7 @@ struct SettingsView: View {
         Section {
           LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "indisponible")
           if let next = model.update.available { Button("Installer la version \(next.version)", systemImage: "arrow.down.circle") { Task { await model.update.open() } } }
+          NavigationLink("Nouveautés") { NewsView(releases: News.history).toolbarTitleDisplayMode(.inline) }
           NavigationLink("Licences") { LicensesView() }
         } header: { SectionTitle("Relay") }.listRowBackground(Ink.card)
       }

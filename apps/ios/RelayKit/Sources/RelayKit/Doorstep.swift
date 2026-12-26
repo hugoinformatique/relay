@@ -27,8 +27,19 @@ public enum Doorstep {
 /// Dernière version publiée, lue sur GitHub. Les deux apps ont le même numéro.
 public struct AppRelease: Decodable, Hashable, Sendable {
   public var version: String
+  /// La phrase qui résume la version, si le manifeste la donne sous une forme sûre.
+  public var summary: String?
 
   public init(version: String) { self.version = version }
+
+  private enum CodingKeys: CodingKey { case version, notes }
+
+  public init(from decoder: any Decoder) throws {
+    let values = try decoder.container(keyedBy: CodingKeys.self)
+    version = try values.decode(String.self, forKey: .version)
+    // Des notes absentes ou mal formées ne doivent pas faire taire l'annonce.
+    summary = ReleaseNotes.announced(try? values.decodeIfPresent(String.self, forKey: .notes), version: version)?.title
+  }
 
   /// `nil` si l'un des deux numéros est illisible : ne rien annoncer vaut mieux qu'annoncer à tort.
   public func isNewer(than installed: String) -> Bool? {
