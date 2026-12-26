@@ -1,0 +1,42 @@
+/** Demandes enregistrées : la liste de la saisie et la section des réglages. */
+export const prompts = {
+  title: "Demandes enregistrées",
+  search: "Filtrer les demandes",
+  empty: "Aucune demande enregistrée",
+  emptyBody: "Enregistrez les phrases qui reviennent : elles seront là sur tous vos appareils.",
+  none: "Aucune demande ne correspond",
+  loading: "Chargement des demandes",
+  save: "Enregistrer cette demande",
+  add: "Ajouter une demande",
+  program: (name: string) => `Programmer ${name}`,
+  edit: (name: string) => `Modifier ${name}`,
+  remove: (name: string) => `Supprimer ${name}`,
+  everywhere: "Partout",
+  elsewhere: "Projet introuvable",
+  here: (project: string) => `Dans ${project}`,
+  newTitle: "Enregistrer une demande",
+  editTitle: "Modifier la demande",
+  name: "Nom",
+  nameMissing: "Donnez un nom à cette demande",
+  text: "La demande",
+  textMissing: "Écrivez la demande",
+  scope: "La proposer",
+  submit: "Enregistrer",
+  removeTitle: (name: string) => `Supprimer « ${name} » ?`,
+  removeBody: "Elle disparaît de tous vos appareils. Les messages déjà envoyés restent.",
+  removeConfirm: "Supprimer",
+  failures: {
+    prompt_not_found: {
+      what: "Cette demande n’existe plus",
+      fix: "Elle a été supprimée, peut-être depuis un autre appareil.",
+    },
+    too_many_prompts: {
+      what: "Deux cents demandes au plus",
+      fix: "Supprimez-en avant d’en enregistrer une autre.",
+    },
+    invalid_project_path: {
+      what: "Ce projet ne convient pas",
+      fix: "Choisissez un projet de la liste.",
+    },
+  },
+};

@@ -1,5 +1,6 @@
 import {
   ArrowUp,
+  BookmarkSimple,
   ImageSquare,
   ListPlus,
   Microphone,
@@ -15,6 +16,9 @@ import {
   useSyncExternalStore,
   type KeyboardEvent,
 } from "react";
+import { PromptDialog } from "@/features/prompts/PromptDialog";
+import { PromptPicker } from "@/features/prompts/PromptPicker";
+import { added, usePrompts } from "@/features/prompts/prompts";
 import { insert, useDictation, useVoice } from "@/features/voice/dictation";
 import { VoiceBar } from "@/features/voice/VoiceBar";
 import { VoiceDialog } from "@/features/voice/VoiceDialog";
@@ -68,6 +72,7 @@ export function matching(commands: ChatCommand[], typed: string): ChatCommand[] 
 export function Composer({
   server,
   session,
+  folders,
   tool,
   active,
   busy,
@@ -79,6 +84,8 @@ export function Composer({
 }: {
   server: string;
   session: string;
+  /** Projet et dossier de la session, pour les demandes enregistrées. */
+  folders: string[];
   tool: string;
   active: boolean;
   busy: boolean;
@@ -115,6 +122,18 @@ export function Composer({
   const follows = line.queue !== undefined && (busy || waiting > 0 || limit !== undefined);
 
   const write = (next: string) => prepare(session, next);
+  const savedPrompts = usePrompts(server).known;
+  const [browsing, setBrowsing] = useState(false);
+  const [keeping, setKeeping] = useState(false);
+  // Refermée, la liste rend la main à la saisie, le curseur à la fin du brouillon.
+  const back = () => {
+    setBrowsing(false);
+    requestAnimationFrame(() => {
+      const element = field.current;
+      element?.focus();
+      element?.setSelectionRange(element.value.length, element.value.length);
+    });
+  };
   useLayoutEffect(() => {
     const element = field.current;
     if (!element) return;
@@ -282,6 +301,22 @@ export function Composer({
           {found.length === 0 && <li className={css.faint}>{text.noCommand}</li>}
         </ul>
       )}
+      {browsing && (
+        <PromptPicker
+          server={server}
+          folders={folders}
+          draft={value}
+          onPick={(prompt) => {
+            write(added(value, prompt.text));
+            back();
+          }}
+          onSave={() => {
+            back();
+            setKeeping(true);
+          }}
+          onClose={back}
+        />
+      )}
       <Waiting
         line={line}
         tool={tool}
@@ -379,6 +414,16 @@ export function Composer({
           }}
         />
         {speaking && <VoiceBar state={speech} onFinish={finish} onCancel={dictation.cancel} />}
+        {!speaking && savedPrompts && (
+          <IconButton
+            label={t.prompts.title}
+            side="top"
+            aria-expanded={browsing}
+            onClick={() => (browsing ? back() : setBrowsing(true))}
+          >
+            <BookmarkSimple size={17} />
+          </IconButton>
+        )}
         {!speaking && voice && (
           <IconButton
             label={t.voice.dictate}
@@ -426,6 +471,14 @@ export function Composer({
           </IconButton>
         )}
       </div>
+      {keeping && (
+        <PromptDialog
+          server={server}
+          draft={value}
+          folders={folders}
+          onClose={() => setKeeping(false)}
+        />
+      )}
       {voice && (
         <VoiceDialog
           server={server}

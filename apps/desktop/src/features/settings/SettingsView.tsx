@@ -3,6 +3,8 @@ import { useHealth } from "@/app/data";
 import { Page, Section } from "@/app/Page";
 import { linkText } from "@/app/Servers";
 import type { useAgentUpdate, useAppUpdate } from "@/app/updates";
+import { PromptSettings } from "@/features/prompts/PromptSettings";
+import type { Preset } from "@/features/routines/plan";
 import { ProtectionPanel } from "@/features/security/ProtectionPanel";
 import { NeedsNotice } from "@/features/tools/NeedsNotice";
 import { ToolList } from "@/features/tools/ToolList";
@@ -26,11 +28,13 @@ export function SettingsView({
   app,
   agent,
   onNews,
+  onPlan,
 }: {
   server: Server;
   app: ReturnType<typeof useAppUpdate>;
   agent: ReturnType<typeof useAgentUpdate>;
   onNews: (version: string) => void;
+  onPlan: (preset: Preset) => void;
 }) {
   const [leaving, setLeaving] = useState(false);
   return (
@@ -46,6 +50,7 @@ export function SettingsView({
       <Section title={text.tools}>
         <ToolList server={server.id} full />
       </Section>
+      <PromptSettings server={server.id} onPlan={onPlan} />
       <VoiceSetting server={server.id} />
       <Section title={text.roots}>
         <Roots server={server.id} />

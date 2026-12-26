@@ -1,0 +1,151 @@
+.days {
+  display: flex;
+  gap: 4px;
+}
+
+.list {
+  display: grid;
+  padding: 5px;
+  border-radius: 22px;
+  background: var(--sunken);
+}
+
+.list button,
+.list li > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 17px;
+  background: none;
+  text-align: left;
+}
+
+.list button {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .list button:hover {
+    background: var(--hover);
+  }
+}
+
+.list svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--ink-2);
+}
+
+.list time,
+.commits time {
+  flex: none;
+  min-width: 5ch;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.body {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.body strong {
+  overflow-wrap: anywhere;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+
+.head small,
+.body [data-tone],
+.body > span:not([class]) {
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.head small[data-state="waiting"],
+.head small[data-state="limited"],
+.body [data-tone="warn"] {
+  color: var(--warn);
+}
+
+.body [data-tone="danger"] {
+  color: var(--danger);
+}
+
+.said {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.said small {
+  font-size: var(--text-s);
+  color: var(--ink-3);
+  line-height: 1.7;
+}
+
+.said > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.commits {
+  display: grid;
+  gap: 5px;
+  padding: 0 19px;
+}
+
+.commits li {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+}
+
+.commits span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.commits code {
+  flex: none;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+.usage {
+  display: grid;
+  gap: 4px;
+  padding: 0 19px;
+}
+
+.usage div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.usage dt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.usage dd {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}

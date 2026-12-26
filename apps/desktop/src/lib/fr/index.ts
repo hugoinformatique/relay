@@ -6,6 +6,9 @@ import { config } from "./config";
 import { library } from "./library";
 import { news } from "./news";
 import { plural } from "./plural";
+import { prompts } from "./prompts";
+import { routines } from "./routines";
+import { today } from "./today";
 import { review } from "./review";
 import { security } from "./security";
 import { pulls } from "./pulls";
@@ -579,9 +582,16 @@ const failures: Record<string, { what: string; fix: string }> = {
     what: "La mise à jour n’a pas pu être installée",
     fix: "Votre version actuelle reste en place. Réessayez plus tard.",
   },
+  ...routines.failures,
+  ...prompts.failures,
+  ...today.failures,
 };
 
 export const fr = {
+  routines,
+  prompts,
+  today,
+
   /** Explication d’un échec, d’après son code. */
   failure: (code: string) =>
     failures[code] ?? {
