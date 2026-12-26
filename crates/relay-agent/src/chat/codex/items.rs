@@ -3,6 +3,7 @@
 use std::path::Path;
 
 use relay_protocol::chat::{ChatContent, ChatTool, FileChange, NoticeKind, ToolAction, ToolState};
+use relay_protocol::history::Speaker;
 use serde_json::Value;
 
 const MAX_OUTPUT: usize = 16 * 1024;
@@ -167,6 +168,30 @@ fn user(item: &Value) -> ChatContent {
         .count();
     let images = u32::try_from(images).unwrap_or(u32::MAX);
     ChatContent::User { text: texts(item.get("content")), images }
+}
+
+/// Message d'une ligne de journal (`rollout`). Seuls les événements sont lus : les `response_item`
+/// portent aussi les contextes que Codex injecte au nom de l'utilisateur.
+pub fn said(line: &Value) -> Option<(Speaker, String)> {
+    let payload = line.get("payload").filter(|_| str_of(line, "type") == Some("event_msg"))?;
+    let (speaker, text) = match str_of(payload, "type")? {
+        "user_message" => (Speaker::User, str_of(payload, "message")?.to_owned()),
+        "agent_message" => (Speaker::Assistant, str_of(payload, "message")?.to_owned()),
+        "item_completed" => {
+            let item = payload.get("item")?;
+            let speaker = match str_of(item, "type")? {
+                "UserMessage" => Speaker::User,
+                "AgentMessage" => Speaker::Assistant,
+                _ => return None,
+            };
+            (speaker, texts(item.get("content")))
+        }
+        _ => return None,
+    };
+    let text = text.trim();
+    let injected = speaker == Speaker::User
+        && ["<environment_context", "<user_instructions"].iter().any(|tag| text.starts_with(tag));
+    (!injected && !text.is_empty()).then(|| (speaker, text.to_owned()))
 }
 
 /// `live` : le tour de l'élément est en cours. `None` : rien à montrer.

@@ -35,6 +35,8 @@ use crate::util;
 use moves::Share;
 
 pub use moves::Move;
+pub(crate) use projects::{known, locate};
+pub(crate) use scan::{journals, next_line};
 pub use statusline::{
     SESSION_VARIABLE, forget_link, linked_conversation, record_statusline, run_statusline,
 };
@@ -340,6 +342,26 @@ impl UsageIndex {
         drop(state);
         let projects = projects::group(folders, projects);
         Usage { days, indexing, accounts, sessions, projects }
+    }
+
+    /// Consommation d'un jour (au fuseau du VPS), pour les seuls comptes dont un journal en parle.
+    #[must_use]
+    pub fn day(&self, accounts: &[AccountRef], day: &str) -> Vec<(String, TokenUsage)> {
+        let state = self.inner.lock();
+        let files = distinct(&state.index);
+        let shares = moves::shares(&files, &state.moves);
+        let spent = |account: &AccountRef| {
+            let mut total: Option<TokenUsage> = None;
+            for share in shares.iter().filter(|share| share.is_of(account)) {
+                for (date, tokens) in tokens_since(&share.folders, day) {
+                    if date == day {
+                        add(total.get_or_insert_default(), tokens);
+                    }
+                }
+            }
+            total.map(|total| (account.id.clone(), total))
+        };
+        accounts.iter().filter_map(spent).collect()
     }
 
     /// Limites en cours d'un compte, sans recompter sa consommation.

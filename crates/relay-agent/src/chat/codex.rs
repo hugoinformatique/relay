@@ -24,6 +24,7 @@ use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::tungstenite::protocol::WebSocketConfig;
 
 pub use commands::{Outgoing, route};
+pub use items::said;
 
 use self::items::str_of;
 use self::state::{Conversation, ReplyError};

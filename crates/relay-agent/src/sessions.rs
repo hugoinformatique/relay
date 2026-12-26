@@ -638,6 +638,60 @@ impl Sessions {
         self.open(record, account.as_ref(), &command).await
     }
 
+    /// Nouvelle session qui reprend une conversation passée, dans son dossier et avec son compte.
+    /// L'identifiant doit venir des journaux, jamais tel quel d'un client.
+    pub async fn resume(
+        &self,
+        kind: SessionKind,
+        account: AccountRef,
+        conversation: String,
+        cwd: PathBuf,
+    ) -> ApiResult<Session> {
+        let project = git::in_main_worktree(&cwd);
+        let record = Record {
+            id: format!("{PREFIX}{}", random_hex(4).map_err(random_failed)?),
+            named: false,
+            name: self.free_name(known_name(kind, None), project.as_ref().unwrap_or(&cwd)),
+            kind,
+            assistant: None,
+            cwd,
+            project,
+            lead: None,
+            team: false,
+            owes: false,
+            account_id: Some(account.id.clone()),
+            config_dir: Some(account.config_dir.clone()),
+            conversation_id: Some(conversation),
+            created_at_ms: now_ms(),
+            reopened_at_ms: now_ms(),
+            cols: DEFAULT_SIZE.0,
+            rows: DEFAULT_SIZE.1,
+            tracked: Tracked::default(),
+            hooks: kind == SessionKind::Claude,
+            started: false,
+            quit: false,
+        };
+        let command = self.command(&record, true)?;
+        self.open(record, Some(&account), &command).await
+    }
+
+    /// Session ouverte sur une conversation, et si son outil y est encore.
+    pub fn on_conversation(
+        &self,
+        kind: SessionKind,
+        conversation: &str,
+    ) -> Option<(Session, bool)> {
+        let state = self.lock();
+        let on = |entry: &&Entry| {
+            entry.record.kind == kind
+                && entry.record.conversation_id.as_deref() == Some(conversation)
+        };
+        let alive = |entry: &Entry| (describe(entry), entry.hub.is_some() && !entry.record.quit);
+        // Celle où l'outil tourne passe devant une session interrompue.
+        let entries = state.entries.values().filter(on).map(alive);
+        entries.max_by_key(|(session, alive)| (*alive, session.created_at_ms))
+    }
+
     /// Terminal ouvert sur la commande de connexion d'un compte.
     pub async fn login(&self, account: &AccountRef) -> ApiResult<Session> {
         let program = self.program(account.tool)?;

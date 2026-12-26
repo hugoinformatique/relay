@@ -59,6 +59,24 @@ pub(super) fn by_folder(
     folders
 }
 
+fn real(path: &Path) -> PathBuf {
+    path.canonicalize().unwrap_or_else(|_| path.to_path_buf())
+}
+
+/// Les projets connus, avec leur chemin réel.
+pub(crate) fn known(projects: &[PathBuf]) -> Vec<(PathBuf, &PathBuf)> {
+    projects.iter().map(|path| (real(path), path)).collect()
+}
+
+/// Projet connu d'un dossier de travail. Un worktree lié revient à son dépôt, même rangé dans un
+/// autre projet.
+pub(crate) fn locate(known: &[(PathBuf, &PathBuf)], folder: &Path) -> Option<usize> {
+    let folder = real(folder);
+    git::in_main_worktree(&folder)
+        .and_then(|main| containing(known, &main))
+        .or_else(|| containing(known, &folder))
+}
+
 /// Le projet le plus profond qui contient le dossier.
 fn containing(projects: &[(PathBuf, &PathBuf)], folder: &Path) -> Option<usize> {
     projects
@@ -71,16 +89,10 @@ fn containing(projects: &[(PathBuf, &PathBuf)], folder: &Path) -> Option<usize> 
 
 /// Rattache chaque dossier à un projet connu ; le reste va dans une entrée sans projet.
 pub(super) fn group(folders: HashMap<String, Sum>, projects: &[PathBuf]) -> Vec<ProjectUsage> {
-    let real = |path: &Path| path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
-    let known: Vec<(PathBuf, &PathBuf)> = projects.iter().map(|path| (real(path), path)).collect();
+    let known = self::known(projects);
     let mut sums: BTreeMap<Option<usize>, Sum> = BTreeMap::new();
     for (folder, sum) in folders {
-        let project = (!folder.is_empty()).then(|| real(Path::new(&folder))).and_then(|folder| {
-            // Un worktree lié revient à son dépôt, même rangé dans un autre projet.
-            git::in_main_worktree(&folder)
-                .and_then(|main| containing(&known, &main))
-                .or_else(|| containing(&known, &folder))
-        });
+        let project = (!folder.is_empty()).then(|| locate(&known, Path::new(&folder))).flatten();
         sums.entry(project).or_default().merge(sum);
     }
 

@@ -13,6 +13,7 @@ pub mod events;
 pub mod git;
 pub mod github;
 pub mod handover;
+pub mod history;
 pub mod http;
 pub mod images;
 pub mod install;
