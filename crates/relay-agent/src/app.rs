@@ -39,7 +39,7 @@ use crate::upkeep::{self, Busy};
 use crate::usage::UsageIndex;
 use crate::util::{now_ms, path_id, sha256_hex};
 use crate::voice::Dictation;
-use crate::{aiconfig, git, github, handover, library, needs, team};
+use crate::{aiconfig, git, github, handover, history, library, needs, team};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 const CAPABILITIES: [&str; 40] = [
@@ -108,6 +108,7 @@ pub struct App {
     pub busy: Busy,
     pub mcp: Checks,
     pub usage: UsageIndex,
+    pub history: history::State,
     pub library: library::Store,
     pub updates: Updates,
     pub ports: Ports,
@@ -156,6 +157,7 @@ impl App {
             busy: Busy::default(),
             mcp: Checks::default(),
             usage: UsageIndex::new(paths.state()),
+            history: history::State::default(),
             library: library::Store::new(&paths),
             updates: Updates::new(&paths),
             ports: Ports::default(),
