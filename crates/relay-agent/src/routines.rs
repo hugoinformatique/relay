@@ -623,7 +623,15 @@ async fn start(app: &App, id: &str, run: &str) {
             None => request.copy = Some(NewCopy { name: Some(settings.name) }),
         }
     }
-    let (session, copy) = match app.open_session(request, None).await {
+    let mut opened = app.open_session(request.clone(), None).await;
+    // La branche de ce nom vit déjà ailleurs : celle d'une tâche supprimée, ou d'une homonyme.
+    if let Some(NewCopy { name: Some(name) }) = &mut request.copy
+        && opened.as_ref().is_err_and(|error| error.code == "branch_in_use")
+    {
+        *name = format!("{name} {}", &id[..4]);
+        opened = app.open_session(request, None).await;
+    }
+    let (session, copy) = match opened {
         Ok(opened) => opened,
         Err(error) => return app.routines.fail(id, run, error.code),
     };

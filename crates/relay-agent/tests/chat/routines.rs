@@ -211,7 +211,7 @@ async fn a_routine_keeps_its_copy_and_closes_only_a_session_left_at_rest() {
     stage.start().await;
     let mut settings = daily(&project, "Fais le point");
     settings["copy"] = json!(true);
-    let routine = create(&stage, settings).await;
+    let routine = create(&stage, settings.clone()).await;
     let id = routine["id"].as_str().unwrap();
     let copy = stage.paths.home.join("worktrees/veille-veille-du-matin");
 
@@ -233,6 +233,14 @@ async fn a_routine_keeps_its_copy_and_closes_only_a_session_left_at_rest() {
     let open = sessions(&stage).await;
     assert_eq!(open.len(), 2, "{open:?}");
     assert!(open.iter().any(|session| session["id"] == kept));
+
+    // Supprimée puis refaite sous le même nom : l'ancienne copie reste, la nouvelle a la sienne.
+    let (status, _) = stage.call(Method::DELETE, &format!("/v1/routines/{id}"), None).await;
+    assert_eq!(status, 204);
+    let again = create(&stage, settings).await;
+    run(&stage, again["id"].as_str().unwrap(), "done").await;
+    assert_eq!(git(&["branch", "--list", "veille-du-matin*"]).lines().count(), 2);
+    assert_eq!(std::fs::read_to_string(copy.join("notes")).unwrap(), "gardées");
 }
 
 #[tokio::test(flavor = "multi_thread")]
