@@ -74,7 +74,7 @@ private struct SiriLine {
     return SiriLine(session: session, api: api)
   }
 
-  static func spoken(_ error: any Error) -> String {
+  nonisolated static func spoken(_ error: any Error) -> String {
     let failure = error as? Failure ?? .offline
     return "\(failure.what). \(failure.fix)"
   }
