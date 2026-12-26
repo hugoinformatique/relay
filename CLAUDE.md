@@ -51,7 +51,9 @@ une machine partagée. Les autres tests lisent un faux système par `RELAY_SYSTE
 - `apps/desktop/src` : `app/` fenêtre, `features/` écrans, `ui/` composants, `lib/fr/` tous les textes.
 - `apps/ios` : `RelayKit` cœur sans interface (`API.swift` est généré), `Shared` compilé dans l'app et ses extensions,
   `Island` activité en direct et widgets, `Notice` déchiffre les notifications, `Demo` réponses enregistrées par
-  `scripts/record.py`, `scripts/fake-agent.mjs` faux agent des essais. Agent : `live.rs` et `push/`.
+  `scripts/record.py`, `scripts/fake-agent.mjs` faux agent des essais. Agent : `live.rs` et `push/`. `Watch` : la montre ;
+  `App/CarPlay` : inactif par défaut.
+- 0.5 : agent `routines`, `prompts`, `points`, `history`, `github/issues` ; Mac `features/panel` et `src-tauri/src/panel.rs`.
 - `apps/desktop/src-tauri` : coque mince (Trousseau, menu, barre de menus, updater). Ne se compile que pour macOS.
 
 ## Branches

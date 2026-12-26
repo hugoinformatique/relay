@@ -4,25 +4,29 @@
 
 ### Ajouté / Added
 
-- Mac : tâches programmées. Une demande à Claude Code ou Codex part seule, une fois, certains jours ou chaque mois, app
+- Mac et iPhone : tâches programmées. Une demande à Claude Code ou Codex part seule, une fois, certains jours ou chaque mois, app
   fermée ou non. Les autorisations attendent votre réponse.
-  / Mac: scheduled tasks. A request to Claude Code or Codex leaves by itself, once, on chosen days or every month, app open
+  / Mac and iPhone: scheduled tasks. A request to Claude Code or Codex leaves by itself, once, on chosen days or every month, app open
   or not. Permission requests wait for your answer.
-- Mac : demandes enregistrées. Les phrases qui reviennent sont gardées sur le serveur, partout ou pour un projet, et
+- Mac et iPhone : demandes enregistrées. Les phrases qui reviennent sont gardées sur le serveur, partout ou pour un projet, et
   s'ajoutent au brouillon depuis la saisie.
-  / Mac: saved requests. The sentences you keep typing are stored on the server, everywhere or for one project, and are
+  / Mac and iPhone: saved requests. The sentences you keep typing are stored on the server, everywhere or for one project, and are
   added to your draft from the message field.
-- Mac : résumé du jour. Les conversations, les commits, les passages des tâches et la consommation d'une journée.
-  / Mac: daily summary. The conversations, commits, scheduled runs and usage of one day.
-- Mac : la palette ⌘K cherche aussi dans les conversations Claude Code et Codex du serveur (⌘⇧F) et rouvre celle choisie.
-  / Mac: the ⌘K palette also searches the server's Claude Code and Codex conversations (⌘⇧F) and reopens the one you pick.
-- Mac : retour en arrière. Vos fichiers reviennent à l'état d'avant une demande, après un aperçu, et ce retour s'annule. La
+- Mac et iPhone : résumé du jour. Les conversations, les commits, les passages des tâches et la consommation d'une journée.
+  Sur l'iPhone, un rappel quotidien peut la proposer à l'heure choisie.
+  / Mac and iPhone: daily summary. The conversations, commits, scheduled runs and usage of one day. On the iPhone, a daily
+  reminder can offer it at the time you choose.
+- Mac et iPhone : recherche dans les conversations Claude Code et Codex du serveur, puis réouverture de celle choisie. Sur
+  le Mac, dans la palette ⌘K (⌘⇧F) ; sur l'iPhone, dans le champ de la page Agents.
+  / Mac and iPhone: search in the server's Claude Code and Codex conversations, then reopen the one you pick. On the Mac, in
+  the ⌘K palette (⌘⇧F); on the iPhone, in the search field of the Agents page.
+- Mac et iPhone : retour en arrière. Vos fichiers reviennent à l'état d'avant une demande, après un aperçu, et ce retour s'annule. La
   conversation ne recule pas.
-  / Mac: rewind. Your files go back to how they were before a request, after a preview, and that rewind can be undone. The
+  / Mac and iPhone: rewind. Your files go back to how they were before a request, after a preview, and that rewind can be undone. The
   conversation does not rewind.
-- Mac : tickets GitHub. Lisez-les et confiez-en un à un agent, dans une copie du projet, avec la consigne d'ouvrir une pull
+- Mac et iPhone : tickets GitHub. Lisez-les et confiez-en un à un agent, dans une copie du projet, avec la consigne d'ouvrir une pull
   request sans la fusionner.
-  / Mac: GitHub issues. Read them and hand one to an agent, in a copy of the project, with the instruction to open a pull
+  / Mac and iPhone: GitHub issues. Read them and hand one to an agent, in a copy of the project, with the instruction to open a pull
   request and not merge it.
 - Mac : panneau de la barre de menus. Répondez, écrivez et lancez une demande sans quitter l'application en cours.
   / Mac: menu bar panel. Answer, write and start a request without leaving the app you are in.
@@ -36,11 +40,30 @@
   Voice answers questions, never permission requests.
 - iPhone : commandes Siri « Demander à un agent » et « Dernière réponse », sans ouvrir l'app.
   / iPhone: Siri commands "Demander à un agent" (ask an agent) and "Dernière réponse" (last reply), without opening the app.
+- Apple Watch : parler à un agent depuis le poignet, répondre à ses questions, autoriser ou refuser quand les règles le
+  permettent. La montre passe par l'iPhone et ne reçoit aucun jeton. À prouver sur une vraie montre.
+  / Apple Watch: talk to an agent from your wrist, answer its questions, allow or refuse when the rules permit. The watch
+  goes through the iPhone and receives no token. Not yet proven on a real watch.
+- Bouton « Continuer » sur la notification de fin de travail : le message part sans ouvrir l'app.
+  / "Continuer" (continue) button on the end-of-work notification: the message is sent without opening the app.
+- iPhone : « Montrer à l'agent » ouvre d'abord la capture pour l'annoter. Dessin au doigt, zoom à deux doigts, annulation,
+  remarque écrite ou dictée, choix de la session.
+  / iPhone: "Montrer à l'agent" (show the agent) first opens the screenshot so you can annotate it. Drawing with a finger,
+  two-finger zoom, undo, a typed or dictated note, choice of the session.
+- CarPlay : préparé mais inactif tant qu'Apple n'a pas accordé le droit. Choisir une conversation et lui parler en mains
+  libres. Aucune autorisation ne se donne en voiture.
+  / CarPlay: prepared but inactive until Apple grants the entitlement. Pick a conversation and talk to it hands-free. Nothing
+  can be approved in the car.
 
 ### Changé / Changed
 
 - Mac : un clic sur l'icône de la barre de menus ouvre le panneau. Son menu, au clic droit, ne liste plus les sessions.
   / Mac: clicking the menu bar icon opens the panel. Its menu, on right-click, no longer lists sessions.
+
+### Corrigé / Fixed
+
+- iPhone : la barre d'onglets ne reste plus repliée au retour d'une conversation.
+  / iPhone: the tab bar no longer stays collapsed when you come back from a conversation.
 
 ## 0.4.0, 26/12/2026
 

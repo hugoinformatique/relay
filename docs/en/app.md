@@ -182,9 +182,9 @@ the line. Tried with a simulated tool; resuming after a real limit is still to b
 The bookmark next to the field opens **Demandes enregistrées** (saved requests). Type to filter, then Enter: the request is
 added to your draft, nothing is sent. "Enregistrer cette demande" (save this request) keeps what you have just written.
 
-They are stored on the server, the same for every connected Mac. Each one applies everywhere or to one project. You edit them
+They are stored on the server, the same on every connected Mac and iPhone. Each one applies everywhere or to one project. You edit them
 in **Réglages** (Settings), where a button also turns one into a [scheduled task](#scheduled-tasks). Two hundred at most. The
-iPhone app does not show them yet.
+[iPhone app](iphone.md#find-schedule-rewind) offers them too.
 
 ### Work in a copy, or as a team
 
@@ -292,7 +292,7 @@ What is saved, and its limits:
 - states are `refs/relay/points` references in the repository: an ordinary `git push` leaves them, `git push --mirror` sends
   them and `git log --all` shows them. Uninstalling the agent does not remove them.
 
-The iPhone app does not have this screen. Tried with simulated tools and real Git repositories; a real Mac and real agents
+The [iPhone app](iphone.md#find-schedule-rewind) has this screen too. Tried with simulated tools and real Git repositories; a real Mac and real agents
 are not yet proven.
 
 ## Scheduled tasks

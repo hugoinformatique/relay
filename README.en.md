@@ -36,11 +36,11 @@ Each agent can have its own copy of the project, on its own branch. An agent can
 
 ### Hand over work and take it back
 
-On the Mac, a [scheduled task](docs/en/app.md#scheduled-tasks) leaves at its set time and a GitHub issue [can be handed to an agent](docs/en/app.md#issues). The palette [finds a conversation](docs/en/app.md#find-a-conversation), the [daily summary](docs/en/app.md#daily-summary) says what was done and the sentences you keep typing [can be saved](docs/en/app.md#reuse-a-request). A change you do not want [can be undone in the files](docs/en/app.md#rewind). These features were tried with simulated tools, not yet with real agents.
+On the Mac and the iPhone, a [scheduled task](docs/en/app.md#scheduled-tasks) leaves at its set time and a GitHub issue [can be handed to an agent](docs/en/app.md#issues). Search [finds a conversation](docs/en/app.md#find-a-conversation), the [daily summary](docs/en/app.md#daily-summary) says what was done and the sentences you keep typing [can be saved](docs/en/app.md#reuse-a-request). A change you do not want [can be undone in the files](docs/en/app.md#rewind). These features were tried with simulated tools, not yet with real agents.
 
 ### Answer from the iPhone
 
-The iPhone app shows who is working and what is waiting. A permission is given with a slide, or from the Dynamic Island without opening the app. A [hands-free conversation and two Siri commands](docs/en/iphone.md#hands-free-and-siri) were tried in a simulator only. You also find the conversation, the terminal, projects, pull requests and usage. It is in internal testing through TestFlight, not open to the public yet: you can build it yourself with Xcode, or ask to join the beta in an [issue](../../issues), without writing your email address there. [What it does and what remains to be proven](docs/en/iphone.md).
+The iPhone app shows who is working and what is waiting. A permission is given with a slide, or from the Dynamic Island without opening the app. A [hands-free conversation and two Siri commands](docs/en/iphone.md#hands-free-and-siri) were tried in a simulator only. An [Apple Watch app](docs/en/iphone.md#apple-watch) lets you talk to an agent from your wrist, and a screenshot of the site can be [annotated with a finger](docs/en/iphone.md#annotate-a-screenshot) before it is sent; both remain to be proven on real devices. You also find the conversation, the terminal, projects, pull requests and usage. It is in internal testing through TestFlight, not open to the public yet: you can build it yourself with Xcode, or ask to join the beta in an [issue](../../issues), without writing your email address there. [What it does and what remains to be proven](docs/en/iphone.md).
 
 ### Know where an outage comes from
 
@@ -162,6 +162,7 @@ Not checked yet:
 - the menu bar icon on a real Mac, and its panel used by hand (its opening was observed on a GitHub Mac)
 - scheduled tasks, rewind and issues with real agents and a real GitHub repository
 - the hands-free conversation and the Siri commands on a real iPhone
+- the watch, annotation and the new iPhone screens on real devices; CarPlay, prepared but inactive
 - the outage notice during a real incident: it is tested with a past incident, replayed
 - the agent on an ARM64 machine
 
