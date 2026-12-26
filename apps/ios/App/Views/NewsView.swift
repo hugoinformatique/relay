@@ -43,6 +43,8 @@ struct NewsSheet: ViewModifier {
               .controlSize(.large)
               .padding(.horizontal, 24)
               .padding(.vertical, 10)
+              // Sans fond, le texte se lit à travers le bouton.
+              .background(Ink.page)
           }
           .onAppear { model.news.seen() }
           .tint(Ink.accent)
