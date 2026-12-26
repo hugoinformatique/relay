@@ -19,6 +19,7 @@ struct AnnotateView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var phase
   @Environment(\.accessibilityReduceMotion) private var still
+  @Environment(\.dynamicTypeSize) private var size
   var visit: SiteVisit
   var capture: Capture
   /// La capture est chez cet agent.
@@ -134,7 +135,7 @@ struct AnnotateView: View {
   private var field: some View {
     HStack(alignment: .bottom, spacing: 8) {
       HStack(alignment: .bottom, spacing: 0) {
-        TextField("Remarque", text: $note, prompt: .hint("Une remarque, facultative"), axis: .vertical)
+        TextField("Remarque", text: $note, prompt: .hint(size.isAccessibilitySize ? "Remarque" : "Une remarque, facultative"), axis: .vertical)
           .lineLimit(1...4).focused($isWriting)
           .padding(.leading, 18).padding(.vertical, 13)
           .frame(minHeight: 50)
