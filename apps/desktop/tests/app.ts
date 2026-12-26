@@ -46,6 +46,7 @@ export const test = base.extend<{
   admin: boolean;
   second: boolean;
   update: string;
+  notes: string;
 }>({
   // Le pont applique la politique de contenu de l'app livrée : aucun écran ne doit s'y heurter.
   page: async ({ page }, provide) => {
@@ -61,7 +62,8 @@ export const test = base.extend<{
   admin: [false, { option: true }],
   second: [false, { option: true }],
   update: ["", { option: true }],
-  stage: async ({ demo, bare, admin, second, update }, provide) => {
+  notes: ["", { option: true }],
+  stage: async ({ demo, bare, admin, second, update, notes }, provide) => {
     const given = Object.entries({ demo, bare, admin, second }).flatMap(([name, on]) =>
       on ? [`--${name}`] : [],
     );
@@ -70,7 +72,11 @@ export const test = base.extend<{
       ["--port", "0", "--web", WEB, ...given],
       {
         stdio: ["ignore", "pipe", "inherit"],
-        env: { ...process.env, ...(update && { RELAY_DEMO_UPDATE: update }) },
+        env: {
+          ...process.env,
+          ...(update && { RELAY_DEMO_UPDATE: update }),
+          ...(notes && { RELAY_DEMO_NOTES: notes }),
+        },
       },
     );
     const { url, ...vps } = JSON.parse(await firstLine(core, /^\{/)) as Vps & { url: string };

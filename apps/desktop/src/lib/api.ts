@@ -57,6 +57,8 @@ export interface AppState {
   appearance: Appearance;
   /** Installer les nouvelles versions de l'app sans demander. */
   auto_update: boolean;
+  /** Dernière version dont les nouveautés ont été montrées, `null` avant la première. */
+  seen_version: string | null;
 }
 
 /** Code montré à un iPhone pour le relier au serveur. */

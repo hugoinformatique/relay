@@ -9,6 +9,9 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ConfigView } from "@/features/config/ConfigView";
 import { LibraryView } from "@/features/library/LibraryView";
+import { NewsDialog } from "@/features/news/NewsDialog";
+import { installed, type News } from "@/features/news/notes";
+import type { useNews } from "@/features/news/useNews";
 import { AddProject } from "@/features/projects/AddProject";
 import { useApps } from "@/features/ports/ports";
 import { GitPanel } from "@/features/projects/GitPanel";
@@ -62,12 +65,15 @@ type Overlay = "palette" | "session" | "project";
 export function Shell({
   server,
   servers,
+  news,
   onServer,
   onAddServer,
 }: {
   server: Server;
   /** Tous ceux que ce Mac connaît, configurés ou non. */
   servers: Server[];
+  /** Nouveautés à annoncer après une mise à jour. */
+  news: ReturnType<typeof useNews>;
   onServer: (id: string) => void;
   onAddServer: () => void;
 }) {
@@ -233,6 +239,15 @@ export function Shell({
     previous.current = shown;
   }, [shown]);
 
+  // D'elles-mêmes, les nouveautés ne passent jamais par-dessus une autre fenêtre.
+  const [reread, setReread] = useState<{ news: News; installed: boolean }>();
+  const announced = !reread && !overlay && !moving ? news.pending : undefined;
+  const { seen } = news;
+  useEffect(() => {
+    if (announced) seen();
+  }, [announced, seen]);
+  const whatsNew = announced ?? reread?.news;
+
   const mode = session && modeOf(layout, session);
   const awake = useCallback(() => undefined, []);
   const install = () => go({ kind: "settings" });
@@ -340,7 +355,12 @@ export function Shell({
           onServices={() => go({ kind: "services" })}
         />
         {/* Les réglages disent déjà la même chose. */}
-        {layout.view.kind !== "settings" && <UpdateCard app={appUpdate} />}
+        {layout.view.kind !== "settings" && (
+          <UpdateCard
+            app={appUpdate}
+            onNotes={(latest) => setReread({ news: { latest, skipped: [] }, installed: false })}
+          />
+        )}
         <main className={css.panel} data-inspected={(inspected && !narrow) || undefined}>
           <div className={css.stack}>
             {tabs.map((tab) => (
@@ -422,7 +442,12 @@ export function Shell({
                 ) : view.kind === "services" ? (
                   <ServicesView server={server.id} />
                 ) : view.kind === "settings" ? (
-                  <SettingsView server={server} app={appUpdate} agent={agentUpdate} />
+                  <SettingsView
+                    server={server}
+                    app={appUpdate}
+                    agent={agentUpdate}
+                    onNews={(version) => setReread({ news: installed(version), installed: true })}
+                  />
                 ) : (
                   <div ref={home} className={css.home}>
                     <div>
@@ -508,6 +533,20 @@ export function Shell({
           )}
         </main>
       </div>
+      {whatsNew && (
+        <NewsDialog
+          news={whatsNew}
+          places={
+            reread?.installed === false
+              ? undefined
+              : { show: go, newSession: () => setOverlay("session") }
+          }
+          onClose={() => {
+            setReread(undefined);
+            news.close();
+          }}
+        />
+      )}
       {overlay === "palette" && (
         <Palette
           server={server.id}

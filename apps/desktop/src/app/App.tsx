@@ -1,5 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
+import { useNews } from "@/features/news/useNews";
 import { Setup } from "@/features/setup/Setup";
 import { client, refreshState, useAppState } from "@/lib/server";
 import { transport } from "@/lib/transport";
@@ -21,6 +22,7 @@ export function App() {
 
 function Root() {
   const state = useAppState();
+  const news = useNews(state.data);
   const [chosen, setChosen] = useState(() => localStorage.getItem(CHOSEN));
   const [adding, setAdding] = useState(false);
   // Le dernier écran de la configuration reste affiché après sa dernière étape.
@@ -70,6 +72,7 @@ function Root() {
       key={server.id}
       server={server}
       servers={servers}
+      news={news}
       onServer={choose}
       onAddServer={() => setAdding(true)}
     />

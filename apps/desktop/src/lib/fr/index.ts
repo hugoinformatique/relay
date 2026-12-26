@@ -4,6 +4,7 @@ import { assistants } from "./assistants";
 import { chat } from "./chat";
 import { config } from "./config";
 import { library } from "./library";
+import { news } from "./news";
 import { plural } from "./plural";
 import { review } from "./review";
 import { security } from "./security";
@@ -964,6 +965,7 @@ export const fr = {
   config,
   assistants,
   library,
+  news,
   security,
   pulls,
   review,

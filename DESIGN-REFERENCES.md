@@ -305,3 +305,16 @@ Recherche du 25/12/2026, avant le premier code de ces quatre écrans.
 - Aucun écran trouvé pour les limites 5 h / 7 jours ni pour une session interrompue : ces deux motifs sont à concevoir et à tester.
 - Verre natif de macOS non évalué ici : seulement compilé. Mise en page contrôlée dans WebKit 27 sous
   Linux, flous contrôlés dans Chromium. À valider sur un Mac.
+
+### Recherche du 26/12/2026, fenêtre « Quoi de neuf »
+
+Faite après le premier jet, pour le vérifier. Aucun code tiers repris.
+
+- Refero, la plus utile : [Linear, fenêtre Changelog](https://refero.design/pages/ababae11-b1a2-4fdd-bae3-17e69869cbeb),
+  le neuf en entier puis améliorations et corrections à part. [Apollo](https://refero.design/pages/d8e2ae7d-58c9-4846-a88c-8b3fbb560277) :
+  pied fixe et deux actions. Les images et liens dans le texte sont écartés.
+- 21st : [liste de changements](https://21st.dev/@shadcnstore/components/changelog-4) et
+  [changelog](https://21st.dev/@mohammadshehadeh/components/changelog-01) ; leurs pastilles colorées sont écartées.
+- Palate et Subframe : apport nul, leurs catalogues sont des pages de présentation. Bencho : registre lu, aucun bloc utile.
+
+Retenu : une colonne, titre et date sur une ligne, nouveautés décrites, le reste en listes denses, pied toujours visible.

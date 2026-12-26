@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { announced, type Release } from "@/features/news/notes";
 import { percent } from "@/lib/format";
 import { t } from "@/lib/text";
 import { Button } from "@/ui";
@@ -8,7 +9,13 @@ import type { useAppUpdate } from "./updates";
 const text = t.shell.update;
 
 /** Nouvelle version de l'app : une petite fenêtre, à la place où le Mac pose ses notifications. */
-export function UpdateCard({ app }: { app: ReturnType<typeof useAppUpdate> }) {
+export function UpdateCard({
+  app,
+  onNotes,
+}: {
+  app: ReturnType<typeof useAppUpdate>;
+  onNotes: (release: Release) => void;
+}) {
   const [hidden, setHidden] = useState<string>();
   const { auto, installed, install, progress, relaunch } = app;
   const next = app.check.data;
@@ -20,6 +27,7 @@ export function UpdateCard({ app }: { app: ReturnType<typeof useAppUpdate> }) {
   if (hidden === step) return null;
   const error = install.error ?? relaunch.error;
   const failure = error && t.failure(error.code);
+  const notes = announced(next.notes, next.version);
   const later = (
     <Button variant="plain" onClick={() => setHidden(step)}>
       {t.common.later}
@@ -35,6 +43,11 @@ export function UpdateCard({ app }: { app: ReturnType<typeof useAppUpdate> }) {
             ? text.readyBody(next.version)
             : text.version(next.version)}
       </p>
+      {notes && !failure && !isPending && (
+        <Button variant="plain" className={css.notes} onClick={() => onNotes(notes)}>
+          {t.news.preview}
+        </Button>
+      )}
       {isPending ? (
         <div className={css.progress}>
           <span

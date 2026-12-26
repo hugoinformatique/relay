@@ -294,7 +294,8 @@ fn policy() -> String {
 
 async fn app_update() -> Json<Value> {
     let available = std::env::var("RELAY_DEMO_UPDATE").ok();
-    Json(available.map_or(Value::Null, |version| json!({ "version": version, "notes": null })))
+    let notes = std::env::var("RELAY_DEMO_NOTES").ok();
+    Json(available.map_or(Value::Null, |version| json!({ "version": version, "notes": notes })))
 }
 
 /// Ce que montrerait l'icône de la barre de menus.
