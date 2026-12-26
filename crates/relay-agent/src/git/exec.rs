@@ -51,6 +51,17 @@ impl Repo {
         args: &[&str],
         limit: Duration,
     ) -> Result<Output, RunError> {
+        self.run_with(args, limit, |_| {}).await
+    }
+
+    /// Même neutralisation, pour une commande qui a besoin d'une entrée, d'un index à part ou
+    /// d'arguments qui ne sont pas du texte.
+    pub(super) async fn run_with(
+        &self,
+        args: &[&str],
+        limit: Duration,
+        prepare: impl FnOnce(&mut tokio::process::Command),
+    ) -> Result<Output, RunError> {
         let mut command = self.command();
         command
             .args(["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"])
@@ -69,6 +80,7 @@ impl Repo {
                 command.env(format!("GIT_CONFIG_VALUE_{index}"), value);
             }
         }
+        prepare(&mut command);
         run::capture(&mut command, limit).await
     }
 

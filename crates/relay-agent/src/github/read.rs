@@ -16,8 +16,8 @@ use crate::util::cut;
 pub(super) const MAX_FILES: usize = 100;
 const MAX_PATCH: usize = 64 * 1024;
 const MAX_PATCHES: usize = 1024 * 1024;
-const MAX_TEXT: usize = 64 * 1024;
-const MAX_REMARK: usize = 16 * 1024;
+pub(super) const MAX_TEXT: usize = 64 * 1024;
+pub(super) const MAX_REMARK: usize = 16 * 1024;
 
 /// Recherche des pull requests qui attendent le compte connecté, ou une de ses équipes.
 pub(super) fn asked(slugs: &[&Slug]) -> String {
@@ -46,28 +46,28 @@ pub(super) fn list_query(fragments: &str, slugs: &[&Slug]) -> String {
     query
 }
 
-fn text(value: &Value) -> Option<String> {
+pub(super) fn text(value: &Value) -> Option<String> {
     value.as_str().map(str::to_owned)
 }
 
-fn number(value: &Value) -> Option<u32> {
+pub(super) fn number(value: &Value) -> Option<u32> {
     value.as_u64().and_then(|value| u32::try_from(value).ok())
 }
 
-fn date(value: &Value) -> Option<i64> {
+pub(super) fn date(value: &Value) -> Option<i64> {
     Some(value.as_str()?.parse::<jiff::Timestamp>().ok()?.as_millisecond())
 }
 
 /// Adresse à ouvrir dans le navigateur : elle vient d'un tiers.
-fn link(value: &Value) -> Option<String> {
+pub(super) fn link(value: &Value) -> Option<String> {
     text(value).filter(|url| url.starts_with("https://"))
 }
 
-fn nodes(value: &Value) -> impl Iterator<Item = &Value> {
+pub(super) fn nodes(value: &Value) -> impl Iterator<Item = &Value> {
     value["nodes"].as_array().into_iter().flatten()
 }
 
-fn login(value: &Value) -> Option<String> {
+pub(super) fn login(value: &Value) -> Option<String> {
     text(&value["author"]["login"])
 }
 
@@ -172,7 +172,7 @@ fn review(node: &Value, head: &str) -> Option<PullReview> {
     })
 }
 
-fn comment(node: &Value) -> Option<PullComment> {
+pub(super) fn comment(node: &Value) -> Option<PullComment> {
     Some(PullComment {
         author: login(node),
         body: cut(node["body"].as_str()?, MAX_REMARK).0,

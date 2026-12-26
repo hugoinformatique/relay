@@ -88,6 +88,7 @@ fn changed(
         inner.sessions.set_waiting(&session, waiting);
         let (busy, limited, agents) = lock(&thread).work();
         inner.sessions.set_work(&session, Some(busy), limited, shown(&agents));
+        inner.points.turn(&session, busy);
         inner.events.changed(Topic::Chat, Some(session.clone()));
     }
 }

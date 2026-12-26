@@ -1,0 +1,14 @@
+fragment ticket on Issue {
+  number title url createdAt updatedAt
+  author { login }
+  assignees(first: 10) { nodes { login } }
+  labels(first: 10) { nodes { name color } }
+  comments { totalCount }
+  closedByPullRequestsReferences(first: 10, includeClosedPrs: false) { nodes { number state } }
+}
+fragment depot on Repository {
+  hasIssuesEnabled
+  issues(first: 30, states: OPEN, orderBy: { field: UPDATED_AT, direction: DESC }) {
+    totalCount nodes { ...ticket }
+  }
+}

@@ -37,6 +37,7 @@ use crate::error::{ApiError, ApiResult};
 use crate::events::Events;
 use crate::images;
 use crate::paths::Paths;
+use crate::points;
 use crate::sessions::{Sessions, Watched};
 use crate::tmux::server::Tmux;
 use crate::util::now_ms;
@@ -131,6 +132,7 @@ struct Inner {
     /// Deux messages ne doivent pas se coller dans le même champ.
     sending: tokio::sync::Mutex<()>,
     commands: Mutex<Listed>,
+    points: Arc<points::Store>,
 }
 
 #[derive(Debug)]
@@ -600,7 +602,9 @@ impl Chats {
         sessions: Arc<Sessions>,
         events: Events,
     ) -> Self {
+        let points = Arc::new(points::Store::new(paths.clone(), Arc::clone(&sessions)));
         let inner = Arc::new(Inner {
+            points,
             paths,
             sessions,
             events,
@@ -614,6 +618,12 @@ impl Chats {
         tokio::spawn(Inner::run_agents(Arc::downgrade(&inner)));
         tokio::spawn(Inner::run_folders(Arc::downgrade(&inner)));
         Self(inner)
+    }
+
+    /// États des fichiers gardés avant chaque demande.
+    #[must_use]
+    pub fn points(&self) -> &Arc<points::Store> {
+        &self.0.points
     }
 
     pub async fn read(&self, id: &str, position: &Position) -> ApiResult<Chat> {
@@ -679,6 +689,7 @@ impl Chats {
                 return Err(pending_request());
             }
             let follower = follower.ok_or_else(starting)?;
+            self.keep_point(id, &text).await;
             return match follower.0.send(&text, &images).await? {
                 Outgoing::Turn => Ok(()),
                 Outgoing::Terminal => self.paste(id, &info, &text, &images).await,
@@ -700,7 +711,14 @@ impl Chats {
         if screen(self.0.sessions.tmux(), id).await.is_some_and(|screen| screen.dialog) {
             return Err(pending_request());
         }
+        self.keep_point(id, &text).await;
         self.paste(id, &info, &text, &images).await
+    }
+
+    /// L'état des fichiers juste avant que la demande parte, sans la retenir s'il tarde ou échoue.
+    async fn keep_point(&self, id: &str, text: &str) {
+        self.0.points.before(id, Some(text), points::BEFORE_SEND).await;
+        self.0.points.sending(id, text);
     }
 
     /// Saisit le texte dans le terminal, comme un collage suivi d'Entrée. L'outil joint une image
@@ -826,6 +844,13 @@ impl Chats {
         let info = info.filter(|info| info.kind == SessionKind::Claude && info.hooks)?;
         let event = input["hook_event_name"].as_str()?;
         let agent = input["agent_id"].as_str().map(str::to_owned);
+        // Tapée au terminal : l'outil attend la réponse de son hook avant de se mettre au travail.
+        if event == "UserPromptSubmit" && agent.is_none() {
+            let prompt = input["prompt"].as_str();
+            if !self.0.points.heard(&session, prompt) {
+                self.0.points.before(&session, prompt, points::BEFORE_HOOK).await;
+            }
+        }
         let watch = self.0.watch(&session);
         let waiting = {
             let mut watch = lock(&watch);

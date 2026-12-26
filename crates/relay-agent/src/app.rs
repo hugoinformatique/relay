@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use relay_protocol::API_VERSION;
+use relay_protocol::points::Restored;
 use relay_protocol::projects::{Commit, CommitChanges, Project};
 use relay_protocol::sessions::{CreateSession, Session, SessionKind};
 use relay_protocol::system::{Health, Needs, ServiceInfo, ServiceMode, TmuxInfo, Topic};
@@ -26,6 +27,7 @@ use crate::jobs::Jobs;
 use crate::live::Board;
 use crate::paths::Paths;
 use crate::phones::{self, Phones};
+use crate::points;
 use crate::ports::Ports;
 use crate::prompts::Prompts;
 use crate::push::{self, Push};
@@ -123,6 +125,7 @@ pub struct App {
     pub phones: Arc<Phones>,
     pub dictation: Dictation,
     pub pulls: github::Store,
+    pub issues: github::issues::Store,
     pub service: Service,
     pub build_id: String,
     pub listening: Mutex<Vec<String>>,
@@ -172,6 +175,7 @@ impl App {
             phones: Arc::default(),
             dictation: Dictation::load(&paths)?,
             pulls: github::Store::default(),
+            issues: github::issues::Store::default(),
             queue: Lines::load(&paths, events.clone())?,
             routines: Routines::load(&paths, events.clone())?,
             prompts: Prompts::load(&paths, events.clone())?,
@@ -193,6 +197,7 @@ impl App {
         tokio::spawn(Self::watch_projects(Arc::downgrade(&app)));
         tokio::spawn(upkeep::watch(Arc::downgrade(&app)));
         tokio::spawn(queue::watch(Arc::downgrade(&app)));
+        tokio::spawn(points::watch(Arc::downgrade(&app)));
         tokio::spawn(team::watch(Arc::downgrade(&app)));
         tokio::spawn(routines::watch(Arc::downgrade(&app)));
         tokio::spawn(phones::watch(Arc::downgrade(&app)));
@@ -325,6 +330,15 @@ impl App {
         let commit = git::review::commit(folder, wanted, &self.paths.home).await?;
         self.events.changed(Topic::Projects, None);
         Ok(commit)
+    }
+
+    /// Remet les fichiers d'une session dans l'état d'un point.
+    pub async fn restore_point(&self, session: &str, point: &str) -> ApiResult<Restored> {
+        // Ni copie ni commit pendant que les fichiers changent.
+        let _guard = self.copying.lock().await;
+        let restored = self.chats.points().restore(session, point).await?;
+        self.events.changed(Topic::Projects, None);
+        Ok(restored)
     }
 
     /// Dossier d'un projet, ou celui de ses worktrees qui contient `folder`.

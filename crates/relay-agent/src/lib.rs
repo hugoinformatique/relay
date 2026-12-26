@@ -27,6 +27,7 @@ pub mod outgoing;
 pub mod pair;
 pub mod paths;
 pub mod phones;
+pub mod points;
 pub mod ports;
 pub mod process;
 pub mod prompts;

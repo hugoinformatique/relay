@@ -17,10 +17,10 @@ use crate::run::RunError;
 use crate::util;
 
 /// Au-delà, un fichier se lit sur le serveur.
-const MAX_LINES: u32 = 3_000;
-const MAX_BYTES: u64 = 400_000;
+pub(super) const MAX_LINES: u32 = 3_000;
+pub(super) const MAX_BYTES: u64 = 400_000;
 /// Pour tous les fichiers réunis : au-delà, les suivants n'ont plus d'aperçu.
-const MAX_TOTAL: usize = 4_000_000;
+pub(super) const MAX_TOTAL: usize = 4_000_000;
 /// Les contrôles d'un projet, lancés par son hook, prennent parfois des minutes.
 const LIMIT: Duration = Duration::from_secs(300);
 const MAX_MESSAGE: usize = 20_000;
@@ -233,7 +233,7 @@ fn stamp(path: &Path) -> String {
 type Named = (u8, Option<String>, String);
 
 /// Options communes : aucun programme choisi par le dépôt n'est lancé.
-const COMPARE: [&str; 7] = [
+pub(super) const COMPARE: [&str; 7] = [
     "diff",
     "-M",
     "--no-color",
@@ -304,7 +304,7 @@ async fn preview(repo: &Repo, top: &Path, changes: &mut Changes) -> ApiResult<()
     Ok(())
 }
 
-fn keep(file: &mut FileChange, patch: String, room: &mut usize) {
+pub(super) fn keep(file: &mut FileChange, patch: String, room: &mut usize) {
     if patch.len() > *room || patch.len() as u64 > MAX_BYTES {
         file.truncated = true;
     } else {
