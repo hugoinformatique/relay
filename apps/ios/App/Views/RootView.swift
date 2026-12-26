@@ -69,7 +69,9 @@ private struct Tabs: View {
         .badge(store.pulls.map { PullGroups($0).asked.count } ?? 0)
       Tab("Consommation", systemImage: "gauge.with.dots.needle.50percent", value: AppTab.usage) { UsageView() }
     }
-    .tabBarMinimizeBehavior(.onScrollDown)
+    // Repliée en descendant, la barre le restait au retour d'une conversation : iOS garde cet état tant qu'on ne
+    // remonte pas la liste, même après l'avoir cachée. La tenir ouverte sous un écran empilé la remet à neuf.
+    .tabBarMinimizeBehavior(model.paths[model.tab]?.isEmpty == false ? .never : .onScrollDown)
     .tabViewBottomAccessory(isEnabled: model.tab != .agents && !store.asks.isEmpty) { AskAccessory() }
   }
 }
