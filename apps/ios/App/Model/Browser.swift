@@ -60,9 +60,12 @@ import WebKit
   }
 
   /// Ce que montre l'écran, pour l'agent.
-  func picture() async throws -> Data {
-    guard let data = try await view.takeSnapshot(configuration: nil).pngData() else { throw Failure("invalid_image") }
-    return data
+  func capture() async throws -> Capture {
+    let (page, screen) = (place, view.bounds.size)
+    // Sous les barres, la page n'est pas dessinée : ces bandes vides finiraient en noir dans l'image.
+    let seen = WKSnapshotConfiguration()
+    seen.rect = view.bounds.inset(by: view.safeAreaInsets)
+    return Capture(image: try await view.takeSnapshot(configuration: seen), page: page, screen: screen)
   }
 
   private func fail(_ error: any Error) {
