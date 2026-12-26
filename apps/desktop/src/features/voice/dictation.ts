@@ -31,6 +31,10 @@ export function insert(draft: string, at: number, spoken: string): [string, numb
   return [before + added + after, before.length + added.length];
 }
 
+/** Une seule dictée à la fois : la grande fenêtre et le panneau se le disent. */
+const microphone =
+  typeof BroadcastChannel === "undefined" ? undefined : new BroadcastChannel("relay:mic");
+
 /** Du micro au texte. `onText` reçoit ce qui a été dit, jamais vide. */
 export function useDictation(server: string, onText: (text: string) => void) {
   const [state, setState] = useState<Dictation>({ step: "idle" });
@@ -81,6 +85,7 @@ export function useDictation(server: string, onText: (text: string) => void) {
 
   const start = useCallback(async () => {
     const mine = ++attempt.current;
+    microphone?.postMessage("start");
     setState({ step: "asking" });
     try {
       const recording = await record();
@@ -100,6 +105,12 @@ export function useDictation(server: string, onText: (text: string) => void) {
     open.current = undefined;
     if (recording) void send(recording.stop);
   }, [send]);
+
+  // L'autre fenêtre commence à dicter : ce qui a été dit ici est gardé et transcrit.
+  useEffect(() => {
+    microphone?.addEventListener("message", finish);
+    return () => microphone?.removeEventListener("message", finish);
+  }, [finish]);
 
   const recording = state.step === "recording";
   useEffect(() => {

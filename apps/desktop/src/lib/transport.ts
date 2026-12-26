@@ -37,8 +37,16 @@ export type CoreEvent =
   | { type: "agent"; server: string; event: Schemas["Event"] }
   /** Émis par le menu de l'app. */
   | { type: "menu"; id: string }
-  /** Session choisie dans la barre de menus. */
-  | { type: "open"; server: string; session: string };
+  /** Session choisie dans le panneau de la barre de menus, avec ce qui y était en cours. */
+  | {
+      type: "open";
+      server: string;
+      session: string;
+      draft?: string | null;
+      mode?: "chat" | "terminal" | null;
+    }
+  /** Le panneau s'ouvre ou se ferme. Dit au panneau seul. */
+  | { type: "panel"; shown: boolean };
 
 export type TerminalNotice =
   | { type: "live" }
@@ -82,6 +90,8 @@ export interface Transport {
   /** Remplace l'app. Sans `relaunch`, la nouvelle version attend le prochain lancement. */
   installUpdate: (progress: (fraction: number | null) => void, relaunch: boolean) => Promise<void>;
   relaunch: () => Promise<void>;
+  /** Commande propre à la coque, pour le panneau de la barre de menus. */
+  shell?: (command: "panel_hide" | "panel_open", args?: object) => Promise<void>;
 }
 
 const OUTPUT = 1;

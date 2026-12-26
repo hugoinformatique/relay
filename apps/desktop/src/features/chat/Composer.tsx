@@ -48,6 +48,9 @@ function listenDrafts(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+/** Ce qui attend d'être envoyé. */
+export const draftOf = (session: string) => drafts.get(session) ?? "";
+
 /** Ajoute à ce qui attend déjà d'être envoyé. */
 export const addDraft = (session: string, text: string) =>
   prepare(session, [drafts.get(session)?.trim(), text].filter(Boolean).join("\n\n"));
@@ -76,6 +79,7 @@ export function Composer({
   onSend,
   onInterrupt,
   onTerminal,
+  stopKey = true,
 }: {
   server: string;
   session: string;
@@ -90,6 +94,8 @@ export function Composer({
   onSend: (message: { text: string; images: Attachment[]; later: boolean }) => Promise<void>;
   onInterrupt: () => Promise<unknown>;
   onTerminal: () => void;
+  /** Faux quand Échap sert à autre chose : le bouton ne l'annonce plus. */
+  stopKey?: boolean;
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -404,7 +410,7 @@ export function Composer({
         {speaking ? null : busy && nothing ? (
           <IconButton
             label={text.stop}
-            combo="esc"
+            combo={stopKey ? "esc" : undefined}
             side="top"
             variant="primary"
             busy={stop.isPending}

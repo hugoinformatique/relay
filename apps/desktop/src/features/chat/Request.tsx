@@ -27,12 +27,15 @@ export function Request({
   position,
   agents,
   onReply,
+  since = 0,
 }: {
   request: ChatRequest;
   tool: string;
   position: string | undefined;
   agents: ChatAgent[];
   onReply: (reply: ChatReply) => Promise<void>;
+  /** Quand la page est revenue à l'écran : la garde repart de là. */
+  since?: number;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const born = useRef(0);
@@ -50,7 +53,7 @@ export function Request({
   const reply = (value: ChatReply) => {
     if (!send.isPending) send.mutate(value);
   };
-  const early = () => performance.now() - born.current < GUARD;
+  const early = () => performance.now() - Math.max(born.current, since) < GUARD;
   const heading = (label: string) => (
     <header>
       <h3 id={title}>{label}</h3>

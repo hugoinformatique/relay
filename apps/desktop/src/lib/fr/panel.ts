@@ -1,0 +1,45 @@
+import { plural } from "./plural";
+
+/** Le panneau de la barre de menus. */
+export const panel = {
+  title: "Relay",
+  label: "Relay, barre de menus",
+  open: "Ouvrir Relay",
+  openIn: "Ouvrir dans Relay",
+  add: "Nouvelle demande",
+  back: "Retour",
+  loading: "Chargement",
+  groups: {
+    asking: "À répondre",
+    working: "Au travail",
+    done: "Terminé",
+    recent: "Conversations récentes",
+  },
+  state: {
+    asking: "Attend votre réponse",
+    working: "Au travail",
+    done: "Terminé",
+    idle: "Au repos",
+    interrupted: "Interrompue",
+  },
+  terminal: "Terminal, s’ouvre dans Relay",
+  noServerTitle: "Aucun serveur",
+  noServerBody: "Ajoutez un serveur dans Relay pour suivre vos agents d’ici.",
+  emptyTitle: "Aucune session",
+  emptyBody: "Vos conversations apparaîtront ici.",
+  offline: "Hors ligne",
+  offlineServer: (name: string) => `${name} est hors ligne`,
+  offlineBody: "Ses sessions reviendront avec la liaison.",
+  waiting: (count: number) => plural(count, "réponse attendue", "réponses attendues"),
+  new: {
+    title: "Nouvelle demande",
+    project: "Projet",
+    noProject: "Dossier personnel",
+    tool: "Outil",
+    noTool: "Aucun outil avec conversation n’est installé sur ce serveur.",
+    text: "Votre demande",
+    placeholder: "Décrivez ce que vous voulez faire",
+    send: "Envoyer",
+    unsent: "Votre demande n’est pas partie. Elle vous attend dans la saisie.",
+  },
+};

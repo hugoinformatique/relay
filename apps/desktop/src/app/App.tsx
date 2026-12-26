@@ -1,5 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
+import { addDraft } from "@/features/chat/Composer";
 import { Setup } from "@/features/setup/Setup";
 import { client, refreshState, useAppState } from "@/lib/server";
 import { transport } from "@/lib/transport";
@@ -39,15 +40,23 @@ function Root() {
   const shown = server?.id;
   useEffect(() => {
     let stop: (() => void) | undefined;
+    let gone = false;
     void transport().then((app) => {
+      if (gone) return;
       // Une session choisie dans la barre de menus peut vivre sur un autre serveur.
       stop = app.onEvent((event) => {
-        if (event.type !== "open" || event.server === shown) return;
-        reveal(event.server, { kind: "session", id: event.session });
+        if (event.type !== "open") return;
+        // Ce qui s'écrivait dans le panneau rejoint la saisie d'ici, sans rien y écraser.
+        if (event.draft) addDraft(event.session, event.draft);
+        if (event.server === shown) return;
+        reveal(event.server, { kind: "session", id: event.session }, event.mode);
         choose(event.server);
       });
     });
-    return () => stop?.();
+    return () => {
+      gone = true;
+      stop?.();
+    };
   }, [shown, choose]);
 
   if (state.error) return <FailureNotice failure={state.error} />;

@@ -72,8 +72,10 @@ export function useLayout(server: string) {
 }
 
 /** Prépare l'écran d'un serveur qui n'est pas affiché : il s'ouvrira sur `view`. */
-export function reveal(server: string, view: View): void {
-  localStorage.setItem(`relay:layout:${server}`, JSON.stringify(show(load(server), view)));
+export function reveal(server: string, view: View, mode?: Mode | null): void {
+  let layout = show(load(server), view);
+  if (mode && view.kind === "session") layout = inMode(layout, view.id, mode);
+  localStorage.setItem(`relay:layout:${server}`, JSON.stringify(layout));
 }
 
 export function show(layout: Layout, view: View): Layout {
@@ -100,7 +102,11 @@ export function modeOf(layout: Layout, session: Session): Mode {
 
 /** Montre la session en chat, sans changer le mode des prochaines. */
 export function inChat(layout: Layout, id: string): Layout {
-  return { ...layout, modes: { ...layout.modes, [id]: "chat" } };
+  return inMode(layout, id, "chat");
+}
+
+export function inMode(layout: Layout, id: string, mode: Mode): Layout {
+  return { ...layout, modes: { ...layout.modes, [id]: mode } };
 }
 
 export function setMode(layout: Layout, id: string, mode: Mode): Layout {

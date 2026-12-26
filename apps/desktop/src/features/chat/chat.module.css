@@ -26,7 +26,7 @@
   width: min(740px, 100%);
   min-height: 100%;
   margin: 0 auto;
-  padding: calc(var(--head) + 20px) 28px calc(var(--dock) + 64px);
+  padding: calc(var(--head) + 20px) var(--gutter, 28px) calc(var(--dock) + 64px);
   font-size: 0.875rem;
 }
 
