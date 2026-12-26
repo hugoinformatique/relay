@@ -3,7 +3,9 @@ import XCTest
 extension RelayUITests {
   func test4Ile() {
     openDemo()
-    settle(2)
+    // iOS recense les boutons d'une app après l'avoir installée. Avant, il refuse l'appui sans prévenir l'app :
+    // « There is no metadata for AnswerIntent » dans ses journaux, vu sept secondes après l'installation.
+    settle(max(2, 30 - Date().timeIntervalSince(Self.opened ?? .now)))
     XCUIDevice.shared.press(.home)
     settle(2.5)
     shoot("20 île compacte")

@@ -55,4 +55,7 @@ grep -E "^Test Case .*(passed|failed|skipped)|error: " "build/logs/essai-$look.l
 xcrun xcresulttool export attachments --path "build/$look.xcresult" --output-path "build/captures/$look" > /dev/null || true
 xcrun simctl spawn "$device" log show --last 8m --style compact --predicate 'process IN {"Relay", "RelayIsland", "RelayNotice"}' 2>/dev/null \
   | grep -iE " (E|F) |error|denied|ATS|Transport Security|crash" | grep -v "CoreHaptics\|hapticpatternlibrary" | tail -200 > "build/logs/app-$look.log" || true
+# Un bouton de l'île ou d'un widget que iOS refuse d'exécuter ne laisse rien dans l'app : seuls ses journaux le disent.
+xcrun simctl spawn "$device" log show --last 30m --style compact --predicate 'process IN {"chronod", "linkd"} AND (eventMessage CONTAINS "Failed to execute LNAction" OR eventMessage CONTAINS "is missing")' 2>/dev/null \
+  | cut -c1-500 | tail -50 > "build/logs/boutons-$look.log" || true
 exit "$status"

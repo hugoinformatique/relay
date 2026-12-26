@@ -30,8 +30,12 @@ import XCTest
     XCTFail("\(why)\n\(app.debugDescription.prefix(6000))", line: line)
   }
 
+  /// La première ouverture : l'app vient d'être installée.
+  static var opened: Date?
+
   func openDemo() {
     app.launch()
+    Self.opened = Self.opened ?? .now
     let demo = app.buttons["Essayer la démonstration"]
     if demo.waitForExistence(timeout: 8) {
       shoot("01 accueil")
