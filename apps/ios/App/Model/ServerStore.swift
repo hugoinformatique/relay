@@ -161,7 +161,7 @@ struct Ask: Identifiable, Hashable {
       case .usage: again(.usage)
       case .devices: again(.devices)
       case .update: again(.health)
-      case .mcp, .unknown: break
+      case .mcp, .routines, .prompts, .unknown: break
       }
     case .unknown: break
     }

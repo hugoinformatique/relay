@@ -280,6 +280,23 @@ Recherche du 25/12/2026, avant le premier code de ces quatre écrans.
 - **App en développement sur iPhone** : les gestes et la barre de Safari, sans autre décor. Le seul bouton de Relay est celui
   qui montre la page à l'agent. Pas de nouvelle recherche : l'écran suit les barres d'iOS.
 
+## Montre
+
+Recherche du 26/12/2026, avant le premier code de l'app de la montre.
+
+| Service | Requête | Résultat |
+|---|---|---|
+| Refero | réponse vocale, gros bouton micro, aperçu avant envoi | Un écran d'écoute avec un seul bouton rond (TikTok) : rien d'autre à l'écran que le geste attendu |
+| 21st | réponse vocale sur montre | [Dictation Button](https://21st.dev/@aadixc0de/components/dictation-button), pensé pour le web : rien repris |
+| Subframe, Palate | produits à la voix, fond sombre | Des pages de présentation, pas d'écran de montre : rien retenu |
+| Bencho | registre | `voice-note`, `slide-confirm` : un glissé se prête mal à un écran de 40 mm, rien repris |
+
+- **Un geste** : la session la plus utile, trois lignes de son dernier message, puis le micro sur toute la largeur.
+- **La dictée est celle du système** ; le texte reste trois secondes à l'écran avec « Annuler », puis part. Avec
+  VoiceOver, rien ne part sans toucher « Envoyer ». Les boutons d'autorisation suivent le même chemin : un doigt qui
+  glisse sur le poignet n'autorise rien.
+- **Mêmes couleurs et même goutte** que l'app iPhone, en sombre.
+
 ## Les deux directions étudiées
 
 ### A. Atelier (trois zones, calme et familier)
