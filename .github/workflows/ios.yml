@@ -61,16 +61,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Compiler pour le simulateur
-        run: bash apps/ios/scripts/build.sh simulateur
-      - name: Essayer
+      - name: Choisir les parcours
+        id: choix
         env:
-          LOOK: ${{ matrix.look }}
           PART: ${{ matrix.part }}
         run: |
           # « Essais : test4Ile test9Liaison » dans le message du commit n'essaie que ceux-là. Une phrase qui
           # commence pareil ne compte pas, et un nom inconnu échoue : ne rien essayer n'est pas une réussite.
-          all=$(sed -nE 's/^ *func (test[0-9]+[A-Za-z]*)\(.*/\1/p' apps/ios/UITests/RelayUITests.swift)
+          all=$(sed -nE 's/^ *func (test[0-9]+[A-Za-z]*)\(.*/\1/p' apps/ios/UITests/RelayUITests*.swift)
           only=$(git log -1 --format=%B | grep -E '^Essais :( test[0-9]+[A-Za-z]*)+ *$' | head -1 | cut -d: -f2- || true)
           for name in $only; do grep -qx "$name" <<< "$all" || { echo "Parcours inconnu : $name" >&2; exit 1; }; done
           part=()
@@ -80,8 +78,19 @@ jobs:
             [ -z "$only" ] || [[ " $only " = *" $name "* ]] || continue
             part+=("$name")
           done
-          echo "Parcours : ${part[*]:-aucun ici}"
-          [ ${#part[@]} -eq 0 ] || bash apps/ios/scripts/try.sh "$LOOK" "${part[@]}"
+          echo "Parcours : ${part[*]:-aucun ici, rien à compiler}"
+          echo "noms=${part[*]:-}" >> "$GITHUB_OUTPUT"
+      - name: Compiler pour le simulateur
+        if: steps.choix.outputs.noms != ''
+        run: bash apps/ios/scripts/build.sh simulateur
+      - name: Essayer
+        if: steps.choix.outputs.noms != ''
+        env:
+          LOOK: ${{ matrix.look }}
+          NAMES: ${{ steps.choix.outputs.noms }}
+        run: |
+          read -ra names <<< "$NAMES"
+          bash apps/ios/scripts/try.sh "$LOOK" "${names[@]}"
       - name: Journaux et captures
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
