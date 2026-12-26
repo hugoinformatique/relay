@@ -29,10 +29,10 @@ codegen-units = 1
 strip = true
 
 # L'agent calcule l'empreinte de son propre binaire et le reçoit par l'API : en développement aussi,
-# il doit rester petit et le calcul rapide.
+# il doit rester petit (64 Mio au plus, voir `MAX_BINARY`) et le calcul rapide.
 [profile.dev]
 debug = false
-strip = "debuginfo"
+strip = "symbols"
 
 [profile.dev.package.sha2]
 opt-level = 3
