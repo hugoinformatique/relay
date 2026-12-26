@@ -38,6 +38,29 @@ jobs:
         working-directory: apps/desktop/src-tauri
       - run: npm run tauri build -- --debug --bundles app
         working-directory: apps/desktop
+      - name: Témoin
+        run: |
+          cat > /tmp/temoin.swift <<'SWIFT'
+          import AppKit
+          let app = NSApplication.shared
+          app.setActivationPolicy(.regular)
+          let panel = NSPanel(contentRect: NSRect(x: 100, y: 100, width: 300, height: 200),
+            styleMask: [.titled, .nonactivatingPanel], backing: .buffered, defer: false)
+          panel.hidesOnDeactivate = false
+          func tell(_ moment: String) {
+            let front = NSWorkspace.shared.frontmostApplication?.localizedName ?? "?"
+            print("temoin \(moment) app_active=\(app.isActive) running_active=\(NSRunningApplication.current.isActive) front=\(front) key=\(panel.isKeyWindow)")
+            fflush(stdout)
+          }
+          DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
+            tell("avant")
+            panel.makeKeyAndOrderFront(nil)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { tell("apres"); exit(0) }
+          }
+          app.run()
+          SWIFT
+          swiftc -o /tmp/temoin /tmp/temoin.swift
+          /tmp/temoin & sleep 3; open -a TextEdit; wait; osascript -e 'quit app "TextEdit"' || true
       - name: Preuve
         run: |
           set -u
