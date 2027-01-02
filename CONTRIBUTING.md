@@ -27,7 +27,7 @@ signale en privé, voir [SECURITY.md](SECURITY.md).
 Chaque branche de travail part de `main` et y revient par une pull request. Un changement de l'API touche l'agent et
 les apps : faites-le dans une seule branche.
 
-Les textes de l'app s'écrivent en français d'abord, puis en anglais : voir [les langues](docs/fr/langues.md).
+Les textes de l'app s'écrivent en français d'abord, puis en anglais et en arabe : voir [les langues](docs/fr/langues.md).
 
 En proposant une modification, vous acceptez qu'elle soit publiée sous la [licence du projet](LICENSE).
 
