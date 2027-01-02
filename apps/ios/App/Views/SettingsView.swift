@@ -102,7 +102,7 @@ struct SettingsView: View {
         if store?.can("digest") == true || reminder {
           Section {
             Toggle(tr("Rappel quotidien"), isOn: $reminder).tint(Ink.action)
-            if reminder { DatePicker(tr("Heure"), selection: reminderTime, displayedComponents: .hourAndMinute) }
+            if reminder { DatePicker(tr("Heure"), selection: reminderTime, displayedComponents: .hourAndMinute).environment(\.locale, Tongue.current.locale) }
           } footer: { Note(permission == .denied ? tr("Autorisez les notifications dans les réglages d’iOS pour recevoir ce rappel.") : tr("Une notification à l’heure choisie, pour relire la journée.")) }
             .listRowBackground(Ink.card)
         }

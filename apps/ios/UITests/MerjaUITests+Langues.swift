@@ -22,13 +22,17 @@ extension MerjaUITests {
   private func visit(_ language: String, _ arguments: [String], _ words: Words) throws {
     app.launchArguments = arguments
     let french = /[éèêàâçùûôîœ«»]|\b(le|les|une|des|est|sont|pas|pour|avec|dans|votre|vos|cette|qui|aucune?|sans)\b/.ignoresCase()
+    // L'arabe de Merja écrit 0 à 9, comme les terminaux et les commits autour.
+    let digits = /[٠-٩]/
     var left: [String] = []
     /// Tout se relève avant de conclure : un seul passage sur un Mac de GitHub dit tout ce qui manque.
     func read(_ screen: String) throws {
       settle(1.5)
       shoot("\(language) \(screen)")
       func walk(_ element: any XCUIElementSnapshot) {
-        for text in [element.label, element.value as? String ?? "", element.placeholderValue ?? ""] where text.contains(french) {
+        // Le clavier est celui du système.
+        guard element.elementType != .keyboard else { return }
+        for text in [element.label, element.value as? String ?? "", element.placeholderValue ?? ""] where text.contains(french) || text.contains(digits) {
           left.append("\(screen) : \(text.prefix(120))")
         }
         element.children.forEach(walk)
@@ -57,8 +61,9 @@ extension MerjaUITests {
       app.tabBars.buttons[tab].tap()
       try read(screen)
       guard tab != words.usage else { continue }
-      // Aux relectures, la première rangée choisit entre pull requests et tickets.
-      app.cells.element(boundBy: tab == words.reviews ? 1 : 0).tap()
+      // Aux relectures, la première rangée choisit entre pull requests et tickets, la suivante est un titre.
+      let rows = app.cells
+      (tab == words.reviews ? rows.containing(NSPredicate(format: "label CONTAINS %@", "14")).firstMatch : rows.element(boundBy: 0)).tap()
       try read("\(screen), détail")
       app.swipeUp()
       try read("\(screen), suite")
@@ -72,7 +77,7 @@ extension MerjaUITests {
       try read("réglages \(page)")
       app.swipeUp()
     }
-    XCTAssertEqual(Array(Set(left)).sorted(), [], "du français reste à l'écran")
+    XCTAssertEqual(Array(Set(left)).sorted(), [], "du français, ou des chiffres d'un autre système, restent à l'écran")
     app.navigationBars.buttons[words.close].firstMatch.tap()
   }
 }

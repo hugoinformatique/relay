@@ -88,7 +88,7 @@ private struct CompactTrailing: View {
       Image(systemName: ask.content.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(Ink.warn)
     } else if let line = live?.leading {
       if let tasks = line.tasks, line.mood == .working {
-        Text("\(tasks.done)/\(tasks.total)").font(.system(size: 14, weight: .semibold, design: .rounded)).monospacedDigit()
+        Text(verbatim: "\(tasks.done)/\(tasks.total)").font(.system(size: 14, weight: .semibold, design: .rounded)).monospacedDigit()
           .contentTransition(.numericText()).foregroundStyle(Ink.water)
       } else if line.mood == .working {
         Elapsed(since: line.sinceMs).font(.system(size: 14, weight: .semibold, design: .rounded)).foregroundStyle(Ink.water).frame(maxWidth: 46)
@@ -104,7 +104,7 @@ private struct CompactTrailing: View {
 struct Elapsed: View {
   var since: Int
   var body: some View {
-    Text(Format.date(ms: since), style: .timer).monospacedDigit().multilineTextAlignment(.trailing).lineLimit(1)
+    Text(Format.date(ms: since), style: .timer).environment(\.locale, Tongue.current.locale).monospacedDigit().multilineTextAlignment(.trailing).lineLimit(1)
   }
 }
 
@@ -118,7 +118,7 @@ private struct Gauge: View {
         Circle().stroke(.quaternary, lineWidth: 4)
         Circle().trim(from: 0, to: Double(tasks.done) / Double(tasks.total))
           .stroke(Ink.water, style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
-        Text("\(tasks.done)").font(.system(size: 13, weight: .bold, design: .rounded)).monospacedDigit().contentTransition(.numericText())
+        Text(verbatim: "\(tasks.done)").font(.system(size: 13, weight: .bold, design: .rounded)).monospacedDigit().contentTransition(.numericText())
       }
       .frame(width: 32, height: 32)
       .accessibilityElement(children: .ignore)

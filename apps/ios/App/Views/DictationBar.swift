@@ -30,7 +30,7 @@ struct DictationBar: View {
       HStack(spacing: 12) {
         if dictation.isSilent { Text(tr("Le micro n’entend rien")).font(.subheadline).lineLimit(1) }
         Wave(levels: dictation.levels)
-        Text(since, style: .timer).font(.subheadline).monospacedDigit().foregroundStyle(Ink.soft).frame(width: 44, alignment: .trailing)
+        Text(since, style: .timer).environment(\.locale, Tongue.current.locale).font(.subheadline).monospacedDigit().foregroundStyle(Ink.soft).frame(width: 44, alignment: .trailing)
       }
       .accessibilityElement(children: .combine)
       .accessibilityLabel(dictation.isSilent ? tr("Le micro n’entend rien") : tr("Enregistrement en cours"))

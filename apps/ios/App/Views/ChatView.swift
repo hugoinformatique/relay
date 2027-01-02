@@ -344,7 +344,7 @@ private struct Subagents: View {
               if let activity = agent.activity { Text(activity).font(.caption).foregroundStyle(Ink.soft).lineLimit(1) }
             }
             Spacer(minLength: 8)
-            if let since = agent.startedAtMs { Text(Format.date(ms: since), style: .timer).font(.caption).monospacedDigit().foregroundStyle(Ink.soft) }
+            if let since = agent.startedAtMs { Text(Format.date(ms: since), style: .timer).environment(\.locale, Tongue.current.locale).font(.caption).monospacedDigit().foregroundStyle(Ink.soft) }
             Image(systemName: "chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
           }
           .padding(12).contentShape(.rect)

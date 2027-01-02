@@ -54,7 +54,7 @@ struct QuotaWidgetView: View {
     if let first = measured.first, let tightest = first.tightest {
       switch family {
       case .accessoryCircular:
-        SwiftUI.Gauge(value: tightest.rest, in: 0...100) { Text(tightest.short) } currentValueLabel: { Text("\(Int(tightest.rest.rounded()))") }
+        SwiftUI.Gauge(value: tightest.rest, in: 0...100) { Text(tightest.short) } currentValueLabel: { Text(verbatim: "\(Int(tightest.rest.rounded()))") }
           .gaugeStyle(.accessoryCircular)
           .accessibilityLabel(tr("Reste \(Format.percent(tightest.rest)) à \(first.name) sur \(tightest.name)"))
       case .accessoryRectangular:

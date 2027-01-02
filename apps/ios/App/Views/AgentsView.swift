@@ -221,7 +221,7 @@ struct SessionRow: View {
   private func time(_ side: HorizontalAlignment) -> some View {
     Group {
       if session.mood == .working, !session.resumesAlone, let since = line?.sinceMs {
-        Text(Format.date(ms: since), style: .timer).multilineTextAlignment(side == .leading ? .leading : .trailing)
+        Text(Format.date(ms: since), style: .timer).environment(\.locale, Tongue.current.locale).multilineTextAlignment(side == .leading ? .leading : .trailing)
           .frame(maxWidth: isLarge ? .infinity : 70, alignment: side == .leading ? .leading : .trailing)
       } else { Text(Format.ago(ms: session.lastActivityMs ?? session.createdAtMs)) }
     }

@@ -84,7 +84,7 @@ struct SectionTitle: View {
   var body: some View {
     HStack(spacing: 6) {
       Text(text)
-      if let count { Text("\(count)").foregroundStyle(Ink.soft).monospacedDigit().contentTransition(.numericText()) }
+      if let count { Text(verbatim: "\(count)").foregroundStyle(Ink.soft).monospacedDigit().contentTransition(.numericText()) }
     }
     .font(.headline)
     .foregroundStyle(Color.primary)

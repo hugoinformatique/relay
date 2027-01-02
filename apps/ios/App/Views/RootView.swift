@@ -66,10 +66,10 @@ private struct Tabs: View {
     @Bindable var model = model
     TabView(selection: $model.tab) {
       Tab(tr("Agents"), image: "merja.drops", value: AppTab.agents) { AgentsView() }
-        .badge(store.asks.count)
+        .badge(Self.badge(store.asks.count))
       Tab(tr("Projets"), systemImage: "folder", value: AppTab.projects) { ProjectsView() }
       Tab(tr("Relectures"), systemImage: "arrow.triangle.pull", value: AppTab.pulls) { PullsView() }
-        .badge(store.pulls.map { PullGroups($0).asked.count } ?? 0)
+        .badge(Self.badge(store.pulls.map { PullGroups($0).asked.count } ?? 0))
       Tab(tr("Consommation"), systemImage: "gauge.with.dots.needle.50percent", value: AppTab.usage) { UsageView() }
     }
     // Repliée en descendant, la barre le restait au retour d'une conversation : iOS garde cet état tant qu'on ne
@@ -77,6 +77,9 @@ private struct Tabs: View {
     .tabBarMinimizeBehavior(model.paths[model.tab]?.isEmpty == false ? .never : .onScrollDown)
     .tabViewBottomAccessory(isEnabled: model.tab != .agents && !store.asks.isEmpty) { AskAccessory() }
   }
+
+  /// Un nombre confié à iOS s'écrirait « ٣ » en arabe, quand toute l'app écrit « 3 ».
+  private static func badge(_ count: Int) -> Text? { count > 0 ? Text(verbatim: "\(count)") : nil }
 }
 
 /// La demande en attente suit l'utilisateur d'un onglet à l'autre, posée sur la barre.
@@ -95,7 +98,7 @@ private struct AskAccessory: View {
             if placement != .inline { Text(ask.request.content.brief.title).font(.caption).foregroundStyle(Ink.soft).lineLimit(1) }
           }
           Spacer(minLength: 8)
-          if store.asks.count > 1 { Text("\(store.asks.count)").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Ink.warn) }
+          if store.asks.count > 1 { Text(verbatim: "\(store.asks.count)").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Ink.warn) }
           Image(systemName: "chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(Ink.soft)
         }
         .padding(.horizontal, 16)

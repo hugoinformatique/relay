@@ -54,7 +54,7 @@ struct WaitingList: View {
     VStack(spacing: 0) {
       ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
         HStack(spacing: 10) {
-          Text("\(index + 1)").font(.footnote.monospacedDigit()).foregroundStyle(Ink.soft)
+          Text(verbatim: "\(index + 1)").font(.footnote.monospacedDigit()).foregroundStyle(Ink.soft)
           Text(label(item)).font(.subheadline).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
           if !item.images.isEmpty, !item.text.isEmpty {
             Label("\(item.images.count)", systemImage: "photo").font(.footnote).foregroundStyle(Ink.soft)

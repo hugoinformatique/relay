@@ -68,7 +68,7 @@ struct MarkdownView: View {
     @ViewBuilder private func mark(_ mark: MarkdownItem.Mark) -> some View {
       switch mark {
       case .bullet: Circle().fill(.secondary).frame(width: 4.5, height: 4.5).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 4 }.accessibilityHidden(true)
-      case .number(let number): Text("\(number).").monospacedDigit().foregroundStyle(Ink.soft)
+      case .number(let number): Text(verbatim: "\(number).").monospacedDigit().foregroundStyle(Ink.soft)
       case .task(let done): Image(systemName: done ? "checkmark.circle.fill" : "circle").foregroundStyle(done ? Ink.ok : Ink.soft).accessibilityLabel(done ? tr("Fait") : tr("À faire"))
       }
     }
