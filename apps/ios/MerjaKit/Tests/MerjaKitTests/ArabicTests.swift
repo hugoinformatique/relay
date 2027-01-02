@@ -82,6 +82,19 @@ private func arabic<T>(_ body: () throws -> T) rethrows -> T { try Tongue.$force
     }
   }
 
+  /// L'app note sa langue pour l'île, les widgets et les notifications, et sait quand ce qu'ils montrent est à refaire.
+  @Test func extensionsSpeakTheLanguageOfTheApp() throws {
+    let shelf = try #require(UserDefaults(suiteName: "essai-\(UUID().uuidString)"))
+    #expect(Tongue.noted(in: shelf) == nil)
+    #expect(Tongue.$forced.withValue(.ar) { Tongue.note(in: shelf) })
+    #expect(Tongue.noted(in: shelf) == .ar)
+    #expect(!Tongue.$forced.withValue(.ar) { Tongue.note(in: shelf) })
+    #expect(Tongue.$forced.withValue(.fr) { Tongue.note(in: shelf) })
+    #expect(Tongue.noted(in: shelf) == .fr)
+    shelf.set("tlh", forKey: "language")
+    #expect(Tongue.noted(in: shelf) == nil)
+  }
+
   /// Une table complète, sans rien de français, et la démonstration qui se décode encore.
   @Test func theArabicTableHoldsNoFrench() async throws {
     let (english, table) = (Tongue.en.table, Tongue.ar.table)

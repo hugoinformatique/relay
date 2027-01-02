@@ -31,8 +31,22 @@ public enum Tongue: String, Sendable, CaseIterable {
   #if os(Linux) || os(macOS)
     private static let system = Tongue.fr
   #else
-    private static let system = Bundle.main.preferredLocalizations.lazy.compactMap { Tongue(rawValue: String($0.prefix(2))) }.first ?? .en
+    private static let own = Bundle.main.preferredLocalizations.lazy.compactMap { Tongue(rawValue: String($0.prefix(2))) }.first ?? .en
+    private static let isExtension = Bundle.main.bundleURL.pathExtension == "appex"
+    /// L'île, les widgets et les notifications parlent la langue de l'app. iOS leur donne la sienne : un iPhone en anglais
+    /// où Merja seule est en français montrait une île anglaise. Elle se relit à chaque fois, l'app peut en changer sans eux.
+    private static var system: Tongue { isExtension ? noted(in: shelf) ?? own : own }
+    nonisolated(unsafe) private static let shelf = (Bundle.main.object(forInfoDictionaryKey: "MerjaGroup") as? String).flatMap { UserDefaults(suiteName: $0) }
   #endif
+
+  /// L'app note sa langue pour ses extensions. Rend « vrai » si elle a changé : ce qu'elles montrent est à refaire.
+  public static func note(in shelf: UserDefaults) -> Bool {
+    guard noted(in: shelf) != current else { return false }
+    shelf.set(current.rawValue, forKey: "language")
+    return true
+  }
+
+  static func noted(in shelf: UserDefaults?) -> Tongue? { shelf?.string(forKey: "language").flatMap(Tongue.init) }
 
   /// Forme à employer pour ce nombre, selon les règles de la langue (CLDR).
   func form(_ count: Int) -> String {
@@ -59,16 +73,21 @@ public enum Tongue: String, Sendable, CaseIterable {
     var plurals: [String: [String: String]] = [:]
   }
 
-  private static let shown = load(system)
-  /// Les autres langues ne servent qu'aux tests : lues à la première demande.
-  private static let others = Dictionary(uniqueKeysWithValues: allCases.map { ($0, load($0)) })
+  /// Chacune se lit à la première demande : les autres langues ne servent qu'aux tests.
+  private static let english = load(.en)
+  private static let arabic = load(.ar)
 
-  var table: Table { self == Self.system ? Self.shown : Self.others[self] ?? Table() }
+  var table: Table {
+    switch self {
+    case .fr: Table()
+    case .en: Self.english
+    case .ar: Self.arabic
+    }
+  }
 
   /// Une table par partie de l'app. Le français n'en a pas : il est dans le code.
   private static func load(_ tongue: Tongue) -> Table {
-    guard tongue != .fr else { return Table() }
-    return ["kit", "views", "app"].reduce(into: Table()) { all, part in
+    ["kit", "views", "app"].reduce(into: Table()) { all, part in
       guard let url = Bundle.module.url(forResource: "\(tongue.rawValue).\(part)", withExtension: "json"),
         let data = try? Data(contentsOf: url), let table = try? JSONDecoder().decode(Table.self, from: data)
       else { return }

@@ -39,7 +39,7 @@ nonisolated struct AgentsProvider: TimelineProvider {
 
 struct AgentsWidget: Widget {
   var body: some WidgetConfiguration {
-    StaticConfiguration(kind: "agents", provider: AgentsProvider()) { AgentsWidgetView(entry: $0) }
+    StaticConfiguration(kind: "agents", provider: AgentsProvider()) { AgentsWidgetView(entry: $0).inTongue() }
       .configurationDisplayName("Agents") // fr : lu par iOS, traduit dans Localizable.xcstrings
       .description("Qui travaille, et ce qui attend votre réponse.") // fr : lu par iOS, traduit dans Localizable.xcstrings
       .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])

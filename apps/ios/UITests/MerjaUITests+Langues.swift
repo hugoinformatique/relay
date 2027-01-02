@@ -53,7 +53,10 @@ extension MerjaUITests {
     try read("nouvelle session")
     app.navigationBars.buttons[words.close].firstMatch.tap()
     settle()
-    app.cells.containing(NSPredicate(format: "label CONTAINS %@", words.session)).firstMatch.tap()
+    // Une rangée sous le bord de l'écran n'existe pas encore.
+    let session = app.cells.containing(NSPredicate(format: "label CONTAINS %@", words.session)).firstMatch
+    if !session.waitForExistence(timeout: 2) || !session.isHittable { app.swipeUp(); settle() }
+    session.tap()
     try read("conversation")
     app.navigationBars.buttons.element(boundBy: 0).tap()
     settle()

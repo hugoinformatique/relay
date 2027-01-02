@@ -29,7 +29,7 @@ nonisolated struct QuotaProvider: TimelineProvider {
 
 struct QuotaWidget: Widget {
   var body: some WidgetConfiguration {
-    StaticConfiguration(kind: "quota", provider: QuotaProvider()) { QuotaWidgetView(entry: $0) }
+    StaticConfiguration(kind: "quota", provider: QuotaProvider()) { QuotaWidgetView(entry: $0).inTongue() }
       .configurationDisplayName("Limites") // fr : lu par iOS, traduit dans Localizable.xcstrings
       .description("Ce qui reste à vos comptes Claude et Codex.") // fr : lu par iOS, traduit dans Localizable.xcstrings
       .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])

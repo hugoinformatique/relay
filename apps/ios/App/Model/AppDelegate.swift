@@ -1,6 +1,7 @@
 import MerjaKit
 import UIKit
 import UserNotifications
+import WidgetKit
 
 /// Ce que seul un délégué reçoit : le jeton des notifications, leurs boutons et les réveils silencieux.
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
@@ -8,6 +9,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     #if DEBUG && targetEnvironment(simulator)
     Stall.watch()
     #endif
+    if Tongue.note(in: Vault.shared) { WidgetCenter.shared.reloadAllTimelines() }
     let center = UNUserNotificationCenter.current()
     center.delegate = self
     center.setNotificationCategories(Notice.categories)

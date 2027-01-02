@@ -12,6 +12,7 @@ struct AgentsActivity: Widget {
       LockScreen(link: context.attributes.link, state: context.state, isStale: context.isStale)
         // Ardoise dans tous les cas : sur un fond d'écran quelconque, le texte garde son contraste.
         .environment(\.colorScheme, .dark)
+        .inTongue()
         .activityBackgroundTint(Color(red: 0.07, green: 0.095, blue: 0.125).opacity(0.88))
         .activitySystemActionForegroundColor(Color(red: 0.65, green: 0.765, blue: 0.87))
     } dynamicIsland: { context in
@@ -41,6 +42,7 @@ struct AgentsActivity: Widget {
           }
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(.horizontal, 4).padding(.top, 2)
+          .inTongue()
         }
       } compactLeading: {
         DropMark(mood: live?.mood ?? .unknown, count: live?.working ?? 0, size: 22).padding(.leading, 2)
