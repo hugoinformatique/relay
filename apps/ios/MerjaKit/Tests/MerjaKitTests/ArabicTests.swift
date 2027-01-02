@@ -73,6 +73,15 @@ private func arabic<T>(_ body: () throws -> T) rethrows -> T { try Tongue.$force
     }
   }
 
+  /// Les marques qui isolent un nom à l'écran ne partent jamais vers l'agent : il chercherait un chemin qui n'existe pas.
+  @Test func nothingInvisibleIsSentToAnAgent() {
+    Tongue.$forced.withValue(.ar) {
+      let said = Annotation.message(note: "", page: "/tarifs", screen: CGSize(width: 390, height: 844), isDrawn: true)
+      #expect(said.contains(" /tarifs"))
+      #expect(said == said.bare)
+    }
+  }
+
   /// Une table complète, sans rien de français, et la démonstration qui se décode encore.
   @Test func theArabicTableHoldsNoFrench() async throws {
     let (english, table) = (Tongue.en.table, Tongue.ar.table)

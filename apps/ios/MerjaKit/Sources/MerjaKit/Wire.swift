@@ -139,8 +139,9 @@ public struct MerjaAPI: Sendable {
     try await get("/v1/sessions/\(id)/chat/agents/\(Self.segment(agent))")
   }
   public func commands(_ id: String) async throws -> [ChatCommand] { try await get("/v1/sessions/\(id)/chat/commands") }
+  /// Sans les marques qui isolent un nom dans une phrase arabe : l'agent reprendrait un chemin qui n'existe pas.
   public func say(_ id: String, _ text: String, images: [String] = [], files: [String] = []) async throws {
-    _ = try await call("POST", "/v1/sessions/\(id)/chat/messages", SendMessage(files: files, images: images, text: text), timeout: 30)
+    _ = try await call("POST", "/v1/sessions/\(id)/chat/messages", SendMessage(files: files, images: images, text: text.bare), timeout: 30)
   }
   /// Dépose un fichier pour le prochain message (capacité `sessions.files`) : ses octets bruts, son nom à part.
   public func add(file: Data, named name: String, to id: String) async throws -> SavedFile {
