@@ -77,7 +77,7 @@ export function Waits({ waits }: { waits: Watching }) {
               <Hourglass size={14} aria-hidden="true" />
               <span title={wait.note ? `${full}\n${wait.note}` : full}>
                 {before}
-                {target && <span>{target}</span>}
+                {target && <span dir="auto">{target}</span>}
                 {after}
               </span>
               <div>
