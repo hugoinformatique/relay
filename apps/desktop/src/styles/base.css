@@ -80,15 +80,12 @@ output {
   /* Un chemin ou une commande se lit de gauche à droite dans toutes les langues. */
   direction: ltr;
   unicode-bidi: isolate;
-  text-align: left;
+  /* Seul sur sa ligne, il s'aligne comme le reste. */
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
 }
 
-/* Seul sur sa ligne, il s'aligne comme le reste ; un bloc de code reste à gauche. */
-:root[dir="rtl"] :is(code, kbd, output) {
-  text-align: right;
-}
-
-:root[dir="rtl"] pre code {
+pre {
   text-align: left;
 }
 
@@ -153,13 +150,9 @@ pre,
  * Ce que l'utilisateur et ses agents écrivent garde le sens de sa propre langue. Dans une liste il s'aligne
  * comme le reste de l'écran ; une réponse entière et un champ, eux, suivent leur texte.
  */
-h1[dir],
-[dir="auto"] {
-  text-align: left;
-}
-
-:root[dir="rtl"] :is(h1, [dir="auto"]) {
-  text-align: right;
+:where(h1[dir], [dir="auto"], input[dir="ltr"]) {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
 }
 
 /* L'arabe lie ses lettres : un espacement les sépare. */

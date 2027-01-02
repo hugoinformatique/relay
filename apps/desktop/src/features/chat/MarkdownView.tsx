@@ -64,20 +64,24 @@ export function Code({ language = "", children }: { language?: string; children:
   );
 }
 
-function render(blocks: Block[]): ReactNode {
+/**
+ * Chaque bloc prend le sens de son texte. Une liste ou une citation décide pour ce qu'elle contient : le navigateur
+ * ne regarde pas un paragraphe qui a déjà son propre `dir`, et les puces resteraient du mauvais côté.
+ */
+function render(blocks: Block[], dir?: "auto"): ReactNode {
   return blocks.map((block, index) => {
     switch (block.type) {
       case "heading": {
         const Tag = HEADINGS[block.level - 1] ?? "h6";
         return (
-          <Tag key={index} dir="auto" data-level={block.level}>
+          <Tag key={index} dir={dir} data-level={block.level}>
             {text(block.text)}
           </Tag>
         );
       }
       case "paragraph":
         return (
-          <p key={index} dir="auto">
+          <p key={index} dir={dir}>
             {text(block.text)}
           </p>
         );
@@ -90,7 +94,7 @@ function render(blocks: Block[]): ReactNode {
       case "list": {
         const Tag = block.start === undefined ? "ul" : "ol";
         return (
-          <Tag key={index} dir="auto" start={block.start}>
+          <Tag key={index} dir={dir} start={block.start}>
             {block.items.map((item, at) => (
               <li key={at} data-checked={item.checked}>
                 {render(item.blocks)}
@@ -101,14 +105,14 @@ function render(blocks: Block[]): ReactNode {
       }
       case "quote":
         return (
-          <blockquote key={index} dir="auto">
+          <blockquote key={index} dir={dir}>
             {render(block.blocks)}
           </blockquote>
         );
       case "table":
         return (
           <div key={index} className={css.table} tabIndex={0}>
-            <table dir="auto">
+            <table dir={dir}>
               <thead>
                 <tr>
                   {block.head.map((cell, at) => (
@@ -143,7 +147,7 @@ export const Markdown = memo(function Markdown({ children }: { children: string 
   const blocks = useMemo(() => parse(children), [children]);
   return (
     <div className={css.markdown} data-selectable>
-      {render(blocks)}
+      {render(blocks, "auto")}
     </div>
   );
 });

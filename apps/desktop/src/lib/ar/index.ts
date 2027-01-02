@@ -1026,6 +1026,7 @@ export const ar = {
     addAccount: "إضافة حساب",
     addTitle: (name: string) => `إضافة حساب ${isolate(name)}`,
     accountName: "اسم الحساب",
+    accountExample: "العمل",
     accountHint: "لتمييزه في Merja. يحتفظ كل حساب بإعداداته الخاصة.",
     accountMissing: "أدخل اسمًا، مثل “العمل”",
     accountActions: (label: string) => `إجراءات الحساب ${isolate(label)}`,

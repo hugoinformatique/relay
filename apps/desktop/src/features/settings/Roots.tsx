@@ -50,7 +50,8 @@ export function RootForm({
     >
       <Field
         label={text.rootPath}
-        placeholder="~/projets"
+        latin
+        placeholder={text.rootExample}
         value={path}
         error={missing ? text.rootMissing : save.error ? t.failure(save.error.code).fix : null}
         onChange={(event) => {

@@ -23,9 +23,14 @@ function fonts() {
     `@font-face{font-family:"${family}";font-weight:100 900;src:url(data:font/woff2;base64,${file(name)}) format("woff2")}`;
   return [
     face("Capture", "inter/files/inter-latin-standard-normal.woff2"),
+    // L'arabe de San Francisco n'a pas d'équivalent libre : celui-ci en a la sobriété.
+    system.startsWith("ar") &&
+      face("Capture Arabe", "noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2"),
     face("Capture Mono", "geist-mono/files/geist-mono-latin-wght-normal.woff2"),
-    'html:root{--font:"Capture",sans-serif;--mono:"Capture Mono",monospace}',
-  ].join("");
+    'html:root{--font:"Capture","Capture Arabe",sans-serif;--mono:"Capture Mono",monospace}',
+  ]
+    .filter(Boolean)
+    .join("");
 }
 
 async function prepare(page: Page) {
@@ -84,7 +89,9 @@ async function wholeNight(page: Page) {
     );
     let count = 0;
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const next = node.nodeValue?.replace(new RegExp(`\\b${spent}\\b`), night);
+      // Pas de « \b » : il ne connaît que les lettres latines.
+      const whole = new RegExp(`(?<![\\p{L}\\d])${spent}(?![\\p{L}\\d])`, "u");
+      const next = node.nodeValue?.replace(whole, night);
       if (next && next !== node.nodeValue) {
         node.nodeValue = next;
         count++;

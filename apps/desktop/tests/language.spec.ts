@@ -15,8 +15,8 @@ const words = (page: Page) =>
     return (
       [...document.body.innerText.split("\n"), ...labels]
         .map((line) => line.trim())
-        // Le nom de l'ordinateur vient du pont.
-        .filter((line) => line && line !== "MacBook de démonstration")
+        // Le nom de l'ordinateur vient du pont, celui de la langue s'écrit toujours dans la sienne.
+        .filter((line) => line && !["MacBook de démonstration", "Français"].includes(line))
     );
   });
 
@@ -45,6 +45,44 @@ test.describe("système en allemand", () => {
     await page.getByRole("button", { name: /^On a VPS/ }).click();
     await page.getByRole("button", { name: "Continue" }).waitFor();
     await clean("en-2-server");
+  });
+});
+
+test.describe("système en arabe", () => {
+  test.use({ demo: true, system: "ar-EG", locale: "ar-EG" });
+
+  test("tout se lit de droite à gauche, sauf le code", async ({ page, stage }) => {
+    const { shell, review } = stage.words;
+    const clean = async (name: string) => {
+      await shot(page, name);
+      expect((await words(page)).filter((line) => FRENCH.test(line))).toEqual([]);
+    };
+    await page.goto(stage.url);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    await clean("ar-0-place");
+    await setup(page, stage, "done");
+
+    const nav = page.getByRole("navigation", { name: shell.nav.label });
+    const width = page.viewportSize()!.width;
+    expect((await nav.boundingBox())!.x).toBeGreaterThan(width / 2);
+    await nav.getByRole("button", { name: shell.nav.settings }).click();
+    await clean("ar-1-settings");
+
+    await nav.getByRole("button", { name: "atelier-velo" }).first().click();
+    await page.getByRole("button", { name: shell.session.new, exact: true }).first().click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("radio", { name: "Claude Code" }).click();
+    await dialog.getByRole("radio", { name: shell.session.modes.chat }).click();
+    await dialog.getByRole("button", { name: shell.session.open }).click();
+    const log = page.getByRole("log");
+    await expect(log.locator("ul").first()).toHaveCSS("direction", "rtl");
+    await clean("ar-2-chat");
+
+    await page.getByRole("button", { name: review.open }).first().click();
+    const code = page.locator("figure pre").first();
+    await expect(code).toHaveCSS("direction", "ltr");
+    await expect(code).toHaveCSS("text-align", "left");
   });
 });
 

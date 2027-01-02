@@ -272,6 +272,7 @@ export const shell = {
     rootsBody: "Merja shows the Git repositories found in these folders.",
     addRoot: "Add a folder",
     rootPath: "Path on the server",
+    rootExample: "~/projects",
     rootMissing: "Enter a path, for example ~/projects",
     removeRoot: (path: string) => `Stop showing ${path}`,
     devices: "Authorized devices",

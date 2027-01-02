@@ -3,7 +3,8 @@
 //! `cargo run -p merja-client --example bridge -- [--home DOSSIER] [--port 1421] [--origin URL]`
 //!
 //! Avec `--demo`, le VPS contient des projets et de faux outils IA. Avec `--bare`, il lui manque curl et Git. Avec `--admin`, c'est une Debian dont l'utilisateur est administrateur. Avec `--second`, un deuxième VPS semblable. Avec `--web DOSSIER`, sert aussi l'interface compilée : c'est ce que font les tests.
-//! Avec `MERJA_DEMO_LANGUAGE=en`, la démonstration parle anglais, pour les captures : voir `dev/en.json`.
+//! Avec `MERJA_DEMO_LANGUAGE=en` ou `ar`, la démonstration parle cette langue, pour les captures : voir
+//! `dev/en.json` et `dev/ar.json`.
 //!
 //! Écoute seulement sur la machine et refuse toute autre page que la sienne ou celle de `--origin`.
 //! N'entre jamais dans une app livrée : c'est un exemple, compilé à part.
@@ -51,14 +52,12 @@ struct App {
 
 type Shared = State<Arc<App>>;
 
-/// Les scripts du VPS simulé : ceux du dépôt, ou leur copie traduite par `dev/en.json`. La copie garde
+/// Les scripts du VPS simulé : ceux du dépôt, ou leur copie traduite par `dev/en.json`, par exemple. La copie garde
 /// la même profondeur et voit `target` : `demo-usage.sh` y cherche l'agent.
-fn scripts(english: bool) -> (PathBuf, Option<tempfile::TempDir>) {
+fn scripts(language: Option<&str>) -> (PathBuf, Option<tempfile::TempDir>) {
     let source = vps::root().join("crates/merja-client/dev");
-    if !english {
-        return (source, None);
-    }
-    let table = std::fs::read_to_string(source.join("en.json")).unwrap();
+    let Some(language) = language else { return (source, None) };
+    let table = std::fs::read_to_string(source.join(format!("{language}.json"))).unwrap();
     let table: BTreeMap<String, String> = serde_json::from_str(&table).unwrap();
     let mut table: Vec<_> = table.into_iter().collect();
     // Les plus longs d'abord : une phrase passe avant les mots qu'elle contient.
@@ -75,12 +74,12 @@ fn scripts(english: bool) -> (PathBuf, Option<tempfile::TempDir>) {
         }
         let mut text = std::fs::read_to_string(&path).unwrap();
         missing.retain(|french| !text.contains(french));
-        for (french, english) in &table {
-            text = text.replace(french, english);
+        for (french, said) in &table {
+            text = text.replace(french, said);
         }
         std::fs::write(target.join(entry.file_name()), text).unwrap();
     }
-    assert!(missing.is_empty(), "dev/en.json : textes absents des scripts : {missing:#?}");
+    assert!(missing.is_empty(), "dev/{language}.json : textes absents des scripts : {missing:#?}");
     (target, Some(copy))
 }
 
@@ -111,9 +110,9 @@ async fn main() {
     } else {
         None
     };
-    let english = std::env::var("MERJA_DEMO_LANGUAGE").is_ok_and(|language| language == "en");
+    let language = std::env::var("MERJA_DEMO_LANGUAGE").ok();
     // La copie traduite vit aussi longtemps que le pont.
-    let (dev, _copy) = scripts(english);
+    let (dev, _copy) = scripts(language.as_deref());
     for (option, scripts) in [
         ("--demo", &["demo.sh", "demo-usage.sh", "demo-skills.sh"][..]),
         ("--bare", &["bare.sh"]),
@@ -143,7 +142,12 @@ async fn main() {
         data: data.path().join("data"),
         agents: vps::agents(&agents),
         secrets: Arc::new(Volatile::default()),
-        device: if english { "Demo MacBook" } else { "MacBook de démonstration" }.into(),
+        device: match language.as_deref() {
+            None => "MacBook de démonstration",
+            Some("ar") => "MacBook التجريبي",
+            Some(_) => "Demo MacBook",
+        }
+        .into(),
         // Réponses enregistrées : les parcours ne touchent jamais le réseau.
         web: Web::Folder(pages.clone()),
         emit: Arc::new(move |event| drop(sender.send(event.to_string()))),

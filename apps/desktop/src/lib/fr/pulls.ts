@@ -132,7 +132,7 @@ export const pulls = {
     request_changes: "demande des changements",
     comment: "commente",
   },
-  line: (path: string, line: number | null | undefined) => (line ? `${path}, ligne ${line}` : path),
+  line: (line: number) => `ligne ${line}`,
   outdated: "le code a changé depuis",
 
   opinion: {

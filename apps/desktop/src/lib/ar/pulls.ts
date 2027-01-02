@@ -146,8 +146,7 @@ export const pulls = {
     request_changes: "يطلب تغييرات",
     comment: "يعلّق",
   },
-  line: (path: string, line: number | null | undefined) =>
-    line ? `${isolate(path)}، السطر ${line}` : isolate(path),
+  line: (line: number) => `السطر ${line}`,
   outdated: "تغيّرت الشيفرة منذ ذلك",
 
   opinion: {

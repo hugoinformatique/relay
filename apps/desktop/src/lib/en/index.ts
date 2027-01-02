@@ -1020,6 +1020,7 @@ export const en = {
     addAccount: "Add an account",
     addTitle: (name: string) => `Add a ${name} account`,
     accountName: "Account name",
+    accountExample: "Work",
     accountHint: "To recognize it in Merja. Each account keeps its own settings.",
     accountMissing: "Enter a name, for example Work",
     accountActions: (label: string) => `Actions for account ${label}`,

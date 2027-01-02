@@ -365,7 +365,8 @@ function Remarks({ list }: { list: Remark[] }) {
           {remark.kind === "thread" ? (
             <>
               <p className={css.place}>
-                <code>{text.line(remark.path, remark.line)}</code>
+                <code>{remark.path}</code>
+                {remark.line ? `${t.format.comma}${text.line(remark.line)}` : ""}
                 {remark.outdated && `${t.format.comma}${text.outdated}`}
               </p>
               {remark.comments.map((comment, at) => (

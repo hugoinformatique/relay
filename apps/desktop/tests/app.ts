@@ -87,8 +87,8 @@ export const test = base.extend<{
         env: {
           ...process.env,
           MERJA_LOCALE: system,
-          // Une démonstration regardée en anglais parle anglais elle aussi.
-          ...(demo && system.startsWith("en") && { MERJA_DEMO_LANGUAGE: "en" }),
+          // Une démonstration regardée dans une autre langue la parle elle aussi.
+          ...(demo && /^(en|ar)/.test(system) && { MERJA_DEMO_LANGUAGE: system.slice(0, 2) }),
           ...(update && { MERJA_DEMO_UPDATE: update }),
           ...(notes && { MERJA_DEMO_NOTES: notes }),
         },

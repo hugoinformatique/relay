@@ -131,6 +131,7 @@ function Form({
           label={text.url}
           hint={text.urlHint}
           inputMode="url"
+          latin
           placeholder="http://127.0.0.1:8080"
           value={url}
           onChange={(event) => setUrl(event.target.value)}

@@ -443,6 +443,7 @@ export function NewSessionDialog({
             {place === "copy" && (
               <Field
                 label={text.copyName}
+                latin
                 placeholder={text.copyExample}
                 value={copy}
                 onChange={(event) => setCopy(event.target.value)}

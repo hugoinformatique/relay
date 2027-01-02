@@ -368,7 +368,7 @@ function AddAccount({
         <Field
           label={text.accountName}
           hint={text.accountHint}
-          placeholder="Travail"
+          placeholder={text.accountExample}
           value={label}
           autoFocus
           error={tried && !label.trim() ? text.accountMissing : null}

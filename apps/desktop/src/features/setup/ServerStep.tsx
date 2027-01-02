@@ -85,6 +85,7 @@ export function ServerStep({
           <Field
             name="host"
             label={text.host}
+            latin
             placeholder={EXAMPLES[reach]}
             hint={text.hints[reach]}
             value={host}
@@ -96,6 +97,7 @@ export function ServerStep({
           <Field
             name="port"
             label={text.port}
+            latin
             inputMode="numeric"
             value={port}
             error={tried ? errors.port : null}
@@ -105,6 +107,7 @@ export function ServerStep({
             name="user"
             className={css.wide}
             label={text.user}
+            latin
             placeholder="ubuntu"
             value={user}
             error={tried ? errors.user : null}

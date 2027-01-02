@@ -35,6 +35,9 @@ export const rtl = (): boolean => current === "ar";
 export const direction = (text: string): "rtl" | "ltr" =>
   /[\u0590-\u08ff]/.test(text) ? "rtl" : "ltr";
 
+/** Sans les marques invisibles qui isolent un nom dans une phrase arabe : un agent doit lire un chemin tel quel. */
+export const bare = (text: string): string => text.replace(/[\u2068\u2069]/g, "");
+
 /** Les flèches du clavier qui vont vers l’élément suivant et le précédent d’une rangée. */
 export const next = () => (rtl() ? "ArrowLeft" : "ArrowRight");
 export const previous = () => (rtl() ? "ArrowRight" : "ArrowLeft");

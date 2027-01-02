@@ -28,6 +28,7 @@ import type { ChatCommand } from "@/lib/api";
 import { weight } from "@/lib/format";
 import { useAction, useLink } from "@/lib/server";
 import { hold, kept } from "@/lib/kept";
+import { bare } from "@/lib/language";
 import { t } from "@/lib/text";
 import { Button, FailureNotice, IconButton, Spinner } from "@/ui";
 import { claimFocus } from "@/ui/focus";
@@ -50,7 +51,7 @@ const past = new Map<string, string[]>();
 
 /** Message déjà écrit dans une session qui s'ouvre. Il ne part que si on l'envoie. */
 export const prepare = (session: string, text: string) => {
-  drafts.set(session, text);
+  drafts.set(session, bare(text));
   for (const listener of listeners) listener();
 };
 
@@ -67,7 +68,8 @@ export const addDraft = (session: string, text: string) =>
   prepare(session, [drafts.get(session)?.trim(), text].filter(Boolean).join("\n\n"));
 
 /** Retire un passage ajouté, s'il n'a pas été retouché depuis. */
-export const dropDraft = (session: string, text: string) => {
+export const dropDraft = (session: string, added: string) => {
+  const text = bare(added);
   const draft = drafts.get(session);
   if (draft?.includes(text)) prepare(session, draft.replace(text, "").trim());
 };

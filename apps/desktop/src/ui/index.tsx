@@ -171,10 +171,12 @@ interface FieldProps extends ComponentProps<"input"> {
   label: string;
   hint?: ReactNode;
   error?: string | null;
+  /** Une adresse, un chemin, un nom de branche : de gauche à droite dans toutes les langues. */
+  latin?: boolean;
   ref?: Ref<HTMLInputElement>;
 }
 
-export function Field({ label, hint, error, className, ...rest }: FieldProps) {
+export function Field({ label, hint, error, latin, className, ...rest }: FieldProps) {
   const id = useId();
   const described = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
@@ -187,6 +189,7 @@ export function Field({ label, hint, error, className, ...rest }: FieldProps) {
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
+        dir={latin ? "ltr" : rest.value ? "auto" : undefined}
         {...rest}
         id={id}
         className={css.input}

@@ -109,6 +109,7 @@ export function AddProject({
         {mode === "clone" && (
           <Field
             label={text.url}
+            latin
             placeholder={text.urlExample}
             value={url}
             hint={text.urlHint}
