@@ -21,7 +21,7 @@ cd apps/desktop
 npm run typecheck && npm run lint && npm test
 npm run test:app                      # parcours Playwright face au vrai agent
 cargo run -p merja-client --example glyphs > planche.ppm   # dessins de la barre de menus
-README_SHOTS=dossier npx playwright test readme   # refait les images de docs/images (PNG, à passer en WebP)
+README_SHOTS=dossier npx playwright test readme   # refait les images de docs/images (PNG, à passer en WebP) ; SHOTS_LANGUAGE=en pour docs/images/en
 cd src-tauri && cargo-zigbuild clippy --target aarch64-apple-darwin -- -D warnings   # coque Mac
 git push origin HEAD:refs/heads/ci/windows   # compile l'app et s'en sert sur un Windows de GitHub, face à un vrai Ubuntu (windows.yml)
 ```
@@ -57,7 +57,7 @@ une machine partagée. Les autres tests lisent un faux système par `MERJA_SYSTE
   `pulse.rs` et `glyph.rs` icône de la barre de menus, `sound.rs` sons : `pulse.rs` dit quel moment, la coque joue. `dev/` et `examples/bridge.rs` : VPS simulé, jamais livré.
   `dev/claude.js` y joue Claude Code : les messages « question », « autorisation », « plan » et
   « limite » les déclenchent ; `~/.demo/ask-folder` lui fait demander l'approbation du dossier.
-- `apps/desktop/src` : `app/` fenêtre, `features/` écrans, `ui/` composants, `lib/fr/` tous les textes, `lib/en/` leur anglais.
+- `apps/desktop/src` : `app/` fenêtre, `features/` écrans, `ui/` composants, `lib/fr/` tous les textes, `lib/en/` et `lib/ar/` leurs traductions.
 - Langues : `docs/fr/langues.md` (règles d'écriture, glossaire). Une app suit le système. `lib/language.ts` au bureau, `words.rs` pour la coque,
   `tr("…")` de `Tongue.swift` sur iPhone, `language.rs` dans l'agent (`say!`, `Said`). Un changement de texte se fait dans toutes les langues.
 - `apps/ios` : `MerjaKit` cœur sans interface (`API.swift` est généré), `MerjaSSH` installation d'un serveur depuis l'iPhone (l'app seule le lie), `Shared` compilé dans l'app et ses extensions,

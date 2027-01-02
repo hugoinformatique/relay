@@ -11,7 +11,7 @@ Merja est une app Mac et Windows qui fait travailler Claude Code, Codex et d'aut
 
 [English](README.en.md)
 
-L'app parle français et anglais et suit la langue du système : elle se change dans Réglages, Langue (Mac et Windows), ou dans les réglages d'iOS pour Merja (iPhone). La version anglaise est récente : celle du Mac et de Windows n'a été essayée que dans le pont de développement sous Linux, celle de l'iPhone n'a pas encore été compilée, à prouver. [Les langues](docs/fr/langues.md).
+L'app parle français, anglais et arabe et s'ouvre dans la langue du système. Elle se change dans Réglages, Langue (Mac et Windows), ou dans les réglages d'iOS pour Merja (iPhone). L'anglais et l'arabe sont récents : essayés dans un simulateur d'iPhone et sous Linux, pas encore sur un vrai appareil. [Les langues](docs/fr/langues.md).
 
 ## Ce que ça change
 

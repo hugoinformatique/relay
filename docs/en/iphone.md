@@ -3,8 +3,8 @@
 [Français](../fr/iphone.md) · [Index](README.md) · [The Mac app](app.md) · [The agent](agent.md)
 
 The app talks directly to the agent on your server, over its Tailscale address. No Merja service sits in
-between. It requires iOS 26.1. It speaks English and French, following the iPhone's language; iOS lets you change it
-for Merja alone, in its own settings. The English version has not been compiled yet.
+between. It requires iOS 26.1. It speaks English, French and Arabic, following the iPhone's language; iOS lets you
+change it for Merja alone, in its own settings. English and Arabic have been tried in a simulator, not on a real iPhone yet.
 
 **Status on 26/12/2026**: tried in a simulator, on the demo and against a fake agent, then installed on a real
 iPhone through TestFlight, in internal testing. It is not open to the public. What remains to be proven is listed [below](#not-proven-yet).
@@ -217,7 +217,8 @@ needs dictation: the chosen service, or the iPhone's own recognition.
 - The voice and the command words follow the app's language. In English, say "stop", "stop it", "stop merja" or
   "merja stop" to quit, and "more", "read more", "read the rest", "continue", "go on" or "keep going" to hear the rest
   of a long reply. In French: "stop", "arrête", "arrête-toi", "stop merja" or "arrête merja", and "suite", "la suite",
-  "lis la suite", "continue" or "continuer". The command must be the whole sentence. The iPhone's own recognition uses
+  "lis la suite", "continue" or "continuer". In Arabic: "توقف", "قف", "كفى" or "اسكت", and "المزيد", "اقرأ الباقي", "أكمل",
+  "تابع" or "واصل". The command must be the whole sentence. The iPhone's own recognition uses
   the language iOS gives it by default; that it matches a language chosen for Merja alone is not yet tried.
 - Questions are answered by voice, with a number, a choice or a few words. After three failed tries, or for a secret answer,
   they wait on screen.
@@ -226,7 +227,7 @@ needs dictation: the chosen service, or the iPhone's own recognition.
   removed earphones, pause it.
 - Keep Merja open: locked or in the background, the app no longer reads. The loop resumes when you come back.
 
-**Siri**, without opening the app. The phrases exist in English and in French:
+**Siri**, without opening the app. The phrases exist in English, French and Arabic:
 
 - "Ask an agent with Merja" sends a request;
 - "Last reply from Merja" says the last reply, or that the agent is waiting for you. Nothing gets approved

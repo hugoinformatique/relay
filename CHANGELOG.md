@@ -4,14 +4,21 @@
 
 ### Ajouté / Added
 
-- Merja en anglais : app Mac et Windows, iPhone, Apple Watch, widgets, Siri et agent. L'app suit la langue du système et passe à
-  l'anglais si elle ne la parle pas. Mac et Windows : Réglages, Langue. iPhone : les réglages d'iOS pour Merja. Pas encore essayée en
-  anglais sur un vrai appareil.
-  / Merja in English: Mac and Windows app, iPhone, Apple Watch, widgets, Siri and agent. The app follows the system language, and
-  falls back to English when it doesn't speak it. Mac and Windows: Settings, Language. iPhone: iOS settings for Merja. Not yet tried
-  in English on a real device.
-- Agent : il répond dans la langue de l'app qui l'appelle (`Accept-Language`), et garde la dernière pour ce qu'il écrit plus tard.
-  / Agent: it answers in the language of the app that calls it (`Accept-Language`), and keeps the last one for what it writes later.
+- Merja en anglais et en arabe : app Mac et Windows, iPhone, Apple Watch, widgets et Siri. L'app s'ouvre dans la langue du système,
+  ou en anglais si elle ne la parle pas. Mac et Windows : Réglages, Langue. iPhone : les réglages d'iOS pour Merja. En arabe, tout se
+  lit de droite à gauche, sauf le code, les chemins et le terminal. Pas encore essayée dans ces langues sur un vrai appareil.
+  / Merja in English and Arabic: Mac and Windows app, iPhone, Apple Watch, widgets and Siri. The app opens in the system language, or
+  in English when it doesn't speak it. Mac and Windows: Settings, Language. iPhone: iOS settings for Merja. In Arabic, everything reads
+  from right to left, except code, paths and the terminal. Not yet tried in these languages on a real device.
+- Agent : il répond en français ou en anglais, selon l'app qui l'appelle (`Accept-Language`), et garde la dernière langue pour ce qu'il
+  écrit plus tard. Une app en arabe reçoit l'anglais.
+  / Agent: it answers in French or English, depending on the app that calls it (`Accept-Language`), and keeps the last language for what
+  it writes later. An app in Arabic gets English.
+
+### Corrigé / Fixed
+
+- App Windows : le panneau de la zone de notification dépassait l'écran d'un point, à cause de la bordure invisible de la fenêtre.
+  / Windows app: the notification area panel went one pixel past the screen, because of the window's invisible border.
 
 ## 1.3.0, 29/12/2026
 

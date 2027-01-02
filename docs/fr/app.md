@@ -4,9 +4,9 @@
 
 **À savoir :** l'app est écrite et testée sous Linux, avec le vrai agent et l'interface dans Chromium. Elle
 a été compilée et lancée sur un MacBook Air M1 le 23/12/2026, jusqu'au bout de la configuration d'un
-serveur Debian 13 neuf. Le reste n'a pas encore été essayé sur un Mac. L'app parle français et anglais, voir
-[Langue](#langue) ; la version anglaise du Mac et de Windows n'a été essayée que dans le pont de développement sous
-Linux, à prouver sur un Mac et un PC.
+serveur Debian 13 neuf. Le reste n'a pas encore été essayé sur un Mac. L'app parle français, anglais et arabe, voir
+[Langue](#langue) ; l'anglais et l'arabe n'ont été essayés que dans le pont de développement sous Linux, à prouver sur un
+Mac et un PC.
 
 L'interface est en verre : celui de macOS 26 et suivants (Liquid Glass), une fenêtre translucide avant.
 Elle redevient opaque si « Réduire la transparence » ou « Augmenter le contraste » est activé.
@@ -658,8 +658,9 @@ et menus compris, et reste en place au prochain lancement.
 
 ## Langue
 
-L'app parle français et anglais et suit la langue du système ; un système ni en français ni en anglais affiche
-l'anglais. Réglages, Langue en change, menus compris. [Comment marchent les langues](langues.md).
+L'app parle français, anglais et arabe, et s'ouvre dans la langue du système ; pour toute autre langue, en anglais. Réglages,
+Langue en change, menus compris. En arabe, l'écran se lit de droite à gauche, sauf le code, les chemins et le terminal ; ce
+que dit l'agent du serveur y reste en anglais. [Comment marchent les langues](langues.md).
 
 ## Ce que l'app garde sur le Mac
 

@@ -5,13 +5,13 @@
 Merja is a Mac and Windows app that runs Claude Code, Codex and other AI tools on your own server: close the computer and the work goes on
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/chat-dark.webp">
-  <img src="docs/images/chat-light.webp" alt="A conversation in Merja, showing the agent's steps and changed files">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/chat-dark.webp">
+  <img src="docs/images/en/chat-light.webp" alt="A conversation in Merja, showing the agent's steps and changed files">
 </picture>
 
 [Français](README.md)
 
-The app speaks English and French and follows the system's language: change it in Settings, Language (Mac and Windows), or in the iOS settings for Merja (iPhone). The English version is recent: the Mac and Windows one has only been tried in the development bridge on Linux, and the iPhone one has not been compiled yet. [Languages](docs/en/languages.md).
+The app speaks English, French and Arabic and opens in the system's language. Change it in Settings, Language (Mac and Windows), or in the iOS settings for Merja (iPhone). English and Arabic are recent: tried in an iPhone simulator and on Linux, not on a real device yet. [Languages](docs/en/languages.md).
 
 ## What it changes
 
@@ -22,8 +22,8 @@ Your sessions run on the server. A dropped network or a sleeping Mac does not st
 With Claude Code, Codex, Mistral Vibe and Gemini CLI, you switch between the two at any time, even for an agent started by hand in a terminal. The chat unfolds steps and changed files, and there you answer questions, approvals and the check on a new folder.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/terminal-dark.webp">
-  <img src="docs/images/terminal-light.webp" alt="The same session shown in a terminal">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/terminal-dark.webp">
+  <img src="docs/images/en/terminal-light.webp" alt="The same session shown in a terminal">
 </picture>
 
 ### Follow the agents at a glance
@@ -53,8 +53,8 @@ When Claude Code or Codex stops answering, Merja tells you whether the vendor ha
 The GitHub pull requests of all your projects are on one screen, those waiting for your review first. Merja shows the checks, the reviews and the changed files. You give your opinion, you merge, or you first ask Claude Code or Codex for a review. [How it works](docs/en/app.md#pull-requests).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/pulls-dark.webp">
-  <img src="docs/images/pulls-light.webp" alt="A pull request in Merja: checks, expected review and changed files">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/pulls-dark.webp">
+  <img src="docs/images/en/pulls-light.webp" alt="A pull request in Merja: checks, expected review and changed files">
 </picture>
 
 ### Protect the server
@@ -66,8 +66,8 @@ Right after the installation, Merja shows what already protects your server and 
 Usage is broken down by account, session and project. Merja also points out costly settings and habits.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/consommation-dark.webp">
-  <img src="docs/images/consommation-light.webp" alt="Usage screen with the token breakdown">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/consommation-dark.webp">
+  <img src="docs/images/en/consommation-light.webp" alt="Usage screen with the token breakdown">
 </picture>
 
 ### Move from one account to another
@@ -79,8 +79,8 @@ With several Claude Code or Codex accounts, each session shows its own and what 
 You install skills after reviewing them. You see whether your MCP servers respond, and Merja warns you when the Claude Code sign-in is about to end.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/skills-dark.webp">
-  <img src="docs/images/skills-light.webp" alt="Skills screen with suggested skills and GitHub banks">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/skills-dark.webp">
+  <img src="docs/images/en/skills-light.webp" alt="Skills screen with suggested skills and GitHub banks">
 </picture>
 
 ### Other AI tools
@@ -91,8 +91,8 @@ Tools from other vendors are installed from the settings and open in a terminal.
 - With the model of your choice: OpenCode, Goose, Cline, Kilo Code, Crush and Pi
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/outils-dark.webp">
-  <img src="docs/images/outils-light.webp" alt="AI tool settings, with installed tools and those you can add">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/outils-dark.webp">
+  <img src="docs/images/en/outils-light.webp" alt="AI tool settings, with installed tools and those you can add">
 </picture>
 
 ## Download and install
@@ -128,8 +128,8 @@ The app has no Microsoft certificate either. If Windows shows "Windows protected
 At first launch the app guides you: [set up a server](docs/en/app.md#set-up-a-server).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/accueil-dark.webp">
-  <img src="docs/images/accueil-light.webp" alt="Merja setup screen asking where your projects will live">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/en/accueil-dark.webp">
+  <img src="docs/images/en/accueil-light.webp" alt="Merja setup screen asking where your projects will live">
 </picture>
 
 ### Build it yourself
