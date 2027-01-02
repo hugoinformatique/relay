@@ -182,5 +182,6 @@
   "faux gh : ${args.join(\" \")} n'est pas prévu": "fake gh: ${args.join(\" \")} is not supported",
   "<h1>Combien coûte une révision</h1>": "<h1>What a service costs</h1>",
   "Les jours fériés, le formulaire propose encore 9h à 12h.\\n\\n1. ouvrir la page de réservation\\n2. choisir le 1er mai\\n\\nUn créneau apparaît alors que l'atelier est fermé.": "On public holidays, the form still offers 9 to 12.\\n\\n1. open the booking page\\n2. pick May 1\\n\\nA slot shows up although the workshop is closed.",
-  "[modèle]": "[model]"
+  "[modèle]": "[model]",
+  " dans ${target}.": " in ${target}."
 }
